@@ -18,22 +18,22 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
    - mensal no dia 31: nos meses curtos cai no último dia do mês (`recurrence.js:17-23`; há teste disso em `calendario-web/backend/tests/unit/utils/recurrence.test.js`, "monthly clampa dia 31");
    - anual em 29/02: nos anos comuns cai em 28/02 (`recurrence.js:25-27`).
    Compromissos antigos marcados só como "repete", sem regra, são tratados como anuais (`recurrence.js:31-35`).
-5. Corrigir troca o registro inteiro, ou seja, a série toda, inclusive o passado (`eventController.js:104-120`). Apagar remove o registro de verdade (`eventController.js:142-148`). Nota de 17/12/2026: o convite saiu do app na Entrega 1, e o compromisso passou a ter `onlyFor` ("é só de fulano"; vazio quer dizer dos dois). Por valor provisório, o compromisso só de uma pessoa também vai para a agenda "Casal", com o nome dela na frente do título ("Victor: Festa da mãe"); é pergunta nova a fazer ao usuário junto com as outras desta tarefa. O endereço do servidor para a autorização é `srv2286044.hstgr.cloud`.
+5. Corrigir troca o registro inteiro, ou seja, a série toda, inclusive o passado (`eventController.js:104-120`). Apagar remove o registro de verdade (`eventController.js:142-148`). Nota de 17/12/2026: o convite saiu do app na Entrega 1, e o compromisso passou a ter `onlyFor` ("é só de fulano"; vazio quer dizer dos dois). Decisão do usuário: o compromisso só de uma pessoa vai só para a agenda dela, sem prefixo no título; o dos dois vai para as duas. O endereço do servidor para a autorização é `srv2286044.hstgr.cloud`.
 6. Nada sai do app. No servidor, a única menção a Google é a chamada da IA Gemini (`calendario-web/backend/src/services/aiService.js:2`). O cadastro de pessoa não tem e-mail (`calendario-web/backend/src/models/User.js:6-13`); o login procura pelo nome (`calendario-web/backend/src/controllers/authController.js:61-80`); o índice antigo de e-mail foi derrubado (`calendario-web/backend/src/config/db.js:26-28`).
 
 ## Resultado
 
-- Em Configurações aparece um cartão "Google Agenda". Uma pessoa do casal toca em "Conectar", entra com a conta Google dela no navegador e autoriza. O app cria, dentro dessa conta, uma agenda chamada "Casal" e a compartilha com o e-mail do par, só para ver.
+- Em Configurações aparece um cartão "Google Agenda". Cada pessoa do casal toca em "Conectar", entra com a própria conta Google no navegador e autoriza. O app cria, dentro da conta de cada um, uma agenda chamada "AppCasal", sem compartilhar com ninguém. O compromisso dos dois vai para as duas agendas; o que é só de uma pessoa vai só para a agenda dela. Se só um conectou, só a agenda dele recebe.
 - A partir daí, tudo o que o app marca vai para essa agenda em até cerca de um minuto: criar, corrigir, apagar e pular uma semana. Vale para o que veio do formulário, do toque no calendário, do chat com o robô, do desfazer e da rotina conectada.
 - Repetição vira repetição de verdade no Google (um compromisso que se repete, não cem compromissos soltos), nas mesmas datas que o app mostra.
 - Se o Google estiver fora do ar, ou a internet da VPS cair, o envio fica esperando e é refeito sozinho, sem duplicar nada.
-- Se a autorização vencer ou for retirada, nada se perde: o app avisa quem conectou, o cartão mostra "Reconectar" e, depois de reconectar, tudo o que ficou esperando é enviado.
+- Se a autorização de uma pessoa vencer ou for retirada, nada se perde: o app avisa só essa pessoa, o cartão dela mostra "Reconectar" e, depois de reconectar, tudo o que ficou esperando é enviado. A agenda do par continua recebendo normalmente.
 - O Google é só espelho. O que alguém mudar direto no Google Agenda não volta para o app.
 
 ## Decisões já tomadas
 
 - O app guarda os compromissos; o Google só recebe (ida). Nada é trazido de volta.
-- Uma agenda "Casal", compartilhada com os dois e-mails; só uma pessoa conecta a conta.
+- Cada um conecta a própria conta Google e o app escreve nas duas agendas (decisão do usuário em 17/12/2026; antes, uma agenda "Casal" numa conta só, compartilhada).
 - Correção de compromisso é pelo chat ou tocando nele no calendário; esta tarefa só espelha o resultado. Quando ela começar, corrigir e apagar já passam pelas ações `updateEvent` e `deleteEvent` (tarefa `acoes-restantes`), e as telas pedem a mudança parcial por `PATCH /api/events/:id` (tarefa `calendario-enxuto`), que muda só os campos pedidos. A troca do registro inteiro descrita em "Como funciona hoje" é o comportamento de antes dessas tarefas.
 - Pular uma semana não quebra a sequência da rotina; no Google, aquela data some da série.
 - A rotina conectada gera um compromisso só; é esse que vai ao Google (hábito e tarefa não vão).
@@ -44,7 +44,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 
 - **O Google não deixa fazer login dentro do app Android.** O app Android é uma janela de navegador embutida que carrega o site (`calendario-web/frontend/capacitor.config.json:5-8`), e o Google bloqueia o login dele nesse tipo de janela. Por isso a conexão é feita pela versão web, no navegador; no app Android o cartão mostra o estado e orienta a abrir no navegador. A confirmar na documentação.
 - **Autorização que vence em 7 dias.** Enquanto o cadastro do app no Google estiver em modo "teste", a autorização dura uma semana. Para durar, o cadastro precisa ser publicado como "em produção"; para poucos usuários isso não exige análise do Google, só mostra uma tela de aviso "app não verificado" na hora de conectar. A confirmar na documentação.
-- **Lembrete do Google é de cada pessoa.** O app consegue desligar os lembretes só para a conta que conectou. A outra pessoa escolhe, uma vez, no próprio Google Agenda, se a agenda "Casal" avisa ou não. A confirmar na documentação.
+- **Lembrete do Google é de cada pessoa.** Como cada um conecta a própria conta, o app cria os eventos sem lembrete nas duas agendas. A confirmar na documentação.
 - **O app apaga compromisso de verdade** (`eventController.js:142`). Depois de apagado, o registro não existe mais para dizer qual era o evento no Google. Por isso o identificador do Google não fica no compromisso: fica num registro à parte, que sobrevive ao apagar.
 - **Mesmo identificador nos dois lados.** O evento no Google usa como identificador o próprio identificador do compromisso no app. Assim, reenviar depois de uma resposta perdida nunca cria um segundo evento. Dois pontos a confirmar na documentação: se o formato do nosso identificador é aceito, e o que acontece ao recriar um identificador já apagado lá (importa para o "desfazer" de um apagar: o caminho certo deve ser reativar o evento, não criar outro).
 - **Conferência em vez de gatilhos espalhados.** Na Entrega 3 um compromisso muda por muitos caminhos (rota, robô, desfazer, rotina). Em vez de pendurar um aviso ao Google em cada um, uma rodada no relógio compara o que o app tem com o que já foi enviado e manda a diferença. Qualquer caminho, inclusive um que ainda não existe, fica coberto. As ações de `services/actions/` só dão um "empurrão" para a rodada acontecer logo.
@@ -53,7 +53,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 - **O dia do compromisso é lido em horário universal**, como o resto do app faz (`recurrence.js:4-7`), porque a data é gravada ao meio-dia universal (`calendarUtils.js:64-67`). Só a hora ("15:00") é interpretada em São Paulo.
 - **Sem biblioteca nova no servidor.** As chamadas ao Google usam o mesmo jeito simples que a chamada da IA já usa (`services/aiService.js:21-39`). A VPS tem um núcleo só; a biblioteca oficial do Google é pesada.
 - **O primeiro envio é dosado.** Mandar centenas de compromissos de uma vez ocuparia o único núcleo e poderia bater no limite do Google; a rodada manda um lote pequeno por minuto.
-- **O par recebe a agenda só para ver.** Como nada volta do Google, deixar editar lá criaria diferenças que o app nunca enxerga. Quem conectou é dono da agenda e consegue editar lá; essa edição dura até o app reenviar aquele compromisso.
+- **Nada volta do Google.** Cada um é dono da própria agenda e consegue editar lá; essa edição não chega ao app e dura até o app reenviar aquele compromisso.
 - **O nome do fuso não é exportado hoje.** `calendario-web/backend/src/utils/dayKey.js:1` define o fuso, mas a lista de exportação (linha 54) não o inclui, nem `dayKeyFromDate` (linha 37). `dayKeyFromDate` será exportada por `chat-inicio` ou `fila-de-avisos`; esta tarefa exporta o nome do fuso em vez de repetir o texto dele.
 
 ### Como a repetição do app vira repetição do Google
@@ -83,7 +83,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - 1: (A) só o app avisa. 2: (A) sempre 1 hora. 3: (B) só o que ainda vem, mais as séries que valem. Já eram os valores do plano.
-- 4: **(C) cada um conecta a própria conta Google e o app escreve nas duas agendas** (antes A). Já no plano: Missões 7 a 13, 16 e 19 reescritas para duas contas; a contagem continua 19. O texto das seções acima ainda descreve uma conta só com agenda "Casal" compartilhada: na execução, valem as missões.
+- 4: **(C) cada um conecta a própria conta Google e o app escreve nas duas agendas** (antes A). Já no plano: Missões 7 a 13, 16 e 19 reescritas para duas contas; a contagem continua 19. As seções acima também já foram reescritas para duas contas.
 - 5: **o compromisso só de uma pessoa vai só para a agenda do dono**; o que é dos dois vai para as duas. Não há mais prefixo com o nome no título.
 
 1. **O Google também avisa, ou só o app avisa?** O roadmap diz que o Google "serve de aviso", mas o app passou a mandar o aviso de 1 hora e de 15 minutos antes.
@@ -118,9 +118,9 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 - **Fuso e dia**: estender `calendario-web/backend/src/utils/dayKey.js`, exportando o nome do fuso (`dayKeyFromDate` já terá sido exportada por `chat-inicio` ou `fila-de-avisos`).
 - **Traduzir um compromisso para o formato do Google** (hora, fim, dia inteiro, repetição, exceções): novo, `services/google/eventMapper`. Função pura, sem banco e sem rede; é onde mora o risco e onde ficam quase todos os testes.
 - **Conexão e autorização** (endereço de consentimento, troca do código, renovação, detectar autorização retirada, guardar cifrado): novo, `services/google/auth`.
-- **Falar com o Google** (criar agenda, compartilhar, criar, corrigir e apagar evento): novo, `services/google/calendarClient`, no estilo de `services/aiService.js`.
+- **Falar com o Google** (criar agenda, criar, corrigir e apagar evento, sempre com a autorização da pessoa dona daquela agenda): novo, `services/google/calendarClient`, no estilo de `services/aiService.js`.
 - **Conferência e fila de reenvio**: novo, `services/google/sync`.
-- **Registro da conexão** (`GoogleLink`, um por espaço do casal: quem conectou, e-mail da conta, autorização cifrada, endereço da agenda, e-mails com quem foi compartilhada, estado, última ida, último erro): novo modelo. Os e-mails moram aqui, não em `User`, porque só servem para compartilhar a agenda.
+- **Registro da conexão** (`GoogleLink`, um por pessoa: espaço do casal, pessoa, e-mail da conta, autorização cifrada, endereço da agenda, estado, última ida, último erro): novo modelo. O e-mail mora aqui, não em `User`. `GoogleEventLink` guarda, por compromisso e por pessoa, o identificador do evento naquela agenda.
 - **Registro por compromisso enviado** (`GoogleEventLink`: compromisso, identificador no Google, quando foi enviado e com que conteúdo, estado, tentativas, próxima tentativa, último erro): novo modelo. É a resposta para "onde guardar o identificador do Google" e é a própria fila de reenvio.
 - **Datas puladas**: reaproveitar a lista `Event.skippedDates`, do próprio compromisso (criada por `habito-tarefa` ou `calendario-enxuto`, a que rodar primeiro), só leitura. A `Routine` guarda as semanas puladas e não é lida aqui.
 - **Relógio**: reaproveitar `services/clock.js` (tarefa `servidor-na-vps`, que tira os despertadores de `calendario-web/backend/src/server.js:21-51` e os deixa ligados só na VPS), registrando nele uma rodada própria que não se sobrepõe.
@@ -145,7 +145,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 | UC10 | Compromisso de outro espaço de casal nunca entra na agenda deste | jest, integração com banco em memória | 7 |
 | UC11 | Autorização é guardada cifrada e o acesso é renovado sozinho quando vence | jest, integração, rede simulada | 8 |
 | UC12 | Autorização retirada: estado vira "precisa reconectar", um aviso só entra na fila, nenhum envio pendente se perde | jest, integração | 9 |
-| UC13 | Criar agenda, compartilhar e criar/corrigir/apagar evento montam os pedidos certos | jest, unitário de `calendarClient`, rede simulada | 10 |
+| UC13 | Criar agenda e criar/corrigir/apagar evento montam os pedidos certos, com a autorização da pessoa certa; nenhum pedido de compartilhar é feito | jest, unitário de `calendarClient`, rede simulada | 10 |
 | UC14 | A conferência acha o novo, o alterado, o apagado e a semana pulada, e não reenvia o que não mudou | jest, integração | 11 |
 | UC15 | O recorte dos antigos: compromisso único já passado não vai; série que continua vai | jest, integração | 11 |
 | UC16 | Google fora do ar: o envio fica pendente e a espera entre tentativas cresce | jest, integração | 12 |
