@@ -55,7 +55,7 @@ atrasado. Continua sendo o mesmo app, neste repo, para o casal do usuário, em A
 
 - O app guarda os compromissos. O Google Agenda só recebe (ida): serve de aviso.
 - Todo compromisso é dos dois, e os dois recebem os avisos dele. A exceção é o compromisso dito como de uma pessoa só ("festa da minha mãe, só pra mim"). O convite de compromisso deixa de existir.
-- Uma agenda "Casal" é compartilhada com os dois e-mails; só uma pessoa conecta a conta.
+- Cada um conecta a própria conta Google e o app escreve nas duas agendas; o compromisso só de uma pessoa vai só para a agenda dela (decisão de 17/12/2026; antes era uma agenda "Casal" numa conta só).
 - Correção de compromisso: pelo chat ("muda o dentista para 16h") ou tocando nele no calendário,
   que abre uma edição simples. Nada é trazido de volta do Google.
 
@@ -82,7 +82,7 @@ atrasado. Continua sendo o mesmo app, neste repo, para o casal do usuário, em A
 | Veículos | Fica como tela; o robô marca a parcela paga |
 | Watchlist | Fica enxuta; o chat cria os itens |
 | Resumo da semana | Vira aviso semanal; a tela sai |
-| Emoções | Vira popup na primeira abertura do app em cada faixa do dia (manhã, tarde, noite) |
+| Emoções | Vira popup na primeira abertura do app em cada faixa do dia (manhã, tarde, noite, e uma de madrugada só dentro do app). A tela continua existindo, escondida, fora da lista de módulos |
 | Atividades | Vira um registro dentro de Configurações |
 | Convites | Sai: todo compromisso passa a ser dos dois, menos o dito como de uma pessoa só |
 | Galeria | Sai (não tem dado próprio; só lia os anexos dos compromissos) |
@@ -142,13 +142,16 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
 
 - O que só funciona bem numa entrega futura fica para ela. Prazo não importa.
 
-## Suposições a confirmar com o usuário
+## Suposições, já confirmadas pelo usuário (17/12/2026)
 
-- Na primeira versão, uma rotina conectada é sempre de uma pessoa; os hábitos de casal seguem
-  como hoje.
-- A contagem regressiva usa os mesmos 5, 3 e 1 dia que o app já usa.
+- Uma rotina conectada é sempre de uma pessoa; quando o pedido é dos dois, o robô cria duas
+  rotinas, uma de cada um. Os hábitos de casal seguem como hoje.
+- A contagem regressiva é de 10, 5, 3 e 1 dia (o usuário acrescentou os 10 dias).
 - Dentro de uma rotina dá para marcar qualquer dia da semana corrente, com a sequência
   recalculada.
+
+As demais respostas da segunda rodada estão em
+[perguntas-em-aberto.md](perguntas-em-aberto.md), seção "Respostas da segunda rodada".
 
 ## Entregas e tarefas
 
@@ -235,18 +238,19 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
       depends-on: [acoes-restantes]
 - [ ] **calendario-enxuto** — o calendário vira consulta com edição simples por toque
       depends-on: [acoes-restantes]
-- [ ] **emocoes-popup** — Emoções deixa de ser tela e vira uma folha de baixo que aparece depois
-      de a faixa "hoje" carregar, some com um toque e não aparece se o app abriu por um aviso
+- [ ] **emocoes-popup** — Emoções sai da lista de módulos (a tela continua, escondida) e ganha
+      uma folha de baixo que aparece depois de a faixa "hoje" carregar, some com um toque e
+      não aparece se o app abriu por um aviso; há uma faixa "de madrugada" só dentro do app
       depends-on: [chat-inicio]
-- [ ] **enxugar-modulos** — Galeria e simulações saem; Doces e Atualizações são exportados e
-      apagados; Atividades vira registro em Configurações; a tela Resumo sai e o resumo deixa
+- [ ] **enxugar-modulos** — Galeria e simulações saem (os dados das simulações ficam no
+      banco); Doces e Atualizações são exportados e apagados; Atividades vira registro em Configurações; a tela Resumo sai e o resumo deixa
       de ler Doces (o convite já saiu em `chat-inicio`)
       depends-on: [chat-inicio]
 
 ### Entrega 3 — Google e WhatsApp
 
-- [ ] **agenda-google** — conecta a conta, cria a agenda "Casal" compartilhada e envia o que o
-      app marca (criar, corrigir, apagar, pular uma semana), com repetição de verdade
+- [ ] **agenda-google** — cada um conecta a própria conta, e o app envia para as duas agendas
+      o que marca (criar, corrigir, apagar, pular uma semana), com repetição de verdade
       depends-on: [calendario-enxuto, habito-tarefa]
 - [ ] **whatsapp-na-vps** — a Evolution sobe na VPS, conectada no número do usuário; cadastro do
       grupo e de quem é cada número; aviso no app quando o robô está sem sinal; modo "só app"
@@ -254,8 +258,8 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
 - [ ] **robo-no-grupo** — as mensagens do grupo entram no motor; reação + linha curta com prefixo
       visível; o robô não lê as próprias mensagens
       depends-on: [cerebro-do-robo, whatsapp-na-vps]
-- [ ] **resumo-no-grupo** — o resumo da manhã e os assuntos do casal também vão para o grupo,
-      sem as notificações pessoais
+- [ ] **resumo-no-grupo** — o resumo da manhã, os assuntos do casal e as tarefas do dia (em
+      enquete: votar marca como feita) também vão para o grupo
       depends-on: [robo-no-grupo, avisos-essenciais]
 
 ## Planos das tarefas
@@ -418,7 +422,7 @@ Só como referência, reescrito aqui:
   reduzido em rajadas, permissão de notificação no Android 13 ou mais novo.
 - **servidor-na-vps**: se 1 núcleo basta quando a Evolution subir na mesma máquina.
 - **texto-por-ia**: custo e demora reais do lote diário, medidos no placar de `frases-de-teste`.
-- **robo-no-grupo**: se áudio entra. Ninguém pediu; no WhatsApp é comum.
+- **robo-no-grupo**: áudio entra, transcrito por IA (respondida em 17/12/2026).
 - **sem-vez-alternada**: para que tipo vão os hábitos que hoje são de vez alternada.
 
 ## Fora do escopo
