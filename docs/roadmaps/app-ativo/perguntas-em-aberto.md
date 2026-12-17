@@ -436,10 +436,10 @@ Plano: [progress-tracker.md](../../tasks/catalogo-completo/progress-tracker.md)
    - (c) Completa com frases da IA sem fato. Custo: baixo; contraria a decisão já tomada.
    - Recomendação: (a), com (b) como passo seguinte se os números reais mostrarem falta. **Valor provisório: (a).**
 5. **Onde a pessoa lê o resumo da semana inteiro, já que a tela Resumo sai?**
-   - (a) Como mensagem do robô na conversa; o aviso abre a conversa. Custo: depende de a conversa aceitar mensagem iniciada pelo robô (a confirmar em `cerebro-do-robo`).
+   - (a) Como mensagem do robô na conversa; o aviso abre a conversa. Custo: pequeno; a conversa já aceita fala iniciada pelo robô (`announce`, de `cerebro-do-robo`).
    - (b) Só no aviso, em texto expandido. Custo: nenhum; cabe pouco.
    - (c) Manter uma página simples de resumo. Custo: contraria "a tela sai".
-   - Recomendação: (a). **Valor provisório: (b).**
+   - Recomendação: (a). **Valor provisório: (a)**, agora que `announce` existe (antes era (b)).
 
 ### emocoes-popup
 
@@ -533,6 +533,14 @@ Plano: [progress-tracker.md](../../tasks/habito-tarefa/progress-tracker.md)
 - **Recomendação**: A.
 - **Valor provisório**: A.
 
+**5. Uma rotina também recebe o "foi?"?** Pergunta nova (17/12/2026): o "foi?" veio para esta tarefa, e a decisão anterior era "a rotina gera um aviso só".
+
+- **A. Sim, mas só se ela não foi marcada até 1 hora depois do horário.** "Fui" marca o hábito. Custo: 1 missão; quem não marca recebe dois avisos por rotina no dia.
+- **B. Não; rotina fica só com o aviso de 1 hora antes.** Custo: nenhum; quem esquece de marcar só é lembrado no fechamento do dia.
+- **C. Sim, no lugar do aviso de 1 hora antes.** Custo: 1 missão; a rotina perde o lembrete antes do horário.
+- **Recomendação**: A, porque é o caso em que a resposta vira "feito" de verdade.
+- **Valor provisório**: A.
+
 ### medir-avisos
 
 Plano: [progress-tracker.md](../../tasks/medir-avisos/progress-tracker.md)
@@ -579,11 +587,11 @@ Plano: [progress-tracker.md](../../tasks/texto-por-ia/progress-tracker.md)
    - (b) Nada de humor. Custo: os textos ficam menos personalizados; o aviso de humor do parceiro sai só com texto fixo.
    - (c) Emoção e motivos. Custo: mais exposição, para pouco ganho de texto.
    - Recomendação: (a) se o fornecedor escolhido não usar os dados para treinar; senão (b). **Valor provisório: (a).**
-3. **Quanto do teto mensal de IA os avisos podem usar?** O teto provisório de `frases-de-teste` é R$ 30 por mês para tudo.
+3. **Quanto do teto mensal de IA os avisos podem usar?** **Respondida em 17/12/2026** pela decisão "sem teto de gasto no primeiro mês": vale a (c), com um limite técnico de 80 chamadas por dia. Não precisa ser perguntada de novo.
    - (a) O que sobrar do robô, com um teto diário de chamadas. Custo: num dia de muita conversa com o robô, os últimos avisos saem com texto fixo.
    - (b) Metade fixa para cada um. Custo: pode sobrar de um lado e faltar do outro.
    - (c) Sem teto para os avisos; decidir vendo o placar. Custo: a conta só aparece no fim do mês.
-   - Recomendação: (a). **Valor provisório: (a), com 80 chamadas por dia para o casal, número a rever com o placar.**
+   - Decisão: (c).
 
 ### watchlist-enxuta
 
@@ -632,6 +640,12 @@ Plano: [progress-tracker.md](../../tasks/agenda-google/progress-tracker.md)
    - C. Cada um conecta a própria conta e o app escreve nas duas agendas. Custo: mais que o dobro (dois envios, duas autorizações que vencem, dobro de falhas).
    - Valor provisório: A. A opção B é o corte previsto se a pesquisa da missão 1 mostrar que a A não se sustenta.
 
+5. **O compromisso que é só de uma pessoa vai para a agenda "Casal" do Google?** Pergunta nova (17/12/2026), depois que o convite deu lugar a "de quem é".
+   - A. Vai, com o nome da pessoa na frente do título ("Victor: Festa da mãe") (recomendado). Custo: nenhum; os dois veem tudo num lugar só, como no calendário do app.
+   - B. Não vai; a agenda "Casal" fica só com o que é dos dois. Custo: nenhum; quem olha só o Google não vê os compromissos pessoais do par.
+   - C. Vai para uma segunda agenda, uma por pessoa. Custo: 2 a 3 missões; três agendas para criar, compartilhar e manter.
+   - Valor provisório: A.
+
 ### resumo-no-grupo
 
 Plano: [progress-tracker.md](../../tasks/resumo-no-grupo/progress-tracker.md)
@@ -644,7 +658,7 @@ Plano: [progress-tracker.md](../../tasks/resumo-no-grupo/progress-tracker.md)
 2. **Quem não é o dono do número recebe o resumo duas vezes?**
    - A. Sim: o push com o dia dela e o grupo com o dia do casal (recomendado). Custo: nenhum; os dois recebem o mesmo tratamento e nada depende do WhatsApp.
    - B. Não: ela recebe só o do grupo. Custo: 1 a 2 missões; se o WhatsApp estiver fora ou o grupo silenciado, ela fica sem resumo, e as coisas pessoais dela precisariam de outro aviso.
-   - C. O grupo só recebe resumo em dia com assunto dos dois (compromisso marcado para os dois ou conta); nos outros dias só o push. Custo: 1 missão; menos mensagens no grupo, mas "compromisso dos dois" não existe no app de hoje, que só guarda quem criou.
+   - C. O grupo só recebe resumo em dia com assunto dos dois (compromisso marcado para os dois ou conta); nos outros dias só o push. Custo: 1 missão; menos mensagens no grupo. Desde a Entrega 1 todo compromisso é dos dois, salvo o marcado como de uma pessoa só; como quase todo dia terá um, esta opção fica parecida com a A.
    - Valor provisório: A.
 3. **As tarefas e os hábitos de cada um aparecem no resumo do grupo?**
    - A. Não aparecem (recomendado): o grupo fica com agenda e contas. Custo: nenhum.
@@ -676,6 +690,12 @@ Plano: [progress-tracker.md](../../tasks/robo-no-grupo/progress-tracker.md)
    - B. Não mexe; marca o item "confira" e avisa o autor. Custo: quase nenhum; corrigir um erro de digitação no grupo não corrige o item.
    - C. Ignora edições. Custo: nenhum; o item fica com o texto antigo sem ninguém saber.
    - Valor provisório: A, com B como corte se a Evolution não entregar o texto editado.
+
+5. **No grupo, o que o robô faz com a mensagem que não entendeu ou que deu erro?** Pergunta nova (17/12/2026). No app a decisão foi: só um X, sem texto.
+   - A. Não entendeu: nenhuma reação. Deu erro em algo que ele ia tratar: reação ❌ (recomendado). Custo: nenhum; a conversa normal do casal no grupo não ganha marcas.
+   - B. Reação ❌ nos dois casos, como no app. Custo: nenhum; toda conversa que não é para o robô ganharia um ❌.
+   - C. Nenhuma reação nos dois casos. Custo: nenhum; quando dá erro, ninguém fica sabendo que o pedido não entrou.
+   - Valor provisório: A.
 
 ### whatsapp-na-vps
 

@@ -75,13 +75,15 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 - Estilos: seção "Log de atividades" em `styles/components.css`, a partir da linha 336.
 - Servidor (fica todo): `src/models/ActivityLog.js`, `src/controllers/activityLogController.js`, `src/routes/activityLogRoutes.js`, `src/services/activityLogger.js` (a função `logActivity`, chamada por muitas rotas); `src/app.js:10` e `:59`; o limite de itens em `src/models/Settings.js` (`activityLogLimit`).
 
-**Convites — vai para Configurações. O dado fica.**
+**Convites — já saiu do app em `chat-inicio` (Entrega 1). Aqui só se confere e limpa o que sobrou.**
+
+Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos dois, menos o dito como de uma pessoa só. O inventário abaixo é o do app de hoje e serve de lista de conferência.
 
 - Telas: `features/invites/InvitesPage.jsx`, `InviteBoard.jsx`, `InviteCard.jsx` (usam a lista de convites do fornecedor de dados do calendário).
 - Ligações: `App.jsx:15` e `:61`; `constants/appModules.js:15`; `components/layout/appSections.js:1-6`; `features/lobby/LobbyPage.jsx:15`.
 - Chamadas: `services/api.js:201-215`.
-- Servidor (fica todo): `src/models/Invitation.js`, `src/controllers/invitationController.js` (os avisos apontam para `/app/convites` nas linhas 19 e 32), `src/routes/invitationRoutes.js`; `src/app.js:12` e `:61`.
-- A parte de convites dentro do compromisso (`features/calendar/InviteSection.jsx`) não muda.
+- Servidor (sai em `chat-inicio`; os registros ficam no banco, sem uso): `src/models/Invitation.js`, `src/controllers/invitationController.js`, `src/routes/invitationRoutes.js`; `src/app.js:12` e `:61`.
+- A parte de convites dentro do compromisso (`features/calendar/InviteSection.jsx`) dá lugar a "de quem é", também em `chat-inicio`.
 
 **Restos da tela inicial antiga** (herdados de `chat-inicio`): `features/lobby/LobbyPage.jsx`, `App.jsx:8`, `styles/lobby.css` (incluído em `styles/index.css:15`) e os textos que ainda dizem "lobby" (`components/layout/Topbar.jsx:65-66`, `features/auth/RegisterPage.jsx:79`). `features/lobby/CouplePairing.jsx` é reaproveitado pela tela nova e fica.
 
@@ -92,7 +94,7 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 - A lista de módulos fica com Calendário, Tarefas, Financeiro, Hábitos, Veículos, Watchlist e Configurações.
 - Galeria e a aba de simulações deixam de existir.
 - Doces e Atualizações deixam de existir no app, e os dados deles (e os das simulações, conforme a pergunta 1) estão guardados em arquivos que o dono baixou e conferiu **antes** de qualquer coisa ser apagada do banco.
-- Atividades e Convites passam a morar dentro de Configurações; os endereços antigos levam para os novos.
+- Atividades passa a morar dentro de Configurações; o endereço antigo leva para o novo. Convites não existe mais.
 - A tela Resumo sai (pergunta 3), e o resumo da semana deixa de ler Doces.
 - Nenhuma tela que fica perde estilo, ícone ou peça por causa das que saíram.
 - A página antiga da tela inicial e os estilos dela saem do código.
@@ -103,7 +105,7 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 - Financeiro fica, sem as simulações.
 - Doces e Atualizações: exportar os dados para arquivo e apagar.
 - Atividades vira um registro dentro de Configurações.
-- Convites vai para Configurações.
+- Convites saiu do app (decisão do usuário em 17/12/2026, executada em `chat-inicio`).
 - Resumo da semana vira aviso semanal; a tela sai. O resumo deixa de ler Doces.
 - Emoções vira popup (tarefa `emocoes-popup`); o resumo continua lendo Emoções.
 - Sem migração de banco: continua o mesmo MongoDB.
@@ -117,10 +119,10 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 - **O comando de apagar é rodado de propósito, com o endereço do banco informado na hora.** O `.env` do backend aponta para o banco de produção; o comando nunca o usa em silêncio, mostra o nome do banco e as contagens e pede confirmação. Os testes usam o banco de mentira em memória.
 - **O arquivo de cópia não entra no repositório.** Ele tem dados pessoais; fica com o dono, fora do git.
 - **Estilos compartilhados.** As classes `update-*` são de Convites também (ver o inventário). A regra da tarefa é: antes de apagar qualquer bloco de estilo, ícone ou componente, buscar pelo nome no projeto inteiro; se alguém ainda usa, fica.
-- **Endereços antigos continuam chegando.** Avisos já gravados no sino apontam para `/app/convites`, `/app/atividades`, `/app/atualizacoes`, `/app/doces` e `/app/resumo`. Os dois primeiros ganham redirecionamento para o endereço novo; os outros caem na tela inicial pelo tratamento que já existe (`App.jsx:66`).
+- **Endereços antigos continuam chegando.** Avisos já gravados no sino apontam para `/app/convites`, `/app/atividades`, `/app/atualizacoes`, `/app/doces` e `/app/resumo`. `/app/atividades` ganha redirecionamento para o endereço novo; os outros, inclusive `/app/convites`, caem na tela inicial pelo tratamento que já existe (`App.jsx:66`).
 - **O histórico de atividades guarda linhas de módulos que saem.** Linhas antigas com o módulo "doce" ou de pedidos de atualização continuam no registro; os rótulos delas ficam na tela, para não aparecer um nome vazio. O valor "doce" continua aceito na lista de `ActivityLog.js:9`.
 - **Configurações vai receber mais gente.** `ajustes-de-avisos` cria a página "Avisos" e `agenda-google` um cartão do Google, os dois em `features/settings/`. A forma de Configurações escolhida no protótipo desta tarefa precisa ter lugar para eles.
-- **Convites depende do fornecedor de dados do calendário**, que `chat-inicio` sobe para a raiz das telas protegidas; por isso a tela de convites funciona dentro de Configurações sem mudança de dados.
+- **O fornecedor de dados do calendário** já não carrega convites quando esta tarefa roda (`chat-inicio` tirou). Se sobrar alguma leitura, ela sai na Missão 4.
 - **Peças compartilhadas com outras tarefas da Entrega 2.** `hooks/useEmotionJarPhysics.js` e `hooks/useDeviceTilt.js` (Doces e pote de emoções) e `components/ui/MoveControls.jsx` (Atualizações e Watchlist) só são apagados por quem rodar por último entre esta tarefa, `emocoes-popup` e `watchlist-enxuta`.
 - **Anexos de pedidos de atualização.** Se o pedido de atualização guarda imagem fora do banco (a confirmar ao ler `UpdateRequest.js` na missão 11), a cópia leva o endereço da imagem, e as imagens em si não são apagadas nesta tarefa.
 - **Os testes do frontend só cobrem funções puras.** Aqui isso significa testar as listas (módulos, seções, rótulos); as telas são conferidas por `npm run build` e pelo roteiro manual.
@@ -155,10 +157,10 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 ## Onde cada coisa mora
 
 - **Lista de módulos e seções** — estender (reduzindo) `calendario-web/frontend/src/constants/appModules.js` e `components/layout/appSections.js`; novos testes ao lado.
-- **Rotas das telas** — estender `calendario-web/frontend/src/App.jsx`: saem as rotas dos módulos removidos; entram os endereços de Atividades e Convites dentro de Configurações e os redirecionamentos dos antigos.
+- **Rotas das telas** — estender `calendario-web/frontend/src/App.jsx`: saem as rotas dos módulos removidos; entra o endereço de Atividades dentro de Configurações e o redirecionamento do antigo.
 - **Configurações** — estender `calendario-web/frontend/src/features/settings/SettingsPage.jsx` com as entradas novas, na forma escolhida no protótipo.
 - **Registro de atividades** — reaproveitar `features/activity/ActivityPage.jsx`, levando-o para `features/settings/`; o servidor e `api.getActivityLog` não mudam.
-- **Convites** — reaproveitar `features/invites/` (as três telas), aberto a partir de Configurações; no servidor, estender só os endereços dos avisos em `controllers/invitationController.js:19` e `:32`.
+- **Convites** — nada a construir. Conferir por busca (`invit`, `convite`) que não sobrou tela, rota, chamada, estilo sem uso nem item de menu; apagar o que sobrou.
 - **Resumo sem Doces** — estender `calendario-web/backend/src/controllers/weeklySummaryController.js` (ou o serviço para onde `catalogo-completo` tiver levado as contas).
 - **Exportação** — nova: rota e controller em `calendario-web/backend/src/`, atrás do porteiro de login que já existe (`middleware/auth.js`); a montagem da planilha é uma função pura à parte.
 - **Botão de baixar** — novo, pequeno, em `features/settings/`; chamada nova em `calendario-web/frontend/src/services/api.js`.
@@ -170,20 +172,20 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 
 A mudança visual desta tarefa é em Configurações, que deixa de ser uma página curta. **Antes das missões 3 e 4 existe um protótipo descartável, que o dono do projeto precisa aprovar**: página solta, com dados de mentira (uns vinte registros de atividade, dois convites, um pendente), sem servidor, nos tokens reais, em claro e escuro, em 390 px e numa largura de tablet. A variação escolhida e os ajustes ficam anotados neste arquivo antes da missão 3.
 
-Comum às três variações: Atividades aparece como uma lista simples de "quem fez o quê e quando", com a cor da pessoa, sem o cabeçalho de módulo; Convites aparece como lista, com os pendentes primeiro e as ações "aceitar" e "recusar" na própria linha; a entrada de Convites mostra um contador quando há pendente; há lugar reservado para "Avisos" (`ajustes-de-avisos`) e para o cartão do Google (`agenda-google`); o botão "Baixar meus dados" existe só enquanto a exportação estiver valendo.
+Comum às três variações: Atividades aparece como uma lista simples de "quem fez o quê e quando", com a cor da pessoa, sem o cabeçalho de módulo; há lugar para "Uso da IA" (aba criada em `chat-inicio`), para "Avisos" (`ajustes-de-avisos`) e para o cartão do Google (`agenda-google`); o botão "Baixar meus dados" existe só enquanto a exportação estiver valendo.
 
-- **Variação A — Configurações como índice.** A página vira uma lista de entradas (Aparência, Avisos, Preferências, Convites, Registro de atividades, Meus dados), e cada uma abre a sua página. Vale mostrar porque é a que melhor recebe o que ainda vai chegar.
+- **Variação A — Configurações como índice.** A página vira uma lista de entradas (Aparência, Avisos, Preferências, Uso da IA, Registro de atividades, Meus dados), e cada uma abre a sua página. Vale mostrar porque é a que melhor recebe o que ainda vai chegar.
 - **Variação B — página única com blocos que abrem.** Tudo na mesma página, em blocos recolhidos; o registro de atividades mostra os cinco mais recentes e um "ver tudo". Vale mostrar porque não acrescenta navegação.
-- **Variação C — a página de hoje mais dois links.** A página continua como está, e no fim ganha "Convites" e "Registro de atividades", que abrem as telas atuais quase sem mexer. Vale mostrar porque é a mais barata e a de menor risco.
+- **Variação C — a página de hoje mais dois links.** A página continua como está, e no fim ganha "Registro de atividades", que abre a tela atual quase sem mexer. Vale mostrar porque é a mais barata e a de menor risco.
 
-O protótipo precisa responder: como o casal percebe um convite pendente agora que Convites não está na lista de módulos; se o registro de atividades mantém o filtro por pessoa; como aparecem as linhas antigas de Doces e de Atualizações no registro; onde fica o botão de baixar os dados.
+O protótipo precisa responder: se o registro de atividades mantém o filtro por pessoa; como aparecem as linhas antigas de Doces e de Atualizações no registro; onde fica o botão de baixar os dados.
 
 ## Plano de testes
 
 Frontend (vitest, funções puras):
 
 - **UC7** — a lista de módulos tem exatamente os que ficam, e nenhum endereço de módulo removido. `calendario-web/frontend/src/constants/appModules.test.js` (novo). Missões 1 e 5.
-- **UC8** — seções: os endereços de Atividades e Convites dentro de Configurações caem na seção de Configurações; os endereços removidos não têm seção própria. `calendario-web/frontend/src/components/layout/appSections.test.js` (novo). Missões 1 e 5.
+- **UC8** — seções: o endereço de Atividades dentro de Configurações cai na seção de Configurações; os endereços removidos não têm seção própria. `calendario-web/frontend/src/components/layout/appSections.test.js` (novo). Missões 1 e 5.
 - **UC9** — rótulos do registro de atividades: toda chave de módulo que o servidor aceita tem rótulo, inclusive as dos módulos que saíram. Teste novo ao lado da tela do registro. Missão 3.
 
 Backend (jest, banco de mentira em memória):
@@ -192,8 +194,8 @@ Backend (jest, banco de mentira em memória):
 - **UC2** — exportação: devolve todos os registros do módulo pedido que são do casal de quem pediu, com a contagem; não devolve nada de outro casal; sem login é recusado; módulo desconhecido é recusado. `tests/integration/controllers/exportController.test.js` (novo). Missão 11.
 - **UC3** — planilha: uma linha por registro, com cabeçalho, datas no formato do Brasil, e texto com vírgula, aspas ou quebra de linha sem estragar as colunas. `tests/unit/exportSheet.test.js` (novo). Missão 12.
 - **UC4** — apagar: com o arquivo completo, os três conjuntos de dados ficam vazios e nada mais é tocado; com um registro do banco faltando no arquivo, nada é apagado e o erro diz qual; rodar de novo depois de apagar não quebra. `tests/integration/services/moduleCleanup.test.js` (novo). Missão 18.
-- **UC5** — os endereços de Doces, Atualizações e Simulações deixam de responder; os de histórico de atividades e de convites continuam respondendo como antes. `tests/integration/controllers/removedRoutes.test.js` (novo). Missão 17.
-- **UC6** — os avisos de convite apontam para o endereço novo, dentro de Configurações. `tests/integration/controllers/invitationController.test.js` (novo). Missão 4.
+- **UC5** — os endereços de Doces, Atualizações e Simulações deixam de responder; o de histórico de atividades continua respondendo como antes; o de convites já não responde desde `chat-inicio`. `tests/integration/controllers/removedRoutes.test.js` (novo). Missão 17.
+- **UC6** — não sobrou nada de convite: nenhuma rota do servidor com esse prefixo, e a lista de módulos e as seções não citam Convites. `tests/integration/controllers/removedRoutes.test.js` e `appSections.test.js`. Missão 4.
 
 Testes que já existem e precisam continuar passando:
 
@@ -207,8 +209,8 @@ Mudar de lugar e tirar o que não tem dado:
 - [ ] Missão 1: Frontend — testes das listas como devem ficar: módulos que permanecem e seção de cada endereço — verify: test (UC7, UC8)
 - [ ] Missão 2: Frontend — protótipo descartável de Configurações com as três variações, aprovado pelo dono e com a escolha anotada neste arquivo — verify: build
 - [ ] Missão 3: Frontend — o registro de atividades passa a morar em Configurações; o endereço antigo leva ao novo; rótulos antigos preservados — verify: test (UC9)
-- [ ] Missão 4: Full-stack — Convites passa a morar em Configurações; o endereço antigo leva ao novo; os avisos de convite apontam para lá — verify: test (UC6)
-- [ ] Missão 5: Frontend — Atividades e Convites saem da lista de módulos e das seções do calendário — verify: test (UC7, UC8)
+- [ ] Missão 4: Full-stack — conferir que o convite saiu inteiro em `chat-inicio` e apagar o que tiver sobrado (estilos sem uso, seção do calendário, leitura no fornecedor de dados) — verify: test (UC6)
+- [ ] Missão 5: Frontend — Atividades sai da lista de módulos e das seções do calendário — verify: test (UC7, UC8)
 - [ ] Missão 6: Frontend — a Galeria sai: telas, rota, entrada na lista e estilos — verify: build
 - [ ] Missão 7: Frontend — a aba de simulações sai do Financeiro: tela, chamadas e estilos — verify: build
 - [ ] Missão 8: Frontend — saem a página antiga da tela inicial, os estilos dela e os textos que ainda dizem "lobby" — verify: build
@@ -237,11 +239,11 @@ Apagar, por último:
 ## Como saber que ficou pronto
 
 1. Abrir a lista de módulos: aparecem Calendário, Tarefas, Financeiro, Hábitos, Veículos, Watchlist e Configurações. (Emoções também some, pela tarefa `emocoes-popup`.)
-2. Abrir Configurações: lá estão o registro de atividades e os convites. Tocar num aviso antigo de convite: ele abre os convites em Configurações.
+2. Abrir Configurações: lá está o registro de atividades. Tocar num aviso antigo de convite: ele abre a tela inicial, sem erro.
 3. Abrir o Financeiro: não há aba de simulação, e o resto funciona. Abrir um compromisso com foto no Calendário: a foto continua lá.
 4. Conferir os arquivos baixados: abrem, têm a quantidade de registros anotada na missão 14, e a planilha é legível.
 5. Digitar os endereços antigos de Doces, Atualizações, Galeria e Resumo: todos caem na tela inicial, sem tela quebrada.
-6. Rodar `npm test` em `calendario-web/backend` e `npm test` mais `npm run build` em `calendario-web/frontend`: tudo passa. Abrir Convites e a parte de convites de um compromisso: o visual está igual ao de antes.
+6. Rodar `npm test` em `calendario-web/backend` e `npm test` mais `npm run build` em `calendario-web/frontend`: tudo passa. Abrir o formulário de um compromisso: o seletor "de quem é" está com o visual de antes.
 
 ## Riscos
 
@@ -249,7 +251,7 @@ Apagar, por último:
 - **Rodar o apagar no banco errado.** Corte: endereço informado na hora, nome do banco e contagens na tela, confirmação escrita; sem confirmação, o comando só mostra o que faria.
 - **Tirar um estilo, ícone ou componente que outra tela usa** (o caso das classes `update-*` e de Convites). Corte: busca pelo nome antes de cada remoção; na dúvida, fica. O passo 6 da verificação confere Convites de propósito.
 - **O casal fica sem resumo da semana** entre a saída da tela e a chegada do aviso. Corte: a pergunta 3, com a missão 10 esperando `catalogo-completo`.
-- **Convite pendente passa despercebido** dentro de Configurações. Corte: o contador na entrada de Convites e o aviso que já existe; se não bastar, o convite pendente entra na conversa da tela inicial numa tarefa futura.
+- **`chat-inicio` cortou a retirada do convite** (é o último corte previsto naquele plano). Corte aqui: a Missão 4 passa a fazer a retirada inteira, com a lista do inventário acima.
 - **Alguém ainda usa as simulações ou os Doces.** Corte: as telas só saem (missões 7, 15 e 16) com os arquivos já baixados; desfazer é devolver a tela, porque o dado continua no banco até a missão 19.
 - **A tarefa é comprida (20 missões) e tem espera humana no meio.** Corte: os três blocos são independentes; o primeiro (1 a 10) entrega a lista enxuta sozinho, e os outros podem ficar para depois sem deixar nada quebrado.
 - **Outra tarefa da Entrega 2 apaga uma peça compartilhada antes da hora.** Corte: a nota das peças compartilhadas vale nos três planos (`emocoes-popup`, `watchlist-enxuta` e este).
@@ -260,10 +262,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 
 - Nenhum nome de `costuras.md` é contrariado. A tarefa não cria registro, ação nem aviso novo.
 - Faltam em `costuras.md` (são temporários ou de tela, mas outras tarefas esbarram neles):
-  - os endereços novos de Atividades e de Convites dentro de Configurações (propostos: `/app/configuracoes/atividades` e `/app/configuracoes/convites`), para os avisos de convite e para `ajustes-de-avisos` seguir o mesmo padrão com a página "Avisos";
+  - o endereço novo de Atividades dentro de Configurações (`/app/configuracoes/atividades`), para `ajustes-de-avisos` seguir o mesmo padrão com a página "Avisos";
   - a rota de exportação e o comando de apagar, que nascem e morrem nesta tarefa;
   - onde ficam os comandos avulsos do servidor (este plano e o de `sem-vez-alternada` usam `calendario-web/backend/src/`, ao lado de `seed.js`).
-- Para `catalogo-completo`: o resumo da semana sem Doces; os avisos de pedido de atualização deixam de existir junto com o módulo; os avisos de convite apontam para Configurações.
+- Para `catalogo-completo`: o resumo da semana sem Doces; os avisos de pedido de atualização deixam de existir junto com o módulo; aviso de convite não existe mais.
 - Para `ajustes-de-avisos` e `agenda-google`: a forma de Configurações escolhida no protótipo, com lugar para a página "Avisos" e para o cartão do Google.
 - Para `emocoes-popup` e `watchlist-enxuta`: o combinado sobre as peças compartilhadas (`useEmotionJarPhysics.js`, `useDeviceTilt.js`, `MoveControls.jsx`).
 - Para `calendario-enxuto`: a Galeria saiu; as fotos só aparecem dentro do Calendário.
@@ -274,7 +276,7 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Enxugar Calendário e Watchlist (`calendario-enxuto`, `watchlist-enxuta`).
 - Criar o aviso semanal (`catalogo-completo`).
 - Mudar como o histórico de atividades é gravado, ou limpar linhas antigas dele.
-- Mudar os convites em si (criar, aceitar, recusar) ou a parte de convites do compromisso.
+- Apagar do banco os registros antigos de convite (ficam lá, sem uso, até o usuário autorizar).
 - Apagar imagens guardadas fora do banco.
 - Apagar os dados antigos das marcas de lembrete (`ReminderLog`, `HabitReminderLog`), que `avisos-essenciais` deixou no banco.
 - Qualquer mudança em Tarefas, Hábitos, Veículos ou no resto do Financeiro.

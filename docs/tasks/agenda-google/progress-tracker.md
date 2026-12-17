@@ -18,7 +18,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
    - mensal no dia 31: nos meses curtos cai no último dia do mês (`recurrence.js:17-23`; há teste disso em `calendario-web/backend/tests/unit/utils/recurrence.test.js`, "monthly clampa dia 31");
    - anual em 29/02: nos anos comuns cai em 28/02 (`recurrence.js:25-27`).
    Compromissos antigos marcados só como "repete", sem regra, são tratados como anuais (`recurrence.js:31-35`).
-5. Corrigir troca o registro inteiro, ou seja, a série toda, inclusive o passado (`eventController.js:104-120`). Apagar remove o registro de verdade, junto com os convites (`eventController.js:142-148`).
+5. Corrigir troca o registro inteiro, ou seja, a série toda, inclusive o passado (`eventController.js:104-120`). Apagar remove o registro de verdade (`eventController.js:142-148`). Nota de 17/12/2026: o convite saiu do app na Entrega 1, e o compromisso passou a ter `onlyFor` ("é só de fulano"; vazio quer dizer dos dois). Por valor provisório, o compromisso só de uma pessoa também vai para a agenda "Casal", com o nome dela na frente do título ("Victor: Festa da mãe"); é pergunta nova a fazer ao usuário junto com as outras desta tarefa. O endereço do servidor para a autorização é `srv2286044.hstgr.cloud`.
 6. Nada sai do app. No servidor, a única menção a Google é a chamada da IA Gemini (`calendario-web/backend/src/services/aiService.js:2`). O cadastro de pessoa não tem e-mail (`calendario-web/backend/src/models/User.js:6-13`); o login procura pelo nome (`calendario-web/backend/src/controllers/authController.js:61-80`); o índice antigo de e-mail foi derrubado (`calendario-web/backend/src/config/db.js:26-28`).
 
 ## Resultado
@@ -100,6 +100,11 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
    - B. "Agenda do robô": o app usa uma conta de serviço, como a que já envia o push do Android (`calendario-web/backend/src/services/fcmService.js:14-18`). Ninguém entra, nada vence; um de vocês cria a agenda "Casal" à mão no Google, compartilha com o par e com o e-mail do robô, e cola o endereço dela no app. Custo: cerca de 3 missões a menos; uns 10 minutos de configuração manual.
    - C. Cada um conecta a própria conta e o app escreve nas duas agendas. Custo: mais que o dobro (dois envios, duas autorizações que vencem, dobro de falhas).
    - Valor provisório: A. A opção B é o corte previsto se a pesquisa da missão 1 mostrar que a A não se sustenta.
+5. **O compromisso que é só de uma pessoa vai para a agenda "Casal" do Google?** Pergunta nova (17/12/2026).
+   - A. Vai, com o nome da pessoa na frente do título ("Victor: Festa da mãe") (recomendado). Custo: nenhum.
+   - B. Não vai; a agenda "Casal" fica só com o que é dos dois. Custo: nenhum; quem olha só o Google não vê os compromissos pessoais do par.
+   - C. Vai para uma segunda agenda, uma por pessoa. Custo: 2 a 3 missões; três agendas para manter.
+   - Valor provisório: A.
 
 ## Onde cada coisa mora
 

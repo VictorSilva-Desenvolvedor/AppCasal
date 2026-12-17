@@ -13,7 +13,7 @@ Caso concreto: a Maria quer mudar o "Dentista" de quinta, das 15h para as 16h.
 1. Ela abre o Calendário. A tela tem quatro visões, mês, semana, dia e agenda (`calendario-web/frontend/src/features/calendar/CalendarPage.jsx:22`; os botões ficam em `CalendarToolbar.jsx`). No celular, o mês aparece como lista (`CalendarPage.jsx:25` e `:95-107`; `MobileMonthList.jsx`).
 2. Ela toca na quinta. Abre um modal com a lista do dia (`openDayModal`, `CalendarPage.jsx:57-62`; `EventModal.jsx` e `EventListPanel.jsx`).
 3. Na linha do "Dentista" ela toca em "Editar" (`EventListItem.jsx:49-51`), que troca o modal para o formulário (`openEditEventForm`, `CalendarPage.jsx:71-76`).
-4. O formulário (`EventForm.jsx`) mostra título, data, hora e categoria (linhas 121-162) e, dentro de "Mais opções" (167-241), descrição, cor, repetição, antecedência dos lembretes digitada à mão (205-218), "esconder quando passar" e anexos. Na edição aparece também a parte de convites (243-251).
+4. O formulário (`EventForm.jsx`) mostra título, data, hora e categoria (linhas 121-162) e, dentro de "Mais opções" (167-241), descrição, cor, repetição, antecedência dos lembretes digitada à mão (205-218), "esconder quando passar" e anexos. Na edição aparece também a parte de convites (243-251), que sai em `chat-inicio` (Entrega 1) e dá lugar a "de quem é".
 5. Ela muda a hora e salva. O formulário envia **todos** os campos (`EventForm.jsx:71-82`), e o servidor **substitui tudo** (`calendario-web/backend/src/controllers/eventController.js:104-120`).
 6. Se o "Dentista" fosse um compromisso que se repete, a mudança valeria para todas as vezes, inclusive as passadas: o compromisso guarda uma regra só (`calendario-web/backend/src/models/Event.js:12-28`) e não tem "só este dia".
 7. Se, em vez de editar, ela arrastasse o compromisso para sexta na visão de mês, a tela mandaria o pedido sem hora, sem cor e sem lembretes (`MonthView.jsx:46-67`; o mesmo em `WeekView.jsx:47-68`). Como o servidor substitui tudo, o compromisso perderia a hora e a cor, e os lembretes voltariam para 5, 3 e 1 (`eventController.js:116`).
@@ -42,7 +42,7 @@ Testes que existem: a conta de repetição das telas (`calendario-web/frontend/s
 | Visões de semana e de dia (`WeekView.jsx`, `DayView.jsx`), conforme a pergunta 1 | Mês (grade na tela larga, lista no celular) e agenda dos próximos |
 | O caminho "dia, lista, Editar, formulário" | Toque no compromisso abre a edição simples; toque no dia vazio cria |
 | O formulário longo como primeira coisa que aparece | Título, dia e hora na frente; o resto em "Mais detalhes" |
-| A antecedência dos lembretes digitada à mão e "esconder quando passar" (saem da tela; o que está guardado não muda) | Descrição, categoria, cor, repetição, anexos e convites, dentro de "Mais detalhes" |
+| A antecedência dos lembretes digitada à mão e "esconder quando passar" (saem da tela; o que está guardado não muda) | Descrição, categoria, cor, repetição, anexos e "de quem é" (dos dois, só meu, só do par), dentro de "Mais detalhes" |
 | A edição que troca a série inteira, passado incluído | "Só este dia" e "este e os próximos" |
 | O arrastar que apaga hora e cor | O arrastar corrigido, ou nenhum arrastar (decisão do protótipo) |
 | Filtros por categoria e "só com anexo" (a confirmar no protótipo) | Busca e filtro por pessoa |
@@ -53,7 +53,7 @@ Testes que existem: a conta de repetição das telas (`calendario-web/frontend/s
 - Correção de compromisso: pelo chat ou tocando nele no calendário, que abre uma edição simples.
 - O app guarda os compromissos; o Google só recebe. Nada é trazido de volta do Google.
 - A Galeria sai (`enxugar-modulos`), mas os anexos continuam nos compromissos.
-- Convites vai para Configurações (`enxugar-modulos`); a parte de convites dentro do compromisso não é desta tarefa.
+- O convite saiu do app em `chat-inicio` (decisão do usuário em 17/12/2026: todo compromisso é dos dois, menos o dito como de uma pessoa só). Esta tarefa mantém o seletor "de quem é" na edição, e `PATCH /api/events/:id` aceita `onlyFor`.
 - De `costuras.md`: corrigir e apagar compromisso são ações de `services/actions/` (tarefa `acoes-restantes`), que avisam a fila por `itemChanged`; o endereço de um compromisso num aviso é a tela mais `?item=<id>` e, para o que se repete, `&dia=<AAAA-MM-DD>`.
 - Cor de pessoa diz quem, nunca o estado. Só os tokens de `calendario-web/frontend/src/styles/tokens.css`.
 
@@ -202,7 +202,7 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 
 - Hora de fim do compromisso (pergunta 2 do plano de `agenda-google`).
 - Marcar o compromisso como "foi".
-- Mudar a parte de convites, ou a tela de Convites (`enxugar-modulos`).
+- Qualquer coisa de convite: ele já não existe quando esta tarefa roda.
 - Apagar a Galeria (`enxugar-modulos`).
 - Trazer qualquer coisa do Google Agenda.
 - Corrigir a conta de dias da lista "próximos lembretes" do sino.

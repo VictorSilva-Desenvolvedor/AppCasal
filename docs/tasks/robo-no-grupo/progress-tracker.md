@@ -69,7 +69,8 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 - **A linha curta não é a resposta do chat.** O motor devolve uma frase pronta pensada para o app. Para o grupo, a linha é montada a partir das ações feitas (nome, dia, hora), com no máximo duas ações e "e mais N". A frase completa continua indo para a conversa do app.
 - **Histórico não é pedido.** Ao parear, ou depois de uma queda, a Evolution pode entregar mensagens antigas. Só são tratadas as mensagens enviadas depois do cadastro do grupo e há menos de 6 horas; mais velhas que isso são descartadas sem gravar.
 - **"Amanhã" conta a partir da hora em que a mensagem foi escrita**, não da hora em que chegou. Uma mensagem de 23h50 entregue 00h10 mudaria de dia. Hoje `receive` monta o "agora" na hora em que roda; esta tarefa precisa que ele aceite a hora de envio. Não está em `costuras.md`.
-- **Responder citando.** No grupo, o par pode responder à pergunta que o robô fez ao outro. O plano de `cerebro-do-robo` diz que um "sim" de quem não é o dono da pergunta não vale. Para o grupo, a regra proposta é: resposta que cita a pergunta do robô vale para aquela pergunta, venha de quem vier; "sim" solto continua valendo só para a pergunta de quem escreveu. Isso pede que `receive` aceite "em resposta a qual mensagem". Não está em `costuras.md`.
+- **Responder citando.** No grupo, o par pode responder à pergunta que o robô fez ao outro. O plano de `cerebro-do-robo` diz que um "sim" de quem não é o dono da pergunta não vale. Para o grupo, a regra proposta é: resposta que cita a pergunta do robô vale para aquela pergunta, venha de quem vier; "sim" solto continua valendo só para a pergunta de quem escreveu. Isso pede que `receive` aceite "em resposta a qual mensagem" (já em `costuras.md`). Continua sendo pergunta ao usuário antes desta tarefa.
+- **Decisões da Entrega 1 que valem aqui (17/12/2026).** No app, mensagem que o robô não entendeu ou que deu erro fica só com um X, sem texto. No grupo, por valor provisório: mensagem não entendida fica sem reação nenhuma (o grupo tem conversa que não é para o robô), e erro numa mensagem que ele ia tratar ganha a reação ❌. Qualquer um dos dois desfaz. Todo compromisso é dos dois, menos o dito como de uma pessoa só. A pergunta do robô vale 1 hora.
 - **Mensagens em ordem.** Duas mensagens seguidas do casal precisam ser tratadas na ordem em que foram escritas (a segunda pode ser o "sim" da primeira). A rota responde à Evolution na hora e trata as mensagens do grupo uma por vez, em fila na memória. Se o servidor reiniciar no meio, a mensagem em andamento se perde; a falta do ✅ mostra isso.
 - **Edição.** O WhatsApp passou a cifrar edições e a Evolution nem sempre consegue ler o texto novo; às vezes chega só "esta mensagem foi editada" (lição registrada em `n8n/src/filtrar-evento.js`, no material de referência). Quando o texto novo vem, o robô desfaz e refaz, desde que nada tenha sido mexido; quando não vem, marca "confira" e avisa o autor por push. A confirmar na documentação quais avisos chegam em cada caso.
 - **Apagar não desfaz**, por decisão do roadmap. O que este plano acrescenta: a mensagem fica marcada como apagada na conversa do app, e uma pergunta em aberto nascida dela é cancelada sem gravar o palpite (quem apagou desistiu).
@@ -102,6 +103,11 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
    - B. Não mexe; marca o item "confira" e avisa o autor. Custo: quase nenhum; corrigir um erro de digitação no grupo não corrige o item.
    - C. Ignora edições. Custo: nenhum; o item fica com o texto antigo sem ninguém saber.
    - Valor provisório: A, com B como corte se a Evolution não entregar o texto editado.
+5. **No grupo, o que o robô faz com a mensagem que não entendeu ou que deu erro?** Pergunta nova (17/12/2026).
+   - A. Não entendeu: nenhuma reação. Deu erro em algo que ele ia tratar: reação ❌ (recomendado). Custo: nenhum.
+   - B. Reação ❌ nos dois casos, como no app. Custo: nenhum; toda conversa que não é para o robô ganharia um ❌.
+   - C. Nenhuma reação nos dois casos. Custo: nenhum; quando dá erro, ninguém fica sabendo.
+   - Valor provisório: A.
 
 ## Onde cada coisa mora
 

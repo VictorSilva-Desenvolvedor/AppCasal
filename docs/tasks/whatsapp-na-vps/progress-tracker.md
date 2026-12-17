@@ -30,6 +30,7 @@ Caso concreto: o Victor escreve no grupo do casal "dentista quinta 15h".
 ## Resultado
 
 - A Evolution roda na mesma VPS do servidor, com banco e memória rápida próprios, sem endereço público: só o servidor do app consegue falar com ela.
+- O endereço público do servidor é `srv2286044.hstgr.cloud` (decisão do usuário em 17/12/2026), ou o domínio próprio, se `servidor-na-vps` tiver caído nessa saída. O silêncio padrão dos avisos vai das 22h às 4h30: os avisos "robô sem sinal" e "robô voltou" não são de hora marcada e esperam o fim do silêncio.
 - Em Configurações há um cartão "WhatsApp do robô". Por ele o dono do número pareia (QR code ou código de 8 letras), cadastra o grupo do casal e vê o estado: conectado, sem sinal, desconectado, "só app".
 - O grupo e as pessoas são cadastrados mandando um código no próprio grupo. O robô passa a saber qual é o grupo e quem é quem, sem ninguém digitar número.
 - A Evolution enxerga todas as conversas do número, mas o servidor do app descarta, na porta de entrada, tudo o que não é do grupo cadastrado, antes de gravar ou registrar qualquer coisa.

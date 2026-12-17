@@ -21,7 +21,7 @@ As outras quatro regras, cada uma dentro da sua rota:
 - **Lançar gasto**: `create` em `calendario-web/backend/src/controllers/financeEntryController.js:98-166`. Exige tipo, descrição, valor e data; grava quem pagou como quem fez o pedido; avisa o par (159-165). Antes de gravar confere se o mês está aberto (`assertMonthOpen`, 48-57, que calcula o mês pelo relógio da máquina e não pelo horário de São Paulo). A divisão com o par gera reembolso por uma função que depende do pedido da tela (`syncReimbursement`, 59-78), e um lançamento ligado a um objetivo o faz avançar (`syncLinkedGoal`, 17-31).
 - **Salvar filme**: `create` em `calendario-web/backend/src/controllers/watchlistItemController.js:20-64`. Exige título e tipo (filme, série ou jogo, linha 8); capa, gêneros e duração são opcionais e hoje vêm do formulário, que consulta a busca de capas (`calendario-web/backend/src/services/posterSearch.js`). Avisa o par (57-63). Nada impede dois itens com o mesmo título.
 - **Corrigir compromisso**: `update` em `calendario-web/backend/src/controllers/eventController.js:93-139`. A edição **substitui todos os campos de uma vez** (104-120): o que não vier no pedido é zerado (a hora vira vazia, a cor vira nenhuma, os lembretes voltam para 5, 3 e 1). Não existe "mudar só a hora" nem "só esta ocorrência".
-- **Apagar compromisso**: `remove` em `eventController.js:141-167`. Apaga o registro de verdade e os convites dele (148). O que acontece com os anexos guardados fora do banco: a confirmar.
+- **Apagar compromisso**: `remove` em `eventController.js:141-167`. Apaga o registro de verdade e os convites dele (148; o convite sai do app em `chat-inicio`, na Entrega 1, então quando esta tarefa roda já não há convites). O que acontece com os anexos guardados fora do banco: a confirmar.
 
 Um efeito já visível da "substituição de tudo": arrastar um compromisso para outro dia no calendário manda o pedido sem hora, cor e lembretes (`calendario-web/frontend/src/features/calendar/MonthView.jsx:46-67` e `WeekView.jsx:47-68`), e o compromisso perde a hora e a cor. A correção da tela é de `calendario-enxuto`; a ação parcial desta tarefa é o que a torna simples.
 
@@ -38,6 +38,7 @@ Testes que existem em `calendario-web/backend/tests`:
 - As cinco rotas atuais passam a chamar essas funções e respondem exatamente igual a hoje.
 - `undoAction` desfaz as cinco: a parcela volta a pendente; o gasto e o filme são apagados; a correção volta os valores de antes; o compromisso apagado é recriado.
 - O robô deixa de responder "ainda não faço isso" para esses cinco pedidos: faz, pergunta quando há dúvida, e a resposta tem "Desfazer".
+- Vale o que o usuário decidiu para a Entrega 1 (17/12/2026): desfazer com um toque por 3 dias e, depois, com confirmação, por qualquer um dos dois; mensagem não entendida fica só com o X, sem texto; "corrigir compromisso" aceita mudar de quem ele é ("o dentista é só meu"); as ações novas não avisam o par uma a uma.
 - Corrigir pelo robô muda **só o que foi pedido**: "muda o dentista para 16h" não apaga a cor nem os lembretes.
 - Apagar um compromisso que se repete sempre passa por uma pergunta antes.
 - Parcela paga e Financeiro passam a conversar, conforme a pergunta 1.
@@ -60,7 +61,7 @@ Testes que existem em `calendario-web/backend/tests`:
 - **Compromisso que se repete.** O compromisso tem uma regra só para a série inteira. "Muda o psicólogo para quinta" muda todas as ocorrências, inclusive as passadas no calendário, e a resposta do robô diz isso com todas as letras. "Só esta semana" depende da lista de datas puladas de `habito-tarefa`; enquanto ela não existir, o robô responde que só consegue mudar a série toda.
 - **Compromisso de rotina.** Se o compromisso pertence a uma rotina (`habito-tarefa`), corrigir e apagar são repassados às ações da rotina; se aquela tarefa ainda não existir, esse caso não ocorre.
 - **Apagar pede cuidado em dobro.** O robô só apaga com confiança alta e um único compromisso candidato. Dois "dentistas" nos próximos dias: pergunta qual. Compromisso que se repete: sempre pergunta antes, mesmo com confiança alta.
-- **Desfazer o apagar recria o registro com o mesmo identificador**, a partir da cópia guardada no `BotAction`, e recria os convites. É o que o plano de `agenda-google` espera (reativar o mesmo evento, não criar outro). Se os anexos forem apagados do serviço de fotos junto com o compromisso (a confirmar ao ler `remove` na missão 4), o desfazer avisa que os anexos não voltam.
+- **Desfazer o apagar recria o registro com o mesmo identificador**, a partir da cópia guardada no `BotAction` (sem convites: eles não existem mais). O prazo é o de `acoes-do-robo`: com um toque por 3 dias; depois, com a lista do que vai mudar e confirmação. É o que o plano de `agenda-google` espera (reativar o mesmo evento, não criar outro). Se os anexos forem apagados do serviço de fotos junto com o compromisso (a confirmar ao ler `remove` na missão 4), o desfazer avisa que os anexos não voltam.
 - **Qual parcela é "a parcela da moto".** O contexto que vai para a IA ganha os veículos e as parcelas pendentes (descrição e vencimento, sem valor). A regra do código: a parcela pendente mais antiga daquele veículo; se houver mais de um veículo possível ou nenhuma pendente, o robô pergunta ou diz que não achou.
 - **Gasto dito no chat já está pago.** "Gastei 54,90 no mercado" vira despesa de hoje (dia de São Paulo), paga, por quem escreveu, sem divisão com o par. Como o lançamento é marcado como pago na criação: a confirmar ao ler `create` (hoje existe a rota separada `setPaid`, `financeEntryController.js:242-279`).
 - **Mês fechado.** Se o mês do gasto está fechado, a ação recusa com a mesma mensagem da rota, e o robô repassa. A conferência do mês passa a usar o dia de São Paulo dentro da ação; o comportamento da rota não muda fora da virada do mês.
@@ -108,7 +109,7 @@ Testes que existem em `calendario-web/backend/tests`:
 - **Corrigir compromisso** — extrair de `eventController.js:93-139` (nome proposto: `updateEvent`), como mudança parcial.
 - **Apagar compromisso** — extrair de `eventController.js:141-167` (nome proposto: `deleteEvent`).
 - **Desfazer** — estender `undoAction`, em `services/actions/`, com os cinco tipos; reaproveitar a regra "alguém mexeu" e o prazo que `acoes-do-robo` definiu.
-- **`BotAction`** — reaproveitar; para o apagar, a "foto de antes" guarda o compromisso inteiro e os convites.
+- **`BotAction`** — reaproveitar; para o apagar, a "foto de antes" guarda o compromisso inteiro, inclusive `onlyFor`.
 - **Tipos de ação, conferência e frases** — estender a tabela de tipos de ação, a conferência do que a IA devolveu e o arquivo de frases de `services/bot/` (de `cerebro-do-robo`); estender a lista de tipos e o contexto do `interpret` (de `frases-de-teste`).
 - **Contexto do casal** — estender o montador de contexto de `services/bot/` com veículos, parcelas pendentes e nomes de categorias.
 - **Histórico de atividades** — reaproveitar `logActivity`, de `calendario-web/backend/src/services/activityLogger.js`.
@@ -123,7 +124,7 @@ Todos no backend (jest, banco de mentira em memória, chamadas reais às rotas; 
 - **UC1** — rota de pagar parcela como é hoje: paga e grava a hora; parcela de outro espaço não é encontrada; o par recebe o aviso; pagar duas vezes não quebra. `tests/integration/controllers/vehiclePaymentController.test.js`. Missões 1 e 5.
 - **UC2** — rota de criar lançamento como é hoje: recusa sem tipo, descrição, valor ou data; mês fechado é recusado; divisão gera reembolso; lançamento ligado a objetivo o faz avançar; o par recebe o aviso. `tests/integration/controllers/financeEntryCreate.test.js`. Missões 2 e 7.
 - **UC3** — rota de criar item da watchlist como é hoje: recusa sem título ou com tipo fora da lista; grava os campos opcionais; o par recebe o aviso. `tests/integration/controllers/watchlistItemController.test.js`. Missões 3 e 11.
-- **UC4** — rotas de compromisso como são hoje, completando o que `acoes-do-robo` escreveu: editar sem mandar a hora apaga a hora; editar sem lembretes volta para 5, 3 e 1; apagar leva os convites. `tests/integration/controllers/eventController.test.js`. Missões 4, 13 e 15.
+- **UC4** — rotas de compromisso como são hoje, completando o que `acoes-do-robo` escreveu: editar sem mandar a hora apaga a hora; editar sem lembretes volta para 5, 3 e 1; editar sem mandar `onlyFor` não muda de quem é. `tests/integration/controllers/eventController.test.js`. Missões 4, 13 e 15.
 - **UC5** — desfazer "pagar parcela" volta para pendente e limpa a hora. `tests/integration/services/actions/undoRestantes.test.js`. Missão 6.
 - **UC6** — gasto vindo do robô: despesa de hoje pelo dia de São Paulo (às 22h não cai amanhã), paga, por quem escreveu, sem divisão; grava `BotAction`. `tests/integration/services/actions/financeEntry.test.js`. Missão 7.
 - **UC7** — desfazer o gasto apaga o lançamento e devolve o objetivo ligado, se houver. `undoRestantes.test.js`. Missão 8.
@@ -132,7 +133,7 @@ Todos no backend (jest, banco de mentira em memória, chamadas reais às rotas; 
 - **UC10** — desfazer salvar filme apaga o item; se já tem nota ou mudou de coluna, é recusado. `undoRestantes.test.js`. Missão 12.
 - **UC11** — corrigir pela ação muda só o campo pedido: trocar a hora mantém cor, lembretes, repetição e anexos. `tests/integration/services/actions/updateEvent.test.js`. Missão 13.
 - **UC12** — desfazer a correção volta exatamente os valores de antes. `undoRestantes.test.js`. Missão 14.
-- **UC13** — desfazer o apagar recria o compromisso com o mesmo identificador e os convites. `undoRestantes.test.js`. Missão 16.
+- **UC13** — desfazer o apagar recria o compromisso com o mesmo identificador e o mesmo `onlyFor`; depois de 3 dias, pede confirmação antes. `undoRestantes.test.js`. Missão 16.
 - **UC14** — o desfazer é recusado, com mensagem clara, quando alguém mexeu no item depois, quando passou o prazo e quando já foi desfeito, nas cinco ações. `undoRestantes.test.js`. Missão 17.
 - **UC15** — os cinco tipos saem de "ainda não faço" e passam a executar; o contexto traz parcelas pendentes e categorias só do espaço do casal, sem valores. `tests/integration/services/bot/restantes.test.js`. Missão 18.
 - **UC16** — conferência e perguntas: parcela de veículo que não existe não grava; dois compromissos candidatos viram pergunta; apagar compromisso que se repete sempre pergunta; compromisso de outro espaço é descartado. Mesmo arquivo. Missão 19.
@@ -147,7 +148,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [ ] Missão 1: Testes — cobrir a rota de pagar parcela como é hoje, com aviso ao par — verify: test (UC1)
 - [ ] Missão 2: Testes — cobrir a rota de criar lançamento como é hoje: recusas, mês fechado, divisão, objetivo e aviso — verify: test (UC2)
 - [ ] Missão 3: Testes — cobrir a rota de criar item da watchlist como é hoje — verify: test (UC3)
-- [ ] Missão 4: Testes — completar a cobertura de editar e apagar compromisso (substituição total, convites) — verify: test (UC4)
+- [ ] Missão 4: Testes — completar a cobertura de editar e apagar compromisso (substituição total, "de quem é") — verify: test (UC4)
 - [ ] Missão 5: Extração — levar "pagar parcela" para `services/actions/` e fazer a rota chamar a função — verify: test (UC1)
 - [ ] Missão 6: Backend — desfazer "pagar parcela" — verify: test (UC5)
 - [ ] Missão 7: Extração — levar "lançar gasto" para `services/actions/`, com a forma do robô (hoje, pago, por quem escreveu) — verify: test (UC2, UC6)
@@ -159,7 +160,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [ ] Missão 13: Extração — levar "corrigir compromisso" para `services/actions/` como mudança parcial; a rota segue substituindo tudo — verify: test (UC4, UC11)
 - [ ] Missão 14: Backend — desfazer a correção de compromisso — verify: test (UC12)
 - [ ] Missão 15: Extração — levar "apagar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC4)
-- [ ] Missão 16: Backend — desfazer o apagar, recriando o compromisso e os convites — verify: test (UC13)
+- [ ] Missão 16: Backend — desfazer o apagar, recriando o compromisso como era — verify: test (UC13)
 - [ ] Missão 17: Backend — recusas do desfazer nas cinco ações — verify: test (UC14)
 - [ ] Missão 18: Backend — os cinco tipos passam a executar no robô, com parcelas e categorias no contexto — verify: test (UC15)
 - [ ] Missão 19: Backend — conferência pelo código e perguntas: qual parcela, qual compromisso, e a pergunta obrigatória antes de apagar uma série — verify: test (UC16)
@@ -175,7 +176,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 3. Escrever "gastei 54,90 no mercado": o lançamento aparece no Financeiro, de hoje, pago por quem escreveu.
 4. Escrever "anota Duna pra gente assistir" duas vezes: a lista tem um "Duna" só, e a segunda resposta diz que já estava lá.
 5. Escrever "muda o dentista para 16h": no Calendário, o compromisso está às 16h, com a mesma cor e os mesmos lembretes de antes.
-6. Escrever "cancela o dentista" e depois tocar em "Desfazer": o compromisso some e volta, com os convites.
+6. Escrever "cancela o dentista" e depois tocar em "Desfazer": o compromisso some e volta, igual ao que era.
 
 ## Riscos
 

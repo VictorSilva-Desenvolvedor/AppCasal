@@ -1,6 +1,6 @@
 # Tarefa: Tirar o tipo de hábito "vez alternada"
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`)
+**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`; os casos de teste citados daquele plano continuam com os mesmos números de UC depois da atualização de 17/12/2026)
 
 ## Problema
 

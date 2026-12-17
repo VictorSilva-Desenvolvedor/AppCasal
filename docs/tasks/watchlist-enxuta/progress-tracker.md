@@ -54,7 +54,7 @@ Não existe nenhum teste das telas nem das regras puras da watchlist no frontend
 - **`MoveControls` fica sem uso depois desta tarefa e de `enxugar-modulos`.** Hoje ele é usado aqui e nos pedidos de atualização (`calendario-web/frontend/src/features/updates/UpdateCard.jsx:56`), que saem em `enxugar-modulos`. Quem rodar por último apaga o componente de `calendario-web/frontend/src/components/ui/`.
 - **O arrastar (`calendario-web/frontend/src/hooks/useDragAndDrop.js`) não é apagado**: o Calendário (`MonthView.jsx`, `WeekView.jsx`) e o Financeiro (`FinanceiroPage.jsx`) também o usam. Só sai o uso dele dentro da Watchlist.
 - **Os testes do frontend só cobrem funções puras** (plano de `chat-inicio`, nota sobre `vitest.config.js`). Toda regra da lista vai para `watchlistUtils.js`, com teste; a tela é conferida por `npm run build` e pelo roteiro manual.
-- **Estilos**: os nomes de classe do quadro em `calendario-web/frontend/src/styles/watchlist.css` saem junto com o quadro. A busca feita neste planejamento achou nomes `update-*` dentro de `watchlist.css`; antes de apagar qualquer bloco, conferir por busca se a classe ainda é usada em Convites (`calendario-web/frontend/src/features/invites/`).
+- **Estilos**: os nomes de classe do quadro em `calendario-web/frontend/src/styles/watchlist.css` saem junto com o quadro. A busca feita neste planejamento achou nomes `update-*` dentro de `watchlist.css`; antes de apagar qualquer bloco, conferir por busca se a classe ainda é usada em outro lugar (Convites, que também usava, sai do app em `chat-inicio`).
 - **Limites visuais**: 390 px sem rolagem lateral, alvos de toque de 42 px ou mais, contraste AA nos temas e nos modos claro e escuro, respeito a "reduzir movimento".
 
 ## Perguntas em aberto

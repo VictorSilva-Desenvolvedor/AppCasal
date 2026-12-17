@@ -50,7 +50,8 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 - Toda linha do robô leva um prefixo visível; existe o modo "só app".
 - Todo aviso carrega um fato novo ou uma janela de tempo; nada de "bom dia" vazio.
 - O fato vem do banco. No grupo o texto é fixo, montado pelo código.
-- Silêncio à noite, das 22h às 7h por padrão.
+- Silêncio à noite: o padrão por pessoa agora é das 22h às 4h30 (decisão do usuário em 17/12/2026). Para as mensagens automáticas no grupo, este plano mantém 22h às 7h, porque o grupo é dos dois e nada ali é aviso de hora marcada.
+- Desde a Entrega 1, todo compromisso é dos dois, menos o dito como de uma pessoa só (`Event.onlyFor`). O que é só de uma pessoa fica fora do resumo do grupo.
 - Dia e hora em horário de São Paulo, por `utils/dayKey.js`. O relógio roda na VPS, a cada minuto.
 - Risco aceito pelo usuário: uma restrição do WhatsApp cairia no número pessoal.
 
@@ -88,7 +89,7 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 2. **Quem não é o dono do número recebe o resumo duas vezes?**
    - A. Sim: o push com o dia dela e o grupo com o dia do casal (recomendado). Custo: nenhum; os dois recebem o mesmo tratamento e nada depende do WhatsApp.
    - B. Não: ela recebe só o do grupo. Custo: 1 a 2 missões; se o WhatsApp estiver fora ou o grupo silenciado, ela fica sem resumo, e as coisas pessoais dela precisariam de outro aviso.
-   - C. O grupo só recebe resumo em dia com assunto dos dois (compromisso marcado para os dois ou conta); nos outros dias só o push. Custo: 1 missão; menos mensagens no grupo, mas "compromisso dos dois" não existe no app de hoje, que só guarda quem criou.
+   - C. O grupo só recebe resumo em dia com assunto dos dois (compromisso marcado para os dois ou conta); nos outros dias só o push. Custo: 1 missão; menos mensagens no grupo. Nota de 17/12/2026: a objeção antiga ("compromisso dos dois não existe no app") caiu; desde a Entrega 1 todo compromisso é dos dois, salvo o marcado como de uma pessoa só. Como quase todo dia terá compromisso dos dois, esta opção passa a se parecer com a A.
    - Valor provisório: A.
 3. **As tarefas e os hábitos de cada um aparecem no resumo do grupo?**
    - A. Não aparecem (recomendado): o grupo fica com agenda e contas. Custo: nenhum.

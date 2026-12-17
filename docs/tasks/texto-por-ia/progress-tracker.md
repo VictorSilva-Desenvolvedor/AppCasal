@@ -49,7 +49,7 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 ## Restrições e notas
 
 - **A segunda linha de hoje às vezes é um fato.** Em "Dentista em 1 hora / Começa às 15h", a hora está na segunda linha. Quando a IA escreve a segunda linha, esse fato precisa subir para o título ("Dentista às 15h, em 1 hora"). Cada tipo que aceita IA ganha um título completo; se o fato não couber em cerca de 45 caracteres, o tipo fica só com texto fixo.
-- **Tipos cuja segunda linha é uma lista não aceitam IA.** Resumo da manhã, fechamento, abrir e fechar período e sequência em risco com vários hábitos listam fatos; reescrevê-los é risco sem ganho. Aceitam IA, entre os tipos da Entrega 1: `A.vespera`, `A.1h`, `A.15min`, `A.contagem`, `A.foi`, `B.na-hora` e `B.sequencia-em-risco` com um hábito só. `E.direto` é provisório e fica com o texto de hoje. Os tipos de `catalogo-completo` entram quando existirem, cada um marcando se aceita IA.
+- **Tipos cuja segunda linha é uma lista não aceitam IA.** Resumo da manhã, fechamento, abrir e fechar período e sequência em risco com vários hábitos listam fatos; reescrevê-los é risco sem ganho. Aceitam IA, entre os tipos da Entrega 1: `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco` com um hábito só e `E.bloco-fechado`. O `A.foi` entra quando `habito-tarefa` o criar. `E.direto` é provisório e fica com o texto de hoje. Os tipos de `catalogo-completo` entram quando existirem, cada um marcando se aceita IA.
 - **O conferente trabalha com uma lista de permitidos.** Cada aviso entrega à IA seus fatos (nome do item, nomes das duas pessoas, números e horas que o título usa, e os fatos de contexto liberados para aquele aviso, como a sequência). A linha só pode repetir o que está nessa lista. O conferente procura: algarismos; horas ("15h", "três da tarde", "meio-dia"); quantidades por extenso ("dois", "uma dúzia"); dias ("amanhã", "sexta", "ontem"); e nomes de pessoas, hábitos, compromissos e tarefas do casal. Qualquer um desses fora da lista descarta a linha.
 - **O conferente não entende sentido.** "Você já fez hoje" é uma afirmação sem número nem nome; se for falsa, passa. Três defesas: as instruções proíbem afirmar o que não está nos fatos; a linha vale só enquanto os fatos do aviso forem os mesmos (ver próximo ponto); e todo aviso guarda a origem, para revisar por amostra. O risco que sobra é aceito e medido.
 - **Validade da linha pela assinatura dos fatos.** A linha aprovada é guardada no aviso junto com um resumo dos fatos que ela usou. Na hora do envio, a fila monta os fatos de novo; se o resumo é outro, a linha é jogada fora e sai o texto fixo. É assim que "refeito quando algo muda" não depende de ninguém lembrar de avisar.
@@ -59,7 +59,7 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 - **Aviso imediato tem até a próxima rodada.** Um aviso do parceiro entra na fila e sai em até um minuto. A IA é chamada assim que ele entra, com prazo de 20 segundos; se a linha não chegou quando a rodada for enviar, sai o texto fixo. O envio nunca espera a IA.
 - **Um núcleo só na VPS.** A chamada à IA é espera de rede, não conta pesada. Mesmo assim os lotes rodam um de cada vez, fora da rodada do minuto, para a rodada nunca atrasar.
 - **Fornecedor.** A chamada de escrita usa os mesmos arquivos de fornecedor do `interpret` e a variável `BOT_AI_PROVIDER`. Se o placar desta tarefa mostrar que a melhor IA para escrever não é a melhor para entender, entra uma segunda variável só para os avisos (nome proposto: `NOTIFY_AI_PROVIDER`).
-- **Teto de gasto.** O plano de `frases-de-teste` assume R$ 30 por mês para toda a IA, valor provisório. O robô gasta primeiro; os avisos ficam com o que sobra. Um teto diário de chamadas protege a conta.
+- **Gasto.** Decisão do usuário em 17/12/2026: sem teto de gasto com IA no primeiro mês; a aba "Uso da IA" de Configurações mostra a conta. Por isso não há divisão de verba entre robô e avisos. Fica só uma trava técnica: um limite diário de chamadas, para um defeito não disparar chamadas sem fim. Cada chamada soma no contador `AiUsage` (de `cerebro-do-robo`), com o motivo "avisos", para aparecer na aba.
 - **Sem a tela de tom.** Se `ajustes-de-avisos` ainda não existir, o tom é o padrão para os dois (pergunta 1).
 - **"verify: build" no backend** quer dizer `npm test` inteiro passando, como nos outros planos; o backend não tem etapa de build.
 - **Nenhum teste chama IA de verdade.** A rede é trocada por uma resposta de mentira. Só o comando de avaliação (Missão 14) chama, e ele fica fora do `npm test` porque custa dinheiro.
@@ -115,11 +115,11 @@ Limites para os três: até 90 caracteres; no máximo um emoji; segunda pessoa; 
    - (b) Nada de humor. Custo: os textos ficam menos personalizados; o aviso de humor do parceiro sai só com texto fixo.
    - (c) Emoção e motivos. Custo: mais exposição, para pouco ganho de texto.
    - Recomendação: (a) se o fornecedor escolhido não usar os dados para treinar; senão (b). **Valor provisório: (a).**
-3. **Quanto do teto mensal de IA os avisos podem usar?** O teto provisório de `frases-de-teste` é R$ 30 por mês para tudo.
+3. **Quanto do teto mensal de IA os avisos podem usar?** Pergunta superada em 17/12/2026: o usuário decidiu não ter teto no primeiro mês. Vale a opção (c), com o limite diário de chamadas como trava técnica. As opções ficam para consulta.
    - (a) O que sobrar do robô, com um teto diário de chamadas. Custo: num dia de muita conversa com o robô, os últimos avisos saem com texto fixo.
    - (b) Metade fixa para cada um. Custo: pode sobrar de um lado e faltar do outro.
    - (c) Sem teto para os avisos; decidir vendo o placar. Custo: a conta só aparece no fim do mês.
-   - Recomendação: (a). **Valor provisório: (a), com 80 chamadas por dia para o casal, número a rever com o placar.**
+   - Decisão: (c), sem teto de dinheiro; trava técnica de 80 chamadas por dia para o casal, número a rever vendo a aba "Uso da IA".
 
 ## Onde cada coisa mora
 

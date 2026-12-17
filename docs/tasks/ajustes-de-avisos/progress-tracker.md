@@ -43,7 +43,8 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 
 - Nível por pessoa: quem quiser menos escolhe um nível mais leve. O padrão mira 30 a 40 avisos por dia, com piso perto de 28 a 30.
 - Som: tocam os avisos que pedem atenção; chegam em silêncio as respostas do chat e os avisos simples de uso. Em Configurações cada pessoa muda o que toca e o que não toca.
-- Silêncio à noite, 22h a 7h por padrão, e "pausar por 2h", ajustáveis por pessoa.
+- Silêncio à noite, 22h a 4h30 por padrão (decisão do usuário em 17/12/2026; antes era até as 7h), e "pausar por 2h", ajustáveis por pessoa. Só os avisos de hora marcada de um compromisso (`A.1h`, `A.15min`, `A.na-hora`) tocam dentro do silêncio.
+- Outras decisões de 17/12/2026 que valem aqui: o convite saiu do app, então não há chave nem tipo de convite; o aviso "foi?" só existe depois de `habito-tarefa`; o aviso de bloco de tarefas fechado (`E.bloco-fechado`) é da família Casal; Configurações já tem a aba "Uso da IA", criada em `chat-inicio`.
 - Tons: direto, carinhoso e brincalhão.
 - Push do app, por pessoa: as preferências são de cada um, não do casal.
 - As oito famílias e os quatro grupos de som são os de `costuras.md`.
@@ -59,7 +60,7 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 | Nível | O que entra | Por dia |
 |---|---|---|
 | Essencial | Compromisso (véspera, 1 hora antes, 15 minutos antes), hábito na hora, conta vencendo e atrasada, pergunta do robô, resumo da manhã | 6 a 10 |
-| Médio | O Essencial mais: abrir e fechar período das tarefas, sequência em risco, "foi?", contagem de dias, o que o parceiro fez, fechamento do dia, itens "confira" | 15 a 20 |
+| Médio | O Essencial mais: abrir e fechar período das tarefas, sequência em risco, bloco de tarefas fechado pelo par, "foi?" (quando existir), contagem de dias, o que o parceiro fez, fechamento do dia, itens "confira" | 15 a 20 |
 | Completo | Tudo, mais os tipos leves que completam o dia parado (parciais, placar, prévia, pulso, sugestão) | 30 a 40, piso 28 |
 
 - **Sem `catalogo-completo`, o Completo rende cerca de 20.** Esta tarefa depende só de `avisos-essenciais`. O piso de 28 só existe depois que o catálogo completo e a regra do dia parado chegarem; a página mostra a estimativa real do momento, não a promessa.
@@ -71,11 +72,11 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 | `remindersMuted` ligada | Família Compromissos desligada |
 | `habitRemindersMuted` ligada | Família Hábitos desligada |
 | `notifyOnHabitNudge` desligada | Tipo "empurrão" desligado |
-| `notifyOnInvite` desligada | Tipo "convite" desligado |
-| `notifyOnPartnerActivity` desligada | Os tipos de "o que o parceiro fez" desligados um a um; convite e empurrão seguem as chaves próprias |
+| `notifyOnInvite` (ligada ou desligada) | Ignorada: o convite saiu do app. O campo fica no banco, sem uso |
+| `notifyOnPartnerActivity` desligada | Os tipos de "o que o parceiro fez" desligados um a um, inclusive o bloco fechado; o empurrão segue a chave própria |
 | `notificationChannel` | Aposentada: nenhum envio a lê |
 
-- **Enquanto existir `E.direto`.** Antes de `catalogo-completo`, os avisos do parceiro passam pela fila num tipo provisório só. Nesse período, a família Casal tem três linhas em "Mais opções" (o que o parceiro fez, empurrão, convite), casadas com a categoria que cada envio já carrega (`notificationService.js:16`). Quando os tipos de verdade chegarem, a lista cresce sozinha, porque a página lê o catálogo.
+- **Enquanto existir `E.direto`.** Antes de `catalogo-completo`, os avisos do parceiro passam pela fila num tipo provisório só. Nesse período, a família Casal tem três linhas em "Mais opções" (o que o parceiro fez, empurrão, bloco de tarefas fechado), casadas com a categoria que cada envio já carrega (`notificationService.js:16`). Quando os tipos de verdade chegarem, a lista cresce sozinha, porque a página lê o catálogo.
 - **O sino do app não obedece a estes ajustes.** Hoje o histórico é sempre gravado, mesmo com a chave desligada (`notificationService.js:28`). Continua assim: desligar uma família tira o aviso do celular, não o registro no sino.
 - **Silêncio que engole os resumos.** O fechamento sai às 21h45 e vale até 23h30. Se a pessoa puser o silêncio para começar às 21h, ele nunca chega. Regra nova: o resumo da manhã sai na hora que for mais tarde entre 7h e o fim do silêncio; o fechamento sai na hora que for mais cedo entre 21h45 e 15 minutos antes do silêncio.
 - **Hora marcada no silêncio.** A fila decidiu, provisoriamente, que o aviso de compromisso com hora fura o silêncio, com som. Aqui isso vira uma caixa na página, ligada por padrão, para cada um decidir. Na pausa a regra é outra pergunta (pergunta 1).
@@ -110,7 +111,7 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 |---|---|
 | Guardar as preferências novas | **Estender** `backend/src/models/Settings.js` com uma área própria (nome proposto: `notify`), com `level`, `tone`, `families`, `mutedTypes`, `sound` e `timedBreaksQuiet`. `quietStart`, `quietEnd` e `pausedUntil` já vêm de `fila-de-avisos` e ficam onde estão |
 | Receber e conferir o que a tela manda | **Estender** `backend/src/controllers/settingsController.js` (`:16-52`): só aceita valores conhecidos (níveis, tons, letras de família, códigos de tipo do catálogo, horas válidas) e o pedido "pausar por N minutos" |
-| "Pode receber agora?" | **Extrair** para um módulo só (nome proposto: `services/notify/preferences`; falta em `costuras.md`) a conferência que hoje está em `reminderService.js:40`, `habitReminderService.js:42`, `habitNudgeService.js:24`, `invitationController.js:21` e `notificationService.js:30-31`, e que a fila reuniu em "chave que desliga" |
+| "Pode receber agora?" | **Extrair** para um módulo só (`services/notify/preferences`, em `costuras.md`) a conferência que hoje está em `reminderService.js:40`, `habitReminderService.js:42`, `habitNudgeService.js:24` e `notificationService.js:30-31` (a de `invitationController.js` some com o convite), e que a fila reuniu em "chave que desliga" |
 | Tradução das chaves antigas | **Novo**, dentro do mesmo módulo: função pura que recebe as chaves antigas e devolve as preferências novas |
 | Nível mínimo de cada tipo | **Estender** `services/notify/catalog`: cada tipo declara o nível mais leve em que aparece e um nome curto em português para a tela |
 | Grupo de som efetivo | **Estender** a fila (`services/notify/queue.js`), no ponto em que monta o aviso para o `deliver`: o `soundGroup` passa a ser o do catálogo ajustado pela escolha da pessoa |
@@ -127,7 +128,7 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 
 ## Especificação de tela
 
-**Onde fica.** Em Configurações entra uma linha "Avisos", com um resumo do estado ("Completo · silêncio das 22h às 7h" ou "Pausado até 16h40"), que abre a página nova. Os blocos de ativar e de teste saem da página de Configurações e vão para lá.
+**Onde fica.** Em Configurações entra uma linha "Avisos", com um resumo do estado ("Completo · silêncio das 22h às 4h30" ou "Pausado até 16h40"), que abre a página nova. Os blocos de ativar e de teste saem da página de Configurações e vão para lá.
 
 **Quem usa e para quê.** Cada pessoa do casal, no celular, quase sempre com uma queixa específica na cabeça: "está tocando demais", "não quero isso à noite", "preciso de sossego agora". A página tem de resolver essas três em um ou dois toques, sem obrigar a ler tudo.
 

@@ -262,7 +262,7 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
 
 Cada tarefa tem um plano em `docs/tasks/<tarefa>/progress-tracker.md`, com: o problema, como
 funciona hoje, o resultado, onde cada coisa mora, o plano de testes, as missões em ordem, como
-saber que ficou pronto, os riscos e as perguntas em aberto. São 437 missões no total. Os nomes
+saber que ficou pronto, os riscos e as perguntas em aberto. São 442 missões no total. Os nomes
 que as tarefas compartilham estão em [costuras.md](costuras.md); as perguntas que só o usuário
 pode responder, com o valor provisório que cada plano assumiu, em
 [perguntas-em-aberto.md](perguntas-em-aberto.md).
@@ -285,7 +285,7 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | 2 | catalogo-completo | 26 | [plano](../../tasks/catalogo-completo/progress-tracker.md) |
 | 2 | emocoes-popup | 12 | [plano](../../tasks/emocoes-popup/progress-tracker.md) |
 | 2 | enxugar-modulos | 20 | [plano](../../tasks/enxugar-modulos/progress-tracker.md) |
-| 2 | habito-tarefa | 27 | [plano](../../tasks/habito-tarefa/progress-tracker.md) |
+| 2 | habito-tarefa | 32 | [plano](../../tasks/habito-tarefa/progress-tracker.md) |
 | 2 | medir-avisos | 17 | [plano](../../tasks/medir-avisos/progress-tracker.md) |
 | 2 | sem-vez-alternada | 13 | [plano](../../tasks/sem-vez-alternada/progress-tracker.md) |
 | 2 | texto-por-ia | 16 | [plano](../../tasks/texto-por-ia/progress-tracker.md) |

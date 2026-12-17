@@ -131,6 +131,8 @@ Acrescentado depois dos planos de `sem-vez-alternada`, `habito-tarefa`, `acoes-r
 | `Event.skippedDates` | **Decisão de reconciliação:** a `Routine` guarda as semanas puladas; o compromisso guarda as datas puladas numa lista própria, que é o que o Google Agenda lê. Quem rodar primeiro entre `habito-tarefa` e `calendario-enxuto` cria o campo | habito-tarefa ou calendario-enxuto |
 | `A.rotina-1h` | O aviso único da rotina, 1h antes. As peças de uma rotina ficam fora dos tipos A e B comuns | habito-tarefa |
 | `A.foi` e o botão `no` | O aviso "foi?" completo: registra a resposta e, no "não fui", o robô pergunta se remarca. Veio da Entrega 1 por decisão do usuário | habito-tarefa |
+| `EventAttendance` | Registro da resposta ao "foi?": compromisso, dia, pessoa e "fui" ou "não fui" | habito-tarefa |
+| `E.apagou-da-sua-lista` | Aviso ao dono quando o par apaga uma tarefa da lista dele. Entra no lugar dos tipos retirados `E.fez-por-voce`, `E.dia-completo` e `E.convite` | catalogo-completo |
 | Semana da rotina | Começa na segunda; "início da semana" e "estado da rotina na semana" em `utils/dayKey.js` | habito-tarefa |
 | `payVehiclePayment`, `createFinanceEntry`, `saveWatchlistItem`, `updateEvent`, `deleteEvent` | As cinco ações restantes | acoes-restantes |
 | `PATCH /api/events/:id` | Mudança parcial de compromisso. Hoje a edição substitui tudo, e arrastar no calendário apaga a hora e a cor | calendario-enxuto |

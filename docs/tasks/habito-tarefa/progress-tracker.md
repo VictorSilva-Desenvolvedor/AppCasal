@@ -1,6 +1,6 @@
 # Tarefa: A rotina conectada (compromisso, hábito e tarefa ligados)
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: acoes-do-robo, sem-vez-alternada, fila-de-avisos (e se apoia no que `avisos-essenciais`, `cerebro-do-robo` e `chat-inicio` tiverem entregue)
+**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: acoes-do-robo, sem-vez-alternada, fila-de-avisos (e se apoia no que `avisos-essenciais`, `cerebro-do-robo`, `chat-inicio` e `botoes-no-aviso` tiverem entregue; a parte "não fui, remarca?" usa `updateEvent`, de `acoes-restantes`)
 
 ## Problema
 
@@ -68,6 +68,11 @@ Dois achados da leitura, sem execução (a confirmar com os testes da missão 1)
 - Apagar a rotina remove compromisso e tarefa e arquiva o hábito, sem perder o histórico.
 - O tipo "vez alternada" já saiu (tarefa `sem-vez-alternada`).
 - Fora do escopo do roadmap: rotina conectada para os hábitos de casal, na primeira versão.
+- Respostas do usuário sobre a Entrega 1 (17/12/2026) que trazem trabalho para cá:
+  - **O aviso "foi?" vem para esta tarefa, completo.** Ele saiu de `avisos-essenciais`. Completo quer dizer: registra a resposta; numa rotina, "Fui" marca o hábito; em qualquer compromisso, "Não fui" faz o robô perguntar se remarca.
+  - **Desfazer marcação de hábito depois que o dia virou** também vem para cá: o desfazer vale 3 dias (com um toque) e depois com confirmação, e para o hábito isso depende de refazer a sequência.
+  - Acabou o convite; todo compromisso é dos dois, menos o dito como de uma pessoa só (`Event.onlyFor`). O compromisso de uma rotina nasce só do dono da rotina.
+  - Tarefa concluída não avisa uma a uma; só o bloco fechado avisa. A tarefa de rotina, que não é diária com período, não entra em bloco nenhum.
 - De `costuras.md`: as ações moram em `services/actions/`, cada uma devolve o necessário para desfazer (`undoAction`) e avisa a fila por `itemChanged`; ação do robô não gera o aviso "novo evento" ao par; tudo novo carrega `team`; todo cálculo de dia usa `utils/dayKey.js`.
 
 ## Restrições e notas
@@ -80,7 +85,17 @@ Dois achados da leitura, sem execução (a confirmar com os testes da missão 1)
 - **Mudar a regra sem mexer no passado.** O compromisso tem uma regra só. Quando o dia ou a hora da rotina mudam, o compromisso antigo ganha data de fim (ontem) e nasce um novo a partir de hoje. A rotina aponta para o atual e lembra dos anteriores, para apagar todos quando ela for apagada. As marcações do hábito são por dia e não mudam.
 - **As peças não são mexidas por fora.** Dia, hora e nome do compromisso, do hábito e da tarefa de uma rotina só mudam pela rotina. As rotas antigas recusam essas mudanças com uma mensagem que aponta a rotina. Cor, descrição e anexos do compromisso continuam livres.
 - **Marcar pela tarefa é marcar o hábito.** Alternar a tarefa da rotina chama `checkinHabit` para hoje (ou remove a marcação de hoje). Não sai o aviso "tarefa concluída" além do que a marcação do hábito já gera.
-- **Aviso único, na prática.** `avisos-essenciais` já deixa o compromisso semanal só com a linha do resumo da manhã e o `A.1h`. Aqui: (1) o aviso de 1 hora da rotina é um tipo próprio, provisório, `A.rotina-1h`, cujo item é a rotina, para que o botão "Feito" marque o hábito e para que o aviso seja cancelado quando a semana já está feita ou pulada; (2) o compromisso de rotina não gera `A.1h`, `A.15min` nem `A.foi`; (3) o hábito de rotina não gera `B.na-hora` nem `B.sequencia-em-risco`; (4) os resumos contam a rotina uma vez. Não há "foi?" depois do horário: seria um segundo aviso. Quem não marcou vê a rotina aberta na faixa "hoje" e no fechamento do dia.
+- **Aviso único, na prática.** `avisos-essenciais` já deixa o compromisso semanal só com a linha do resumo da manhã e o `A.1h`. Aqui: (1) o aviso de 1 hora da rotina é um tipo próprio, provisório, `A.rotina-1h`, cujo item é a rotina, para que o botão "Feito" marque o hábito e para que o aviso seja cancelado quando a semana já está feita ou pulada; (2) o compromisso de rotina não gera `A.1h`, `A.15min` nem `A.na-hora`; (3) o hábito de rotina não gera `B.na-hora` nem `B.sequencia-em-risco`; (4) os resumos contam a rotina uma vez. Quem não marcou vê a rotina aberta na faixa "hoje" e no fechamento do dia. O "foi?" da rotina só sai se ela ainda não foi marcada uma hora depois do horário (ver o item seguinte e a pergunta 5).
+- **O aviso "foi?" (`A.foi`).** Regras deste plano:
+  - Sai 1 hora depois do horário do compromisso (não há hora de fim). Vale por 3 horas. Só compromisso com hora. Não toca dentro do silêncio da noite: não é aviso de hora marcada.
+  - Quem recebe: os mesmos do compromisso (os dois, ou só a pessoa de `onlyFor`).
+  - Compromisso comum que repete por dia ou por semana e não é rotina: não tem "foi?" (seria um por dia).
+  - Botões: "Fui" (`done`) e "Não fui" (`no`). O código `no` nasce aqui; a rota de `botoes-no-aviso` já aceita código novo.
+  - A resposta fica guardada por compromisso, dia e pessoa, num registro pequeno novo (nome proposto: `EventAttendance`). É o que a faixa "hoje" e o resumo da semana podem ler depois.
+  - Compromisso comum: "Fui" só registra. "Não fui" registra e faz o robô perguntar na conversa "Quer remarcar?" (pergunta em aberto comum, de 1 hora, sem palpite: sem resposta, nada muda). A resposta com dia e hora chama `updateEvent`, de `acoes-restantes`; se aquela tarefa ainda não existir, o robô só registra e diz que dá para mudar pelo calendário.
+  - Rotina: "Fui" marca o hábito do dia (é o mesmo que marcar pela faixa). "Não fui" não quebra nada na hora: a semana continua aberta até domingo, e o robô pergunta "Vai em outro dia desta semana ou pula a semana?".
+  - Se a rotina já foi marcada antes de o aviso sair, ele é cancelado.
+- **Desfazer marcação de hábito com mais de um dia.** Hoje `undoAction` recusa quando o dia já foi julgado (`acoes-do-robo`). Aqui a recusa sai: para hábito de rotina, a sequência já é uma conta refeita a cada mudança; para hábito comum, entra uma função que refaz a sequência daquele hábito a partir das marcações, chamada só quando uma marcação de dia já julgado é desfeita ou apagada. O hábito comum continua sendo julgado à meia-noite como hoje.
 - **O aviso ao par, uma vez.** Enquanto `catalogo-completo` não existir, a criação da rotina chama `notifyPartner` uma vez ("Nova rotina"); depois, entrega o fato uma vez à porta única que aquela tarefa cria (`services/notify/partnerActivity`). As três criações internas não avisam ninguém.
 - **Criar três registros não é uma operação só no banco.** Se a segunda ou a terceira criação falhar, a ação apaga o que já criou e devolve o erro. A confirmar se o banco de produção aceita transação; o plano não depende disso.
 - **Rotina de uma pessoa**: o hábito nasce do tipo Individual, com dono; a tarefa, na lista do dono. O compromisso aparece no calendário dos dois, como todo compromisso.
@@ -124,6 +139,13 @@ Dois achados da leitura, sem execução (a confirmar com os testes da missão 1)
 - **Recomendação**: A.
 - **Valor provisório**: A.
 
+**5. Uma rotina também recebe o "foi?"?** Pergunta nova (17/12/2026): o "foi?" veio para esta tarefa, e a decisão anterior era "a rotina gera um aviso só".
+
+- **A. Sim, mas só se ela não foi marcada até 1 hora depois do horário.** "Fui" marca o hábito. Custo: 1 missão; quem não marca recebe dois avisos por rotina no dia.
+- **B. Não; rotina fica só com o aviso de 1 hora antes.** Custo: nenhum; quem esquece de marcar só é lembrado no fechamento do dia.
+- **C. Sim, no lugar do aviso de 1 hora antes.** Custo: 1 missão; a rotina perde o lembrete antes do horário.
+- **Recomendação**: A, porque é o caso em que a resposta vira "feito" de verdade.
+- **Valor provisório**: A.
 ## Onde cada coisa mora
 
 - **Registro `Routine`** — novo, em `calendario-web/backend/src/models/` (nome de `costuras.md`). Campos: espaço do casal, dono, nome, dias da semana, hora, semanas puladas, compromisso atual, compromissos anteriores, hábito, tarefa, quem criou, arquivada.
@@ -173,7 +195,7 @@ Backend (jest, banco de mentira em memória, hora "agora" passada como parâmetr
 - **UC9** — desfazer a criação: sem marcação, as três peças somem; com marcação, o hábito fica arquivado; depois que alguém mexeu, é recusado. `tests/integration/services/actions/undo.test.js`. Missão 9.
 - **UC10** — rotas: criar, listar e apagar; sem login é recusado; um casal não vê nem apaga rotina de outro. `tests/integration/controllers/routineController.test.js`. Missão 10.
 - **UC11** — `getToday` numa quarta: a rotina aparece uma vez, com hora e sequência; o compromisso, o hábito e a tarefa dela não aparecem soltos; na quinta não aparece. `tests/integration/services/today.test.js` (de `chat-inicio`). Missão 11.
-- **UC12** — avisos: a rotina planeja um `A.rotina-1h` no instante certo; o compromisso dela não planeja `A.1h`, `A.15min` nem `A.foi`; o hábito dela não planeja avisos da família B; semana já feita ou pulada cancela; o resumo da manhã conta uma linha. `tests/integration/services/notify/routine.test.js`. Missão 12.
+- **UC12** — avisos: a rotina planeja um `A.rotina-1h` no instante certo; o compromisso dela não planeja `A.1h`, `A.15min` nem `A.na-hora`; o hábito dela não planeja avisos da família B; semana já feita ou pulada cancela; o resumo da manhã conta uma linha. `tests/integration/services/notify/routine.test.js`. Missão 12.
 - **UC13** — robô: "psicólogo toda quarta às 15h" cria rotina; sem hora, pergunta a hora; sem dar para saber de quem é, pergunta; "aniversário da Ana" continua só compromisso anual. `tests/integration/services/bot/routine.test.js`, com a IA de mentira. Missão 13.
 - **UC14** — sequência por semana (função pura): semana cheia soma; semana pulada não soma nem quebra; semana fechada incompleta zera; semana corrente incompleta não zera; rotina de três dias com as três em dias trocados conta. `tests/unit/services/routineStreak.test.js`. Missão 16.
 - **UC15** — marcar hábito de rotina: aceita segunda desta semana numa sexta; recusa dia futuro e dia da semana passada; hábito comum continua só hoje e ontem. `tests/integration/controllers/habitCheckinController.test.js`. Missão 17.
@@ -184,6 +206,11 @@ Backend (jest, banco de mentira em memória, hora "agora" passada como parâmetr
 - **UC22** — mudar a hora: a série antiga termina ontem, a nova começa hoje, as quartas passadas continuam às 15h, hábito e tarefa acompanham o nome e os dias. `tests/integration/services/actions/routineUpdate.test.js`. Missão 24.
 - **UC23** — um compromisso semanal que já existe vira rotina sem duplicar o compromisso. Mesmo arquivo de `routine.test.js`. Missão 25.
 - **UC24** — "beber água todo dia" cria só o hábito. `tests/integration/services/bot/routine.test.js`. Missão 26.
+- **UC25** — `A.foi` de compromisso comum: sai 1 hora depois do horário, para os dois ou só para a pessoa de `onlyFor`; não sai para compromisso sem hora nem para o que repete por dia ou por semana; compromisso apagado ou com a hora mudada cancela ou replaneja; não sai dentro do silêncio. `tests/integration/services/notify/attendance.test.js`. Missão 27.
+- **UC26** — resposta: "Fui" e "Não fui" gravam o registro por compromisso, dia e pessoa, uma vez só; responder de novo troca a resposta; ninguém responde por outro casal. Mesmo arquivo. Missão 28.
+- **UC27** — "Não fui" num compromisso comum abre a pergunta "Quer remarcar?" para quem respondeu; a resposta com dia e hora muda o compromisso; sem resposta em 1 hora, nada muda e nada é gravado por palpite. `tests/integration/services/bot/attendance.test.js`. Missão 29.
+- **UC28** — rotina: o "foi?" só sai se a rotina não foi marcada até 1 hora depois do horário; "Fui" marca o hábito do dia e a tarefa aparece feita; "Não fui" não quebra a semana e abre a pergunta de outro dia ou pular. `tests/integration/services/notify/routine.test.js`. Missão 30.
+- **UC29** — desfazer marcação de hábito de dois dias atrás: a marcação some e a sequência é refeita, em hábito de rotina e em hábito comum; com mais de 3 dias, pede confirmação antes; marcação com reação do par continua recusada. `tests/integration/services/actions/undo.test.js` (arquivo de `acoes-do-robo`). Missão 31.
 
 Frontend (vitest, funções puras):
 
@@ -228,7 +255,12 @@ Terceiro bloco (mudar e completar):
 - [ ] Missão 24: Backend — `updateRoutine`: mudar dia, hora ou nome sem mexer no passado — verify: test (UC22)
 - [ ] Missão 25: Backend — transformar em rotina um compromisso semanal que já existe — verify: test (UC23)
 - [ ] Missão 26: Backend — o robô cria só o hábito quando o pedido não tem hora — verify: test (UC24)
-- [ ] Missão 27: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+- [ ] Missão 27: Backend — tipo `A.foi` para compromisso comum com hora: 1 hora depois, para quem recebe o compromisso — verify: test (UC25)
+- [ ] Missão 28: Backend — registro da resposta do "foi?" por compromisso, dia e pessoa, e os botões "Fui" e "Não fui" (código `no`) — verify: test (UC26)
+- [ ] Missão 29: Backend — "Não fui" faz o robô perguntar se remarca, e a resposta muda o compromisso — verify: test (UC27)
+- [ ] Missão 30: Backend — "foi?" da rotina: só se não foi marcada; "Fui" marca o hábito; "Não fui" pergunta outro dia ou pular — verify: test (UC28)
+- [ ] Missão 31: Backend — desfazer marcação de hábito de dia já julgado, refazendo a sequência (rotina e hábito comum) — verify: test (UC29)
+- [ ] Missão 32: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
 
 ## Como saber que ficou pronto
 
@@ -247,6 +279,8 @@ Terceiro bloco (mudar e completar):
 - **A exceção de data mexe na conta de repetição, usada pelo calendário inteiro.** Corte: a lista vazia não muda nada (os testes de repetição que já existem provam); se der problema nas telas, a data pulada fica só sem aviso e continua aparecendo no calendário com a marca "pulada".
 - **O aviso da rotina e os avisos de compromisso se duplicam** se a exclusão falhar. Corte: o UC12 fixa as exclusões; no pior caso sai um `A.1h` a mais, com a mesma etiqueta, que substitui o outro na tela.
 - **A IA confunde rotina com compromisso comum.** Corte: as frases novas entram no placar de `frases-de-teste`; abaixo do corte de confiança o robô pergunta "quer que eu acompanhe como rotina?".
+- **A tarefa cresceu (32 missões) com o "foi?" e o desfazer.** Corte: as missões 27 a 31 são o último bloco e não seguram a rotina; dentro dele, sai primeiro a 29 (remarcar pelo robô), ficando o "Não fui" só registrado.
+- **Dois avisos por rotina** (1 hora antes e, se não marcou, o "foi?"), contra a decisão "um aviso só". Corte: a pergunta 5; na opção de não ter "foi?" em rotina, a Missão 30 sai.
 - **`catalogo-completo` ainda não existe quando esta tarefa roda.** Corte: o aviso ao par usa `notifyPartner` uma vez; a troca pela porta única é uma linha.
 
 ## Entrega para as próximas
@@ -272,9 +306,9 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 
 - Rotina de casal (um hábito Sincronizado ligado a um compromisso).
 - Rotina quinzenal ou mensal.
-- Dar "feito" ao compromisso.
+- Dar "feito" ao compromisso na tela. O que existe é a resposta ao aviso "foi?", guardada à parte; mostrá-la na faixa "hoje" ou no calendário fica para depois.
 - Dar dia ou hora às tarefas comuns, ou mudar a regra das tarefas semanais que não são de rotina.
-- Recalcular a sequência dos hábitos comuns ou ampliar a janela de marcação deles.
+- Ampliar a janela de marcação dos hábitos comuns. A sequência deles só é refeita no caso do desfazer (Missão 31); o julgamento diário continua como hoje.
 - Enviar a rotina ao Google Agenda (`agenda-google`).
 - Hora de fim do compromisso.
 - Uma tela de módulo só para rotinas.

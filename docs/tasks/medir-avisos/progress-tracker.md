@@ -42,6 +42,12 @@ O que as tarefas anteriores mudam antes desta (lido nos planos, ainda não no c�
 
 - Para cada aviso se mede: foi tocado, virou "feito" em até 30 minutos, o grupo de som está silenciado.
 - O motor usa isso para mover horários e trocar tipo ignorado por outro, mantendo o total.
+- Decisões de 17/12/2026 que valem aqui:
+  - O silêncio padrão vai das 22h às 4h30; o motor nunca move um aviso para dentro dele.
+  - O hábito sem horário já tem uma "hora de costume" aprendida das marcações (`avisos-essenciais`). Para esses hábitos o motor **não** move o `B.na-hora`: quem manda é a hora de costume. O motor só move tipos de horário fixo.
+  - Sem internet, o "Feito" do aviso pode chegar ao servidor minutos depois do toque (`NoticeRetryWorker`, de `botoes-no-aviso`). O "feito em até 30 minutos" conta a partir da hora do toque, que o aparelho manda junto, e não da hora em que o servidor recebeu.
+  - O sino do app lista os avisos enviados (`GET /api/notifications/feed`). Os 90 dias de guarda deste plano passam a ser também o alcance do "listar mais".
+  - O aviso de bloco de tarefas fechado (`E.bloco-fechado`) só informa: entra na regra dos avisos que só informam (pergunta 3).
 - Volume: 30 a 40 por pessoa por dia é a estimativa; o piso fica perto de 28 a 30, atingido só com tipos que têm fato, nunca repetindo.
 - Nível por pessoa: o total que o motor mantém é o do nível que a pessoa escolheu.
 - Todo aviso carrega um fato novo ou uma janela de tempo: o motor troca um tipo por outro que tenha fato; não inventa aviso para fechar a conta.

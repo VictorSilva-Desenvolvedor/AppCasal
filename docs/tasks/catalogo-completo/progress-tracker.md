@@ -6,7 +6,7 @@ Caminhos relativos a `calendario-web/`. "Aviso" é a notificação que chega no 
 
 ## Problema
 
-Depois de `avisos-essenciais`, o app avisa de compromisso, hábito, tarefa e manda o resumo da manhã e o fechamento do dia. Fica de fora tudo o que envolve dinheiro, veículo, o parceiro, filmes, o robô e os placares. Hoje uma conta pode vencer sem nenhum aviso, o humor do parceiro chega sem dizer qual é, e cada lançamento do parceiro vira um aviso solto. Sem essas famílias, um dia comum não chega perto dos 28 a 30 avisos que o usuário definiu como piso.
+Depois de `avisos-essenciais`, o app avisa de compromisso, hábito, tarefa, do bloco de tarefas que o par fechou, e manda o resumo da manhã e o fechamento do dia. Fica de fora tudo o que envolve dinheiro, veículo, o parceiro, filmes, o robô e os placares. Hoje uma conta pode vencer sem nenhum aviso, o humor do parceiro chega sem dizer qual é, e cada lançamento do parceiro vira um aviso solto. Sem essas famílias, um dia comum não chega perto dos 28 a 30 avisos que o usuário definiu como piso.
 
 ## Como funciona hoje
 
@@ -24,11 +24,11 @@ Ao todo há 54 pontos no código que chamam `notifyPartner` direto, espalhados p
 ## Resultado
 
 - Conta, parcela e manutenção avisam na véspera, no dia e quando atrasam, e o aviso some quando qualquer um dos dois paga.
-- O que o parceiro fez chega agrupado ("Maria: 3 tarefas, Academia e 1 despesa"), em vez de um aviso por ação. O que pede resposta rápida continua chegando sozinho: empurrão, humor, reação, tarefa posta na sua lista.
+- O que o parceiro fez chega agrupado ("Maria: Academia, 2 despesas e 1 filme"), em vez de um aviso por ação. O que pede resposta rápida continua chegando sozinho: empurrão, humor, reação, tarefa posta na sua lista. Tarefa concluída fica fora do agrupado: dela só sai o aviso de bloco fechado, que já existe.
 - O aviso de humor diz qual foi o humor.
 - Filmes, perguntas do robô, itens "confira", placar do meio-dia, prévia de amanhã e resumo semanal passam a existir como avisos.
 - Em dia parado, o app completa o dia com avisos leves que têm fato novo (parcial de meta, desafio, pulso do financeiro, marcos), até perto de 28 a 30, sem repetir cobrança.
-- Nenhum aviso sai direto: os 54 pontos de envio passam por uma porta só, que decide se a ação vira aviso imediato, entra no agrupado ou fica só no registro de atividades.
+- Os 54 pontos que hoje avisam o parceiro passam por uma porta só, que decide se a ação vira aviso imediato, entra no agrupado ou fica só no registro de atividades. (Desde `avisos-essenciais` eles já não enviam direto: passam pela fila como `E.direto`. Aqui essa passagem provisória é trocada pelos tipos de verdade.)
 
 ## Decisões já tomadas
 
@@ -42,6 +42,14 @@ Ao todo há 54 pontos no código que chamam `notifyPartner` direto, espalhados p
 - O tipo de hábito "vez alternada" sai do app (tarefa `sem-vez-alternada`); o catálogo não cria aviso para ele.
 - A tela Resumo sai e o resumo vira aviso semanal; o resumo deixa de ler Doces (tarefa `enxugar-modulos`).
 - Todo cálculo de dia usa o horário de São Paulo, por `backend/src/utils/dayKey.js`.
+- Respostas do usuário sobre a Entrega 1 (17/12/2026) que mudam este plano:
+  - Tarefa concluída não avisa uma a uma: sai um aviso só quando o bloco do dia (manhã, tarde ou noite) fecha. Esse aviso é o `E.bloco-fechado`, de `avisos-essenciais`. Este plano o mantém e não cria aviso de tarefa concluída, nem dentro do agrupado.
+  - Tarefa criada para o par avisa na hora (`E.tarefa-para-voce`).
+  - O convite acabou; todo compromisso é dos dois, menos o dito como de uma pessoa só (`Event.onlyFor`). Não há aviso de convite.
+  - O aviso "foi?" não é da Entrega 1 nem deste plano: nasce completo em `habito-tarefa`.
+  - Silêncio das 22h às 4h30; só hora marcada toca dentro dele. Fechamento do dia às 21h45.
+  - A pergunta do robô vale 1 hora.
+  - Mensagem que o robô não entendeu não ganha resposta em texto; logo, também não ganha aviso.
 
 ## Restrições e notas
 
@@ -52,20 +60,20 @@ Ao todo há 54 pontos no código que chamam `notifyPartner` direto, espalhados p
 - **A semana tem três começos no código.** Hábito: domingo (`backend/src/utils/dayKey.js:33-35`). Tarefa: segunda (`backend/src/services/taskItemResetService.js:7-10`). Resumo da tela: domingo (`weeklySummaryController.js:90`). Um resumo enviado no domingo à noite com semana começando no domingo cobriria um dia só; o aviso semanal usa segunda a domingo.
 - **Sequência só é confirmada à 00:05.** `currentStreak` sobe na avaliação noturna (`backend/src/services/habitStreakService.js:101-118`, agendada em `backend/src/server.js:37-43`). Um marco avisado na hora do check-in é "sequência confirmada até ontem mais o dia de hoje".
 - **Desafio conta dias seguidos, não dias de calendário.** Ele conclui quando a sequência alcança `challengeDays` (`habitStreakService.js:106-108`). O texto diz "15 de 30 dias seguidos".
-- **Defeito encontrado na leitura:** `dayKeyFromDate` existe em `backend/src/utils/dayKey.js:37-44` mas não é exportada (linha 54), e `habitStreakService.js:10` e `:84` a usam. Um hábito quinzenal sem desafio falha na avaliação noturna, e o erro é engolido (`:230-234`). A regra de "dia esperado" (`isDayExpected`, `:79-89`) também não é exportada. A missão 1 corrige, se `avisos-essenciais` não tiver corrigido antes.
+- **Defeito encontrado na leitura, já com dono:** `dayKeyFromDate` existe em `backend/src/utils/dayKey.js:37-44` mas não é exportada (linha 54), e `habitStreakService.js:10` e `:84` a usam. Um hábito quinzenal sem desafio falha na avaliação noturna, e o erro é engolido (`:230-234`). A regra de "dia esperado" (`isDayExpected`, `:79-89`) também não é exportada. As duas são exportadas na Entrega 1 (`chat-inicio`, `fila-de-avisos` ou `avisos-essenciais`, quem chegar primeiro). A missão 1 daqui só confere que isso foi feito.
 - **O registro de atividades não serve de fonte para o agrupado.** Marcar hábito, quitar reembolso, fechar mês e dar nota não gravam atividade (nenhuma chamada a `logActivity` em `habitCheckinController.js`, `reimbursementController.js`, `financeMonthController.js` e `watchlistRatingController.js`).
-- **O aviso agrupado precisa guardar a lista de fatos dentro dele.** `costuras.md` não prevê esse campo no `NotificationJob`. Este plano o chama de fatos (proposta: `facts`) e o usa também para a regra "mesmo fato com o mesmo valor não sai duas vezes".
+- **O aviso agrupado precisa guardar a lista de fatos dentro dele.** O campo é `NotificationJob.facts`, registrado em `costuras.md`. Ele serve também para a regra "mesmo fato com o mesmo valor não sai duas vezes".
 - **Valores em dinheiro na tela bloqueada.** Quem ligou "esconder valores" (`backend/src/models/Settings.js:23`) recebe os avisos de dinheiro sem o valor.
 - **Os rótulos das emoções só existem no frontend** (`frontend/src/constants/emotions.js`), no masculino ("Cansado"), junto com a categoria (positiva, neutra, difícil). O servidor só tem as chaves sem acento (`backend/src/models/EmotionEntry.js:3-7`). A conta do usuário não tem campo de gênero (`backend/src/models/User.js`).
 - **Não há data de "visto" na watchlist**, só `updatedAt`, que muda com qualquer edição (`backend/src/models/WatchlistItem.js`). O aviso "viram ontem" é agendado no momento da troca de status, em vez de lido depois.
 - **Botão "Feito" em conta.** Só funciona onde existir a ação correspondente. "Pagar parcela" nasce em `acoes-restantes`; "marcar despesa como paga" hoje vive dentro da rota (`financeEntryController.js:242-279`). Sem a ação, o toque abre o item.
-- **Suposição a confirmar no plano de `avisos-essenciais`:** os 54 envios diretos por `notifyPartner` ainda existem quando esta tarefa começa. Se já tiverem virado uma passagem simples pela fila, as missões 12 a 15 trocam essa passagem em vez das chamadas.
-- **Nomes dos campos de `BotPending` e onde fica a marca "confira"**: a confirmar no plano de `cerebro-do-robo`.
-- O roadmap fala em 33 tipos. Com as fontes de dia parado, este plano soma 49 tipos novos aos cerca de 11 de `avisos-essenciais`. A seção "Ordem de corte" diz o que sai primeiro se o prazo apertar.
+- **Confirmado no plano de `avisos-essenciais`:** quando esta tarefa começa, `notifyPartner` já é uma passagem simples pela fila (tipo provisório `E.direto`), não um envio direto. As missões 13 e 14 trocam essa passagem pela porta única; no fim, `E.direto` deixa de existir.
+- **Nomes confirmados no plano de `cerebro-do-robo`:** `BotPending` guarda `team`, `user`, `message`, `draft`, `missing`, `question`, `guess` e `expiresAt`; a pergunta vale 1 hora. A marca "confira" fica no `BotAction`. A fala do robô sem mensagem antes existe (`announce`).
+- O roadmap fala em 33 tipos. Com as fontes de dia parado, este plano soma 46 tipos novos aos 12 de `avisos-essenciais`. A seção "Ordem de corte" diz o que sai primeiro se o prazo apertar.
 
 ## O catálogo que falta
 
-Formato do código: letra da família, ponto, nome curto. `costuras.md` não define esse formato; é proposta deste plano. "Imediato" quer dizer: entra na fila na hora e sai na rodada seguinte do relógio (até 1 minuto).
+Formato do código: letra da família, ponto, nome curto, como está em `costuras.md`. "Imediato" quer dizer: entra na fila na hora e sai na rodada seguinte do relógio (até 1 minuto).
 
 ### B — Hábitos (o que falta além de "na hora" e "sequência em risco")
 
@@ -110,16 +118,16 @@ Formato do código: letra da família, ponto, nome curto. `costuras.md` não def
 
 | Código | Gatilho | Dado usado | Texto fixo de exemplo | Grupo | Prio. | Cancelado quando | Campo que falta |
 |---|---|---|---|---|---|---|---|
-| `E.parceiro-fez` | Ações do parceiro acumuladas. Dia cheio: janela de 30 minutos a partir da primeira, fecha antes com 5 ações, até 8 avisos por dia. Dia parado: um por ação, com 10 minutos entre eles | Lista de fatos guardada no aviso: quem, o quê e o nome do item (`TaskItem.title`, `Habit.name`, `FinanceEntry.description`, `Event.title`, `WatchlistItem.title`) | "Maria: 3 tarefas, Academia e 1 despesa" / "Na última meia hora." | `casal` | P4 | Ação desfeita antes do envio sai da lista; lista vazia cancela | **Sim:** campo de fatos no `NotificationJob` |
+| `E.parceiro-fez` | Ações do parceiro acumuladas, menos concluir tarefa (essa só avisa pelo bloco fechado). Dia cheio: janela de 30 minutos a partir da primeira, fecha antes com 5 ações, até 8 avisos por dia. Dia parado: um por ação, com 10 minutos entre eles | Lista de fatos guardada no aviso: quem, o quê e o nome do item (`Habit.name`, `FinanceEntry.description`, `Event.title`, `WatchlistItem.title`) | "Maria: Academia, 2 despesas e 1 filme" / "Na última meia hora." | `casal` | P4 | Ação desfeita antes do envio sai da lista; lista vazia cancela | Campo `facts` do `NotificationJob` |
 | `E.empurrao` | Parceiro marcou hábito de casal ou espelhado e você ainda não. Colaborativo: parceiro concluiu uma etapa e faltam outras | `HabitCheckin` do parceiro no dia e ausência do seu; `Habit.subtasks` | "Maria já fez Leitura hoje" / "Falta você." | `casal` | P4 | Você marcou; check-in do parceiro apagado. Um por hábito por dia | Não |
 | `E.os-dois` | A segunda pessoa completa um hábito de casal. Vai para quem fez primeiro | `HabitCheckin` dos dois no dia | "Vocês dois fizeram Leitura hoje" / "Os dois fios cruzados." | `casal` | P4 | Um dos check-ins apagado | Não |
 | `E.humor` | Parceiro registra como está | `EmotionEntry` (`emotion`, `intensity`, `period`, `user`) | "Humor da Maria nesta tarde" / "😴 Cansado, 4 de 5." (frase provisória, ver pergunta 1) | `casal` | P4 | Registro apagado antes do envio. Emoção trocada: sai um novo no lugar, com a mesma etiqueta | **Sim:** rótulo e categoria das emoções no servidor; gênero na conta (pergunta 1) |
 | `E.apoio` | Parceiro escreve "o que pode ajudar" no seu registro | `EmotionEntry.helpText`, `helpTextBy` | "Maria deixou uma ideia para o seu dia" / primeiros 80 caracteres do texto | `casal` | P4 | Texto apagado | Não |
 | `E.reacao` | Parceiro reage ao seu check-in | `HabitCheckin.reactions` (`emoji`, `user`), `Habit.name` | "Maria reagiu 🔥 ao seu Academia" / "Hoje." | `casal` | P4 | Reação removida antes do envio; reação nova troca a anterior | Não |
 | `E.tarefa-para-voce` | Parceiro põe tarefa na sua lista. Várias em 10 minutos viram um aviso | `TaskItem` com `createdBy` diferente de `belongsTo`; `title`, `period` | "Maria pôs na sua lista" / "Comprar ração, à tarde." | `casal` | P4 | Tarefa apagada antes do envio | Não |
-| `E.fez-por-voce` | Parceiro conclui ou apaga um item da sua lista | `TaskItem.belongsTo`, `completed` | "Maria concluiu uma tarefa sua" / "Lavar louça." | `casal` | P4 | Desmarcada antes do envio | Não |
-| `E.dia-completo` | Parceiro zera as diárias dele. Uma vez por dia | Contagem de `TaskItem` diária pendente igual a zero | "Maria fechou todas as tarefas de hoje" / "9 de 9." | `casal` | P4 | Desmarcou antes do envio | Não |
-| `E.convite` | Convite recebido ou respondido | `Invitation`, `Event.title` | "Maria te convidou" / "Jantar de sábado." | `casal` | P4 | Convite cancelado | Não |
+| `E.apagou-da-sua-lista` | Parceiro apaga um item da sua lista | `TaskItem.belongsTo`, o título guardado antes de apagar | "Maria tirou uma tarefa da sua lista" / "Lavar louça." | `casal` | P4 | Nenhum | Não |
+
+Fica como está, vindo de `avisos-essenciais`: `E.bloco-fechado` (o par fechou a manhã, a tarde ou a noite). Não existem mais: o aviso de tarefa concluída uma a uma, o "dia completo" (trocado pelo bloco fechado) e o aviso de convite (o convite saiu do app em `chat-inicio`).
 
 ### F — Lazer
 
@@ -135,12 +143,12 @@ Formato do código: letra da família, ponto, nome curto. `costuras.md` não def
 
 | Código | Gatilho | Dado usado | Texto fixo de exemplo | Grupo | Prio. | Cancelado quando | Campo que falta |
 |---|---|---|---|---|---|---|---|
-| `G.pergunta` | O robô pergunta e a pessoa não está com o app aberto | `BotPending` (pergunta e validade; nomes dos campos a confirmar) | "O aniversário da Ana é todo ano?" / "Responda por aqui." | `conversa` | P3 | Respondida; vencida | A confirmar em `cerebro-do-robo` |
-| `G.pergunta-vencendo` | 30 minutos antes de a pergunta vencer | `BotPending` (validade e palpite) | "Em 30 min eu gravo o palpite" / "Aniversário da Ana, todo ano." | `conversa` | P3 | Respondida | A confirmar |
-| `G.confira` | O robô gravou o palpite de uma pergunta sem resposta | Item criado e a marca "confira" | "Gravei "Aniversário da Ana" como todo ano" / "Confira." | `conversa` | P3 | Item conferido ou desfeito | A confirmar onde fica a marca |
-| `G.confira-dia` | 20h, se o número de itens "confira" é maior que zero e mudou desde ontem | O contador que `GET /api/today` devolve | "3 itens para conferir" / "Dentista, Ana e mais 1." | `conversa` | P3 | Contador zerado | A confirmar |
+| `G.pergunta` | O robô pergunta e a pessoa não está com o app aberto | `BotPending.question` e `expiresAt` | "O aniversário da Ana é todo ano?" / "Responda por aqui." | `conversa` | P3 | Respondida; vencida | Não |
+| `G.pergunta-vencendo` | 30 minutos antes de a pergunta vencer (ela vale 1 hora) | `BotPending.expiresAt` e `guess` | "Em 30 min eu gravo o palpite" / "Aniversário da Ana, todo ano." | `conversa` | P3 | Respondida; pergunta sem palpite seguro não gera este aviso | Não |
+| `G.confira` | O robô gravou o palpite de uma pergunta sem resposta | Item criado e a marca "confira" do `BotAction` | "Gravei "Aniversário da Ana" como todo ano" / "Confira." | `conversa` | P3 | Item conferido ou desfeito | Não |
+| `G.confira-dia` | 20h, se o número de itens "confira" é maior que zero e mudou desde ontem | O contador que `getToday` devolve | "3 itens para conferir" / "Dentista, Ana e mais 1." | `conversa` | P3 | Contador zerado | Não |
 | `G.como-esta` | Início de cada faixa do dia (8h30, 13h, 19h30), se a pessoa não registrou humor naquela faixa | Ausência de `EmotionEntry` com aquele `user`, `day` e `period` | "Como você está nesta tarde?" / "Um toque e pronto." | `conversa` | P5 | Humor registrado na faixa | Não. Tipo novo, fora da lista do roadmap (pergunta 3) |
-| `G.resposta` | Resposta do robô com o app fechado | `BotMessage` | "Marquei Dentista, quarta às 15h" / "Desfazer está na conversa." | `conversa` | P3 | Não se aplica | Quem cria é `cerebro-do-robo` ou `robo-no-grupo`; aqui só fica a definição do tipo |
+| `G.resposta` | Resposta do robô com o app fechado. Só quando há resposta em texto: mensagem não entendida ou com erro fica só com o X na conversa e não gera aviso | `BotMessage` | "Marquei Dentista, quarta às 15h" / "Desfazer está na conversa." | `conversa` | P3 | Não se aplica | Quem cria é `cerebro-do-robo` ou `robo-no-grupo`; aqui só fica a definição do tipo |
 
 ### H — Resumos (o que falta além de manhã e fechamento)
 
@@ -155,11 +163,12 @@ Formato do código: letra da família, ponto, nome curto. `costuras.md` não def
 
 | O que o parceiro fez | Hoje | Passa a ser |
 |---|---|---|
-| Concluiu tarefa da própria lista | Sem aviso | Entra no agrupado |
+| Concluiu tarefa (da própria lista ou da sua) | Sem aviso, desde `acoes-do-robo` | Continua sem aviso por tarefa; o bloco fechado avisa (`E.bloco-fechado`) |
+| Pôs tarefa na sua lista | Um aviso por tarefa | `E.tarefa-para-voce`, na hora |
 | Marcou hábito individual | Sem aviso | Entra no agrupado |
 | Marcou hábito de casal | Empurrão na hora | `E.empurrao`; se você já fez, `E.os-dois` |
 | Lançou despesa ou receita; marcou conta paga; pagou parcela; concluiu manutenção | Um aviso por ação | Entra no agrupado. Pagar também cancela os avisos da conta para os dois |
-| Criou, mudou ou apagou compromisso (pela tela ou pelo robô) | Um aviso por ação | Entra no agrupado, uma vez só |
+| Criou, mudou ou apagou compromisso (pela tela ou pelo robô) | Um aviso por ação | Entra no agrupado, uma vez só. Compromisso só de quem criou (`onlyFor`) não entra |
 | Pôs item na watchlist; marcou visto; deu nota | Um aviso por ação | Entra no agrupado; a nota também agenda `F.falta-nota` |
 | Criou objetivo; fechou ou reabriu o mês; importou planilha | Um aviso por ação | Entra no agrupado, uma linha |
 | Criou hábito | Um aviso | Entra no agrupado |
@@ -183,25 +192,26 @@ Formato do código: letra da família, ponto, nome curto. `costuras.md` não def
 
 ### A conta de um dia
 
-Casal de exemplo, para mostrar a conta; não são dados reais. A pessoa tem 9 tarefas diárias em três períodos e 4 hábitos: Meditação (desafio de 30 dias, 7h30), Academia (segunda, quarta e sexta, 18h), Leitura de casal (21h30) e Água (8 copos). As linhas de `avisos-essenciais` são estimativa a partir da lista do roadmap, a confirmar no plano daquela tarefa.
+Casal de exemplo, para mostrar a conta; não são dados reais. A pessoa tem 9 tarefas diárias em três períodos e 4 hábitos: Meditação (desafio de 30 dias, 7h30), Academia (segunda, quarta e sexta, 18h), Leitura de casal (21h30) e Água (8 copos). As linhas de `avisos-essenciais` são estimativa a partir do plano daquela tarefa, já com as respostas do usuário: os compromissos chegam para os dois, existe o aviso na hora e não existe o "foi?" (que entra na conta quando `habito-tarefa` o criar).
 
 | Fonte | Dia cheio (quarta, 2 compromissos com hora, 1 conta hoje, 1 amanhã) | Dia parado (domingo, sem compromisso nem conta, 4 tarefas em 2 períodos) |
 |---|---|---|
 | Resumo da manhã e fechamento (essenciais) | 2 | 2 |
-| Compromissos: 1h antes, 15 min antes, "foi?", véspera, contagem (essenciais) | 8 | 1 |
+| Compromissos: 1h antes, 15 min antes, na hora, véspera, contagem (essenciais) | 8 | 1 |
 | Tarefas: abre e fecha período (essenciais) | 6 | 4 |
 | Hábito na hora e sequência em risco (essenciais) | 4 | 3 |
-| **Subtotal de `avisos-essenciais`** | **20** | **10** |
+| Bloco de tarefas fechado pelo par (essenciais) | 2 | 1 |
+| **Subtotal de `avisos-essenciais`** | **22** | **11** |
 | B: parcial, parcial da semana, marco, desafio | 2 | 5 |
 | C: semanal parada (domingo) | 0 | 1 |
 | D: contas | 2 | 0 |
 | D: pulso e rodízio lento | 0 | 2 |
-| E: parceiro fez | 4 (agrupado) | 3 (um por ação) |
+| E: parceiro fez, sem as tarefas | 3 (agrupado) | 2 (um por ação) |
 | E: humor, empurrão, reação | 4 | 3 |
 | F: sugestão de filme | 0 (cortado pelo teto) | 1 |
 | G: pergunta, "confira", como você está | 3 | 3 |
 | H: placar, prévia, semanal | 2 | 3 |
-| **Total** | **37** | **31** |
+| **Total** | **38** | **31** |
 
 O dia parado fica entre 28 e 33 conforme o parceiro age e a pessoa bebe água (os parciais só saem quando o número muda). Um casal com pouco cadastrado (sem meta em quantidade, sem desafio, sem objetivo financeiro, watchlist vazia) fica perto de 16 a 20 num dia parado; a regra não inventa aviso para fechar a diferença.
 
@@ -232,10 +242,10 @@ Se o prazo apertar, saem nesta ordem, sem quebrar o resto: `F.em-andamento`, `D.
    - (c) Completa com frases da IA sem fato. Custo: baixo; contraria a decisão já tomada.
    - Recomendação: (a), com (b) como passo seguinte se os números reais mostrarem falta. **Valor provisório: (a).**
 5. **Onde a pessoa lê o resumo da semana inteiro, já que a tela Resumo sai?**
-   - (a) Como mensagem do robô na conversa; o aviso abre a conversa. Custo: depende de a conversa aceitar mensagem iniciada pelo robô (a confirmar em `cerebro-do-robo`).
+   - (a) Como mensagem do robô na conversa; o aviso abre a conversa. Custo: pequeno; a conversa já aceita fala iniciada pelo robô (`announce`, de `cerebro-do-robo`).
    - (b) Só no aviso, em texto expandido. Custo: nenhum; cabe pouco.
    - (c) Manter uma página simples de resumo. Custo: contraria "a tela sai".
-   - Recomendação: (a). **Valor provisório: (b).**
+   - Recomendação: (a). **Valor provisório: (a)**, agora que `announce` existe (antes era (b), por não se saber se a conversa aceitaria).
 
 ## Onde cada coisa mora
 
@@ -243,19 +253,21 @@ Se o prazo apertar, saem nesta ordem, sem quebrar o resto: `F.em-andamento`, `D.
 |---|---|
 | Agendar, cancelar e enviar avisos | **Reaproveitar** `services/notify/queue` e `services/notify/deliver` (Entrega 1) |
 | Definição de cada tipo | **Estender** `services/notify/catalog` com as famílias B (resto), C (resto), D, E, F, G e H |
-| Fatos e assinatura do fato dentro do aviso | **Estender** `NotificationJob` (campo proposto: `facts`), combinando com `fila-de-avisos` |
-| Ler o banco e propor avisos, por família | **Novo** `services/notify/sources/` (nome proposto; falta em `costuras.md`) |
-| Conta do dia, piso, teto e dia parado | **Novo** `services/notify/planner` (nome proposto; falta em `costuras.md`) |
-| Porta única do "parceiro fez" | **Extrair** os 54 pontos que chamam `notifyPartner` para `services/notify/partnerActivity` (nome proposto). `backend/src/services/notificationService.js` e `habitNudgeService.js` deixam de enviar |
-| Dia de São Paulo, soma de dias, dia da semana | **Reaproveitar** `backend/src/utils/dayKey.js`; **estender** exportando `dayKeyFromDate` |
+| Fatos e assinatura do fato dentro do aviso | **Estender** `NotificationJob` com o campo `facts` (nome de `costuras.md`) |
+| Ler o banco e propor avisos, por família | **Novo** `services/notify/sources/` (está em `costuras.md`) |
+| Conta do dia, piso, teto e dia parado | **Novo** `services/notify/planner` (está em `costuras.md`) |
+| Porta única do "parceiro fez" | **Extrair** os pontos que chamam `notifyPartner` para `services/notify/partnerActivity` (está em `costuras.md`). `backend/src/services/notificationService.js` e `habitNudgeService.js` deixam de agendar o `E.direto`, que some |
+| Dia de São Paulo, soma de dias, dia da semana | **Reaproveitar** `backend/src/utils/dayKey.js`, com `dayKeyFromDate` já exportada na Entrega 1 |
 | Dia de uma data sem hora | **Novo** utilitário pequeno ao lado de `dayKey.js`, espelho de `frontend/src/lib/dateOnly.js` |
 | Hábito completo no dia; quem é o alvo | **Reaproveitar** `isPeriodComplete` e `resolveTargetUsersAndCompletion` (`backend/src/services/habitStreakService.js:15-38` e `:56-77`) |
-| Hábito esperado no dia | **Estender**: exportar `isDayExpected` (`habitStreakService.js:79-89`) |
+| Hábito esperado no dia | **Reaproveitar** `isDayExpected`, já exportada na Entrega 1 |
+| Quem recebe um compromisso; próximas datas em dia de São Paulo; resumo da manhã em linhas | **Reaproveitar** as funções de `avisos-essenciais` (inclui `buildMorningSummary`, que aqui ganha a linha de contas) |
+| Hoje de uma pessoa (compromissos, hábitos, tarefas, "confira") | **Reaproveitar** `getToday`, de `chat-inicio`, no placar e na prévia |
 | Ocorrências de compromisso num intervalo | **Reaproveitar** `getOccurrencesInRange` de `backend/src/utils/recurrence.js` |
 | Mês corrente com as fixas copiadas; totais do mês | **Reaproveitar** `ensureCurrentMonth` (`financeMonthController.js:43-62`) e `computeMonthTotals` (`financeEntryController.js:342-359`). Moram em arquivos de rota; extrair só se atrapalhar |
 | Contas da semana do resumo (hábitos, finanças, tarefas, humor) | **Extrair** as quatro funções privadas de `weeklySummaryController.js:12-86` para um serviço, usado pela rota enquanto a tela existir e pelo aviso semanal |
 | Rótulo e categoria das emoções | **Extrair** para constantes do servidor, espelhando `frontend/src/constants/emotions.js` |
-| Placar diário por pessoa | **Novo** registro pequeno (nome proposto: `DailyScore`; falta em `costuras.md`), gravado antes do zeramento em `taskItemResetService.js` |
+| Placar diário por pessoa | **Novo** registro pequeno, `DailyScore` (está em `costuras.md`), gravado antes do zeramento em `taskItemResetService.js` |
 | Limite de 500 km e 15 dias da manutenção | **Reaproveitar** os valores de `frontend/src/features/veiculos/vehicleUtils.js:63-64`, copiados para o servidor |
 
 ## Plano de testes
@@ -264,7 +276,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 
 | UC | Caso | Onde | Missão |
 |---|---|---|---|
-| UC1 | Hábito quinzenal sem desafio é avaliado sem erro e "dia esperado" responde certo | `tests/unit/services/habitStreakService.test.js` | 1 |
+| UC1 | Hábito quinzenal sem desafio é avaliado sem erro e "dia esperado" responde certo (o teste já existe desde a Entrega 1; aqui só precisa estar passando) | `tests/unit/services/habitStreakService.test.js` | 1 |
 | UC2 | Conta com data à meia-noite universal é "hoje" no dia certo em São Paulo, inclusive entre 21h e meia-noite | `tests/unit/utils/` | 2 |
 | UC3 | O mesmo fato com o mesmo valor não gera segundo aviso no dia; valor novo gera | `tests/integration/services/notify/` | 3 |
 | UC4 | Todo tipo do catálogo tem família, grupo de som válido, prioridade e texto fixo | `tests/unit/services/notify/` | 4 |
@@ -272,9 +284,9 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 | UC6 | Manutenção por data nos dias certos; por km só quando o odômetro muda e dentro de 500 km | `tests/integration/services/notify/` | 7 |
 | UC7 | Meta avisa ao cruzar 25, 50, 75 e 100% uma vez só; reembolso novo vai para quem deve; quitado vai para o outro | `tests/integration/services/notify/` | 8 |
 | UC8 | Mês anterior aberto avisa nos dias 3 e 10 e some ao fechar; pulso sem valores para quem esconde valores | `tests/integration/services/notify/` | 9, 10 |
-| UC9 | A porta única classifica cada ação: imediata, agrupada ou só registro; ação do robô entra uma vez | `tests/unit/services/notify/` | 11 |
+| UC9 | A porta única classifica cada ação: imediata, agrupada ou só registro; ação do robô entra uma vez; concluir tarefa não gera aviso nem entra no agrupado; compromisso só de quem criou não entra | `tests/unit/services/notify/` | 11 |
 | UC10 | Cinco ações em 30 minutos viram um aviso; a sexta abre outro; ação desfeita sai da lista; lista vazia cancela | `tests/integration/services/notify/` | 12 |
-| UC11 | Nenhuma rota chama mais o envio direto; cada rota entrega o fato à porta única | `tests/integration/controllers/` | 13, 14 |
+| UC11 | Nenhuma rota agenda mais o `E.direto`; cada rota entrega o fato à porta única; o `E.bloco-fechado` continua saindo como antes | `tests/integration/controllers/` | 13, 14 |
 | UC12 | Aviso de humor traz a emoção; trocar a emoção troca o aviso; apagar cancela; empurrão some se a pessoa marca antes | `tests/integration/services/notify/` | 15, 16 |
 | UC13 | Marco sai nos números certos e uma vez; parcial só quando o número muda; desafio conta dias seguidos | `tests/integration/services/notify/` | 17, 18 |
 | UC14 | Tarefa semanal parada sai quinta e só repete no domingo se ainda houver pendente | `tests/integration/services/notify/` | 19 |
@@ -287,7 +299,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 
 ## Missões
 
-- [ ] Missão 1: Backend — exportar a leitura de "dia de uma data" e a regra de "hábito esperado no dia", corrigindo a avaliação do hábito quinzenal — verify: test (UC1)
+- [ ] Missão 1: Backend — conferir que a Entrega 1 exportou a leitura de "dia de uma data" e a regra de "hábito esperado no dia" e que o hábito quinzenal é avaliado sem erro; corrigir só se faltar — verify: test (UC1)
 - [ ] Missão 2: Backend — função única para ler o dia de um vencimento gravado sem hora, no horário de São Paulo — verify: test (UC2)
 - [ ] Missão 3: Backend — o aviso da fila guarda seus fatos e a assinatura do fato; mesmo fato com o mesmo valor não sai duas vezes — verify: test (UC3)
 - [ ] Missão 4: Backend — definir no catálogo os tipos novos das famílias B, C, D, E, F, G e H, cada um com grupo de som, prioridade e três variações de texto fixo — verify: test (UC4)
@@ -299,10 +311,10 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [ ] Missão 10: Backend — pulso do financeiro, sem valores para quem esconde valores — verify: test (UC8)
 - [ ] Missão 11: Backend — porta única do "parceiro fez": recebe o fato e decide entre imediato, agrupado ou só registro — verify: test (UC9)
 - [ ] Missão 12: Backend — aviso agrupado do parceiro: janela, limite por dia e atualização do aviso ainda não enviado — verify: test (UC10)
-- [ ] Missão 13: Backend — rotas de hábito, tarefa e humor passam a entregar o fato à porta única, sem envio direto — verify: test (UC11)
-- [ ] Missão 14: Backend — rotas de financeiro, veículo, watchlist, compromisso e convite passam pela porta única; o envio direto antigo é desligado — verify: test (UC11)
+- [ ] Missão 13: Backend — rotas de hábito, tarefa e humor passam a entregar o fato à porta única, no lugar da passagem provisória `E.direto` — verify: test (UC11)
+- [ ] Missão 14: Backend — rotas de financeiro, veículo, watchlist e compromisso passam pela porta única; o tipo provisório `E.direto` é apagado — verify: test (UC11)
 - [ ] Missão 15: Backend — aviso de humor do parceiro com a emoção, troca quando ela muda e cancela quando o registro é apagado; aviso de sugestão de apoio — verify: test (UC12)
-- [ ] Missão 16: Backend — empurrão, "vocês dois fizeram", reação, tarefa posta na sua lista, tarefa feita por você e dia completo, com cancelamento — verify: test (UC12)
+- [ ] Missão 16: Backend — empurrão, "vocês dois fizeram", reação, tarefa posta na sua lista e tarefa apagada da sua lista, com cancelamento; o bloco fechado de `avisos-essenciais` fica como está — verify: test (UC12)
 - [ ] Missão 17: Backend — marco de sequência, recorde, desafio e recuperação — verify: test (UC13)
 - [ ] Missão 18: Backend — parcial de meta em quantidade e parcial da semana, só quando o número muda — verify: test (UC13)
 - [ ] Missão 19: Backend — tarefas semanal, mensal e única paradas — verify: test (UC14)
@@ -317,7 +329,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 ## Como saber que ficou pronto
 
 1. Com duas contas de teste do mesmo casal, cadastrar uma parcela que vence amanhã. Às 18h os dois recebem "Amanhã vence"; um marca como paga e o aviso de "vence hoje" não chega para nenhum dos dois.
-2. Numa conta, concluir três tarefas, marcar um hábito individual e lançar uma despesa em poucos minutos. A outra conta recebe um aviso só, com as três coisas.
+2. Numa conta, marcar um hábito individual, lançar duas despesas e pôr um filme na lista em poucos minutos. A outra conta recebe um aviso só, com as três coisas. Concluir tarefas no meio disso não muda o aviso; fechar o bloco da manhã gera o aviso próprio do bloco.
 3. Registrar um humor numa conta. A outra recebe o aviso dizendo qual é. Trocar a emoção: o aviso é substituído, não empilhado.
 4. Num dia sem compromisso, conferir na lista de avisos enviados que o total da pessoa ficou perto de 28 a 30 e que nenhum fato se repete com o mesmo valor.
 5. Num dia com dois compromissos e conta vencendo, conferir que o total não passa de 40 e que a sugestão de filme não saiu.
@@ -327,12 +339,12 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 
 | Risco | Corte previsto |
 |---|---|
-| A tarefa é grande (26 missões, 49 tipos) | Entregar por família, na ordem D, E, H, B, F, G, C. A "Ordem de corte" diz o que sai primeiro |
-| Trocar 54 pontos de envio quebra algum aviso sem ninguém notar | Missões 13 e 14 separadas por grupo de rotas, com teste que falha se sobrar envio direto |
+| A tarefa é grande (26 missões, 46 tipos) | Entregar por família, na ordem D, E, H, B, F, G, C. A "Ordem de corte" diz o que sai primeiro |
+| Trocar 54 pontos de aviso quebra algum sem ninguém notar | Missões 13 e 14 separadas por grupo de rotas, com teste que falha se sobrar passagem pelo `E.direto` |
 | O piso não é atingido em casal com pouco cadastrado | A regra não inventa; `medir-avisos` mostra os dias abaixo do piso; pergunta 4 decide o passo seguinte |
 | Conta avisada no dia errado por causa do fuso | Missão 2 antes de qualquer fonte de dinheiro; teste no intervalo das 21h à meia-noite |
 | Aviso de humor expõe algo que a pessoa não queria na tela bloqueada | Valor provisório: só emoção e intensidade; a família Casal pode ser desligada em `ajustes-de-avisos` |
-| `NotificationJob` chega da Entrega 1 sem campo para os fatos | Missão 3 o acrescenta; avisar o plano de `fila-de-avisos` |
+| `NotificationJob` chega da Entrega 1 sem campo para os fatos | Missão 3 o acrescenta; o nome já está em `costuras.md` |
 | Dia cheio estoura o teto mesmo com cortes | O agrupado alarga a janela e o que sobra vence pela validade, sem atraso |
 | Dependência de `cerebro-do-robo` atrasa a família G | A família G fica por último; o resto não depende dela |
 
@@ -340,12 +352,12 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 
 - **`medir-avisos`**: todos os tipos com código, família, grupo e prioridade; o campo de fatos; o planejador com piso e teto, que é onde entram "mover horário" e "trocar tipo ignorado"; a marca de quais tipos têm horário flexível (`D.pulso`, `H.placar`, `H.previa`, `F.sugestao`, parciais).
 - **`texto-por-ia`**: os fatos de cada aviso em formato lido por máquina (base da validação) e três variações de texto fixo por tipo.
-- **`ajustes-de-avisos`**: a lista de famílias e de tipos para a tela; os níveis usam as prioridades P1 a P7 deste catálogo.
-- **`habito-tarefa`**: a regra "um aviso só por rotina" usa a porta única; uma rotina entra no agrupado uma vez.
+- **`ajustes-de-avisos`**: a lista de famílias e de tipos para a tela. Os níveis **não** usam a prioridade (decisão em `costuras.md`): cada tipo diz o nível mais leve em que aparece.
+- **`habito-tarefa`**: a regra "um aviso só por rotina" usa a porta única; uma rotina entra no agrupado uma vez. O aviso "foi?" (`A.foi`) é daquela tarefa.
 - **`acoes-restantes`**: cada ação nova (pagar parcela, lançar gasto, salvar filme) entrega o fato à porta única, em vez de avisar por conta própria.
 - **`enxugar-modulos`**: as contas do resumo semanal já extraídas do arquivo da tela, sem a parte de Doces no aviso.
 - **`resumo-no-grupo`**: os textos de `H.semanal` e `H.previa` prontos para também irem ao grupo.
-- **Nomes a acrescentar em `costuras.md`**: `services/notify/sources`, `services/notify/planner`, `services/notify/partnerActivity`, o campo de fatos de `NotificationJob`, o registro `DailyScore` e o formato do código de tipo.
+- **Nomes em `costuras.md`**: `services/notify/sources`, `services/notify/planner`, `services/notify/partnerActivity`, `NotificationJob.facts`, `DailyScore` e o formato do código de tipo já estão lá.
 
 ## Fora do escopo
 
@@ -358,3 +370,6 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - Campo de hora ou prazo na tarefa.
 - Lançar a parcela paga no Financeiro (achado do roadmap, tarefa `acoes-restantes`).
 - O popup de emoções em si (`emocoes-popup`); aqui só o aviso que convida.
+- O aviso "foi?" depois do compromisso (`habito-tarefa`).
+- Aviso de tarefa concluída uma a uma, ou dentro do agrupado (decisão do usuário: só o bloco fechado avisa).
+- Aviso de convite (o convite saiu do app).

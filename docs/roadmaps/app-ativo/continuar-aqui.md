@@ -12,7 +12,9 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
   roadmap e `costuras.md` já foram atualizados com elas.
 - Dessa atualização saíram 5 perguntas novas, na subseção "Perguntas novas depois das
   respostas" do mesmo arquivo. Os planos seguem pelo valor provisório.
-- As perguntas das Entregas 2 e 3 (47) ainda valem pelo valor provisório.
+- Os planos das Entregas 2 e 3 também já foram ajustados às respostas da Entrega 1 (ver o fim
+  deste arquivo). As perguntas dessas entregas (49: três novas entraram e uma foi respondida
+  pela decisão "sem teto de gasto") ainda valem pelo valor provisório.
 - A VPS já existe (Hostinger KVM 1, Ubuntu 24.04 LTS) e a API da Hostinger respondeu num
   teste de leitura. SSH e certificado https ainda **não** foram testados.
 
@@ -27,9 +29,10 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 ## Próximos passos, em ordem
 
 1. ~~Terminar a atualização dos dez planos da Entrega 1 com as respostas.~~ Feito em 17/12/2026.
-2. Corrigir o plano `catalogo-completo`, que tem cinco referências defasadas.
-3. Ajustar os planos das Entregas 2 e 3 afetados pelas respostas. A lista do que muda em cada
-   um está na seção "O que muda nos planos das Entregas 2 e 3", no fim deste arquivo.
+2. ~~Corrigir o plano `catalogo-completo`, que tinha cinco referências defasadas.~~ Feito em 17/12/2026.
+3. ~~Ajustar os planos das Entregas 2 e 3 afetados pelas respostas.~~ Feito em 17/12/2026; o
+   que mudou em cada um está na seção "O que mudou nos planos das Entregas 2 e 3", no fim
+   deste arquivo.
 4. Fazer ao usuário as perguntas das Entregas 2 e 3, pela ferramenta de perguntas, um bloco
    de até quatro por vez, com a explicação dentro da própria pergunta.
 5. O usuário valida os planos da Entrega 1. Só então começa a execução, por `sessao-login`,
@@ -100,23 +103,24 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 Foi conferência de leitura: os planos foram comparados com a tabela de respostas e entre si.
 Nenhum código foi escrito nem executado.
 
-## O que muda nos planos das Entregas 2 e 3
+## O que mudou nos planos das Entregas 2 e 3
 
-Nenhum destes planos foi alterado ainda. É a lista de trabalho do passo 3.
+Todos estes planos já foram alterados em 17/12/2026. O total do roadmap passou a 442 missões
+(`habito-tarefa` foi de 27 para 32; os outros mantiveram a contagem).
 
-| Plano | O que muda |
+| Plano | O que mudou |
 |---|---|
 | `catalogo-completo` | As cinco referências defasadas. O "foi?" não é mais dele nem da Entrega 1: vem de `habito-tarefa`. Manter `E.bloco-fechado` e não recriar o aviso de tarefa concluída uma a uma. Fechamento às 21h45; silêncio até 4h30. Compromisso dos dois nos resumos. Pergunta do robô vale 1 hora (o aviso de 30 minutos antes continua cabendo) |
 | `habito-tarefa` | Passa a criar o aviso "foi?" completo (`A.foi`, botão `no`, "não fui" pergunta se remarca). Recebe o desfazer de marcação de hábito depois que o dia virou (3 dias, com o recálculo da sequência). O compromisso da rotina nasce só do dono (`onlyFor`), já que a rotina é de uma pessoa |
 | `acoes-restantes` | Sem convites na "foto de antes" ao apagar compromisso. Desfazer de 3 dias com confirmação. Corrigir compromisso aceita mudar "de quem é". As frases "ainda não faço isso" deixam de existir para os tipos que ele liga |
 | `calendario-enxuto` | A edição simples ganha "de quem é"; nada de convite. `PATCH /api/events/:id` aceita `onlyFor` |
-| `enxugar-modulos` | Convites já saiu em `chat-inicio`: tirar as missões e o endereço `/app/configuracoes/convites` |
+| `enxugar-modulos` | Convites já saiu em `chat-inicio`: a Missão 4 virou conferência e limpeza do que sobrou; o endereço `/app/configuracoes/convites` não existe |
 | `ajustes-de-avisos` | Silêncio padrão 22h–4h30. A chave "avisar sobre convites" não existe mais. `E.bloco-fechado` e `A.na-hora` entram nas famílias. A página divide Configurações com a aba "Uso da IA" |
 | `medir-avisos` | Conversar com a hora de costume do hábito (os dois movem horário). Um "feito" pode chegar minutos depois do toque (nova tentativa sem internet). O tempo de guarda dos avisos limita o "listar mais" do sino |
 | `texto-por-ia` | Sem teto de gasto: a pergunta 3 do plano muda. Somar as chamadas no contador `AiUsage` |
-| `sem-vez-alternada` | Os testes de `acoes-do-robo` mudaram de número de missão; conferir as referências |
-| `emocoes-popup`, `watchlist-enxuta` | Nada direto; conferir só referências a convite e a silêncio |
-| `agenda-google` | Sem convite. Decidir se o compromisso "só de fulano" vai para a agenda "Casal" (pergunta nova para o usuário) |
+| `sem-vez-alternada` | Conferido: as referências a `acoes-do-robo` são por caso de teste (UC), que não mudou de número |
+| `emocoes-popup`, `watchlist-enxuta` | Conferidos; `emocoes-popup` não cita convite nem silêncio e ficou como estava |
+| `agenda-google` | Sem convite. O compromisso "só de fulano" vai para a agenda "Casal" com o nome na frente, por valor provisório (pergunta 5, nova) |
 | `resumo-no-grupo` | "Compromisso dos dois" agora existe: a opção C da pergunta 2 deixou de ser inviável. O que é `onlyFor` fica fora do grupo |
-| `robo-no-grupo` | O X do app vira o quê no grupo (reação?). Quem pode responder a pergunta do robô. Desfazer por qualquer um dos dois |
+| `robo-no-grupo` | No grupo, mensagem não entendida fica sem reação e erro ganha ❌, por valor provisório (pergunta 5, nova). Desfazer por qualquer um dos dois. Quem responde a pergunta do robô continua em aberto |
 | `whatsapp-na-vps` | Endereço `srv2286044.hstgr.cloud`; silêncio até 4h30 para os avisos de sinal |
