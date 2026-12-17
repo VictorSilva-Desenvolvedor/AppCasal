@@ -39,7 +39,7 @@ Dois achados da leitura, sem execução (a confirmar com os testes da missão 1)
 - A semana é a unidade: fazer em outro dia da mesma semana conta; marcar com atraso, dentro da semana, recalcula a sequência; pular uma semana não conta nem quebra.
 - Mudar o dia ou a hora da rotina não mexe no passado.
 - Apagar a rotina remove o compromisso e a tarefa e arquiva o hábito, com todo o histórico.
-- A rotina é de uma pessoa só nesta primeira versão.
+- A rotina é de uma pessoa só. Quando o pedido é dos dois, o robô cria duas rotinas, uma de cada um (decisão do usuário em 17/12/2026).
 - O resumo da semana conta a rotina uma vez.
 
 ### Como cada achado do roadmap é resolvido

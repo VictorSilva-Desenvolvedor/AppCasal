@@ -35,7 +35,7 @@ O que as tarefas anteriores mudam antes desta (lido nos planos, ainda não no c�
 - Uma vez por dia, o motor olha as últimas quatro semanas de cada pessoa e faz no máximo duas mudanças por semana: muda o horário de um aviso de hora flexível para perto de quando a pessoa costuma reagir, ou põe em descanso um tipo leve que ela ignora e deixa o planejador completar o dia com outro, mantendo o total.
 - O motor nunca mexe em aviso de hora marcada, conta vencendo, pergunta do robô, nem no horário que a pessoa escolheu para um hábito.
 - Toda mudança fica registrada com o motivo em números, é contada à pessoa na conversa com o robô e pode ser desfeita com um toque.
-- A página "Avisos" ganha um bloco pequeno, "Como estão meus avisos", com os números da semana e a lista do que o motor mudou.
+- A página "Avisos" ganha um bloco pequeno, "Como estão meus avisos", só com a lista do que o motor mudou e o interruptor (o usuário dispensou os números da semana em 17/12/2026).
 - Cada pessoa vê só os próprios números; o parceiro não vê.
 
 ## Decisões já tomadas
@@ -201,7 +201,7 @@ Só à mão, no aparelho: relato de mostrado e dispensado com o app fechado e co
 | Descanso tira o aviso de que a pessoa gostava de ler sem tocar | Pergunta 3; a fala do robô avisa e um toque desfaz |
 | O motor empilha avisos na mesma hora "boa" | A distância mínima da fila continua valendo; a janela de cada tipo limita o quanto anda |
 | Mais um APK para instalar à mão nos dois celulares | A Missão 8 pode ir por último; tudo o que não é nativo funciona sem ela |
-| Dezessete missões | Cortar nesta ordem: Missão 16 (números), Missão 4 (app aberto depois), Missão 8 (nativo) |
+| Dezesseis missões | Cortar nesta ordem: Missão 4 (app aberto depois), Missão 8 (nativo). A missão dos números já saiu |
 
 ## Entrega para as próximas
 
