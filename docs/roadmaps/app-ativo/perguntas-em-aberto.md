@@ -142,7 +142,7 @@ casos de teste); cada plano tem um bloco de respostas no começo de "Perguntas e
 | robo-no-grupo | 2: marca do robô | **Emoji 🤖 mais um nome trocável em Configurações** (resposta escrita; junta A e C) |
 | robo-no-grupo | 4: mensagem editada | A: desfaz e refaz; se alguém mexeu no item, marca "confira" |
 | robo-no-grupo | 5: não entendeu ou deu erro no grupo | A: sem reação quando não entendeu; ❌ quando deu erro |
-| whatsapp-na-vps | 1: cadastro do grupo | **B: escolher numa lista de grupos** (não era a recomendada). Quem é quem passa a ser reconhecido pelo número de telefone de cada um |
+| whatsapp-na-vps | 1: cadastro do grupo | **B: escolher numa lista de grupos** (não era a recomendada). Ajuste do assistente: quem é quem não sai do número de telefone (num grupo o WhatsApp pode esconder o número); o dono toca em quem é quem na lista de participantes do grupo |
 | whatsapp-na-vps | 2: aviso "robô sem sinal" | A: sem som, mais a faixa na tela inicial |
 | whatsapp-na-vps | 3: se um núcleo não bastar | **C: manter um núcleo e aceitar o atraso** (não era a recomendada) |
 
