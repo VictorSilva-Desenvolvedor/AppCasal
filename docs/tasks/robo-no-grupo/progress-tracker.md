@@ -160,7 +160,10 @@ Todos com jest em `calendario-web/backend`, banco em memória, a IA trocada por 
 | UC17 | Pergunta nascida no grupo que vence: a fala do robô sai também no grupo; a nascida no app, não | integração | 14 |
 | UC18 | Frases do grupo no placar: sinais ("saindo da academia" marca o hábito de quem escreveu; "amanhã vou na academia" não marca) e conversa que deve ser ignorada | `npm run eval:bot` e teste com a IA de mentira | 15 |
 | UC19 | A conversa do app devolve as falas do grupo com origem, autor e as marcas "apagada" e "editada" | integração de `GET /api/bot/conversation` | 16 |
-| UC20 | O rótulo da fala ("do grupo", "apagada no grupo", "editada") | vitest, função pura em `inicioUtils.js` | 17 |
+| UC20 | O rótulo da fala ("do grupo", "apagada no grupo", "editada", "de áudio") | vitest, função pura em `inicioUtils.js` | 17 |
+| UC21 | Áudio curto do dono ou do par é baixado, transcrito e entra no motor como texto; o uso soma em `AiUsage`; áudio acima do limite, de desconhecido ou de antes do cadastro é ignorado sem baixar; o arquivo não fica guardado | integração, com a Evolution e a transcrição de mentira | 14b, 14c |
+| UC22 | Transcrição vazia ou com falha não cria nada e não reage; ação nascida de áudio responde com a linha do que foi entendido | integração | 14c, 14d |
+| UC23 | Trocar o nome do robô muda o prefixo das mensagens novas e não faz o robô tratar a própria fala, nem a antiga nem a nova | integração | 3, 17b |
 
 ## Missões
 

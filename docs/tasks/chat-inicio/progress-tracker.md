@@ -196,6 +196,7 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [ ] Missão 14: Frontend — botões rápidos Compromisso e Tarefa abrindo os formulários que já existem, com "de quem é" no lugar do convite no formulário de compromisso — verify: build
 - [ ] Missão 15: Frontend — botões rápidos Gasto e Como estou abrindo os formulários que já existem — verify: build
 - [ ] Missão 16: Frontend — contador "confira" e a lista com "Está certo" e "Desfazer" — verify: build
+- [ ] Missão 16b: Frontend — tocar numa pergunta do robô abre a resposta ligada a ela (`replyTo`), inclusive quando a pergunta foi feita ao par — verify: build
 - [ ] Missão 17: Frontend — ordem de abertura, conta sem par e troca do endereço `/app` para a tela nova — verify: build
 - [ ] Missão 18: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build
 - [ ] Missão 19: Frontend — aba "Uso da IA" em Configurações — verify: build

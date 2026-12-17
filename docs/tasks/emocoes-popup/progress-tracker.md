@@ -148,11 +148,11 @@ Frontend (vitest, funções puras em `calendario-web/frontend/src/features/emoco
 - **UC3** — abriu por aviso ou tinha algo por cima: a decisão é "não", e a anotação não é gravada (a próxima vinda à frente pergunta). Missão 1.
 - **UC4** — a anotação é por pessoa: a da Maria não impede a pergunta ao Victor no mesmo aparelho; anotação ilegível é tratada como ausente. Missão 1.
 - **UC5** — sinal "abriu por um aviso": verdadeiro com o endereço de entrada trazendo o item de um aviso, verdadeiro quando o ouvinte do Android avisou, falso numa abertura comum; o endereço que pede a folha de emoções abre a folha mesmo vindo de aviso. Arquivo de teste ao lado da função nova. Missão 2.
-- **UC7** — `radiusForIntensity` devolve os mesmos valores depois de mudar de arquivo. Missão 10.
+- **UC7** — faixa "de madrugada": entre meia-noite e 5h a regra devolve a faixa nova; a folha pergunta uma vez nela e não gasta a pergunta da manhã; o registro aceita a quarta faixa; registrar nela não gera aviso ao par. Missão 10.
 
 Backend (jest, banco de mentira em memória):
 
-- **UC6** — o aviso ao par gerado ao registrar, mudar ou apagar uma emoção aponta para a tela inicial com o identificador do registro, e não para `/app/emocoes`. `calendario-web/backend/tests/integration/controllers/emotionEntryController.test.js` (ou o teste do tipo `E.humor`, se `catalogo-completo` já existir). Missão 8.
+- **UC6** — o aviso de "como você está" abre a folha na tela inicial; o aviso ao par gerado ao registrar ou mudar uma emoção abre o registro na tela de Emoções, que continua existindo. `calendario-web/backend/tests/integration/controllers/emotionEntryController.test.js` (ou o teste do tipo `E.humor`, se `catalogo-completo` já existir). Missão 8.
 
 Testes que já existem e precisam continuar passando: `emocoesUtils.test.js` inteiro (em especial os três casos de `currentPeriod`, linhas 15-29), `calendario-web/frontend/src/constants/emotions.test.js`, `features/inicio/inicioUtils.test.js` (de `chat-inicio`) e os demais do frontend; no backend, `emotionEntryController.test.js` (todos os casos) e `weeklySummaryController.test.js`. O `npm run build` do frontend precisa passar em todas as missões de tela.
 

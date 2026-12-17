@@ -130,7 +130,7 @@ Todos com jest em `calendario-web/backend`, banco em memória (`tests/helpers/db
 | UC7 | Queda de segundos não entra no registro; queda de 2 minutos ou mais entra, com a hora em que caiu e voltou | integração de `health` | 8 |
 | UC8 | Fora por mais de 10 minutos: um aviso só entra na fila para cada pessoa; ao voltar, um aviso de volta | integração | 10 |
 | UC9 | Desconectado de vez (ou forçado à mão) liga o modo "só app"; voltar o sinal desliga o automático e não desliga o forçado | integração | 9 |
-| UC10 | Cadastro por código: o código certo mandado no grupo grava o grupo e o dono; o código do par liga o identificador dele; código errado, vencido ou vindo de conversa privada não faz nada | integração | 11 |
+| UC10 | Cadastro por lista: a busca devolve os grupos do número sem guardar a lista; escolher um grava o grupo; quem é quem sai do número de telefone de cada conta; conta sem número ou número que não está no grupo recusa com mensagem clara; só o espaço dono do número consulta | integração, com a Evolution de mentira | 11 |
 | UC11 | A conta de outro espaço de casal (a `Teste`, por exemplo) não vê estado, QR code nem consegue parear | integração das rotas | 12 |
 | UC12 | Gravar o perfil sem mandar o número não apaga o número guardado | integração, ao lado dos testes de rota existentes | 4 |
 | UC13 | O texto do cartão para cada estado ("Conectado desde…", "Sem sinal há 40 min", "Só app") | vitest, função pura | 17 |

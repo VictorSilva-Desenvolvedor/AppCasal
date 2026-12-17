@@ -141,6 +141,8 @@ Todos com jest em `calendario-web/backend`, banco em memória e a Evolution troc
 | UC14 | Três falhas seguidas, ou resposta de restrição, abrem o disjuntor e avisam o dono uma vez | integração | 10 |
 | UC15 | Gravar o interruptor e o horário do grupo; só o espaço dono consegue | integração das rotas | 11 |
 | UC16 | O texto que explica o estado do resumo no cartão ("Resumo no grupo às 7h", "Desligado", "Pausado: robô sem sinal") | vitest, função pura | 12 |
+| UC17 | Enquete de tarefas: uma por pessoa com tarefa aberta no dia, cada opção ligada a uma tarefa; pessoa sem tarefa não gera enquete; acima do limite de opções, a lista é cortada com "e mais N"; conta no teto diário e respeita "grupo ativo?" | integração | 9b |
+| UC18 | Voto do dono ou do par numa opção marca a tarefa como feita no dia, em nome de quem votou, e uma vez só; tirar o voto desmarca; voto de desconhecido, em enquete de outro dia ou em tarefa já feita pelo app não muda nada nem gera mensagem | integração | 9c, 9d |
 
 ## Missões
 
