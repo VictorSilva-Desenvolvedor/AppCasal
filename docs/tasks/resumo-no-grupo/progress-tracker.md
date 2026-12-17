@@ -1,0 +1,201 @@
+# Tarefa: O resumo da manhã e os assuntos do casal também no grupo
+
+**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: robo-no-grupo, avisos-essenciais (e, por meio delas, whatsapp-na-vps, fila-de-avisos; usa também o que catalogo-completo deixar pronto para contas e resumo semanal)
+
+Palavras usadas neste plano:
+
+- **Mensagem automática**: a que o robô manda ao grupo sem ninguém ter escrito antes (o resumo, por exemplo). É diferente da resposta do robô a uma mensagem de alguém.
+- **Assunto do casal**: algo que interessa aos dois e não expõe nada de um só: compromissos do dia, conta que vence, a semana em números.
+- **Aviso pessoal**: o push que cada um recebe no próprio celular, com as coisas dele (hábito, tarefa, humor do parceiro). Esses não vão ao grupo.
+- **Dono do número**: a pessoa cujo WhatsApp o robô usa.
+
+## Problema
+
+O resumo da manhã chega a cada um por push, no próprio celular, com o dia de cada um. Falta o lugar onde os dois veem a mesma coisa ao mesmo tempo: o grupo, onde o casal já está e onde dá para responder ali mesmo ("paguei o aluguel"). Mas o robô fala pelo número pessoal de um dos dois, e muita mensagem automática saindo desse número é o tipo de comportamento que leva o WhatsApp a restringi-lo. O difícil desta tarefa não é mandar; é mandar pouco, na hora certa, e nunca o que é pessoal.
+
+## Como funciona hoje
+
+Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence hoje.
+
+1. No código de hoje não existe resumo da manhã. O que existe é um lembrete por compromisso, às 8h de São Paulo (`calendario-web/backend/src/server.js:21-27`; na Vercel, o agendamento de `vercel.json` que chama `api/cron/event-reminders.js`).
+2. Esse lembrete só sai para compromissos que estão a exatamente 5, 3 ou 1 dia (`calendario-web/backend/src/services/reminderService.js:8` e `:65-67`), com o texto "é em N dias" (`:75`). O dentista de hoje não gera aviso nenhum no dia.
+3. Ele sai só pelo push do navegador (`reminderService.js:90-93`), para quem criou o compromisso e para os convidados que aceitaram (`:18-46`).
+4. A conta de luz não gera aviso: nada lê as despesas para avisar de vencimento.
+5. O "resumo da semana" é uma tela (`/app/resumo`, em `calendario-web/frontend/src/App.jsx:56`), montada por `calendario-web/backend/src/controllers/weeklySummaryController.js`; ninguém é avisado dela.
+6. Nada vai para o WhatsApp: o envio que existia foi retirado no commit `1e616da`.
+7. Quando esta tarefa começar, o que já existirá, pelas tarefas anteriores:
+   - o aviso `H.manha`, às 7h, por pessoa, pela fila, e a função `buildMorningSummary`, que devolve o resumo em linhas separadas (`avisos-essenciais`);
+   - as linhas de contas e os textos de `H.semanal` e `H.previa` (`catalogo-completo`);
+   - o envio ao grupo com prefixo, marca invisível e trava de destino (`sendToGroup`), a pergunta "o grupo está ativo?" e o modo "só app" (`whatsapp-na-vps`);
+   - os tetos de mensagens do robô e o disjuntor, e o tratamento de quem responde no grupo (`robo-no-grupo`);
+   - o relógio de minuto, `services/clock.js` (`servidor-na-vps`).
+
+## Resultado
+
+- Toda manhã em que há algo para dizer, o grupo recebe uma mensagem só, com o prefixo do robô: a agenda do dia dos dois, as contas que vencem hoje ou venceram sem baixa, e uma linha final convidando a responder ali mesmo.
+- Dia sem nada: o grupo não recebe nada.
+- Uma vez por semana, o resumo da semana do casal também vai ao grupo.
+- No fim da tarde, se uma conta do casal que vence hoje continua aberta, o grupo recebe uma cobrança curta. Uma por dia, no máximo.
+- Nenhum aviso pessoal vai ao grupo: hábito e tarefa de cada um, humor do parceiro, perguntas do robô, incentivo.
+- Os dois continuam recebendo o push de cada um, como antes. O dono do número depende do push, porque o WhatsApp não toca para mensagens que saem do próprio número.
+- Há um teto diário de mensagens automáticas, uma distância mínima entre elas, silêncio à noite e validade: resumo atrasado não é enviado.
+- Em Configurações, no cartão do WhatsApp, dá para desligar o resumo no grupo e mudar o horário.
+- Sem sinal, em "só app" ou com o disjuntor aberto, nada é enviado e nada fica acumulado para sair depois.
+
+## Decisões já tomadas
+
+- O grupo de WhatsApp fica com as respostas do robô, o resumo e os assuntos do casal.
+- As notificações pessoais não vão para o grupo: 30 a 40 mensagens automáticas por dia no número pessoal aumentariam o risco de restrição, e o grupo é dos dois.
+- O dono do número recebe os avisos por push do app, porque o WhatsApp não toca para as próprias mensagens.
+- Toda linha do robô leva um prefixo visível; existe o modo "só app".
+- Todo aviso carrega um fato novo ou uma janela de tempo; nada de "bom dia" vazio.
+- O fato vem do banco. No grupo o texto é fixo, montado pelo código.
+- Silêncio à noite, das 22h às 7h por padrão.
+- Dia e hora em horário de São Paulo, por `utils/dayKey.js`. O relógio roda na VPS, a cada minuto.
+- Risco aceito pelo usuário: uma restrição do WhatsApp cairia no número pessoal.
+
+## Restrições e notas
+
+- **Limites para não parecer automação em massa** (valores de partida, num lugar só, fáceis de trocar):
+  - no máximo 3 mensagens automáticas por dia no grupo, sem contar as respostas a mensagens de alguém;
+  - pelo menos 30 minutos entre duas mensagens automáticas;
+  - nada entre 22h e 7h;
+  - uma mensagem por assunto: o resumo é um texto só, não várias mensagens seguidas;
+  - o horário varia alguns minutos a cada dia (7h00 a 7h06), para não sair sempre no mesmo segundo;
+  - sem endereços de site no texto;
+  - destino sempre o grupo cadastrado, pela trava de `sendToGroup`;
+  - três falhas seguidas de envio, ou resposta da Evolution que indique restrição, abrem o disjuntor: o grupo é desligado ("só app") e o dono é avisado por push.
+  O que o WhatsApp considera abuso não é publicado; esses números são cautela, não garantia. A confirmar na pesquisa da missão 1 o que há de relato e o que a Evolution devolve num número restrito.
+- **O grupo não é uma pessoa, e a fila é por pessoa.** O `NotificationJob` tem dono; se o resumo do grupo fosse dois avisos da fila, sairia em dobro. Por isso há um registro próprio, um por assunto e por dia, com chave única (proposta: `GroupPost`). A regra "nenhum aviso sai direto" continua valendo para os avisos às pessoas; a mensagem ao grupo é outra saída, com suas próprias travas.
+- **`buildMorningSummary` é por pessoa.** Ele devolve as linhas do dia de uma pessoa, separadas. O resumo do grupo chama para os dois, junta os compromissos sem repetir, aproveita as linhas de contas e deixa de fora as linhas pessoais (hábitos e tarefas de cada um). Se as linhas não vierem identificadas por assunto, pede-se isso a `avisos-essenciais`.
+- **A lista de assuntos do casal é fechada e mora num lugar só.** Um tipo novo de aviso nunca vai ao grupo por descuido: precisa ser acrescentado à lista. Humor do parceiro e qualquer coisa da família E ficam de fora por regra, mesmo que alguém peça depois "manda tudo".
+- **Validade.** O resumo da manhã vale até as 10h; a cobrança de conta, até as 21h; o resumo da semana, até a manhã seguinte. Se o WhatsApp esteve fora e voltou depois disso, a mensagem é descartada, não enviada atrasada.
+- **A cobrança relê antes de enviar.** Às 18h o código confere de novo se a conta continua aberta; se alguém pagou (pelo app ou respondendo no grupo), não sai.
+- **O par recebe duas vezes de manhã**: o push dele (o dia dele) e a mensagem do grupo (o dia do casal). São conteúdos diferentes, e o push não pode depender do WhatsApp estar de pé. Ver pergunta 2.
+- **O resumo começa com a marca invisível e o prefixo**, para o robô não tratar o próprio resumo como mensagem de alguém. A linha final ("para dar baixa, respondam aqui") só aparece quando há conta ou compromisso a confirmar, como no app-familia (`n8n/src/resumo-montar.js`, no material de referência).
+- **Quem responde ao resumo** ("paguei a luz") é tratado por `robo-no-grupo`, como qualquer mensagem. Esta tarefa não lê nada.
+- **O horário do grupo é do casal**, não de uma pessoa: o silêncio e a pausa individuais (`quietStart`, `quietEnd`, `pausedUntil`) valem para o push de cada um, não para o grupo. O grupo tem seu próprio horário e seu próprio liga e desliga.
+- **Valores em dinheiro aparecem no grupo.** Existe a preferência "esconder valores" por pessoa (`calendario-web/backend/src/models/Settings.js:23`); no grupo os dois veem. Se qualquer um dos dois tiver essa preferência ligada, as contas saem sem o valor.
+- **Verificação "build" no backend**: não há etapa de build; "verify: build" é o `npm test` inteiro passando em `calendario-web/backend`.
+
+## Perguntas em aberto
+
+1. **O que conta como "assunto do casal" e vai ao grupo?**
+   - A. Só o resumo da manhã e o resumo da semana. Custo: o menor; no máximo uma mensagem por dia e uma por semana; a conta que vence hoje aparece só de manhã.
+   - B. Resumo da manhã, resumo da semana e uma cobrança às 18h se uma conta do casal que vence hoje continua aberta (recomendado). Custo: 1 missão a mais; até duas mensagens num dia comum.
+   - C. Também o fechamento do dia e os marcos (sequência dos hábitos de casal, meta batida). Custo: 2 a 3 missões; quatro ou mais mensagens automáticas em alguns dias, encostando no teto.
+   - Valor provisório: B.
+2. **Quem não é o dono do número recebe o resumo duas vezes?**
+   - A. Sim: o push com o dia dela e o grupo com o dia do casal (recomendado). Custo: nenhum; os dois recebem o mesmo tratamento e nada depende do WhatsApp.
+   - B. Não: ela recebe só o do grupo. Custo: 1 a 2 missões; se o WhatsApp estiver fora ou o grupo silenciado, ela fica sem resumo, e as coisas pessoais dela precisariam de outro aviso.
+   - C. O grupo só recebe resumo em dia com assunto dos dois (compromisso marcado para os dois ou conta); nos outros dias só o push. Custo: 1 missão; menos mensagens no grupo, mas "compromisso dos dois" não existe no app de hoje, que só guarda quem criou.
+   - Valor provisório: A.
+3. **As tarefas e os hábitos de cada um aparecem no resumo do grupo?**
+   - A. Não aparecem (recomendado): o grupo fica com agenda e contas. Custo: nenhum.
+   - B. Aparecem só como contagem ("Victor: 5 tarefas · Maria: 3"). Custo: quase nenhum; expõe um ao outro um número que hoje já é visível no app.
+   - C. Aparecem por nome. Custo: nenhum de código; o resumo fica longo e traz o que o roadmap chamou de pessoal.
+   - Valor provisório: A.
+
+## Onde cada coisa mora
+
+- **As linhas do resumo da manhã** — reaproveitar `buildMorningSummary`, de `services/notify/` (`avisos-essenciais`), com as linhas de contas que `catalogo-completo` acrescenta.
+- **Os textos do resumo da semana** — reaproveitar o que `catalogo-completo` deixou pronto para `H.semanal`.
+- **Contas do casal que vencem hoje** — reaproveitar a fonte de dinheiro de `services/notify/sources` (`catalogo-completo`).
+- **Enviar ao grupo** — reaproveitar `sendToGroup`, de `services/whatsapp/` (`whatsapp-na-vps`).
+- **"O grupo está ativo?" e o modo "só app"** — reaproveitar `isGroupActive`, de `whatsapp-na-vps`.
+- **Tetos do robô e disjuntor** — reaproveitar os de `robo-no-grupo`; estender com o teto diário das mensagens automáticas.
+- **Montar a mensagem do grupo** (juntar os dois, tirar o pessoal, pôr prefixo e linha final) — nova, função pura, em `services/whatsapp/groupPosts`. O molde é `n8n/src/resumo-montar.js` do material de referência, reescrito.
+- **Lista fechada de assuntos do casal, com horário, validade e "ainda vale?"** — nova, no mesmo módulo.
+- **Registro do que foi ou não enviado** — novo modelo `GroupPost`: espaço do casal, assunto, dia, chave única, texto, estado (pendente, enviado, descartado por limite, vencido, falhou), hora e identificador da mensagem no WhatsApp.
+- **Rodada** — nova, registrada em `services/clock.js` (`servidor-na-vps`), ao lado da rodada da fila.
+- **Liga, desliga e horário do grupo** — estender `WhatsappLink` (`whatsapp-na-vps`) com esses dois campos e as rotas `/api/whatsapp/*` com a gravação deles.
+- **Aviso ao dono quando o disjuntor abre** — reaproveitar `schedule` da fila com o tipo `G.robo-sem-sinal`, de `whatsapp-na-vps`.
+- **Tela** — estender o cartão do WhatsApp em `calendario-web/frontend/src/features/settings/` com o interruptor e o horário.
+
+## Plano de testes
+
+Todos com jest em `calendario-web/backend`, banco em memória e a Evolution trocada por respostas de mentira.
+
+| Caso | O que prova | Onde | Missão |
+|---|---|---|---|
+| UC1 | Um assunto no mesmo dia gera um registro só, mesmo com a rodada passando várias vezes | integração | 2 |
+| UC2 | A mensagem junta os compromissos dos dois sem repetir, em ordem de hora, com as contas, e começa com marca e prefixo | unitário da montagem | 3 |
+| UC3 | Linhas pessoais (hábitos e tarefas de cada um) não entram; com "esconder valores" ligado em qualquer um, as contas saem sem valor | unitário | 3 |
+| UC4 | Dia sem compromisso e sem conta: nenhum registro e nenhum envio | integração | 3 |
+| UC5 | Só os assuntos da lista viram mensagem; um tipo pessoal oferecido ao grupo é recusado | unitário | 4 |
+| UC6 | Teto diário, distância mínima e silêncio à noite: a mensagem que passa do limite é descartada, não adiada para o dia seguinte | integração | 5 |
+| UC7 | Validade: resumo das 7h com o WhatsApp voltando às 11h não é enviado | integração | 5 |
+| UC8 | O minuto de envio varia dentro da janela e é o mesmo se a rodada repetir no mesmo dia | unitário | 5 |
+| UC9 | Rodada: envia o que está na hora, marca como enviado, e não reenvia depois de um reinício do servidor | integração | 6 |
+| UC10 | Sem sinal, em "só app" ou desligado em Configurações: nada é enviado e nada fica acumulado | integração | 6 |
+| UC11 | Os avisos `H.manha` das duas pessoas continuam entrando na fila, com ou sem grupo | integração | 7 |
+| UC12 | Cobrança das 18h: sai se a conta de hoje continua aberta; não sai se foi paga entre a manhã e as 18h | integração | 8 |
+| UC13 | Resumo da semana: uma vez, no dia e hora certos | integração | 9 |
+| UC14 | Três falhas seguidas, ou resposta de restrição, abrem o disjuntor e avisam o dono uma vez | integração | 10 |
+| UC15 | Gravar o interruptor e o horário do grupo; só o espaço dono consegue | integração das rotas | 11 |
+| UC16 | O texto que explica o estado do resumo no cartão ("Resumo no grupo às 7h", "Desligado", "Pausado: robô sem sinal") | vitest, função pura | 12 |
+
+## Missões
+
+Missões de pesquisa e de verificação em uso real não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou".
+
+- [ ] Missão 1: Pesquisa — levantar o que se sabe sobre restrição de números por mensagem automática, o que a Evolution devolve quando o número está restrito ou o envio é recusado, e se há opção de atraso ou "digitando" no envio. Conferir também como `buildMorningSummary` identifica cada linha. Registrar em `docs/tasks/resumo-no-grupo/pesquisa.md` e corrigir este plano — verify: build
+- [ ] Missão 2: Backend — registro `GroupPost`, com chave única por assunto e dia — verify: test (UC1)
+- [ ] Missão 3: Backend — montar a mensagem do resumo da manhã do casal a partir das linhas das duas pessoas, sem o que é pessoal, e não montar em dia vazio — verify: test (UC2, UC3, UC4)
+- [ ] Missão 4: Backend — lista fechada dos assuntos do casal, com horário e validade de cada um — verify: test (UC5)
+- [ ] Missão 5: Backend — limites das mensagens automáticas: teto diário, distância mínima, silêncio à noite, validade e variação de minuto — verify: test (UC6, UC7, UC8)
+- [ ] Missão 6: Backend — rodada no relógio de minuto: decidir, enviar, marcar, respeitar "grupo ativo?" — verify: test (UC9, UC10)
+- [ ] Missão 7: Backend — garantir que o push de cada pessoa não depende do grupo — verify: test (UC11)
+- [ ] Missão 8: Backend — cobrança das 18h para conta do casal ainda aberta, relendo antes de enviar — verify: test (UC12)
+- [ ] Missão 9: Backend — resumo da semana no grupo — verify: test (UC13)
+- [ ] Missão 10: Backend — disjuntor das mensagens automáticas e aviso ao dono — verify: test (UC14)
+- [ ] Missão 11: Backend — liga, desliga e horário do grupo no registro da ligação e nas rotas — verify: test (UC15)
+- [ ] Missão 12: Frontend — texto do estado do resumo como função pura — verify: test (UC16)
+- [ ] Missão 13: Frontend — interruptor "resumo no grupo" e horário no cartão do WhatsApp — verify: build
+- [ ] Missão 14: Verificação — uma semana de uso real: contar as mensagens automáticas por dia, conferir que nada pessoal saiu e anotar aqui — verify: build
+
+## Como saber que ficou pronto
+
+1. Num dia com dentista às 15h e conta de luz vencendo, pouco depois das 7h o grupo recebe uma mensagem só, com o prefixo do robô, a agenda e a conta. Os dois celulares também recebem o push de cada um.
+2. O par responde no grupo "paguei a luz": aparece o ✅ e, às 18h, a cobrança não sai. Num outro dia, sem pagar, a cobrança sai uma vez.
+3. Num dia sem compromisso e sem conta, o grupo não recebe nada; o push pessoal continua saindo se houver hábito ou tarefa.
+4. Parar a Evolution das 6h50 às 11h: o resumo daquela manhã não aparece quando ela volta. O push chegou normalmente.
+5. Desligar "resumo no grupo" em Configurações: no dia seguinte o grupo fica em silêncio; as respostas do robô a mensagens continuam.
+6. Depois de uma semana, olhar o grupo: no máximo três mensagens automáticas por dia, nenhuma à noite, nenhuma com hábito, tarefa ou humor de um dos dois.
+
+## Riscos
+
+- **O WhatsApp restringe o número por causa das mensagens automáticas.** Risco aceito pelo usuário. Corte: tetos baixos desde o início; ao primeiro sinal, disjuntor e "só app"; último recurso, opção A da pergunta 1 (só o resumo da manhã) ou desligar o resumo no grupo e ficar só com as respostas do robô.
+- **O resumo sai em dobro** (dois servidores, reinício no meio do envio). Corte: chave única por assunto e dia, e o registro é marcado antes de enviar.
+- **Algo pessoal vai ao grupo.** Corte: lista fechada de assuntos, teste que prova a recusa, e a montagem só aceita linhas marcadas como "do casal".
+- **`buildMorningSummary` não separa as linhas por assunto.** Corte: a missão 1 confere; se não separar, pede-se o ajuste a `avisos-essenciais` ou o resumo do grupo lê direto as mesmas fontes de compromisso e de conta.
+- **`catalogo-completo` não entregou as contas ou o resumo da semana.** Corte: o resumo da manhã sai só com a agenda; as missões 8 e 9 esperam.
+- **O grupo vira ruído e o casal silencia o grupo.** Corte: interruptor em Configurações e opção A da pergunta 1.
+- **O resumo chega tarde** porque o relógio atrasou com a Evolution na mesma máquina. Corte: validade; e a medição de `whatsapp-na-vps` decide o plano de 2 núcleos.
+- **O dono do número não vê o resumo no WhatsApp e acha que não saiu.** Corte: o push dele chega de qualquer forma, e o cartão do WhatsApp mostra a hora do último resumo enviado.
+
+## Entrega para as próximas
+
+É a última tarefa do roadmap; nenhuma depende dela. Conferido com `costuras.md`:
+
+- `buildMorningSummary`, `services/clock.js`, `schedule` e os códigos `H.manha` e `H.semanal` são usados com os nomes de lá.
+- A regra "nenhum aviso sai direto: tudo passa pela fila" é mantida para os avisos às pessoas. A mensagem ao grupo **não passa pela fila**, porque a fila é por pessoa; ela tem registro e limites próprios. É o ponto em que este plano se afasta da regra geral, e convém anotar isso em `costuras.md`.
+
+Não estão em `costuras.md` e precisam entrar (nomes propostos):
+
+- `GroupPost`.
+- `services/whatsapp/groupPosts` (montagem, lista de assuntos, limites, rodada).
+- Dois campos em `WhatsappLink`: resumo no grupo ligado e horário.
+- O pedido a `avisos-essenciais`: cada linha de `buildMorningSummary` dizer de que assunto é (compromisso, conta, hábito, tarefa).
+
+Para a ideia do Hermes no PC, depois do roadmap: os limites e o disjuntor daqui valem para qualquer coisa nova que escreva no grupo.
+
+## Fora do escopo
+
+- Avisos pessoais no grupo ou em conversa privada do WhatsApp.
+- Texto escrito por IA nas mensagens do grupo.
+- Deixar de mandar o push a quem recebeu no grupo (salvo resposta B na pergunta 2).
+- Mostrar o resumo do grupo também na conversa do app.
+- Ler as respostas ao resumo (já é `robo-no-grupo`).
+- Fechamento do dia, placar e marcos no grupo (salvo resposta C na pergunta 1).
+- Um horário de resumo por pessoa no grupo.

@@ -1,0 +1,192 @@
+# Costuras do roadmap "AppCasal ativo"
+
+O que uma tarefa entrega para a outra: nomes de registros, de funções e de rotas que mais de uma
+tarefa usa. Serve para os planos das tarefas falarem a mesma língua. São nomes **propostos**: o
+plano de uma tarefa pode mudar um deles, desde que mude aqui também.
+
+O código do projeto usa nomes em inglês; os nomes abaixo seguem isso. Caminhos relativos a
+`calendario-web/backend/src/`.
+
+## Registros novos
+
+| Nome | Para que serve | Tarefa que cria |
+|---|---|---|
+| `NotificationJob` | A fila de avisos. Um registro por aviso a enviar: para quem, tipo, item a que se refere, hora de enviar, validade, chave única (para não duplicar), etiqueta (para um aviso novo substituir o velho), grupo de som, estado (pendente, enviado, cancelado, vencido, respondido), título, segunda linha e de onde ela veio (texto fixo ou IA), e as marcas de medição (enviado, aberto, respondido) | fila-de-avisos |
+| `BotMessage` | Toda mensagem que o robô recebeu, do app ou do grupo, com a resposta dada. Tem o identificador de origem, único, para a mesma mensagem não ser tratada duas vezes | cerebro-do-robo |
+| `BotPending` | A pergunta em aberto de cada pessoa: o rascunho do que o robô ia criar, a pergunta feita e até quando vale | cerebro-do-robo |
+| `BotAction` | O que cada mensagem criou ou mudou, com o valor de antes. É o que permite desfazer | acoes-do-robo |
+| `Routine` | A rotina conectada: a regra guardada uma vez (dias, hora, dono, semanas puladas) e as referências ao compromisso, ao hábito e à tarefa | habito-tarefa |
+
+## Módulos novos
+
+| Pasta | O que oferece | Tarefa que cria |
+|---|---|---|
+| `services/actions/` | As regras de negócio chamáveis sem uma requisição: criar compromisso, criar tarefa, concluir tarefa, marcar hábito (Entrega 1); pagar parcela, lançar gasto, salvar filme, corrigir e apagar compromisso (Entrega 2). Cada ação devolve o resultado e o necessário para desfazer, e avisa a fila de que aquele item mudou. As rotas atuais passam a chamar essas funções | acoes-do-robo, acoes-restantes |
+| `services/bot/` | `receive`: a entrada única do robô (de onde veio, espaço do casal, autor, texto, identificador de origem) que devolve as ações feitas, a pergunta (se houver) e a resposta. `interpret`: a chamada à IA, igual para qualquer fornecedor. `undo`: desfaz o que uma mensagem fez | cerebro-do-robo (o `interpret` nasce em frases-de-teste) |
+| `services/notify/` | `queue`: agendar um aviso, cancelar os avisos de um item, rodar uma rodada do relógio. `deliver`: o caminho único de envio (Android e web). `catalog`: a definição de cada tipo de aviso (família, grupo de som, prioridade, texto fixo, de que dado é montado) | entrega-de-avisos (`deliver`), fila-de-avisos (`queue`), avisos-essenciais e catalogo-completo (`catalog`) |
+
+## Rotas novas
+
+| Rota | Para que serve | Tarefa |
+|---|---|---|
+| `POST /api/bot/message` | Mensagem do chat do app para o robô | cerebro-do-robo |
+| `GET /api/bot/conversation` | A conversa do casal | cerebro-do-robo |
+| `POST /api/bot/undo/:messageId` | Desfazer | cerebro-do-robo |
+| `GET /api/today` | Os dados da faixa "hoje": compromissos, hábitos e tarefas do dia, e o contador "confira" | chat-inicio |
+| `POST /api/notifications/:id/action` | Ação vinda de um aviso: feito, adiar, responder | botoes-no-aviso |
+| `POST /api/bot/whatsapp` | Aviso da Evolution com uma mensagem do grupo | robo-no-grupo |
+
+## Sessão e servidor
+
+Acrescentado depois dos planos de `sessao-login` e `servidor-na-vps`.
+
+| Nome | Para que serve | Tarefa |
+|---|---|---|
+| `POST /api/auth/refresh` | Renova a sessão sem pedir a senha | sessao-login |
+| `SESSION_INVALID` | Código que o servidor manda quando recusa a sessão, para o app distinguir de "senha errada" | sessao-login |
+| `services/sessionToken.js` | O único lugar que emite a sessão (hoje são três cópias) | sessao-login |
+| `frontend/src/services/session.js` | Guarda e lê a sessão no app, inclusive no armazenamento nativo do Android (chave `calendario_token`), de onde os botões nativos vão ler | sessao-login |
+| `services/clock.js` | O relógio de minuto: ligar, desligar e registrar o que roda a cada minuto. Desligado por padrão; ligado só na VPS pela variável `CLOCK_ENABLED` | servidor-na-vps |
+| Endereço público da VPS | Endereço estável, com certificado, de que o Google e a Evolution precisam para chamar o servidor. As telas continuam chamando `/api/` na Vercel, que repassa para a VPS | servidor-na-vps |
+
+## Robô e tela inicial
+
+Acrescentado depois dos planos de `frases-de-teste`, `acoes-do-robo`, `cerebro-do-robo` e
+`chat-inicio`.
+
+| Nome | Para que serve | Tarefa |
+|---|---|---|
+| `interpret` (contexto e resultado) | A forma do que vai para a IA e do que volta: lista de ações com confiança, o que falta, a pergunta. A lista de tipos de ação mora aqui e é estendida por `acoes-restantes` | frases-de-teste |
+| `BOT_AI_PROVIDER`, `npm run eval:bot`, `backend/evals/` | Qual IA está ligada, e o placar das frases de teste | frases-de-teste |
+| `undoAction` | Desfaz uma ação. O `undo` de `services/bot/` desfaz todas as ações de uma mensagem | acoes-do-robo |
+| `itemChanged` em `services/notify/queue.js` | **Decisão de reconciliação:** as ações chamam a fila direto por esta função quando um item muda; não existe um gancho separado `onItemChanged` | fila-de-avisos (oferece), acoes-do-robo (chama) |
+| Marca "confira" | Fica dentro de `BotAction` | acoes-do-robo |
+| `BotPending` | Campos: `team`, `user`, `message`, `draft`, `missing`, `question`, `guess`, `expiresAt` | cerebro-do-robo |
+| `clientId` em `POST /api/bot/message` | Identificador gerado pelo app, para o reenvio da mesma mensagem não criar item em dobro | cerebro-do-robo |
+| `POST /api/bot/review/:actionId` | Confirmar um item "confira" | cerebro-do-robo |
+| `sweepExpiredPending` | Fecha as perguntas vencidas gravando o palpite; registrada no relógio | cerebro-do-robo |
+| `announce` | Fala iniciada pelo robô na conversa, sem mensagem de alguém antes | cerebro-do-robo |
+| `getToday` | A função por trás de `GET /api/today`; devolve também a lista curta "confira" e a pergunta em aberto de quem abriu | chat-inicio |
+| `isDayExpected` | "Este hábito vale hoje?", exportada de `habitStreakService.js` | chat-inicio |
+| `dayKeyFromDate` | Exportada de `utils/dayKey.js`; quem chegar primeiro entre `chat-inicio` e `fila-de-avisos` faz | chat-inicio ou fila-de-avisos |
+| `frontend/src/features/inicio/` | A pasta da tela nova | chat-inicio |
+
+## Notificações
+
+Acrescentado depois dos planos de `entrega-de-avisos`, `fila-de-avisos`, `botoes-no-aviso` e
+`avisos-essenciais`.
+
+| Nome | Para que serve | Tarefa |
+|---|---|---|
+| `queue`: `schedule`, `cancelForItem`, `itemChanged`, `runTick`, `planDay` | Agendar um aviso; cancelar os de um item; avisar que um item mudou; rodar a rodada do minuto; montar os avisos do dia de uma pessoa | fila-de-avisos |
+| Estados do `NotificationJob` | `pending`, `sent`, `canceled`, `expired`, `answered` | fila-de-avisos |
+| `catalog` | **Ajuste:** a casca (o que é um "tipo de aviso") nasce em `fila-de-avisos`, porque a rodada precisa dela para reler o item. Os tipos de verdade entram em `avisos-essenciais` e `catalogo-completo` | fila-de-avisos |
+| Campos do aviso em `deliver` | `id`, `type`, `title`, `body`, `link`, `tag`, `soundGroup`, `expiresAt` e os botões | entrega-de-avisos |
+| Endereço do item | A tela + `?item=<id>`; para compromisso que repete, `&dia=<AAAA-MM-DD>` | entrega-de-avisos |
+| `Settings`: `quietStart`, `quietEnd`, `pausedUntil` | Silêncio à noite e pausa | fila-de-avisos |
+| Códigos dos tipos | Formato letra da família + nome: `A.vespera`, `A.1h`, `A.15min`, `A.contagem`, `A.foi`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `H.manha`, `H.fechamento`. `E.direto` é provisório: os avisos ao par de hoje passando pela fila até `catalogo-completo` agrupá-los | avisos-essenciais |
+| `buildMorningSummary` | O resumo da manhã em linhas separadas, reaproveitado por `resumo-no-grupo` | avisos-essenciais |
+| Botões | Códigos: feito, adiar, responder e `no` ("não fui"). `appVersion` em `DeviceToken` decide, por aparelho, se o Android recebe o aviso no formato novo (com botões) ou no antigo | botoes-no-aviso |
+| `POST /api/notifications/:id/action` | O `:id` é o do `NotificationJob`. A rota que já existe, `PATCH /api/notifications/:id/read`, usa o histórico antigo (`Notification`): mesmo prefixo, registros diferentes | botoes-no-aviso |
+
+Acrescentado depois dos planos de `catalogo-completo`, `texto-por-ia`, `ajustes-de-avisos` e
+`medir-avisos` (Entrega 2):
+
+| Nome | Para que serve | Tarefa |
+|---|---|---|
+| `NotificationJob.facts` | Os fatos do aviso (nomes, números, horas vindos do banco). É contra eles que a linha da IA é conferida | catalogo-completo |
+| Linha da IA, fatos usados, motivo do descarte | Guardados no `NotificationJob` | texto-por-ia |
+| Marcas de medição | Mostrado, dispensado, feito depois, app aberto depois, e o aparelho que relatou | medir-avisos |
+| `POST /api/notifications/:id/event` | O aparelho relata `shown`, `opened` e `dismissed`. A rota `/action` fica só para os botões | medir-avisos |
+| Módulos em `services/notify/` | `sources`, `planner`, `partnerActivity` (catalogo-completo); `text` (texto-por-ia); `preferences` (ajustes-de-avisos); `metrics`, `tuning` (medir-avisos) | — |
+| Registros novos | `DailyScore` (placar do dia), `NotifyDailyStat` e `NotifyAdjustment` (medição e ajustes feitos pelo motor) | catalogo-completo, medir-avisos |
+| `Settings.notify` | `level`, `tone`, `families`, `mutedTypes`, `sound`, `timedBreaksQuiet`. O campo antigo `notificationChannel` é aposentado | ajustes-de-avisos |
+| "Pode receber agora?" | Função única em `preferences` que a fila consulta antes de enviar | ajustes-de-avisos |
+| Nível por tipo | Cada tipo do catálogo diz o nível mais leve em que aparece. **Os níveis não usam a prioridade** | ajustes-de-avisos |
+| "O que toca" | Como o Android não deixa o app mudar o som de um grupo já criado, a escolha é em que grupo cada família sai: como o app sugere, sempre com som, sempre em silêncio | ajustes-de-avisos |
+
+Dependências acrescentadas a `medir-avisos`: `ajustes-de-avisos` (página onde o bloco aparece) e
+`botoes-no-aviso` (peças nativas). O bloco de tom de `ajustes-de-avisos` só aparece depois de
+`texto-por-ia`.
+
+Dependências acrescentadas a `botoes-no-aviso`: `acoes-do-robo` (o "Feito" chama as ações) e
+`avisos-essenciais` (precisa de tipos reais).
+
+## Rotina, ações restantes e telas enxutas
+
+Acrescentado depois dos planos de `sem-vez-alternada`, `habito-tarefa`, `acoes-restantes`,
+`watchlist-enxuta`, `calendario-enxuto`, `emocoes-popup` e `enxugar-modulos`.
+
+| Nome | Para que serve | Tarefa |
+|---|---|---|
+| Rotas `/api/routines` | Criar, listar, mudar e apagar rotina; `POST /api/routines/:id/skip` pula uma semana, e há a rota que desfaz o pulo | habito-tarefa |
+| `createRoutine`, `updateRoutine`, `deleteRoutine`, `skipRoutineWeek` | Ações da rotina em `services/actions/`. **Ajuste:** a lista de tipos de ação do `interpret` é estendida por `acoes-restantes` e também por `habito-tarefa` | habito-tarefa |
+| Referência à rotina | Campo em `Event`, `Habit` e `TaskItem` apontando para a `Routine` | habito-tarefa |
+| `Event.skippedDates` | **Decisão de reconciliação:** a `Routine` guarda as semanas puladas; o compromisso guarda as datas puladas numa lista própria, que é o que o Google Agenda lê. Quem rodar primeiro entre `habito-tarefa` e `calendario-enxuto` cria o campo | habito-tarefa ou calendario-enxuto |
+| `A.rotina-1h` | O aviso único da rotina, 1h antes. As peças de uma rotina ficam fora dos tipos A e B comuns | habito-tarefa |
+| Semana da rotina | Começa na segunda; "início da semana" e "estado da rotina na semana" em `utils/dayKey.js` | habito-tarefa |
+| `payVehiclePayment`, `createFinanceEntry`, `saveWatchlistItem`, `updateEvent`, `deleteEvent` | As cinco ações restantes | acoes-restantes |
+| `PATCH /api/events/:id` | Mudança parcial de compromisso. Hoje a edição substitui tudo, e arrastar no calendário apaga a hora e a cor | calendario-enxuto |
+| Sinal "o app abriu por um aviso" | Para o popup de emoções não aparecer nesse caso. **Sem dono definido**: fica com `entrega-de-avisos`, que já trata o toque no aviso | entrega-de-avisos |
+| `/app/configuracoes/atividades`, `/app/configuracoes/convites` | Novos endereços dentro de Configurações | enxugar-modulos |
+
+Peças usadas por mais de uma tarefa da Entrega 2, que só a última a rodar pode apagar:
+`useEmotionJarPhysics.js` e `useDeviceTilt.js` (Doces e o pote de emoções), `MoveControls.jsx`
+(Atualizações e Watchlist), e os estilos `update-*`, que Convites também usa.
+
+## Google e WhatsApp
+
+Acrescentado depois dos planos de `agenda-google`, `whatsapp-na-vps`, `robo-no-grupo` e
+`resumo-no-grupo`.
+
+| Nome | Para que serve | Tarefa |
+|---|---|---|
+| `services/google/` (`auth`, `calendarClient`, `eventMapper`, `sync`), `GoogleLink`, `GoogleEventLink`, rotas `/api/google/*` | A conexão da conta, a tradução do compromisso do app para o Google e o reenvio | agenda-google |
+| `services/whatsapp/` (`evolutionClient`, `filter`, `health`, `sendToGroup`, `groupInbox`, `groupPosts`), `WhatsappLink`, `WhatsappLog`, rotas `/api/whatsapp/*` | A ligação com a Evolution, o filtro que só deixa passar o grupo cadastrado, e a checagem de sinal | whatsapp-na-vps |
+| `POST /api/bot/whatsapp` | **Ajuste:** nasce em `whatsapp-na-vps` (segredo, filtro, sinal); `robo-no-grupo` acrescenta o tratamento das mensagens | whatsapp-na-vps |
+| `GroupPost` | **Exceção à regra "tudo passa pela fila":** a mensagem automática ao grupo tem registro e limites próprios, porque a fila é por pessoa e o resumo sairia em dobro. Os avisos às pessoas continuam na fila | resumo-no-grupo |
+| `G.robo-sem-sinal`, `G.robo-voltou` | Avisos de estado do robô | whatsapp-na-vps |
+| Entradas opcionais de `receive` | A hora em que a mensagem foi enviada e "em resposta a qual mensagem" | robo-no-grupo |
+| Assunto de cada linha de `buildMorningSummary` | Para o resumo do grupo tirar o que é pessoal | avisos-essenciais (pedido de resumo-no-grupo) |
+
+Dependências acrescentadas a `whatsapp-na-vps`: `fila-de-avisos` e `avisos-essenciais` (o aviso
+"robô sem sinal").
+
+**Ponto ainda sem acordo entre planos:** em `cerebro-do-robo` só o dono da pergunta responde; em
+`robo-no-grupo`, a resposta que cita a pergunta do robô vale de quem vier. Decidir antes de
+executar `robo-no-grupo`.
+
+## Regras que valem para todas as tarefas
+
+- **Relógio**: roda dentro do servidor, na VPS, a cada minuto, e chama a rodada da fila.
+- **Dia e hora**: todo cálculo de "hoje", "amanhã" e "faltam X dias" usa o horário de São Paulo,
+  pelo utilitário de dia que já existe (`utils/dayKey.js`). Nada novo usa horário universal.
+- **Nenhum aviso sai direto**: tudo passa pela fila. Os envios diretos de hoje
+  (`reminderService`, `habitReminderService`, `habitNudgeService`, `notifyPartner`) migram para
+  ela nas tarefas de avisos.
+- **Ação do robô não gera o aviso "novo evento" ao par**; quem avisa é a fila, uma vez só.
+- **Espaço do casal**: tudo novo carrega `team`, como o resto do banco.
+
+## Famílias de aviso
+
+| Letra | Família | Exemplos |
+|---|---|---|
+| A | Compromissos | véspera, 1h antes, 15 min antes, contagem regressiva, "foi?" |
+| B | Hábitos | na hora, sequência em risco, marco, parcial de meta |
+| C | Tarefas | abre o período, fecha o período, semanal parada |
+| D | Dinheiro e veículo | conta vencendo, manutenção, meta, reembolso, mês aberto |
+| E | Casal | o que o parceiro fez, empurrão, humor do parceiro, reação |
+| F | Lazer | sugestão de filme, falta a sua nota |
+| G | Robô | pergunta pendente, itens "confira", respostas do chat |
+| H | Resumos | manhã, placar do meio-dia, fechamento, semanal |
+
+## Grupos de som (canais no Android)
+
+| Grupo | Padrão | O que entra |
+|---|---|---|
+| `atencao` | com som | hora marcada, hábito na hora, tarefa esquecida, conta vencendo |
+| `casal` | com som | o parceiro marcou ou fez algo, empurrão, humor |
+| `conversa` | sem som | respostas e perguntas do robô |
+| `sistema` | sem som | resumos, placar, sugestões, incentivo, avisos simples de uso |
+
+Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa ajustes-de-avisos).

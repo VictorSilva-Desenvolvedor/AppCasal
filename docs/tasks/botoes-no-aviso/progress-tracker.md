@@ -1,0 +1,214 @@
+# Tarefa: Botões no aviso ("Feito", "Adiar 1h", "Responder")
+
+**Status**: Brainstormed · **Tipo**: Full-stack (servidor, telas e código nativo do Android) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a Missão 14 também precisa de avisos-essenciais e acoes-do-robo (ver Restrições)
+
+## Problema
+
+Hoje um aviso só serve para ser lido. Para marcar a tarefa como feita, a pessoa precisa tocar no aviso, esperar o app abrir, achar o item e marcar. Com 30 a 40 avisos por dia isso é trabalho demais, e o aviso vira ruído. No celular os avisos chegam sem nenhum botão, e no servidor não existe uma porta para receber "feito" vindo de um aviso.
+
+## Como funciona hoje
+
+Caso concreto: chega o aviso "Hora de Academia" no celular do Victor, com o app fechado.
+
+1. O servidor manda ao Firebase um **aviso pronto**: título e texto (`calendario-web/backend/src/services/fcmService.js:44`), mais um único dado, o endereço de uma tela (`:45`).
+2. Com o app fechado, quem desenha esse aviso na tela é o próprio Android, sem rodar nenhuma linha do nosso app. Por isso não há como pôr botão.
+3. O Victor toca no aviso. O app abre e o ouvinte de toque leva para a tela de hábitos (`frontend/src/hooks/useFcmRegistration.js:48-51`).
+4. Ele acha o hábito e marca. A regra de marcar mora dentro da rota (`backend/src/controllers/habitCheckinController.js:24-109`).
+
+Outros pontos lidos:
+
+- De código nativo próprio o app só tem uma classe vazia (`frontend/android/app/src/main/java/com/appcasal/mobile/MainActivity.java:5`). O arquivo de declarações do Android só registra essa tela e o ícone e a cor do aviso (`frontend/android/app/src/main/AndroidManifest.xml:12-25` e `:37-42`).
+- Quem recebe as mensagens do Firebase é uma peça do plugin instalado (`frontend/node_modules/@capacitor/push-notifications/android/src/main/java/com/capacitorjs/plugins/pushnotifications/MessagingService.java`). Ela só repassa a mensagem às telas; se o app estiver fechado, guarda a mensagem na memória e não mostra nada (`PushNotificationsPlugin.java:225-232`). Ela só desenha um aviso quando a mensagem traz a parte "aviso pronto" e o app está aberto (`:245-283`), e sem botões.
+- No navegador, o programa que recebe o aviso mostra título, texto e ícone, sem botões (`frontend/public/sw.js:16-20`), e o toque abre a raiz do site (`:24-27`).
+- As rotas de avisos só listam e marcam como lido (`backend/src/routes/notificationRoutes.js:9-12`), e todas pedem a sessão (`:7`).
+- A rota de concluir tarefa **alterna** o estado (`backend/src/controllers/taskItemController.js:252`): chamada duas vezes, desmarca. Um botão tocado duas vezes não pode fazer isso.
+- A sessão é guardada no navegador e, no Android, também na gaveta nativa do aparelho, na chave `calendario_token` (`frontend/src/services/api.js:6` e `:22-25`). Essa gaveta é o arquivo `CapacitorStorage` (`frontend/node_modules/@capacitor/preferences/android/src/main/java/com/capacitorjs/plugins/preferences/PreferencesConfiguration.java:9`), que o código nativo consegue ler.
+- O APK é gerado à mão por um fluxo do GitHub, em modo de depuração (`.github/workflows/build-android.yml`). A versão do app é 1 (`frontend/android/app/build.gradle:10`) e não há assinatura fixa configurada nesse arquivo.
+
+### As duas formas de o Android receber um aviso
+
+- **Aviso pronto**: o servidor manda o título e o texto. O Android mostra sozinho, mesmo com o app fechado. É o mais confiável e o mais limitado: o app não participa, então não há botão, campo de resposta nem conferência de validade.
+- **Só dados**: o servidor manda só as informações (qual aviso, qual item, quais botões). O Android acorda um pedaço do nosso app por alguns segundos, e é esse pedaço que monta o aviso. Como é o app que monta, ele pode pôr botões, um campo de resposta, a etiqueta, e descartar o que já venceu.
+
+Botão exige a segunda forma, porque só o app sabe desenhar o botão e o que fazer quando ele é tocado. As duas formas não se misturam: se a mensagem trouxer "aviso pronto" junto com os dados, o Android desenha sozinho quando o app está fechado, e os botões não aparecem. Hoje o app usa a primeira, e a peça que receberia a segunda não mostra nada com o app fechado. Por isso esta tarefa precisa de código nativo e de um APK novo.
+
+## Resultado
+
+- Os avisos que pedem ação chegam com botões. No Android, até três; no navegador, até dois (limite do Chrome).
+- **"Feito"** conclui a tarefa ou marca o hábito sem abrir o app. O aviso some e os outros avisos pendentes daquele item são cancelados.
+- **"Adiar 1h"** faz o mesmo aviso voltar uma hora depois, uma vez só por toque.
+- **"Responder"** abre um campo de texto no próprio aviso; o que a pessoa escreve chega ao servidor. Na Entrega 1 nenhum aviso real usa esse botão (a pergunta do robô é de `catalogo-completo`); o caminho fica pronto e testado.
+- Existe a rota `POST /api/notifications/:id/action`, que recebe a ação. Tocar duas vezes dá o mesmo resultado de tocar uma.
+- Quando a ação não pode ser feita (sem internet, sessão vencida, aviso que já não vale), o aviso diz isso e o toque abre o item no app.
+- Celular com o APK antigo continua recebendo "aviso pronto", sem botões, até ser atualizado. Ninguém fica sem aviso na troca.
+
+## Decisões já tomadas
+
+- Agir pelo aviso: "Feito", "Adiar 1h" e "Responder" na própria notificação, no Android com código nativo e na web, **desde o início** (roadmap, "Notificações"; o usuário escolheu "botões nativos desde o início").
+- A rota é `POST /api/notifications/:id/action` (`costuras.md`).
+- No Android, os botões leem a sessão da gaveta nativa, chave `calendario_token`, mantida atualizada por `frontend/src/services/session.js` (`costuras.md`, "Sessão e servidor"; tarefa `sessao-login`).
+- O "Feito" usa as ações de `services/actions/` (`completeTask`, `checkinHabit`), que avisam a fila por `itemChanged` (`costuras.md`).
+- As telas e o código nativo chamam o servidor pelo endereço das telas somado a `/api`, que a Vercel repassa para a VPS (plano de `servidor-na-vps`).
+- Testar em aparelho real o que a leitura do código não mostra: app encerrado e economia de bateria, agrupamento automático, som reduzido em rajadas, permissão no Android 13 ou mais novo (roadmap, "A decidir dentro das tarefas").
+- O compromisso não tem "feito" (roadmap, "A rotina conectada").
+
+## Restrições e notas
+
+- **O `:id` da rota é o identificador do aviso na fila (`NotificationJob`)**, não o do histórico do sino. A rota `PATCH /api/notifications/:id/read`, que já existe, usa o histórico (`Notification`). Mesmo prefixo, registros diferentes.
+- **A rota fica atrás do porteiro de sessão**, como as outras de avisos, e só aceita a ação de quem recebeu o aviso. Recusa de sessão segue o código `SESSION_INVALID` de `sessao-login`; nesse caso o aviso vira "abra o app para concluir".
+- **O que cada botão faz mora no `catalog`.** Cada tipo declara até três botões (código e rótulo) e o que fazer em cada um. Códigos padrão: `done`, `snooze`, `reply`. O "foi?" usa `done` com o rótulo "Fui" e um quarto código, `no`, com o rótulo "Não fui". A rota é genérica: confere, chama o tipo, marca o aviso como respondido.
+- **Dependências de verdade.** Sem `services/actions/` o "Feito" teria de copiar as regras que hoje moram nas rotas; sem os tipos de `avisos-essenciais` não há aviso real para receber botão. Ordem recomendada: `avisos-essenciais` e `acoes-do-robo` antes desta. Se esta vier antes, as Missões 1 a 13 andam com o tipo de teste da fila e a Missão 14 espera.
+- **"Feito" pede um estado, não alterna.** Para tarefa, usa `completeTask` pedindo "concluída" (o plano de `acoes-do-robo` garante que repetir não desmarca). Para hábito, um segundo toque encontra a marcação do dia e responde "já estava feito".
+- **Quem pode ter "Feito" na Entrega 1**: hábito simples (marca sim ou não) dos tipos individual, de casal e espelhado; e o aviso de fim de período quando resta uma tarefa só. Hábito de quantidade (copos de água) e hábito com etapas não têm como ser concluídos com um toque: o botão vira "Abrir" (ver pergunta 2).
+- **"Adiar 1h" respeita o limite do tipo.** Cada tipo diz até quando faz sentido adiar (o hábito, até o fim do dia). Passou do limite, o botão não aparece ou a rota responde "não dá mais para adiar". Um adiamento pedido pela pessoa fura a distância mínima da fila, mas não o silêncio da noite: se cair depois das 22h, a rota responde que não dá. No máximo três adiamentos por aviso.
+- **Celular antigo × celular novo.** O servidor precisa saber qual forma mandar para cada aparelho. O app passa a informar a versão instalada ao registrar o aparelho (as telas leem isso do plugin `@capacitor/app`, já instalado), e o registro do aparelho guarda esse número (campo proposto: `appVersion` em `DeviceToken`). Versão 2 ou maior recebe "só dados"; o resto recebe "aviso pronto".
+- **Duas peças querendo receber a mesma mensagem.** O serviço nativo novo herda da peça do plugin, para o registro do aparelho e o aviso às telas continuarem funcionando, e a declaração da peça do plugin precisa ser retirada no arquivo de declarações do Android (como exatamente: a confirmar no build).
+- **Toque no corpo do aviso**: o serviço nativo abre a tela principal levando o endereço do item no mesmo formato que o plugin já entende (`PushNotificationsPlugin.java:58-77`), para o ouvinte de toque das telas continuar servindo. Com o app totalmente fechado: a confirmar em aparelho.
+- **Sessão no navegador.** O programa do navegador (`sw.js`) não enxerga o lugar onde a sessão fica guardada hoje. `session.js` passa a guardar uma cópia num lugar que ele lê. É uma extensão do módulo de `sessao-login` e não está em `costuras.md`.
+- **Botões no navegador não existem em todo lugar.** Chrome e Edge mostram até dois; o campo de resposta só existe no Chrome; Firefox e Safari não mostram botões. Onde não há botão, o toque abre o item, como em `entrega-de-avisos`.
+- **"Verify: build" nas missões de Android** quer dizer gerar o APK: o comando `./gradlew assembleDebug` em `calendario-web/frontend/android`, o mesmo do fluxo `.github/workflows/build-android.yml`. O `npm run build` do frontend não compila código nativo. Se a máquina de trabalho não tiver o Android instalado, a verificação é rodar o fluxo no GitHub.
+- **Assinatura do APK.** Um APK de depuração gerado numa máquina nova a cada vez tende a ter assinatura diferente, e o Android recusa instalar por cima de um app com outra assinatura: seria preciso desinstalar, perdendo a sessão e o registro do aparelho. Como o APK atual foi instalado: a confirmar com o usuário (ver pergunta 1).
+- **Economia de bateria.** "Só dados" depende de o Android deixar o app acordar. Celulares com economia agressiva (comum em Xiaomi e Samsung) podem segurar essas mensagens com o app encerrado. Marca e versão do Android dos dois celulares: informar antes do teste.
+- **Android 13 ou mais novo** pede permissão para mostrar avisos; o plugin já trata o pedido (`PushNotificationsPlugin.java:29` e `:90-98`). A confirmar numa instalação limpa.
+- **Medição**: a rota grava a hora da resposta no aviso. "Foi tocado" e "virou feito em 30 minutos" são de `medir-avisos`.
+
+## Perguntas em aberto
+
+**1. Como o APK novo chega nos dois celulares?**
+
+- **A. Desinstalar e instalar de novo a cada versão.** Custo: nenhum agora; a cada atualização os dois entram de novo na conta e o celular se registra de novo.
+- **B. Assinatura fixa no fluxo que gera o APK.** Custo: uma configuração única (criar a chave e guardá-la nos segredos do GitHub, cerca de uma hora, com um passo feito pelo usuário); depois, cada APK instala por cima do anterior. A primeira troca ainda exige desinstalar.
+- **C. Loja do Google, em teste interno.** Custo: taxa única da conta de desenvolvedor e a revisão da loja; atualização automática.
+- **Recomendação**: B.
+- **Valor provisório**: B (Missão 13).
+
+**2. Hábito de quantidade (por exemplo, copos de água): o que o botão do aviso faz?**
+
+- **A. "Abrir"**: leva ao hábito no app. Custo: nenhum; não resolve com um toque.
+- **B. "+1"**: soma uma unidade. Custo: pequeno; fica estranho para unidades como minutos ou mililitros.
+- **C. "Responder" com o número.** Custo: maior; depende do campo de resposta, que nem todo navegador tem.
+- **Recomendação**: A agora; B depois, só para hábitos em que a pessoa escolher.
+- **Valor provisório**: A.
+
+**3. Tocou "Feito" sem internet. O que acontece?**
+
+- **A. O aviso fica na tela dizendo "não deu para registrar; toque para abrir".** Custo: nenhum a mais.
+- **B. O celular tenta de novo sozinho quando a internet voltar.** Custo: uma peça nativa a mais e mais casos para testar em aparelho; a pessoa não sabe na hora se valeu.
+- **C. Abre o app na hora.** Custo: nenhum; contraria a ideia de agir sem abrir.
+- **Recomendação**: A na primeira versão; B se o teste em aparelho mostrar que a falha é comum.
+- **Valor provisório**: A.
+
+## Onde cada coisa mora
+
+- **Botões de cada tipo e o que cada um faz** — estender `backend/src/services/notify/catalog.js` (a casca vem de `fila-de-avisos`; os tipos reais, de `avisos-essenciais`).
+- **Levar os botões até o aparelho** — estender `deliver` (`services/notify/deliver.js`, de `entrega-de-avisos`): os botões viajam no aviso, e a forma de envio é escolhida pela versão do app.
+- **Envio "só dados"** — estender `backend/src/services/fcmService.js`.
+- **Versão do app no registro do aparelho** — estender `backend/src/models/DeviceToken.js` e `controllers/pushController.js:35-48`; nas telas, `frontend/src/hooks/useFcmRegistration.js:44-46`.
+- **A rota da ação** — estender `backend/src/routes/notificationRoutes.js` e `controllers/notificationController.js`.
+- **"Feito"** — reaproveitar `completeTask` e `checkinHabit` de `services/actions/` (tarefa `acoes-do-robo`).
+- **Cancelar os outros avisos do item** — reaproveitar: as ações já chamam `itemChanged` da fila.
+- **"Adiar"** — reaproveitar `schedule` de `services/notify/queue.js`.
+- **"Responder"** — o texto é entregue ao tipo do aviso; o tipo de pergunta do robô (`catalogo-completo`) o repassa a `receive`, de `services/bot/`.
+- **Sessão lida pelo código nativo** — reaproveitar a gaveta nativa (`calendario_token`), mantida por `frontend/src/services/session.js` (tarefa `sessao-login`).
+- **Sessão lida pelo programa do navegador** — estender `frontend/src/services/session.js` com a cópia.
+- **Botões no navegador** — estender `frontend/public/sw.js`.
+- **Receber "só dados" e desenhar o aviso no Android** — novo, em `frontend/android/app/src/main/java/com/appcasal/mobile/` (nome proposto: `NoticeMessagingService`), herdando a peça do plugin; declarado em `AndroidManifest.xml`.
+- **Tratar o toque nos botões no Android** — novo, na mesma pasta (nome proposto: `NoticeActionReceiver`).
+- **Endereço do servidor no código nativo** — reaproveitar o endereço das telas que já está em `frontend/capacitor.config.json:6`, somado a `/api` (como ler esse arquivo pelo código nativo: a confirmar).
+- **Canais de som** — reaproveitar os quatro criados em `entrega-de-avisos`.
+- **Versão e assinatura do APK** — estender `frontend/android/app/build.gradle` e `.github/workflows/build-android.yml`.
+
+## Plano de testes
+
+No backend (jest; rotas testadas com o mesmo molde de `backend/tests/integration/controllers/eventTime.test.js`: banco em memória e sessão de teste de `tests/helpers/authToken.js`). Arquivos novos: `backend/tests/integration/controllers/notificationAction.test.js` e `backend/tests/unit/services/deliverButtons.test.js`.
+
+- **UC1** — os botões declarados pelo tipo viajam no aviso, no máximo três, com código e rótulo. Missão 1.
+- **UC2** — a rota recusa quem não tem sessão e responde "não encontrado" para o aviso de outra pessoa. Missão 2.
+- **UC3** — "Feito" num aviso de tarefa conclui a tarefa, marca o aviso como respondido e cancela os outros pendentes do item. Missão 3.
+- **UC4** — "Feito" duas vezes dá o mesmo resultado; a tarefa continua concluída e o hábito não ganha marcação em dobro. Missão 3.
+- **UC5** — aviso vencido, cancelado ou de item apagado: a rota responde "esse aviso não vale mais" e nada muda. Missão 2.
+- **UC6** — "Adiar" cria um aviso novo para dali a 60 minutos e só um; além do limite do tipo, dentro do silêncio ou depois de três adiamentos, recusa. Missão 4.
+- **UC7** — "Responder" guarda o texto no aviso e o entrega ao tipo; texto vazio é recusado. Missão 5.
+- **UC8** — aparelho com versão 2 recebe "só dados" com os botões; aparelho sem versão recebe "aviso pronto" sem botões. Missão 6.
+- **UC9** — os tipos essenciais declaram os botões certos: hábito simples tem "Feito"; hábito de quantidade não tem; fim de período com uma tarefa pendente tem "Feito" e com três não tem; "foi?" tem "Fui" e "Não fui". Missão 14.
+
+No frontend (vitest):
+
+- **UC10** — gravar, renovar e apagar a sessão atualiza também a cópia lida pelo programa do navegador. `frontend/src/services/session.test.js` (criado em `sessao-login`). Missão 8.
+
+Já existem e precisam continuar passando: `npm test` em `calendario-web/backend` (em especial `integration/controllers/taskItemController.test.js`, e os testes das ações e das rotas de hábito criados em `acoes-do-robo`) e `npm test` e `npm run build` em `calendario-web/frontend`.
+
+Só em aparelho Android real (verificação manual, Missão 15):
+
+- chegada do aviso "só dados" com o app aberto, em segundo plano, tirado da lista de recentes, depois de reiniciar o celular e com a tela bloqueada há mais de uma hora;
+- o mesmo com a economia de bateria ligada;
+- "Feito" e "Adiar 1h" sem abrir o app, com a tela bloqueada e desbloqueada;
+- "Responder" com o teclado, na tela bloqueada e desbloqueada;
+- som nos grupos `atencao` e `casal`, silêncio em `conversa` e `sistema`;
+- aviso novo do mesmo item substituindo o anterior;
+- quatro ou mais avisos seguidos: como o Android agrupa e se reduz o som;
+- pedido de permissão numa instalação limpa, em Android 13 ou mais novo;
+- celular em modo avião até passar a validade: o aviso não aparece ao voltar;
+- toque no corpo do aviso abrindo o item, com o app totalmente fechado;
+- instalar o APK novo por cima do anterior, sem perder a sessão.
+
+Só em navegador real: botões no Chrome do computador e no Chrome do Android; comportamento sem botões no Firefox.
+
+## Missões
+
+- [ ] Missão 1: Backend — cada tipo de aviso declara seus botões no `catalog`, e os botões viajam no aviso por `deliver` — verify: test (UC1)
+- [ ] Missão 2: Backend — rota `POST /api/notifications/:id/action`: sessão, dono do aviso e "esse aviso não vale mais" — verify: test (UC2, UC5)
+- [ ] Missão 3: Backend — "Feito": conclui a tarefa ou marca o hábito pelas ações, marca o aviso como respondido, e repetir não desfaz — verify: test (UC3, UC4)
+- [ ] Missão 4: Backend — "Adiar 1h": o aviso volta em 60 minutos, com os limites do tipo, do silêncio e de três vezes — verify: test (UC6)
+- [ ] Missão 5: Backend — "Responder": o texto é guardado e entregue ao tipo do aviso — verify: test (UC7)
+- [ ] Missão 6: Backend — o registro do aparelho guarda a versão do app, e o envio escolhe "só dados" ou "aviso pronto" por aparelho — verify: test (UC8)
+- [ ] Missão 7: Frontend — o app informa a versão instalada ao registrar o aparelho — verify: build
+- [ ] Missão 8: Frontend — a sessão ganha uma cópia que o programa do navegador consegue ler — verify: test (UC10)
+- [ ] Missão 9: Frontend — `sw.js` mostra até dois botões, trata o toque e a resposta chamando a rota e, se falhar, abre o item — verify: build
+- [ ] Missão 10: Android — serviço nativo que recebe "só dados" e desenha o aviso: canal do grupo, etiqueta, validade e toque que abre o item — verify: build
+- [ ] Missão 11: Android — botões "Feito" e "Adiar 1h": o toque chama a rota com a sessão da gaveta nativa, sem abrir o app; o aviso some ou mostra o erro — verify: build
+- [ ] Missão 12: Android — botão "Responder" com campo de texto no próprio aviso — verify: build
+- [ ] Missão 13: Infra — versão 2 do app e assinatura fixa no fluxo que gera o APK — verify: build
+- [ ] Missão 14: Backend — ligar os botões nos tipos essenciais (hábito na hora, sequência em risco, fim de período, "foi?") — verify: test (UC9)
+- [ ] Missão 15: Verificação em aparelho — rodar a lista "só em aparelho" nos dois celulares e no navegador, e anotar o que divergiu — verify: build
+
+## Como saber que ficou pronto
+
+1. Instalar o APK novo nos dois celulares e abrir o app uma vez. Fechar o app e tirá-lo da lista de recentes.
+2. Esperar o aviso de um hábito simples com horário. Na tela bloqueada, tocar "Feito": o aviso some, e ao abrir o app o hábito está marcado.
+3. Num aviso de fim de período com uma tarefa pendente, tocar "Adiar 1h": o aviso some e volta uma hora depois.
+4. Pedir ao parceiro para concluir a mesma tarefa antes de o aviso adiado voltar: ele não volta.
+5. Ligar o modo avião e tocar "Feito" em outro aviso: o aviso avisa que não deu e o toque abre o app no item.
+6. No Chrome do computador, com a mesma conta e sem o app no celular registrado, receber um aviso com botões e tocar "Feito" sem abrir o site.
+
+## Riscos
+
+- **Economia de bateria segurando "só dados"** com o app encerrado. Corte: a escolha da forma é por aparelho (Missão 6); o celular que não receber volta para "aviso pronto", sem botões, até se achar o ajuste do sistema.
+- **Assinatura do APK** obrigando a desinstalar. Corte: fazer a troca uma vez, com assinatura fixa dali em diante; se o usuário preferir não configurar, opção A da pergunta 1.
+- **Duas peças recebendo a mesma mensagem** (a do plugin e a nova). Corte: descoberto no primeiro APK de teste; se a retirada da declaração do plugin não funcionar, a peça nova substitui a do plugin por completo e repassa o registro do aparelho às telas.
+- **Sessão vencida ou ilegível pelo código nativo.** Corte: o aviso vira "abra o app para concluir"; com a sessão de 90 dias de `sessao-login`, deve ser raro.
+- **Tempo curto para o toque no botão chamar o servidor** (o Android dá poucos segundos a esse tipo de peça). Corte: prazo de 8 segundos na chamada e a mensagem de erro da pergunta 3; a nova tentativa automática fica como opção B.
+- **Cópia da sessão para o navegador mais trabalhosa que o previsto.** Corte: se houver uma aba do app aberta, o `sw.js` pede a ela que faça a chamada; sem aba aberta, o toque no botão abre o app já executando a ação.
+- **Android reduzindo o som em rajadas** ou agrupando os avisos de um jeito ruim. Corte: só anotar nesta tarefa; a distância mínima da fila e `medir-avisos` tratam o resto.
+- **Tarefa grande** (15 missões, três lugares). Corte por ordem de valor: "Feito" no Android primeiro, depois "Adiar", depois navegador, e "Responder" por último, já que ninguém o usa na Entrega 1.
+
+## Entrega para as próximas
+
+- Rota `POST /api/notifications/:id/action` — nome de `costuras.md`. Recebe o código do botão (`done`, `snooze`, `reply` ou `no`) e, em "Responder", o texto. Responde com o estado do aviso e uma frase curta para o aparelho mostrar.
+- Contrato de botões no `catalog`: cada tipo declara até três botões e o que cada um faz. `catalogo-completo` usa isso para "Paguei" nas contas e para a resposta à pergunta do robô, que repassa o texto a `receive` de `services/bot/`.
+- Código `no` ("Não fui") — não está em `costuras.md`, que lista só feito, adiar e responder.
+- Campo `appVersion` no registro do aparelho (`DeviceToken`) — não está em `costuras.md`.
+- Cópia da sessão para o programa do navegador, em `frontend/src/services/session.js` — não está em `costuras.md`.
+- Serviço nativo que monta o aviso: daqui em diante dá para acrescentar o que só o app consegue fazer (retirar da tela um aviso que perdeu o sentido, medir a entrega). `medir-avisos` parte daqui.
+- Hora da resposta gravada no `NotificationJob`, para `medir-avisos`.
+- Fluxo de APK com versão e assinatura fixa, para qualquer tarefa futura com código nativo.
+
+## Fora do escopo
+
+- Quais avisos existem e seus textos (`avisos-essenciais`, `catalogo-completo`).
+- A pergunta do robô com resposta pelo aviso e o botão "Paguei" das contas (`catalogo-completo`; "pagar parcela" nasce em `acoes-restantes`).
+- Medir toque e resultado, e mover horários com base nisso (`medir-avisos`).
+- Retirar da tela um aviso já entregue quando o parceiro resolveu o item.
+- Nova tentativa automática sem internet (opção B da pergunta 3).
+- Publicar o app na loja do Google.
+- iPhone.
