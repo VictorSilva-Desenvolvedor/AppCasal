@@ -172,7 +172,7 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [ ] Missão 1: Pesquisa — com o número já pareado, registrar o formato real dos avisos de mensagem nova, editada, apagada, com foto, temporária e de áudio; como vem o autor; se as mensagens enviadas pela Evolution voltam como aviso; como reagir e como responder citando. Registrar em `docs/tasks/robo-no-grupo/pesquisa.md`, sem copiar texto de conversa real — verify: build
 - [ ] Missão 2: Backend — o filtro lê a mensagem do grupo: texto, legenda, embrulhos, autor bruto, hora, identificador e "em resposta a" — verify: test (UC1)
 - [ ] Missão 3: Backend — o robô não lê a si mesmo: identificador guardado, marca invisível e prefixo (o 🤖 seguido do nome escolhido; a trava olha o emoji e a marca, nunca o nome) — verify: test (UC2)
-- [ ] Missão 4: Backend — quem escreveu: dono do número, par cadastrado, desconhecido ignorado — verify: test (UC3)
+- [ ] Missão 4: Backend — quem escreveu: dono do número e par, pelo identificador gravado no cadastro do grupo (`whatsapp-na-vps`); desconhecido ignorado — verify: test (UC3)
 - [ ] Missão 5: Backend — a mensagem do grupo entra no motor, uma por vez e em ordem, sem tratar a repetida — verify: test (UC4, UC5)
 - [ ] Missão 6: Backend — `receive` aceita a hora de envio; mensagens velhas e de antes do cadastro ficam de fora — verify: test (UC6, UC7)
 - [ ] Missão 7: Backend — a resposta no grupo: ✅ e linha curta quando fez, pergunta citando quando falta dado, silêncio no resto — verify: test (UC8, UC9)

@@ -32,7 +32,7 @@ Caso concreto: o Victor escreve no grupo do casal "dentista quinta 15h".
 - A Evolution roda na mesma VPS do servidor, com banco e memória rápida próprios, sem endereço público: só o servidor do app consegue falar com ela.
 - O endereço público do servidor é `srv2286044.hstgr.cloud` (decisão do usuário em 17/12/2026), ou o domínio próprio, se `servidor-na-vps` tiver caído nessa saída. O silêncio padrão dos avisos vai das 22h às 4h30: os avisos "robô sem sinal" e "robô voltou" não são de hora marcada e esperam o fim do silêncio.
 - Em Configurações há um cartão "WhatsApp do robô". Por ele o dono do número pareia (QR code ou código de 8 letras), cadastra o grupo do casal e vê o estado: conectado, sem sinal, desconectado, "só app".
-- O grupo e as pessoas são cadastrados mandando um código no próprio grupo. O robô passa a saber qual é o grupo e quem é quem, sem ninguém digitar número.
+- O grupo é escolhido numa lista dos grupos do número (decisão do usuário em 17/12/2026). Depois o app mostra os participantes daquele grupo, e o dono toca em quem é ele e quem é o par. Assim ninguém digita número, e o robô guarda o identificador que o WhatsApp usa de verdade para cada pessoa.
 - A Evolution enxerga todas as conversas do número, mas o servidor do app descarta, na porta de entrada, tudo o que não é do grupo cadastrado, antes de gravar ou registrar qualquer coisa.
 - O servidor confere o sinal a cada minuto. Se a Evolution disser "conectado" mas ficar sem entregar nada, ele reinicia a ligação sozinho e anota.
 - Quando o robô fica sem sinal, o app mostra uma faixa na tela inicial e manda um aviso; quando volta, diz por quanto tempo ficou fora.
@@ -76,7 +76,7 @@ Caso concreto: o Victor escreve no grupo do casal "dentista quinta 15h".
 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
-- 1: **(B) o grupo é escolhido numa lista** (antes A, código no grupo). Quem é quem passa a ser reconhecido pelo número de telefone de cada conta. Já no plano: Missões 11 e 15; o UC10 troca o código pela lista e pelo número.
+- 1: **(B) o grupo é escolhido numa lista** (antes A, código no grupo). Ajuste do assistente: quem é quem **não** sai do número de telefone, porque num grupo o WhatsApp pode entregar um identificador anônimo no lugar do número (ver "Restrições e notas"); o dono toca em quem é quem na lista de participantes do grupo escolhido. Já no plano: Missões 11 e 15 e UC10.
 - 2: (A) "robô sem sinal" sem som, mais a faixa na tela inicial. Já era o valor do plano.
 - 3: **(C) manter um núcleo e aceitar o atraso** (antes A, subir de plano). A medição de 48 horas continua, só para registrar o tamanho do atraso.
 
@@ -103,7 +103,7 @@ Caso concreto: o Victor escreve no grupo do casal "dentista quinta 15h".
 - **Filtro da porta** (recebe um aviso da Evolution e diz: descartar, estado da ligação, QR code, sinal ou "é do grupo") — novo, `services/whatsapp/filter`. Função pura, sem banco; `robo-no-grupo` a estende.
 - **Sinal e reinício** — novo, `services/whatsapp/health`, registrado no relógio que já existe (`services/clock.js`, de `servidor-na-vps`).
 - **Enviar ao grupo com as travas** (só o grupo cadastrado, prefixo visível, marca invisível, guardar o identificador do que foi enviado) — novo, `services/whatsapp/sendToGroup`. `robo-no-grupo` e `resumo-no-grupo` só usam esta função.
-- **Registro da ligação** — novo modelo `WhatsappLink`, um por espaço do casal: dono do número, grupo cadastrado, quem é cada participante, estado, desde quando, último sinal, último reinício, modo "só app" (automático ou forçado), código de cadastro em andamento.
+- **Registro da ligação** — novo modelo `WhatsappLink`, um por espaço do casal: dono do número, grupo cadastrado, quem é cada participante, estado, desde quando, último sinal, último reinício, modo "só app" (automático ou forçado).
 - **Registro de quedas, voltas e reinícios** — novo modelo `WhatsappLog`, curto, apagado sozinho depois de 90 dias.
 - **Rota dos avisos da Evolution** — nova, `POST /api/bot/whatsapp` (nome de `costuras.md`), registrada em `app.js` fora do login.
 - **Rotas do cartão** — novas, `/api/whatsapp/*` (estado, parear, reiniciar, começar cadastro do grupo, modo "só app"), atrás do login e restritas ao espaço dono.
@@ -130,7 +130,7 @@ Todos com jest em `calendario-web/backend`, banco em memória (`tests/helpers/db
 | UC7 | Queda de segundos não entra no registro; queda de 2 minutos ou mais entra, com a hora em que caiu e voltou | integração de `health` | 8 |
 | UC8 | Fora por mais de 10 minutos: um aviso só entra na fila para cada pessoa; ao voltar, um aviso de volta | integração | 10 |
 | UC9 | Desconectado de vez (ou forçado à mão) liga o modo "só app"; voltar o sinal desliga o automático e não desliga o forçado | integração | 9 |
-| UC10 | Cadastro por lista: a busca devolve os grupos do número sem guardar a lista; escolher um grava o grupo; quem é quem sai do número de telefone de cada conta; conta sem número ou número que não está no grupo recusa com mensagem clara; só o espaço dono do número consulta | integração, com a Evolution de mentira | 11 |
+| UC10 | Cadastro por lista: a busca devolve os grupos do número sem guardar a lista; escolher um grava o grupo; a lista de participantes vem do grupo escolhido; marcar quem é quem grava o identificador de cada pessoa; a mesma pessoa não pode ser os dois; só o espaço dono do número consulta | integração, com a Evolution de mentira | 11 |
 | UC11 | A conta de outro espaço de casal (a `Teste`, por exemplo) não vê estado, QR code nem consegue parear | integração das rotas | 12 |
 | UC12 | Gravar o perfil sem mandar o número não apaga o número guardado | integração, ao lado dos testes de rota existentes | 4 |
 | UC13 | O texto do cartão para cada estado ("Conectado desde…", "Sem sinal há 40 min", "Só app") | vitest, função pura | 17 |
@@ -151,11 +151,11 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [ ] Missão 8: Backend — rodada de sinal no relógio de minuto: "sem sinal", reinício dosado, registro de quedas e voltas — verify: test (UC6, UC7)
 - [ ] Missão 9: Backend — modo "só app", automático e à mão, com a pergunta única "o grupo está ativo?" que as outras tarefas consultam — verify: test (UC9)
 - [ ] Missão 10: Backend — avisos "robô sem sinal" e "robô voltou" pela fila, uma vez por queda — verify: test (UC8)
-- [ ] Missão 11: Backend — cadastro do grupo por lista: buscar na Evolution os grupos do número (uma vez, a pedido, sem guardar a lista), gravar o escolhido, e reconhecer quem é quem pelo número de telefone de cada conta; mensagem de confirmação do robô — verify: test (UC10)
+- [ ] Missão 11: Backend — cadastro do grupo por lista: buscar na Evolution os grupos do número (uma vez, a pedido, sem guardar a lista), gravar o escolhido, buscar os participantes dele e gravar quem é o dono e quem é o par pelo identificador que o WhatsApp entrega; mensagem de confirmação do robô — verify: test (UC10)
 - [ ] Missão 12: Backend — rotas `/api/whatsapp/*` restritas ao espaço dono do número, e o estado do WhatsApp na rota de saúde — verify: test (UC11)
 - [ ] Missão 13: Infra — arquivo de serviços da Evolution, do banco e da memória rápida: versão fixa, teto de processador e memória, portas só internas, sessão em volume, sem guardar mensagens, registro só de erros — verify: build
 - [ ] Missão 14: Infra — subir na VPS, criar a ligação do número com as opções certas, apontar os avisos para o servidor e bloquear o caminho no endereço público — verify: build
-- [ ] Missão 15: Frontend — cartão "WhatsApp do robô" em Configurações: parear (QR e código), escolher o grupo numa lista, conferir os números de telefone dos dois, estado, reiniciar, "só app", últimas quedas — verify: build
+- [ ] Missão 15: Frontend — cartão "WhatsApp do robô" em Configurações: parear (QR e código), escolher o grupo numa lista, tocar em quem é quem entre os participantes, estado, reiniciar, "só app", últimas quedas — verify: build
 - [ ] Missão 16: Frontend — faixa "robô sem sinal" e "só app" na tela inicial — verify: build
 - [ ] Missão 17: Frontend — texto de cada estado como função pura — verify: test (UC13)
 - [ ] Missão 18: Infra — medir núcleo, memória e atraso do relógio por 48 horas com a Evolution ligada e anotar aqui; o usuário decidiu manter um núcleo e aceitar o atraso, então a medição só registra o tamanho dele — verify: build
@@ -165,20 +165,20 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 
 1. Em Configurações, abrir o cartão "WhatsApp do robô" e parear: pelo computador lendo o QR code, ou pelo celular digitando o código. O cartão passa a dizer "Conectado". No WhatsApp, em "Aparelhos conectados", aparece o AppCasal.
 2. Mandar uma mensagem de outra pessoa para o número: o celular toca como sempre.
-3. Tocar em "Cadastrar grupo" e mandar no grupo o código que o app mostra; o par manda o dele. O robô responde no grupo uma linha com o prefixo, e o cartão mostra o nome do grupo e os dois nomes.
+3. Tocar em "Cadastrar grupo", escolher o grupo do casal na lista e tocar em quem é quem entre os participantes. O robô responde no grupo uma linha com o prefixo, e o cartão mostra o nome do grupo e os dois nomes.
 4. Na VPS, parar a Evolution por 15 minutos. O app mostra a faixa "robô sem sinal" e chega um aviso. Ligar de novo: a faixa some e o cartão registra "ficou fora por 15 min".
 5. No WhatsApp, remover o aparelho conectado: o app entra em "só app", avisa, e o cartão oferece parear de novo.
 6. Entrar com a conta `Teste`: o cartão não aparece e as rotas de WhatsApp não respondem. Conferir no banco, depois de um dia de uso normal do número, que não há nenhum texto de conversa privada guardado.
 
 ## Riscos
 
-- **Um núcleo não aguenta o servidor e a Evolution juntos.** Corte: teto de processador nos contêineres desde o início; medição de 48 horas; se o relógio atrasar, pergunta 3 (plano de 2 núcleos).
+- **Um núcleo não aguenta o servidor e a Evolution juntos.** Corte: teto de processador nos contêineres desde o início; medição de 48 horas. O usuário decidiu manter um núcleo e aceitar o atraso (pergunta 3); o tamanho do atraso fica anotado, e os avisos de hora marcada saem primeiro na fila.
 - **O número pessoal gera avisos demais.** Corte: pedir à Evolution só os tipos necessários; se ainda pesar, um filtro pequeno na frente da rota que descarta pelo identificador da conversa antes de chegar ao servidor.
 - **O WhatsApp restringe o número.** Risco aceito pelo usuário. Corte: modo "só app" automático, aviso ao dono, e nenhuma tentativa de reconectar em laço.
 - **O celular para de tocar depois de parear.** Corte: opções de "online" desligadas e conferência no passo 2; se persistir, despareia-se e a tarefa para até a pesquisa achar a causa.
 - **Uma atualização do WhatsApp quebra a versão fixa da Evolution.** Corte: o sinal detecta, o app entra em "só app" e avisa; atualiza-se a versão à mão.
 - **Texto de conversa privada indo parar em registro.** Corte: filtro antes de qualquer gravação, registro da Evolution só de erros, e a rota trata os próprios erros sem imprimir o que recebeu.
-- **O código de cadastro não é reconhecido** (o grupo usa mensagens temporárias, por exemplo, que chegam embrulhadas). Corte: o filtro desembrulha esses formatos; último recurso, opção C da pergunta 1.
+- **A lista de grupos pesa ou vem incompleta** (número pessoal com muitos grupos, num núcleo só). Corte: a busca roda uma vez, a pedido, com tempo máximo; se falhar, o cartão aceita colar o identificador do grupo (opção C da pergunta 1).
 - **A Evolution não consegue chamar o servidor de dentro do contêiner.** Corte: a missão 2 decide antes de instalar; alternativa, pôr o servidor na mesma rede interna.
 - **Reinício automático em laço.** Corte: no máximo um a cada 30 minutos, nunca de madrugada, e cada um fica anotado no registro.
 

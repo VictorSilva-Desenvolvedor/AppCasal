@@ -32,7 +32,7 @@ O que não existe hoje:
 - a pessoa ainda não registrou nada nesta faixa (se já registrou, em qualquer aparelho, não pergunta);
 - o app não foi aberto pelo toque num aviso;
 - não há outra folha, formulário ou pergunta aberta por cima da tela;
-- não é madrugada (pergunta 1).
+- de madrugada vale a faixa própria (pergunta 1): pergunta uma vez nela, sem gastar a da manhã.
 
 **As faixas.** As mesmas que o app já usa para gravar o registro, para que a pergunta e o dado falem a mesma língua:
 
@@ -41,7 +41,7 @@ O que não existe hoje:
 | Manhã | 05:00 a 11:59 | Sim |
 | Tarde | 12:00 a 17:59 | Sim |
 | Noite | 18:00 a 23:59 | Sim |
-| Madrugada | 00:00 a 04:59 | Não (um registro feito à mão nesse horário continua contando como manhã, como hoje) |
+| Madrugada | 00:00 a 04:59 | Sim, uma vez, como faixa própria "de madrugada"; só dentro do app, sem aviso nenhum (decisão do usuário em 17/12/2026) |
 
 **Onde fica o "já perguntei nesta faixa".** No aparelho, por pessoa: uma anotação com o dia e a faixa da última vez em que a folha foi mostrada. Ela é gravada no instante em que a folha aparece, não quando a pessoa responde; por isso dispensar vale até a próxima faixa. Além dela, a regra consulta o servidor para saber se já existe registro da pessoa naquela faixa (pergunta 2).
 
@@ -51,7 +51,7 @@ O que não existe hoje:
 
 - Responder pela folha grava o registro como hoje, fecha a folha e mostra um aviso rápido.
 - O botão rápido "Como estou", da tela inicial, abre a mesma folha a qualquer hora.
-- A tela de Emoções sai do app: o endereço `/app/emocoes`, a entrada na lista de módulos e o pote. O que continua acessível está na pergunta 3.
+- A tela de Emoções **continua existindo**, escondida (decisão do usuário em 17/12/2026): sai da lista de módulos e dos atalhos, mas o endereço `/app/emocoes`, as abas e o pote ficam. A folha tem um link para ela.
 - Um aviso de humor do par, ao ser tocado, abre o registro dele na tela inicial (onde dá para escrever a frase de apoio), e não a tela que deixou de existir.
 - Nenhum registro de emoção é apagado.
 
@@ -66,7 +66,7 @@ O que não existe hoje:
 
 ## Restrições e notas
 
-- **A função das faixas não muda.** `currentPeriod` continua como está, com os três testes que já existem. "Não perguntar de madrugada" é uma regra a mais, só do popup.
+- **A função das faixas ganha a madrugada.** `currentPeriod` passa a devolver "madrugada" entre 00:00 e 04:59 (antes devolvia manhã); os três testes que existem continuam, e entra um quarto. O servidor precisa aceitar a faixa nova no registro, e os registros antigos feitos nesse horário continuam como manhã.
 - **"Abrir o app" inclui voltar para ele.** No Android o app fica na memória por dias. Se a pessoa abriu de manhã e volta à tarde sem fechar, é a primeira vez daquela faixa, e a folha aparece. A conferência roda quando a tela inicial monta e quando o app volta a ficar visível.
 - **A folha nunca cai em cima de algo.** Se a pessoa já tocou num botão rápido, está com o teclado aberto escrevendo, ou há uma pergunta do robô em destaque, a folha não aparece naquela abertura e não é marcada como perguntada; tenta de novo na próxima vinda à frente, na mesma faixa.
 - **Aberto por um aviso não conta como perguntado.** Se a pessoa abriu pelo aviso das 14h, a folha não aparece. Se abrir de novo às 16h pelo ícone, aparece.
@@ -144,7 +144,7 @@ O protótipo precisa responder: quantos toques custa responder; como fica com o 
 Frontend (vitest, funções puras em `calendario-web/frontend/src/features/emocoes/emocoesUtils.test.js`, arquivo que já existe):
 
 - **UC1** — chave da faixa: 11:59 é manhã, 12:00 é tarde, 18:00 é noite, e a chave muda com o dia; 03:00 devolve "não perguntar". Missão 1.
-- **UC2** — "devo perguntar agora?": sim na primeira vinda à frente da faixa; não se a anotação já é desta faixa; não se já existe registro da pessoa na faixa; não se abriu por um aviso; não se há outra folha aberta; não de madrugada. Missão 1.
+- **UC2** — "devo perguntar agora?": sim na primeira vinda à frente da faixa; não se a anotação já é desta faixa; não se já existe registro da pessoa na faixa; não se abriu por um aviso; não se há outra folha aberta; de madrugada, sim, uma vez, pela faixa própria. Missão 1.
 - **UC3** — abriu por aviso ou tinha algo por cima: a decisão é "não", e a anotação não é gravada (a próxima vinda à frente pergunta). Missão 1.
 - **UC4** — a anotação é por pessoa: a da Maria não impede a pergunta ao Victor no mesmo aparelho; anotação ilegível é tratada como ausente. Missão 1.
 - **UC5** — sinal "abriu por um aviso": verdadeiro com o endereço de entrada trazendo o item de um aviso, verdadeiro quando o ouvinte do Android avisou, falso numa abertura comum; o endereço que pede a folha de emoções abre a folha mesmo vindo de aviso. Arquivo de teste ao lado da função nova. Missão 2.
@@ -200,7 +200,7 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
   - o sinal "o app abriu por um aviso" (quem o oferece e com que nome);
   - o endereço que abre a folha de emoções direto na tela inicial, de que o aviso `G.como-esta` precisa;
   - a anotação "já perguntei nesta faixa" (fica no aparelho; não é nome compartilhado, mas `ajustes-de-avisos` pode querer uma chave para desligar a folha).
-- Para `catalogo-completo`: o destino do toque em `E.humor` (registro do par na tela inicial) e em `G.como-esta` (a folha); as faixas da folha são as mesmas do registro, e a madrugada não pergunta.
+- Para `catalogo-completo`: o destino do toque em `E.humor` (registro do par na tela de Emoções, que continua) e em `G.como-esta` (a folha); as faixas da folha são as do registro, e a faixa "de madrugada" não gera aviso nenhum.
 - Para `enxugar-modulos`: o módulo Emoções já saiu da lista e das rotas; restam, para quem rodar por último, `useEmotionJarPhysics.js` e `useDeviceTilt.js`. O resumo da semana continua lendo Emoções.
 - Para `texto-por-ia` e `medir-avisos`: mais registros de humor por dia, com a faixa certa.
 
