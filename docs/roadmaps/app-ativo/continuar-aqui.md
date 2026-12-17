@@ -80,5 +80,40 @@ respostas antes de confiar nele.
 
 ## Estado da atualização
 
-**Em andamento** no momento deste commit: a atualização dos dez planos da Entrega 1, do
-roadmap e de `costuras.md` com as respostas do usuário não tinha terminado.
+**Interrompida de propósito em 17/12/2026, às 17h34**, a pedido do usuário, para o trabalho
+seguir em outro computador. O agente que aplicava as respostas foi parado no meio.
+
+| Plano da Entrega 1 | Estado |
+|---|---|
+| `sessao-login` | Mexido pelo agente; a conferir contra a tabela de respostas |
+| `servidor-na-vps` | Mexido pelo agente; a conferir |
+| `entrega-de-avisos` | Mexido pelo agente; a conferir |
+| `fila-de-avisos` | Mexido pelo agente; a conferir |
+| `botoes-no-aviso` | Mexido pelo agente; a conferir |
+| `avisos-essenciais` | **Parado no meio da edição**; pode estar incoerente. Reler inteiro |
+| `frases-de-teste` | Não atualizado |
+| `acoes-do-robo` | Não atualizado |
+| `cerebro-do-robo` | Não atualizado |
+| `chat-inicio` | Não atualizado |
+
+Também **não** foram atualizados: `roadmap.md`, `costuras.md` e a subseção de perguntas novas
+em `perguntas-em-aberto.md`. O agente não entregou relatório, então nada do que ele mexeu foi
+conferido por ninguém.
+
+### Como retomar este passo
+
+Peça ao assistente, com um subagente só:
+
+1. Ler a tabela "Respostas da Entrega 1" em `perguntas-em-aberto.md`.
+2. Conferir os cinco planos "mexidos" contra a tabela e corrigir o que faltar.
+3. Reler `avisos-essenciais` inteiro e terminar a atualização (o aviso "foi?" sai dele e vai
+   para a Entrega 2; fechamento do dia às 21h45; compromisso sempre dos dois, sem convite;
+   hábito sem horário aprende a hora habitual).
+4. Atualizar os quatro planos que faltam.
+5. Levar as decisões para `roadmap.md` e `costuras.md`, e registrar as perguntas novas que
+   surgirem (por exemplo: como uma tarefa pertence ao bloco da manhã, tarde ou noite).
+6. Listar o que muda nos planos das Entregas 2 e 3.
+
+Para ver exatamente o que o agente alterou: compare os planos com o commit `796f2d3..06d09db`
+(estado antes das respostas não existe no git; o primeiro commit já pegou três planos
+mexidos). Na dúvida, a tabela de respostas é a fonte.

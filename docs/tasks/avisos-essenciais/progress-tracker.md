@@ -1,6 +1,6 @@
 # Tarefa: Avisos essenciais (compromisso, hábito, tarefas e os dois resumos do dia)
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos
+**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a regra de quem recebe um compromisso também precisa do campo "é só de fulano", criado em acoes-do-robo
 
 ## Problema
 
@@ -40,9 +40,15 @@ Os lembretes passam a existir como tipos do catálogo, saem todos pela fila, com
 | `A.1h` | 60 minutos antes. Vale até 20 minutos antes. Só com hora | `Event.date` + `Event.time` | "Dentista em 1 hora" / "Começa às 15h." | `atencao` | P1 | Apagado; dia ou hora mudou |
 | `A.15min` | 15 minutos antes. Vale até a hora do compromisso. Só com hora; não vale para compromisso que repete por dia ou por semana | Igual | "Dentista em 15 minutos" / "Começa às 15h." | `atencao` | P1 | Igual |
 | `A.contagem` | Nos dias de antecedência do compromisso maiores que 1 (por padrão 5 e 3), às 9h30. Vale até 20h. Não vale para o que repete por dia ou por semana | `Event.reminderOffsets`, a próxima data pela regra de repetição | "Faltam 3 dias: Aniversário da Ana" / "Domingo, 20/12." | `sistema` | P6 | Apagado; data mudou; antecedência retirada |
-| `A.foi` | 1h30 depois da hora de início. Vale até 21h30 do mesmo dia. Só com hora; não vale para aniversário | `Event.time`, `Event.category` | "Dentista: foi?" / "Era às 15h." | `conversa` | P5 | Apagado; hora mudou; já respondido |
+| `A.na-hora` | Na hora do compromisso. Vale por 15 minutos. Só com hora; não vale para compromisso que repete por dia ou por semana. Existir este tipo é valor provisório (ver "Perguntas novas", pergunta 2) | Igual | "Dentista: é agora" / "Marcado para as 15h." | `atencao` | P1 | Igual |
 
-Todos os avisos de uma mesma data de um compromisso usam a mesma etiqueta: o de 15 minutos substitui o de 1 hora na tela, que substitui o da véspera.
+Todos os avisos de uma mesma data de um compromisso usam a mesma etiqueta: o da hora substitui o de 15 minutos na tela, que substitui o de 1 hora, que substitui o da véspera.
+
+Os três tipos de hora marcada (`A.1h`, `A.15min` e `A.na-hora`) são os únicos do catálogo que tocam dentro do silêncio da noite (22h às 4h30). Os outros esperam ou vencem.
+
+**Quem recebe os avisos de um compromisso.** Acabou a mecânica de convite. Todo compromisso é dos dois, e os dois recebem os avisos da família A. A exceção é o compromisso dito como de uma pessoa só ("festa da minha mãe, só pra mim"): esse tem o campo `onlyFor` preenchido (criado em `acoes-do-robo`), e só aquela pessoa recebe. Quem silenciou os lembretes continua sem receber.
+
+O aviso "foi?" (`A.foi`) saiu desta tarefa. Ele vai completo para a Entrega 2, junto com a rotina (`habito-tarefa`): registra a resposta e, no "não fui", o robô pergunta se remarca.
 
 Compromisso que repete por dia ou por semana recebe só a linha no resumo da manhã e o `A.1h`. É a regra do roadmap para a rotina ("um aviso só: entra no resumo da manhã e avisa 1h antes") aplicada ao compromisso semanal que o robô cria na primeira entrega.
 
@@ -50,8 +56,19 @@ Compromisso que repete por dia ou por semana recebe só a linha no resumo da man
 
 | Código | Gatilho | Dado usado | Texto fixo de exemplo | Grupo de som | Prio. | Cancelado quando |
 |---|---|---|---|---|---|---|
-| `B.na-hora` | No horário do hábito, só nos dias em que ele vale. Hábito de "N vezes por semana": todo dia, enquanto a meta da semana não foi batida. Vale por 2 horas | `Habit.reminderTime`, `frequency`, `active`; quem é o alvo e se já fez (`resolveTargetUsersAndCompletion`); `currentStreak` | "Hora de Academia" / "Sequência de 12 dias." Sem sequência: "Hoje ainda não foi marcado." | `atencao` | P5 | A pessoa já fez a parte dela; hábito com etapas completo (por qualquer um dos dois); hábito arquivado; dia congelado; horário mudou |
+| `B.na-hora` | No horário do hábito, só nos dias em que ele vale. Hábito sem horário preenchido: na hora de costume aprendida (ver abaixo). Hábito de "N vezes por semana": todo dia, enquanto a meta da semana não foi batida. Vale por 2 horas | `Habit.reminderTime`, `frequency`, `active`; quem é o alvo e se já fez (`resolveTargetUsersAndCompletion`); `currentStreak` | "Hora de Academia" / "Sequência de 12 dias." Sem sequência: "Hoje ainda não foi marcado." | `atencao` | P5 | A pessoa já fez a parte dela; hábito com etapas completo (por qualquer um dos dois); hábito arquivado; dia congelado; horário mudou |
 | `B.sequencia-em-risco` | Às 21h, um aviso por pessoa, juntando os hábitos que valem hoje, ainda não feitos por ela e com sequência de 2 ou mais. Hábito semanal entra quando os dias que restam na semana não sobram para bater a meta. Vale até 23h59 | `Habit.currentStreak`, marcações do dia, `frequency` | Um hábito: "Academia: 12 dias em risco" / "Ainda não foi marcado hoje. Vale até meia-noite." Vários: "3 sequências em risco" / "Academia (12), Leitura (5) e Água (3)." | `atencao` | P5 | Todos feitos; o texto é remontado na hora do envio só com os que faltam |
+
+**Hábito sem horário de lembrete: a hora de costume.** O app olha a hora e o dia em que aquele hábito costuma ser marcado por aquela pessoa e avisa perto disso.
+
+- Conta só as marcações feitas no próprio dia (marcar hoje o hábito de ontem não ensina nada), dos últimos 30 dias.
+- Precisa de pelo menos 5 marcações. É um valor de partida, guardado num ponto só.
+- A hora de costume é a hora do meio dessas marcações (a mediana), arredondada para 5 minutos. Se houver 3 ou mais marcações no mesmo dia da semana de hoje, vale a hora do meio só desse dia da semana.
+- O dia: hábito com dias definidos avisa nos dias dele. Hábito de "N vezes por semana" avisa nos dias da semana em que costuma ser marcado (pelo menos 2 marcações naquele dia da semana), enquanto a meta da semana não foi batida.
+- Hábito de casal: cada pessoa tem a sua hora de costume.
+- A hora é calculada de novo a cada dia, no planejamento do dia. Ela não é gravada no hábito e não aparece como horário preenchido na tela.
+- Se a hora de costume cair dentro do silêncio (22h às 4h30), o hábito fica sem `B.na-hora` e conta só com o aviso das 21h.
+- **Sem histórico ainda** (menos de 5 marcações): o hábito não tem `B.na-hora`. Ele entra no resumo da manhã e no aviso das 21h, mesmo sem sequência, com a linha "ainda não foi marcado hoje". Esta parte é suposição, não resposta do usuário (ver "Perguntas novas", pergunta 3).
 
 ### Tarefas (família C)
 
@@ -62,12 +79,26 @@ Só tarefas diárias com período (manhã, tarde ou noite). Um aviso por pessoa,
 | `C.abre-periodo` | Manhã 8h, tarde 13h, noite 18h30. Vale por 2 horas. Só se houver tarefa pendente no período | `TaskItem` com `kind: 'diaria'`, `period`, `belongsTo`, `completed: false`; títulos na ordem da lista | "Manhã: 4 tarefas" / "Lavar louça, Regar plantas e mais 2." | `sistema` | P5 | Nenhuma pendente na hora do envio |
 | `C.fecha-periodo` | 30 minutos antes do fim: manhã 11h30, tarde 17h30; noite 20h30. Vale até o fim do período. Só se sobrou pendente | Igual, contado na hora do envio | "Manhã termina em 30 min: faltam 2" / "Lavar louça e Regar plantas." | `atencao` | P5 | Tudo concluído, por qualquer um dos dois |
 
+### Casal (família E): o bloco de tarefas fechado
+
+Resposta do usuário: tarefa criada para o par avisa na hora; tarefa concluída não avisa uma a uma. Sai um aviso só quando o bloco do dia (manhã, tarde ou noite) fecha, isto é, quando todas as tarefas daquele bloco foram feitas. O "bloco" é o período que a tarefa diária já guarda (`TaskItem.period`: `manha`, `tarde`, `noite`).
+
+| Código | Gatilho | Dado usado | Texto fixo de exemplo | Grupo de som | Prio. | Cancelado quando |
+|---|---|---|---|---|---|---|
+| `E.bloco-fechado` | Quando a última tarefa diária pendente de um bloco da lista de uma pessoa é concluída. Sai 2 minutos depois, para dar tempo de desmarcar um toque errado. Vale por 2 horas. Uma vez por pessoa, bloco e dia | `TaskItem` com `kind: 'diaria'`, `period`, `belongsTo`, `completed` | "Maria fechou a manhã" / "4 de 4 tarefas feitas." | `casal` | P4 | Alguma tarefa do bloco voltou a ficar pendente; quem receberia foi quem concluiu a última tarefa |
+
+- Quem recebe é o par da dona da lista.
+- Bloco sem nenhuma tarefa não gera aviso.
+- Respeita a mesma chave de desligar que os avisos de tarefa do parceiro usam hoje.
+- Tarefas diárias de "o dia todo", avulsas, semanais e mensais não têm bloco: por valor provisório, concluí-las não avisa (ver "Perguntas novas", pergunta 1).
+- A tarefa criada para o par continua avisando na hora, pelo aviso "Nova tarefa" que já existe, que nesta tarefa passa pela fila como `E.direto`. "Na hora" quer dizer na primeira rodada em que a fila deixar (distância mínima de 5 minutos e silêncio da noite valem).
+
 ### Resumos (família H)
 
 | Código | Gatilho | Dado usado | Texto fixo de exemplo | Grupo de som | Prio. | Cancelado quando |
 |---|---|---|---|---|---|---|
 | `H.manha` | 7h. Vale até 11h | Compromissos de hoje da pessoa (com hora, em ordem), hábitos que valem hoje, tarefas diárias pendentes | "Hoje: 2 compromissos, 4 hábitos, 9 tarefas" / "9h Dentista · 15h Psicólogo." | `sistema` | P6 | Não há nada para dizer (sem compromisso, hábito nem tarefa): não sai |
-| `H.fechamento` | 21h45 (valor provisório, ver pergunta 2). Vale até 23h30 | Tarefas diárias feitas e total, hábitos feitos e total, o que ficou aberto | "Hoje: 7 de 9 tarefas, 3 de 4 hábitos" / "Ficou aberto: Regar plantas e Leitura." | `sistema` | P6 | Não havia nada no dia: não sai |
+| `H.fechamento` | 21h45 (decisão do usuário). Vale até 23h30 | Tarefas diárias feitas e total, hábitos feitos e total, o que ficou aberto | "Hoje: 7 de 9 tarefas, 3 de 4 hábitos" / "Ficou aberto: Regar plantas e Leitura." | `sistema` | P6 | Não havia nada no dia: não sai |
 
 ### O que acontece com os envios de hoje
 
@@ -76,6 +107,9 @@ Só tarefas diárias com período (manhã, tarde ou noite). Um aviso por pessoa,
 | Lembrete de compromisso 5/3/1 às 8h (`services/reminderService.js`, o despertador das 8h, a rota manual `POST /api/reminders/run-now`) | Substituído por `A.contagem` e `A.vespera`. Serviço, despertador, rota e controller são apagados |
 | Lembrete de hábito por minuto (`services/habitReminderService.js` e o despertador de minuto) | Substituído por `B.na-hora`. Serviço e despertador são apagados |
 | Marcas `ReminderLog` e `HabitReminderLog` | Deixam de ser escritas: a chave única da fila faz esse papel. Os dois modelos são apagados do código; os dados que já estão no banco ficam lá, sem uso, até o usuário autorizar a remoção |
+| Aviso "Tarefa concluída", um por tarefa da lista do par | Já deixa de sair em `acoes-do-robo`. Não volta |
+| Aviso "Dia completo" (todas as diárias de uma pessoa, uma vez por dia; `taskItemController.js:217-242`) | Substituído por `E.bloco-fechado`, um por bloco. O envio antigo é apagado no mesmo passo em que o novo liga |
+| Avisos "Novo convite", "Convite aceito" e "Convite recusado" (`invitationController.js:13-36`) | Deixam de existir junto com o convite, aposentado em `acoes-do-robo` |
 | Avisos ao parceiro (`notifyPartner`, incluindo o empurrão de `habitNudgeService`) | Passagem simples pela fila: o histórico do sino continua sendo gravado e a chave de desligar continua valendo; no lugar do envio direto, entra na fila um aviso do tipo provisório `E.direto` (grupo `casal`, P4, vale 30 minutos, mesmo texto de hoje). Passa a respeitar silêncio, prioridade e distância. `catalogo-completo` troca essa passagem pelos tipos da família E |
 | Botão "testar notificação" | Continua direto por `deliver`: é uma ferramenta de teste, a única exceção à regra |
 | Funções da Vercel em `api/cron/` e os agendamentos de `vercel.json` | São de `servidor-na-vps` (troca e limpeza). Esta tarefa não mexe neles |
@@ -84,11 +118,13 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 
 ## Decisões já tomadas
 
-- Os lembretes de hoje passam para a fila, com texto fixo: compromisso (véspera, 1h antes, 15 min antes, contagem regressiva, "foi?"), hábito (na hora e só nos dias certos, sequência em risco), tarefas (abre e fecha cada período), resumo da manhã e fechamento do dia (roadmap, tarefa `avisos-essenciais`).
+- Os lembretes de hoje passam para a fila, com texto fixo: compromisso (véspera, 1h antes, 15 min antes, na hora, contagem regressiva), hábito (na hora e só nos dias certos, sequência em risco), tarefas (abre e fecha cada período, bloco fechado para o par), resumo da manhã e fechamento do dia (roadmap, tarefa `avisos-essenciais`).
+- Respostas do usuário em 17/12/2026: todo compromisso é dos dois, menos o dito como de uma pessoa só, e o convite acaba; o fechamento do dia é às 21h45; o aviso "foi?" vai completo para a Entrega 2; hábito sem horário avisa na hora em que costuma ser marcado; tarefa concluída só avisa o par quando o bloco fecha; o silêncio vai das 22h às 4h30 e só hora marcada toca dentro dele.
+- Regra geral dada pelo usuário: o que só funciona bem numa entrega futura fica para ela; prazo não importa.
 - Todo aviso carrega um fato novo ou uma janela de tempo. Nada de "bom dia" vazio, nem o mesmo item cobrado sem nada ter mudado.
 - O fato vem do banco; o título é montado pelo código. A segunda linha por IA é de `texto-por-ia`; todo tipo tem um texto fixo de reserva, que é o que esta tarefa escreve.
 - Resumo da manhã por push no celular, antes de existir o grupo de WhatsApp.
-- Dia de exemplo do roadmap: resumo às 7h, sequência em risco às 21h, fechamento às 22h.
+- Dia de exemplo do roadmap: resumo às 7h, sequência em risco às 21h, fechamento às 21h45.
 - A rotina gera um aviso só: resumo da manhã e 1h antes. Na primeira entrega, "psicólogo toda quarta às 15h" cria só o compromisso semanal.
 - Som: tocam hora marcada, hábito na hora e tarefa esquecida (`atencao`); resumos chegam em silêncio (`sistema`); perguntas, em `conversa`.
 - Prioridade: hora marcada, dinheiro vencendo, robô, parceiro, hábito e tarefa, resumo, lazer (P1 a P7).
@@ -100,13 +136,13 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 - **Dados que faltam, e o que o plano faz sem eles:**
   - **Tarefa sem hora nem prazo.** `TaskItem` só tem o período, e só nas diárias (`backend/src/models/TaskItem.js:7-21`). Por isso os avisos de tarefa são por período, não por tarefa. Tarefa semanal, mensal, única e "o dia todo" só aparecem nos números dos resumos; "semanal parada" é de `catalogo-completo`.
   - **Horas dos períodos não existem no servidor.** O plano usa 7h–12h, 12h–18h e 18h–22h, alinhado às fronteiras das telas (`emocoesUtils.js:19-25`) e ao silêncio.
-  - **Hábito com um horário só** (`backend/src/models/Habit.js:70-77`): o mesmo para os dois, igual em todos os dias, uma vez por dia. Hábito sem horário não tem `B.na-hora` (ver pergunta 4).
-  - **Compromisso sem hora de fim** (`Event.js` só tem `time`): o "foi?" supõe 1h30 depois do início.
+  - **Hábito com um horário só** (`backend/src/models/Habit.js:70-77`): o mesmo para os dois, igual em todos os dias, uma vez por dia. Hábito sem horário usa a hora de costume aprendida das marcações (`HabitCheckin` guarda o dia e o instante de cada marcação).
+  - **Compromisso sem hora de fim** (`Event.js` só tem `time`): não afeta mais esta tarefa, porque o "foi?" saiu dela; fica anotado para `habito-tarefa`.
   - **Compromisso sem hora** (`time` vazio é "o dia todo", `Event.js:37`): só véspera, contagem e a linha do resumo.
-  - **Compromisso sem "de quem é".** Não há campo de dono; quem recebe segue a regra de hoje (ver pergunta 1).
+  - **Compromisso "de quem é".** Hoje não há campo de dono. `acoes-do-robo` cria o campo `onlyFor` (vazio quer dizer "dos dois"). Se esta tarefa rodar antes de o campo existir, todo compromisso é tratado como dos dois.
 - **O "dia" do compromisso é lido pelos dígitos da data**, não pelo relógio: a data é gravada como meia-noite do horário universal, e lida em São Paulo viraria a noite anterior. "Hoje" vem de `todayKeyInTimezone`. Isso corrige a conta que hoje anda um dia depois das 21h.
 - **Avisos atrasados na criação.** Compromisso criado às 14h30 para as 15h: o `A.1h` já venceu e não é criado; o `A.15min` é. A regra é geral: só entra na fila o que ainda está dentro da validade.
-- **Como os avisos nascem.** Cada tipo declara "o que esta pessoa tem para hoje". A fila chama isso em `planDay` (depois da virada do dia e na subida do servidor) e em `itemChanged` (quando um item muda). As quatro ações de `acoes-do-robo` já chamam `itemChanged`; esta tarefa acrescenta a chamada nos outros pontos onde um item muda: editar e apagar compromisso, aceitar convite, criar, editar e arquivar hábito, desfazer marcação, congelar o dia, editar, mover, reordenar e apagar tarefa.
+- **Como os avisos nascem.** Cada tipo declara "o que esta pessoa tem para hoje". A fila chama isso em `planDay` (depois da virada do dia e na subida do servidor) e em `itemChanged` (quando um item muda). As quatro ações de `acoes-do-robo` já chamam `itemChanged`; esta tarefa acrescenta a chamada nos outros pontos onde um item muda: editar e apagar compromisso (inclusive trocar de "dos dois" para "só de fulano"), criar, editar e arquivar hábito, desfazer marcação, congelar o dia, editar, mover, reordenar e apagar tarefa.
 - **A releitura na hora do envio é a garantia.** Se alguma rota esquecer de avisar a fila, o aviso ainda é conferido antes de sair. `itemChanged` serve para criar logo o aviso certo quando a hora muda.
 - **Contar tarefas depende da virada do dia.** Antes de contar, os tipos de tarefa e os resumos chamam a garantia que já existe (`ensureTaskItemsReset`, `taskItemResetService.js:60-67`); senão, um servidor que passou a meia-noite fora do ar diria "0 tarefas".
 - **Hábito feito por qualquer um dos dois**: de casal e espelhado, cada um responde pela sua parte; com etapas, vale para os dois quando todas as etapas estão feitas. É o que `resolveTargetUsersAndCompletion` já devolve (`habitStreakService.js:56-77`). Dia congelado conta como feito (`:16`).
@@ -122,13 +158,50 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 
 ## Perguntas em aberto
 
+As quatro perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
+
+- **Pergunta 1 — respondida:** nenhuma das três opções. Acaba o convite; todo compromisso é dos dois, menos o dito como de uma pessoa só.
+- **Pergunta 2 — respondida:** fechamento às 21h45 (opção A).
+- **Pergunta 3 — respondida:** o "foi?" vai para a Entrega 2, junto com a rotina, já completo (opção C, com a parte da B). Ele sai deste plano.
+- **Pergunta 4 — respondida:** nenhuma das três opções. O app aprende a hora e o dia em que o hábito costuma ser marcado e avisa perto disso. A parte "sem histórico ainda" é suposição.
+
+### Perguntas novas (abertas em 17/12/2026, depois das respostas)
+
+Estão também em `docs/roadmaps/app-ativo/perguntas-em-aberto.md`, na subseção "Perguntas novas depois das respostas".
+
+**Nova 1. Tarefas que não têm bloco: concluir avisa o par?** As diárias de manhã, tarde e noite avisam quando o bloco fecha. Ficam de fora as diárias de "o dia todo", as avulsas, as semanais e as mensais.
+
+- **A. Não avisam.** Custo: nenhum; o par não fica sabendo que a avulsa que ele pediu ("compra ração") foi feita, a não ser abrindo o app.
+- **B. "O dia todo" vira um quarto bloco, e a avulsa criada pelo par avisa quando é concluída.** Custo: uma regra a mais; de 1 a 3 avisos a mais por dia.
+- **C. Um aviso só no fim do dia, quando tudo fecha, como hoje.** Custo: nenhum; contraria "um aviso por bloco".
+- **Recomendação**: A agora; B se o par sentir falta.
+- **Valor provisório**: A.
+
+**Nova 2. Existe um aviso na hora do compromisso, além dos de 1 hora e de 15 minutos antes?** A resposta sobre o silêncio fala em avisar "tempos antes e no horário".
+
+- **A. Sim, para todo compromisso com hora que não repete por dia ou por semana** ("Dentista: é agora"). Custo: um aviso a mais por compromisso, que agora chega para os dois.
+- **B. Só para compromisso dentro do silêncio da noite.** Custo: uma regra a mais; de dia continuam só os dois avisos de antes.
+- **C. Não; "no horário" quer dizer os avisos de hora marcada que já existem.** Custo: nenhum.
+- **Recomendação**: A, pela leitura mais direta da resposta.
+- **Valor provisório**: A (tipo `A.na-hora`). Se a resposta for C, o tipo sai da missão 4 sem afetar os outros.
+
+**Nova 3. Hábito sem horário e ainda sem histórico: quando avisa?** A resposta do usuário cobre o hábito que já tem marcações; para o hábito novo, o plano supôs.
+
+- **A. Entra no resumo da manhã e no aviso das 21h, mesmo sem sequência.** Custo: nenhum; nos primeiros dias o hábito só é lembrado de manhã e à noite.
+- **B. Só no resumo da manhã.** Custo: nenhum; o hábito novo, que é o mais fácil de esquecer, fica com um lembrete só.
+- **C. Avisa num horário padrão (por exemplo 9h) até aprender.** Custo: pequeno; o app chuta um horário que a pessoa não escolheu.
+- **Recomendação**: A.
+- **Valor provisório**: A.
+
+### Perguntas antigas, já respondidas
+
 **1. Quem recebe os avisos de um compromisso?**
 
 - **A. Quem criou e quem aceitou convite** (como hoje). Custo: nenhum; um compromisso dos dois criado por um só avisa só quem criou, a menos que haja convite.
 - **B. Os dois, sempre.** Custo: pequeno; cada um recebe "faltam 15 minutos" do dentista do outro, o que dobra o ruído de hora marcada.
 - **C. Quem criou recebe tudo; o outro recebe só a véspera e a linha no resumo.** Custo: médio, uma regra a mais por tipo.
 - **Recomendação**: A agora. A pergunta "é dos dois?" cabe ao robô (`cerebro-do-robo`) e pede um campo novo no compromisso.
-- **Valor provisório**: A.
+- **Decisão**: nenhuma das três. Os dois recebem, menos no compromisso dito como de uma pessoa só; o convite acaba.
 
 **2. O fechamento do dia está previsto para 22h, e o silêncio começa às 22h. Como fica?**
 
@@ -136,7 +209,7 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 - **B. Fechamento às 22h e silêncio padrão a partir de 22h30.** Custo: pequeno; meia hora a mais de avisos à noite para todos os tipos.
 - **C. Fechamento às 22h, fora da regra do silêncio**, por chegar sem som. Custo: uma exceção a mais na fila; se outro aviso ocupar a vez, ele atrasa e some.
 - **Recomendação**: A.
-- **Valor provisório**: A (21h45).
+- **Decisão**: A (21h45).
 
 **3. O que o "foi?" faz com a resposta na primeira entrega?** O compromisso não tem "feito", e a rotina conectada (que ligaria a resposta ao hábito) é da Entrega 2.
 
@@ -144,7 +217,7 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 - **B. "Não fui" faz o robô perguntar se remarca.** Custo: depende de `cerebro-do-robo` e do tipo de pergunta de `catalogo-completo`.
 - **C. Deixar o "foi?" para a Entrega 2, junto com a rotina.** Custo: nenhum agora; um tipo a menos por compromisso no dia.
 - **Recomendação**: A.
-- **Valor provisório**: A.
+- **Decisão**: C, e lá ele chega completo (registra a resposta e pergunta se remarca).
 
 **4. Hábito sem horário de lembrete: quando avisa?**
 
@@ -152,7 +225,7 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 - **B. Horário padrão por tipo de hábito** (por exemplo, 9h para os de saúde). Custo: pequeno; o app passa a chutar um horário que a pessoa não escolheu.
 - **C. Pedir o horário ao criar ou editar o hábito.** Custo: mudança na tela de hábitos e nos hábitos que já existem.
 - **Recomendação**: A agora; C quando a tela de hábitos for mexida.
-- **Valor provisório**: A.
+- **Decisão**: nenhuma das três. Hora de costume aprendida das marcações; sem histórico, vale a opção A com o aviso das 21h mesmo sem sequência (suposição).
 
 ## Onde cada coisa mora
 
@@ -161,11 +234,13 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 - **"Este hábito vale hoje?"** — estender `backend/src/services/habitStreakService.js`: exportar `isDayExpected` (`:79-89`). `costuras.md` atribui isso a `chat-inicio`; faz quem chegar primeiro.
 - **Dia de São Paulo a partir de uma data** — reaproveitar `dayKeyFromDate`, exportada em `fila-de-avisos` ou `chat-inicio`.
 - **Quem é o alvo de um hábito e se já fez** — reaproveitar `resolveTargetUsersAndCompletion` e `groupUsersByTeam` (`habitStreakService.js:43-77`).
-- **Quem recebe um compromisso** — extrair `resolveRecipients` de `services/reminderService.js:18-46` para um lugar próprio antes de apagar o serviço.
+- **Quem recebe um compromisso** — novo, num lugar próprio em `services/notify/`: os dois do casal, ou só a pessoa de `Event.onlyFor`, menos quem silenciou os lembretes. A função antiga, `resolveRecipients` (`services/reminderService.js:18-46`), lia os convites aceitos; ela não é reaproveitada e some junto com o serviço.
+- **Hora de costume do hábito** — novo, função pura em `services/notify/` (recebe as marcações e devolve a hora, ou nada), lendo `HabitCheckin` (`day` e o instante de criação).
+- **Bloco de tarefas fechado** — novo, dentro do catálogo, lendo `TaskItem`; nasce de `itemChanged`, quando uma tarefa diária é concluída. O envio antigo de "Dia completo" (`taskItemController.js:217-242`, ou onde `acoes-do-robo` o tiver deixado em `services/actions/`) é apagado.
 - **Datas de um compromisso que repete** — reaproveitar `normalizeRule` e `getOccurrencesInRange` de `backend/src/utils/recurrence.js`; extrair, ao lado, uma função pequena que devolve as datas como dia de São Paulo e o instante da hora marcada.
 - **Tarefas pendentes por pessoa e período** — novo, dentro do catálogo, lendo `TaskItem`; reaproveitar `ensureTaskItemsReset`.
 - **Montar o resumo da manhã e o fechamento** — novo, em `services/notify/` (nomes propostos: `buildMorningSummary` e `buildNightSummary`), devolvendo linhas separadas.
-- **Avisar a fila quando um item muda** — estender as rotas que ainda guardam a regra: `controllers/eventController.js` (editar, apagar), `invitationController.js`, `habitController.js`, `habitCheckinController.js` (desfazer), `taskItemController.js` (editar, reordenar, apagar). Criar compromisso, criar e concluir tarefa e marcar hábito já avisam por `services/actions/`.
+- **Avisar a fila quando um item muda** — estender as rotas que ainda guardam a regra: `controllers/eventController.js` (editar, apagar), `habitController.js`, `habitCheckinController.js` (desfazer), `taskItemController.js` (editar, reordenar, apagar). Criar compromisso, criar e concluir tarefa e marcar hábito já avisam por `services/actions/`.
 - **Avisos ao parceiro** — estender `services/notificationService.js:33-34`: no lugar do envio, agendar na fila.
 - **Despertadores antigos** — apagar de `server.js:21-35` ou de `services/clock.js`, conforme o que `servidor-na-vps` tiver deixado.
 - **Serviços e marcas antigas** — apagar `services/reminderService.js`, `services/habitReminderService.js`, `routes/reminderRoutes.js`, `controllers/reminderController.js`, `models/ReminderLog.js` e `models/HabitReminderLog.js`, e a linha de `app.js:62`.
@@ -174,20 +249,22 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 
 Todos no backend (jest, banco em memória de `backend/tests/helpers/db.js`), com a hora "agora" passada como parâmetro e `deliver` simulado. Arquivos novos em `backend/tests/integration/services/notify/`, um por família.
 
-- **UC1** — compromisso com hora planeja `A.1h` e `A.15min` nos instantes certos de São Paulo e o `A.foi` 1h30 depois; compromisso sem hora não planeja nenhum dos três. Missões 4 e 6.
+- **UC1** — compromisso com hora planeja `A.1h`, `A.15min` e `A.na-hora` nos instantes certos de São Paulo, os três marcados como "de hora marcada" (os únicos que furam o silêncio); compromisso sem hora não planeja nenhum dos três. Missão 4.
 - **UC2** — às 21h30 de São Paulo, um compromisso de depois de amanhã ainda está a 2 dias (cobre a conta em horário universal); véspera e contagem caem nos dias certos; antecedência de 1 dia vira véspera, não contagem. Missões 3 e 5.
 - **UC3** — compromisso que repete por semana planeja só o `A.1h`; o que repete por ano tem véspera e contagem na próxima data. Missão 5.
 - **UC4** — hora do compromisso mudou: os avisos antigos são cancelados e os novos, criados; compromisso apagado: tudo cancelado; criado a 30 minutos da hora: só o de 15 minutos existe. Missões 4 e 12.
-- **UC5** — hábito de segunda, quarta e sexta não tem aviso na terça; hábito quinzenal não quebra (cobre a função que estava sem exportar); hábito de 3 vezes por semana para de avisar quando a meta da semana é batida. Missões 1 e 7.
-- **UC6** — hábito marcado antes do horário: o aviso é cancelado no envio; hábito de casal: só quem ainda não fez recebe; hábito com etapas completado pelo parceiro: cancelado para os dois; dia congelado: sem aviso. Missão 7.
-- **UC7** — sequência em risco: um aviso só por pessoa com os hábitos que faltam; nenhum se tudo foi feito ou se a sequência é menor que 2; o texto é remontado se um deles foi feito antes das 21h. Missão 8.
+- **UC5** — hábito de segunda, quarta e sexta não tem aviso na terça; hábito quinzenal não quebra (cobre a função que estava sem exportar); hábito de 3 vezes por semana para de avisar quando a meta da semana é batida. Missões 1 e 6.
+- **UC6** — hábito marcado antes do horário: o aviso é cancelado no envio; hábito de casal: só quem ainda não fez recebe; hábito com etapas completado pelo parceiro: cancelado para os dois; dia congelado: sem aviso. Missão 6.
+- **UC7** — sequência em risco: um aviso só por pessoa com os hábitos que faltam; nenhum se tudo foi feito ou se a sequência é menor que 2; o texto é remontado se um deles foi feito antes das 21h; hábito sem horário e sem histórico entra mesmo sem sequência, com a linha "ainda não foi marcado hoje". Missão 8.
 - **UC8** — abre período: número e títulos das tarefas pendentes daquela pessoa e período; sem pendente, não sai. Fecha período: se o parceiro concluiu tudo antes, é cancelado. Missão 9.
 - **UC9** — resumo da manhã: números e linhas vêm do banco; sem nada no dia, não sai; o montador devolve as linhas separadas. Missão 10.
 - **UC10** — fechamento: feitos e total de tarefas e hábitos, e o que ficou aberto. Missão 11.
-- **UC11** — quem recebe um compromisso: quem criou e quem aceitou convite; quem silenciou lembretes não recebe; quem silenciou lembretes de hábito não recebe os da família B. Missões 2, 4 e 7.
+- **UC11** — quem recebe um compromisso: os dois, mesmo quando só um criou e não há convite; compromisso com `onlyFor` avisa só aquela pessoa; convite antigo, aceito ou recusado, não muda nada; quem silenciou lembretes não recebe; quem silenciou lembretes de hábito não recebe os da família B. Missões 2, 4 e 6.
 - **UC12** — `notifyPartner` grava o histórico do sino, respeita a chave de desligar e agenda um `E.direto` na fila em vez de enviar. Missão 13.
 - **UC13** — planejar o mesmo dia duas vezes não duplica nenhum aviso. Missão 12.
 - **UC14** — textos fixos: singular e plural ("1 tarefa", "3 dias"), lista com "e mais N", e compromisso sem hora. Missões 4 a 11.
+- **UC15** — hora de costume: com 5 ou mais marcações feitas no próprio dia, devolve a hora do meio arredondada para 5 minutos; marcação de ontem feita hoje não conta; com 3 ou mais no mesmo dia da semana, usa só esse dia; com menos de 5, não devolve nada e o hábito fica sem `B.na-hora`; hora dentro do silêncio não gera aviso; hábito com horário preenchido ignora a hora de costume; hábito de N vezes por semana avisa só nos dias da semana de costume. Missão 7.
+- **UC16** — bloco fechado: concluir a última tarefa da manhã da Maria agenda um `E.bloco-fechado` para o Victor, e só um; concluir uma tarefa que não é a última não agenda nada; desmarcar antes do envio cancela; fechar o mesmo bloco de novo no mesmo dia não repete; tarefa de "o dia todo", avulsa, semanal e mensal não agendam; quem concluiu a última tarefa não recebe; o aviso "Dia completo" antigo não é mais gravado. Missão 14.
 
 Já existem e precisam continuar passando: `backend/tests/unit/utils/recurrence.test.js`, `unit/utils/dayKey.test.js`, `unit/services/habitStreakService.test.js`, `integration/services/taskItemResetService.test.js`, `integration/controllers/taskItemResetOnRead.test.js`, `integration/controllers/taskItemController.test.js` (passa por `notifyPartner` e pela marca de "dia completo", que usa o histórico do sino, `taskItemController.js:227-232`), `integration/controllers/eventTime.test.js`, `emotionEntryController.test.js`, os testes da fila (de `fila-de-avisos`) e os das ações e rotas (de `acoes-do-robo`). Tudo por `npm test` em `calendario-web/backend`. No frontend nada muda; `npm test` e `npm run build` em `calendario-web/frontend` seguem passando.
 
@@ -196,51 +273,59 @@ Só em uso real (verificação manual): os horários ao longo de um dia inteiro,
 ## Missões
 
 - [ ] Missão 1: Backend (extração) — exportar a regra "este hábito vale hoje?" e conferir que o caso quinzenal funciona (se `chat-inicio` ainda não fez) — verify: test (UC5)
-- [ ] Missão 2: Backend (extração) — tirar "quem recebe um compromisso" de dentro do serviço de lembretes para um lugar próprio — verify: test (UC11)
+- [ ] Missão 2: Backend — "quem recebe um compromisso" num lugar próprio, com a regra nova: os dois, ou só a pessoa de `onlyFor`; o convite não conta mais — verify: test (UC11)
 - [ ] Missão 3: Backend (extração) — função que devolve as próximas datas de um compromisso em dia de São Paulo e o instante da hora marcada — verify: test (UC2)
-- [ ] Missão 4: Backend — tipos de hora marcada: `A.1h` e `A.15min`, com a mesma etiqueta por data — verify: test (UC1, UC4, UC11)
+- [ ] Missão 4: Backend — tipos de hora marcada: `A.1h`, `A.15min` e `A.na-hora`, com a mesma etiqueta por data e a marca de que tocam dentro do silêncio — verify: test (UC1, UC4, UC11)
 - [ ] Missão 5: Backend — `A.vespera` e `A.contagem`, com a regra para o que repete por dia ou por semana — verify: test (UC2, UC3)
-- [ ] Missão 6: Backend — `A.foi`, com a resposta guardada no próprio aviso — verify: test (UC1)
-- [ ] Missão 7: Backend — `B.na-hora`: só nos dias em que o hábito vale e só para quem ainda não fez — verify: test (UC5, UC6, UC11)
-- [ ] Missão 8: Backend — `B.sequencia-em-risco`: um aviso por pessoa às 21h — verify: test (UC7)
+- [ ] Missão 6: Backend — `B.na-hora`: só nos dias em que o hábito vale e só para quem ainda não fez — verify: test (UC5, UC6, UC11)
+- [ ] Missão 7: Backend — hábito sem horário: aprender a hora e o dia de costume pelas marcações e usar no `B.na-hora` — verify: test (UC15)
+- [ ] Missão 8: Backend — `B.sequencia-em-risco`: um aviso por pessoa às 21h, incluindo o hábito sem horário e sem histórico — verify: test (UC7)
 - [ ] Missão 9: Backend — `C.abre-periodo` e `C.fecha-periodo`, com as horas dos períodos num ponto só — verify: test (UC8)
 - [ ] Missão 10: Backend — `H.manha` e o montador do resumo com linhas separadas — verify: test (UC9)
 - [ ] Missão 11: Backend — `H.fechamento` — verify: test (UC10)
-- [ ] Missão 12: Backend — avisar a fila nos pontos onde compromisso, hábito e tarefa mudam fora das ações (editar, apagar, convite, desfazer, congelar, reordenar) — verify: test (UC4, UC13)
+- [ ] Missão 12: Backend — avisar a fila nos pontos onde compromisso, hábito e tarefa mudam fora das ações (editar, apagar, desfazer, congelar, reordenar) — verify: test (UC4, UC13)
 - [ ] Missão 13: Backend — os avisos ao parceiro passam pela fila como `E.direto`, mantendo histórico e chave de desligar — verify: test (UC12)
-- [ ] Missão 14: Backend — desligar os envios antigos: apagar os dois despertadores de lembrete, os dois serviços e a rota manual — verify: test (UC13)
-- [ ] Missão 15: Backend — aposentar as marcas `ReminderLog` e `HabitReminderLog` (apagar os modelos; os dados ficam no banco) — verify: test (UC13)
-- [ ] Missão 16: Verificação em uso — um dia inteiro com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
+- [ ] Missão 14: Backend — `E.bloco-fechado`: um aviso ao par quando todas as tarefas de um bloco (manhã, tarde ou noite) foram feitas, no lugar do "Dia completo" — verify: test (UC16)
+- [ ] Missão 15: Backend — desligar os envios antigos: apagar os dois despertadores de lembrete, os dois serviços e a rota manual — verify: test (UC13)
+- [ ] Missão 16: Backend — aposentar as marcas `ReminderLog` e `HabitReminderLog` (apagar os modelos; os dados ficam no banco) — verify: test (UC13)
+- [ ] Missão 17: Verificação em uso — um dia inteiro com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
 
 ## Como saber que ficou pronto
 
-1. Criar um compromisso para daqui a 1h20 e fechar o app: chega "em 1 hora" e depois "em 15 minutos", e na tela do celular fica um aviso só. Uma hora e meia depois do início chega "foi?".
+1. Criar um compromisso para daqui a 1h20 e fechar o app: chega "em 1 hora", depois "em 15 minutos" e, na hora, "é agora", nos dois celulares, e na tela de cada um fica um aviso só. Criar outro dizendo que é só de uma pessoa: só o celular dela recebe.
 2. Mudar a hora desse compromisso para mais tarde antes do primeiro aviso: os avisos acompanham a hora nova e nenhum sai na hora antiga.
 3. Num hábito de dias marcados, pôr o lembrete para daqui a 5 minutos num dia em que ele vale: chega. Repetir num dia em que não vale: não chega. Marcar o hábito antes da hora: não chega.
 4. Deixar duas tarefas da manhã sem fazer: às 11h30 chega o aviso com as duas. Pedir ao parceiro para concluir as duas antes: não chega.
 5. No dia seguinte, conferir às 7h o resumo com os números certos e, à noite, o aviso de sequência em risco (se houver) e o fechamento.
 6. Pedir ao parceiro uma ação depois das 22h (por exemplo, registrar um gasto): o aviso não chega à noite, e o registro continua aparecendo no sino do app.
+7. Concluir uma a uma as tarefas da manhã de uma pessoa: o par não recebe nada até a última; dois minutos depois da última chega um aviso só, "fechou a manhã".
+8. Num hábito sem horário que vem sendo marcado há mais de uma semana sempre perto da mesma hora, não marcar hoje: o aviso chega perto dessa hora.
 
 ## Riscos
 
 - **Avisos demais no mesmo horário** (8h, 9h30, 21h). Corte: a fila já espaça; se incomodar, mexer na grade de horários provisórios, que fica num ponto só.
-- **"Foi?" sem serventia** enquanto a resposta não muda nada. Corte: opção C da pergunta 3; o tipo sai sem afetar os outros.
+- **Hora marcada em dobro.** Com todo compromisso sendo dos dois, cada um recebe "em 1 hora", "em 15 minutos" e "é agora" do dentista do outro. Corte: dizer que o compromisso é só de uma pessoa; se ainda incomodar, a pergunta nova 2 (aviso na hora) cai para a opção C.
+- **Hora de costume errada** (poucas marcações, ou marcações sempre feitas tarde, bem depois de fazer). Corte: o mínimo de 5 marcações e a janela de 30 dias ficam num ponto só; quem quiser hora certa preenche o horário do hábito, que sempre ganha da hora aprendida.
+- **A hora de costume se reforça sozinha**: quem marca pelo botão do aviso passa a marcar sempre na hora do aviso. Aceito; é o comportamento esperado de "avisar perto de quando a pessoa faz".
+- **Bloco fechado e reaberto** (alguém desmarca depois de o aviso sair). Corte: o aviso espera 2 minutos antes de sair e não se repete no mesmo dia; não há aviso de "reabriu".
 - **Aviso do parceiro perdido à noite** (vale 30 minutos e esbarra no silêncio). Corte: o histórico do sino continua completo; se fizer falta, aumentar a validade do `E.direto` para sair de manhã.
 - **Rota que esqueceu de avisar a fila.** Corte: a releitura na hora do envio impede aviso errado; o pior caso é faltar um aviso novo até a virada do dia, quando `planDay` refaz tudo.
 - **Duplicidade no dia da troca** (lembrete antigo e contagem nova). Corte: publicar depois das 9h30, com o antigo desligado no mesmo envio.
 - **Compromisso semanal com avisos de menos** para quem esperava a véspera. Corte: a regra de repetição fica num ponto só e pode voltar a incluir a véspera.
-- **Tarefa grande** (16 missões). Corte por valor: compromissos e hábito primeiro (Missões 1 a 8), depois tarefas e resumos; a passagem dos avisos do parceiro pela fila (Missão 13) pode ir para `catalogo-completo`, mas aí a regra "nenhum aviso sai direto" só vale na Entrega 2.
+- **Tarefa grande** (17 missões). Corte por valor: compromissos e hábito primeiro (Missões 1 a 8), depois tarefas e resumos; a passagem dos avisos do parceiro pela fila (Missão 13) pode ir para `catalogo-completo`, mas aí a regra "nenhum aviso sai direto" só vale na Entrega 2.
 
 ## Entrega para as próximas
 
-- Catálogo preenchido com onze tipos: `A.vespera`, `A.1h`, `A.15min`, `A.contagem`, `A.foi`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `H.manha`, `H.fechamento`, mais o provisório `E.direto`. O formato do código (letra, ponto, nome) é o do plano de `catalogo-completo`; `costuras.md` não define formato nem lista os códigos.
+- Catálogo preenchido com doze tipos: `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `E.bloco-fechado`, `H.manha`, `H.fechamento`, mais o provisório `E.direto`. O formato do código (letra, ponto, nome) e a lista estão em `costuras.md`. O `A.foi` não é mais daqui: nasce em `habito-tarefa`.
+- `E.bloco-fechado` é um tipo de verdade da família E, não uma passagem provisória: `catalogo-completo`, ao agrupar o que o parceiro fez, precisa mantê-lo e não recriar o aviso de tarefa concluída uma a uma.
+- A função da hora de costume do hábito: `medir-avisos`, que move horários pelo que a pessoa toca, precisa conversar com ela para os dois não puxarem o mesmo aviso para lados diferentes.
 - `notifyPartner` como passagem simples pela fila. Confirma a suposição do plano de `catalogo-completo`: as missões de lá trocam essa passagem, em vez das dezenas de chamadas.
 - `buildMorningSummary` (nome proposto, não está em `costuras.md`): o resumo da manhã em linhas separadas, para `resumo-no-grupo` mandar ao grupo e para `catalogo-completo` acrescentar contas.
-- "Quem recebe um compromisso" e "próximas datas de um compromisso em dia de São Paulo" como funções próprias, para `catalogo-completo`, `habito-tarefa` e `agenda-google`.
+- "Quem recebe um compromisso" (os dois, ou só a pessoa de `onlyFor`) e "próximas datas de um compromisso em dia de São Paulo" como funções próprias, para `catalogo-completo`, `habito-tarefa` e `agenda-google`.
 - `isDayExpected` exportada, se `chat-inicio` não tiver feito (está em `costuras.md` em nome daquela tarefa).
 - Horas dos períodos e grade de horários num ponto só, para `ajustes-de-avisos` e `medir-avisos`.
 - A fila chamada em todos os pontos onde compromisso, hábito e tarefa mudam: `habito-tarefa` e `calendario-enxuto` herdam isso.
-- Tipos sem botões: quem liga "Feito", "Adiar 1h", "Fui" e "Não fui" neles é a Missão 14 de `botoes-no-aviso`.
+- Tipos sem botões: quem liga "Feito" e "Adiar 1h" neles é a Missão 15 de `botoes-no-aviso`.
 
 ## Fora do escopo
 
@@ -249,8 +334,10 @@ Só em uso real (verificação manual): os horários ao longo de um dia inteiro,
 - Segunda linha escrita por IA (`texto-por-ia`).
 - Botões nos avisos (`botoes-no-aviso`).
 - Tela de preferências, nível, tom e horários por pessoa (`ajustes-de-avisos`).
-- Campos novos em compromisso, hábito ou tarefa (hora de fim, dono, prazo, vários horários).
-- A rotina conectada e o "feito" do compromisso (`habito-tarefa`).
+- Campos novos em compromisso, hábito ou tarefa (hora de fim, prazo, vários horários). O campo "é só de fulano" do compromisso é de `acoes-do-robo`.
+- A rotina conectada, o "feito" do compromisso e o aviso "foi?" (`habito-tarefa`, Entrega 2).
+- Gravar a hora de costume no hábito ou mostrá-la na tela de Hábitos.
+- Aposentar o convite (rotas, conversão dos convites antigos e telas): servidor em `acoes-do-robo`, formulário em `chat-inicio`, tela de Convites em `enxugar-modulos`.
 - Mandar o resumo ao grupo de WhatsApp (`resumo-no-grupo`).
 - Apagar do banco os dados de `ReminderLog` e `HabitReminderLog`.
 - Corrigir a conta de dias da lista "próximos lembretes" do sino.
