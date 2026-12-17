@@ -85,8 +85,8 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
-- 1: **(B) áudio entra: é transcrito por IA e o texto vai para o motor** (antes A). **Falta no plano:** 3 a 4 missões (baixar o áudio pela Evolution, transcrever, limite de duração, somar em `AiUsage`, testes) e a escolha do serviço de transcrição.
-- 2: **emoji 🤖 mais um nome trocável em Configurações** (antes só o emoji). A trava de reconhecer a própria fala usa o emoji, não o nome. **Falta no plano:** 1 missão de tela e o campo.
+- 1: **(B) áudio entra: é transcrito por IA e o texto vai para o motor** (antes A). Já no plano: Missões 14b, 14c e 14d, UC21 e UC22 (áudio curto vira ação; áudio longo demais, vazio ou com falha não vira nada e não reage). A Missão 1 (pesquisa) passa a incluir como baixar o áudio e a escolha do serviço de transcrição.
+- 2: **emoji 🤖 mais um nome trocável em Configurações** (antes só o emoji). Já no plano: Missões 3 e 17b, UC23 (trocar o nome não faz o robô ler a própria fala).
 - 3: (A) o par responde citando a pergunta. 4: (A) edição desfaz e refaz. 5: (A) sem reação quando não entendeu; ❌ no erro. Já eram os valores do plano.
 - Vem de `resumo-no-grupo`: o voto numa enquete de tarefas é uma entrada nova do grupo.
 
@@ -168,7 +168,7 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 
 - [ ] Missão 1: Pesquisa — com o número já pareado, registrar o formato real dos avisos de mensagem nova, editada, apagada, com foto, temporária e de áudio; como vem o autor; se as mensagens enviadas pela Evolution voltam como aviso; como reagir e como responder citando. Registrar em `docs/tasks/robo-no-grupo/pesquisa.md`, sem copiar texto de conversa real — verify: build
 - [ ] Missão 2: Backend — o filtro lê a mensagem do grupo: texto, legenda, embrulhos, autor bruto, hora, identificador e "em resposta a" — verify: test (UC1)
-- [ ] Missão 3: Backend — o robô não lê a si mesmo: identificador guardado, marca invisível e prefixo — verify: test (UC2)
+- [ ] Missão 3: Backend — o robô não lê a si mesmo: identificador guardado, marca invisível e prefixo (o 🤖 seguido do nome escolhido; a trava olha o emoji e a marca, nunca o nome) — verify: test (UC2)
 - [ ] Missão 4: Backend — quem escreveu: dono do número, par cadastrado, desconhecido ignorado — verify: test (UC3)
 - [ ] Missão 5: Backend — a mensagem do grupo entra no motor, uma por vez e em ordem, sem tratar a repetida — verify: test (UC4, UC5)
 - [ ] Missão 6: Backend — `receive` aceita a hora de envio; mensagens velhas e de antes do cadastro ficam de fora — verify: test (UC6, UC7)
@@ -180,9 +180,13 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [ ] Missão 12: Backend — tetos de mensagens do robô, disjuntor para "só app" e respeito ao "grupo ativo?" — verify: test (UC14, UC15)
 - [ ] Missão 13: Backend — regras só do grupo: dúvida em conversa solta vira "confira" silencioso; teto de perguntas por hora — verify: test (UC16)
 - [ ] Missão 14: Backend — o que nasceu no grupo e o robô diz depois também sai no grupo — verify: test (UC17)
+- [ ] Missão 14b: Backend — áudio: baixar o arquivo pela Evolution, com limite de duração e de tamanho, sem guardar o arquivo depois — verify: test (UC21)
+- [ ] Missão 14c: Backend — áudio: transcrever por IA, somar o uso em `AiUsage` com o motivo "áudio", e entregar o texto ao motor como uma mensagem comum; transcrição vazia ou falha não reage — verify: test (UC21, UC22)
+- [ ] Missão 14d: Backend — áudio: ação nascida de áudio responde com a linha do que foi entendido, para a pessoa conferir nomes e números — verify: test (UC22)
 - [ ] Missão 15: Backend — frases de grupo no arquivo de frases de teste (sinais do dia a dia e conversa a ignorar) e rodada do placar — verify: test (UC18)
 - [ ] Missão 16: Backend — a conversa do app devolve as marcas "apagada" e "editada" das falas do grupo — verify: test (UC19)
-- [ ] Missão 17: Frontend — rótulos "do grupo", "apagada no grupo" e "editada" na conversa da tela inicial — verify: test (UC20)
+- [ ] Missão 17: Frontend — rótulos "do grupo", "apagada no grupo", "editada" e "de áudio" na conversa da tela inicial — verify: test (UC20)
+- [ ] Missão 17b: Full-stack — campo "nome do robô" em Configurações, guardado no registro da ligação e usado depois do 🤖 nas mensagens do grupo — verify: test (UC23)
 - [ ] Missão 18: Frontend — conferir a conversa com falas do grupo nas duas contas e no Android — verify: build
 - [ ] Missão 19: Verificação — três dias de uso real no grupo, anotando o que o robô fez, o que deixou passar e quando falou sem dever; ajustar tetos e faixas — verify: build
 

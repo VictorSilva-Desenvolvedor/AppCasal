@@ -88,7 +88,7 @@ Caso concreto: a Maria quer anotar "aniversário da Ana amanhã, todo ano".
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - Entendeu mas não pode fazer: responde uma linha. Já era o valor do plano.
-- **Quem responde a pergunta do robô: o par também pode, tocando na pergunta** (no grupo, citando a mensagem). Antes era só o dono. **Falta no plano:** a resposta à `BotPending` aceitar o par quando vier ligada à pergunta, com um caso de teste.
+- **Quem responde a pergunta do robô: o par também pode, tocando na pergunta** (no grupo, citando a mensagem). Antes era só o dono. Já no plano: campo `replyTo` em `receive`, UC6 e Missão 19b. Em `chat-inicio`, tocar na pergunta do robô responde a ela (falta lá a peça de tela).
 
 As três perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
 
@@ -108,7 +108,7 @@ Estão também em `docs/roadmaps/app-ativo/perguntas-em-aberto.md`, na subseçã
 - **Recomendação**: A.
 - **Valor provisório**: A.
 
-Continua sem acordo entre planos, e é pergunta ao usuário antes de `robo-no-grupo`: quem pode responder uma pergunta do robô. Aqui, só o dono da pergunta; em `robo-no-grupo`, quem citar a pergunta.
+Resolvido em 17/12/2026: o par também pode responder uma pergunta do robô, desde que a resposta venha ligada à pergunta (no app, tocando nela; no grupo, citando a mensagem). Uma resposta solta ("sim" sem ligação) continua valendo só para a pergunta de quem escreveu. Para isso, `receive` aceita um campo opcional `replyTo`, com o identificador da pergunta.
 
 ### Perguntas antigas, já respondidas
 
@@ -159,7 +159,7 @@ Todos com jest, banco de mentira em memória e a IA trocada por uma resposta de 
 - **UC3** — confiança alta: "oftalmo dia 22 às 9h" cria o compromisso dos dois, grava a ação ligada à mensagem e responde com o que fez; "festa da minha mãe sábado, só pra mim" cria o compromisso só de quem mandou. `tests/integration/services/bot/receive.test.js`. Missão 5.
 - **UC4** — conferência pelo código: item que não existe, item de outro espaço, pessoa desconhecida, data inválida, tipo desconhecido e hábito individual de outra pessoa não geram gravação. `tests/unit/services/bot/validate.test.js`. Missão 6.
 - **UC5** — faixas: confiança média vira pergunta e guarda o rascunho com prazo de 1 hora; confiança baixa não grava nada, não responde em texto e deixa a mensagem com o desfecho "não entendeu"; aniversário sem repetição pergunta mesmo com confiança alta. `tests/integration/services/bot/receive.test.js`. Missão 7.
-- **UC6** — resposta à pergunta: "sim" e "não" resolvem sem chamar a IA; resposta longa passa pela IA e completa o rascunho; "sim" sem pergunta em aberto não grava nada; "sim" de quem não é o dono da pergunta não grava nada; mensagem de outro assunto deixa a pergunta como está. `tests/integration/services/bot/pending.test.js`. Missão 8.
+- **UC6** — resposta à pergunta: "sim" e "não" resolvem sem chamar a IA; resposta longa passa pela IA e completa o rascunho; "sim" sem pergunta em aberto não grava nada; "sim" solto de quem não é o dono da pergunta não grava nada; "sim" do par com `replyTo` apontando para a pergunta resolve, e a ação fica registrada com quem pediu e quem confirmou; `replyTo` de pergunta vencida ou de outro espaço não grava nada; mensagem de outro assunto deixa a pergunta como está. `tests/integration/services/bot/pending.test.js`. Missão 8.
 - **UC7** — validade: pergunta vencida com palpite vira item gravado com "confira" e uma fala do robô na conversa; vencida sem palpite seguro não grava e avisa; a varredura roda ao receber mensagem e ao ler a conversa, e rodar duas vezes não duplica. Mesmo arquivo. Missão 9.
 - **UC8** — nova dúvida com pergunta já em aberto: a antiga fecha pelo palpite com "confira" e a nova assume. Mesmo arquivo. Missão 9.
 - **UC9** — duas coisas na mesma mensagem: as duas claras são feitas; uma clara e uma duvidosa faz uma e pergunta a outra; duas duvidosas pergunta a primeira e grava a segunda com "confira". `tests/integration/services/bot/receive.test.js`. Missão 10.
@@ -195,6 +195,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `calendario-w
 - [ ] Missão 17: Backend — passar as frases da Entrega 1 pelo motor inteiro com a IA de mentira — verify: test (UC16)
 - [ ] Missão 18: Backend — fala iniciada pelo robô e varredura registrável no relógio de minuto — verify: test (UC7)
 - [ ] Missão 19: Backend — registro do uso da IA por dia e a rota `GET /api/bot/usage` — verify: test (UC17)
+- [ ] Missão 19b: Backend — `receive` aceita `replyTo`: o par responde a pergunta do outro quando a resposta vem ligada a ela — verify: test (UC6)
 - [ ] Missão 20: Backend — conferência final com a bateria inteira de testes — verify: build
 
 ## Como saber que ficou pronto

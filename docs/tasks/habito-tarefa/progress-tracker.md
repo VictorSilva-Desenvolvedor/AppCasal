@@ -110,7 +110,7 @@ Dois achados da leitura, sem execução (a confirmar com os testes da missão 1)
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - 1: (B) semana de segunda a domingo. 2: (A) semanas cheias seguidas. 3: (A) marcar com atraso dentro da semana atual. 5: (A) "foi?" só se não marcou. Já eram os valores do plano.
-- 4: **(B) pedido dos dois cria duas rotinas, uma para cada** (antes A). O calendário mostra as duas, cada uma com `onlyFor` do seu dono. **Falta no plano:** `createRoutine` aceitar "para os dois", o desfazer apagar as duas, e os testes.
+- 4: **(B) pedido dos dois cria duas rotinas, uma para cada** (antes A). O calendário mostra os dois compromissos, cada um com `onlyFor` do seu dono. Já no plano: Missão 13 (o UC13 ganha o caso "nós dois" e o desfazer das duas).
 - Desfazer marcação de hábito depois que o dia virou: confirmado (até 3 dias, com o recálculo).
 
 **1. Quando começa a semana da rotina?** Hoje o hábito conta de domingo a sábado e a tarefa, de segunda a domingo.
@@ -241,7 +241,7 @@ Primeiro corte (a rotina existe e funciona no dia):
 - [ ] Missão 10: Backend — rotas de criar, listar e apagar rotina, atrás do login e separadas por casal — verify: test (UC10)
 - [ ] Missão 11: Backend — `getToday` mostra a rotina uma vez e esconde as três peças — verify: test (UC11)
 - [ ] Missão 12: Backend — aviso único: tipo `A.rotina-1h`, peças da rotina sem outros avisos e resumo da manhã contando uma vez — verify: test (UC12)
-- [ ] Missão 13: Backend — o robô cria a rotina: tipo de ação novo, perguntas de hora e de dono, e frases de teste novas — verify: test (UC13)
+- [ ] Missão 13: Backend — o robô cria a rotina: tipo de ação novo, perguntas de hora e de dono, e frases de teste novas; quando o pedido é dos dois ("nós dois vamos..."), cria duas rotinas, uma de cada um, numa ação só, e o desfazer apaga as duas — verify: test (UC13)
 - [ ] Missão 14: Frontend — protótipo aprovado e linha da rotina na faixa "hoje", marcável com um toque — verify: build
 - [ ] Missão 15: Frontend — selo "rotina" no cartão do hábito, na linha da tarefa e no compromisso, com "Apagar rotina" — verify: build
 

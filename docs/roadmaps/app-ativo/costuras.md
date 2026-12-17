@@ -131,6 +131,13 @@ Acrescentado depois dos planos de `sem-vez-alternada`, `habito-tarefa`, `acoes-r
 | `Event.skippedDates` | **Decisão de reconciliação:** a `Routine` guarda as semanas puladas; o compromisso guarda as datas puladas numa lista própria, que é o que o Google Agenda lê. Quem rodar primeiro entre `habito-tarefa` e `calendario-enxuto` cria o campo | habito-tarefa ou calendario-enxuto |
 | `A.rotina-1h` | O aviso único da rotina, 1h antes. As peças de uma rotina ficam fora dos tipos A e B comuns | habito-tarefa |
 | `A.foi` e o botão `no` | O aviso "foi?" completo: registra a resposta e, no "não fui", o robô pergunta se remarca. Veio da Entrega 1 por decisão do usuário | habito-tarefa |
+| `E.tarefa-feita` | Aviso ao par quando alguém conclui uma tarefa sem bloco ("o dia todo", avulsa, semanal, mensal). As de bloco seguem só com `E.bloco-fechado` | avisos-essenciais |
+| `replyTo` em `receive` | Liga uma resposta a uma pergunta do robô; é o que deixa o par responder a pergunta do outro (no app, tocando nela; no grupo, citando) | cerebro-do-robo (cria), chat-inicio e robo-no-grupo (usam) |
+| Contagem regressiva | Padrão de `Event.reminderOffsets`: 10, 5, 3 e 1 dia | avisos-essenciais |
+| `GoogleLink` por pessoa | Cada um conecta a própria conta Google; `GoogleEventLink` é por compromisso e por pessoa. Compromisso com `onlyFor` vai só para a agenda do dono | agenda-google |
+| Nome do robô | Campo em Configurações, guardado no registro da ligação do WhatsApp; aparece depois do 🤖 no grupo | robo-no-grupo |
+| Enquete de tarefas | Mensagem de enquete no grupo em que votar numa opção marca a tarefa como feita; depende da pesquisa na Evolution | resumo-no-grupo |
+| Faixa "de madrugada" | Quarta faixa do registro de humor (meia-noite às 5h), só dentro do app, sem aviso | emocoes-popup |
 | `EventAttendance` | Registro da resposta ao "foi?": compromisso, dia, pessoa e "fui" ou "não fui" | habito-tarefa |
 | `E.apagou-da-sua-lista` | Aviso ao dono quando o par apaga uma tarefa da lista dele. Entra no lugar dos tipos retirados `E.fez-por-voce`, `E.dia-completo` e `E.convite` | catalogo-completo |
 | Semana da rotina | Começa na segunda; "início da semana" e "estado da rotina na semana" em `utils/dayKey.js` | habito-tarefa |

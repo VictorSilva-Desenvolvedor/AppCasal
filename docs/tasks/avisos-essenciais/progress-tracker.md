@@ -39,7 +39,7 @@ Os lembretes passam a existir como tipos do catálogo, saem todos pela fila, com
 | `A.vespera` | Véspera, às 19h. Vale até 21h30. Só compromisso que não repete, ou que repete por mês ou por ano | `Event.date`, `time`, `title`, regra de repetição | "Amanhã: Dentista às 15h" / "Sexta-feira, 18/12." Sem hora: "Amanhã: Folga" / "O dia todo." | `atencao` | P5 | Compromisso apagado; dia ou hora mudou (replaneja) |
 | `A.1h` | 60 minutos antes. Vale até 20 minutos antes. Só com hora | `Event.date` + `Event.time` | "Dentista em 1 hora" / "Começa às 15h." | `atencao` | P1 | Apagado; dia ou hora mudou |
 | `A.15min` | 15 minutos antes. Vale até a hora do compromisso. Só com hora; não vale para compromisso que repete por dia ou por semana | Igual | "Dentista em 15 minutos" / "Começa às 15h." | `atencao` | P1 | Igual |
-| `A.contagem` | Nos dias de antecedência do compromisso maiores que 1 (por padrão 5 e 3), às 9h30. Vale até 20h. Não vale para o que repete por dia ou por semana | `Event.reminderOffsets`, a próxima data pela regra de repetição | "Faltam 3 dias: Aniversário da Ana" / "Domingo, 20/12." | `sistema` | P6 | Apagado; data mudou; antecedência retirada |
+| `A.contagem` | Nos dias de antecedência do compromisso maiores que 1 (por padrão 10, 5 e 3; o usuário acrescentou os 10 dias em 17/12/2026), às 9h30. Vale até 20h. Não vale para o que repete por dia ou por semana | `Event.reminderOffsets`, a próxima data pela regra de repetição | "Faltam 3 dias: Aniversário da Ana" / "Domingo, 20/12." | `sistema` | P6 | Apagado; data mudou; antecedência retirada |
 | `A.na-hora` | Na hora do compromisso. Vale por 15 minutos. Só com hora; não vale para compromisso que repete por dia ou por semana. Existir este tipo é valor provisório (ver "Perguntas novas", pergunta 2) | Igual | "Dentista: é agora" / "Marcado para as 15h." | `atencao` | P1 | Igual |
 
 Todos os avisos de uma mesma data de um compromisso usam a mesma etiqueta: o da hora substitui o de 15 minutos na tela, que substitui o de 1 hora, que substitui o da véspera.
@@ -129,7 +129,7 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 - Som: tocam hora marcada, hábito na hora e tarefa esquecida (`atencao`); resumos chegam em silêncio (`sistema`); perguntas, em `conversa`.
 - Prioridade: hora marcada, dinheiro vencendo, robô, parceiro, hábito e tarefa, resumo, lazer (P1 a P7).
 - Todo cálculo de dia e hora em São Paulo, por `utils/dayKey.js`.
-- Suposição do roadmap ainda a confirmar com o usuário: "a contagem regressiva usa os mesmos 5, 3 e 1 dia". Este plano trata o "1 dia" como a véspera (`A.vespera`) e o resto como contagem (`A.contagem`).
+- Decisão do usuário (17/12/2026): a contagem regressiva é de **10, 5, 3 e 1 dia**. O padrão de `Event.reminderOffsets` passa a `[10, 5, 3, 1]` (o campo já aceita de 1 a 90), e os compromissos que hoje têm exatamente `[5, 3, 1]` ganham o 10 numa conversão única. Este plano trata o "1 dia" como a véspera (`A.vespera`) e o resto como contagem (`A.contagem`).
 
 ## Restrições e notas
 
@@ -160,10 +160,10 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
-- Tarefa sem bloco ("o dia todo", avulsa, semanal, mensal): **concluir avisa o par na hora, um aviso por tarefa**. As tarefas de bloco continuam só com `E.bloco-fechado`. **Falta no plano:** um tipo para esse aviso (proposto `E.tarefa-feita`), um caso de teste e uma missão.
+- Tarefa sem bloco ("o dia todo", avulsa, semanal, mensal): **concluir avisa o par na hora, um aviso por tarefa**. As tarefas de bloco continuam só com `E.bloco-fechado`. Já no plano: tipo `E.tarefa-feita`, UC17 e Missão 14b.
 - Aviso na hora do compromisso (`A.na-hora`): sim, sempre. Já era o valor do plano.
 - Hábito sem horário e sem histórico: resumo da manhã e aviso das 21h. Já era o valor do plano.
-- Contagem regressiva: **10, 5, 3 e 1 dia** (antes 5, 3 e 1). **Falta no plano:** trocar a lista padrão e os testes de `A.contagem`.
+- Contagem regressiva: **10, 5, 3 e 1 dia** (antes 5, 3 e 1). Já no plano: Missão 14c e UC18.
 
 As quatro perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
 
@@ -271,6 +271,8 @@ Todos no backend (jest, banco em memória de `backend/tests/helpers/db.js`), com
 - **UC13** — planejar o mesmo dia duas vezes não duplica nenhum aviso. Missão 12.
 - **UC14** — textos fixos: singular e plural ("1 tarefa", "3 dias"), lista com "e mais N", e compromisso sem hora. Missões 4 a 11.
 - **UC15** — hora de costume: com 5 ou mais marcações feitas no próprio dia, devolve a hora do meio arredondada para 5 minutos; marcação de ontem feita hoje não conta; com 3 ou mais no mesmo dia da semana, usa só esse dia; com menos de 5, não devolve nada e o hábito fica sem `B.na-hora`; hora dentro do silêncio não gera aviso; hábito com horário preenchido ignora a hora de costume; hábito de N vezes por semana avisa só nos dias da semana de costume. Missão 7.
+- **UC17** — tarefa sem bloco: concluir uma avulsa, uma de "o dia todo", uma semanal ou uma mensal agenda um `E.tarefa-feita` para o par com o título da tarefa; concluir uma tarefa de bloco não agenda esse tipo; desmarcar antes do envio cancela; quem concluiu não recebe; a chave de desligar "o que o parceiro fez" vale. Missão 14b.
+- **UC18** — contagem: compromisso novo sem lista nasce com 10, 5, 3 e 1; a conversão muda só quem tinha exatamente 5, 3 e 1 e roda duas vezes sem duplicar; compromisso a 7 dias não recebe o aviso de 10. Missão 14c.
 - **UC16** — bloco fechado: concluir a última tarefa da manhã da Maria agenda um `E.bloco-fechado` para o Victor, e só um; concluir uma tarefa que não é a última não agenda nada; desmarcar antes do envio cancela; fechar o mesmo bloco de novo no mesmo dia não repete; tarefa de "o dia todo", avulsa, semanal e mensal não agendam; quem concluiu a última tarefa não recebe; o aviso "Dia completo" antigo não é mais gravado. Missão 14.
 
 Já existem e precisam continuar passando: `backend/tests/unit/utils/recurrence.test.js`, `unit/utils/dayKey.test.js`, `unit/services/habitStreakService.test.js`, `integration/services/taskItemResetService.test.js`, `integration/controllers/taskItemResetOnRead.test.js`, `integration/controllers/taskItemController.test.js` (passa por `notifyPartner` e pela marca de "dia completo", que usa o histórico do sino, `taskItemController.js:227-232`), `integration/controllers/eventTime.test.js`, `emotionEntryController.test.js`, os testes da fila (de `fila-de-avisos`) e os das ações e rotas (de `acoes-do-robo`). Tudo por `npm test` em `calendario-web/backend`. No frontend nada muda; `npm test` e `npm run build` em `calendario-web/frontend` seguem passando.
@@ -293,6 +295,8 @@ Só em uso real (verificação manual): os horários ao longo de um dia inteiro,
 - [ ] Missão 12: Backend — avisar a fila nos pontos onde compromisso, hábito e tarefa mudam fora das ações (editar, apagar, desfazer, congelar, reordenar) — verify: test (UC4, UC13)
 - [ ] Missão 13: Backend — os avisos ao parceiro passam pela fila como `E.direto`, mantendo histórico e chave de desligar — verify: test (UC12)
 - [ ] Missão 14: Backend — `E.bloco-fechado`: um aviso ao par quando todas as tarefas de um bloco (manhã, tarde ou noite) foram feitas, no lugar do "Dia completo" — verify: test (UC16)
+- [ ] Missão 14b: Backend — `E.tarefa-feita`: concluir uma tarefa sem bloco ("o dia todo", avulsa, semanal ou mensal) avisa o par, uma por tarefa, 2 minutos depois; desmarcar antes cancela — verify: test (UC17)
+- [ ] Missão 14c: Backend — contagem de 10, 5, 3 e 1 dia: novo padrão e conversão única dos compromissos com `[5, 3, 1]` — verify: test (UC2, UC18)
 - [ ] Missão 15: Backend — desligar os envios antigos: apagar os dois despertadores de lembrete, os dois serviços e a rota manual — verify: test (UC13)
 - [ ] Missão 16: Backend — aposentar as marcas `ReminderLog` e `HabitReminderLog` (apagar os modelos; os dados ficam no banco) — verify: test (UC13)
 - [ ] Missão 17: Verificação em uso — um dia inteiro com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
@@ -323,8 +327,8 @@ Só em uso real (verificação manual): os horários ao longo de um dia inteiro,
 
 ## Entrega para as próximas
 
-- Catálogo preenchido com doze tipos: `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `E.bloco-fechado`, `H.manha`, `H.fechamento`, mais o provisório `E.direto`. O formato do código (letra, ponto, nome) e a lista estão em `costuras.md`. O `A.foi` não é mais daqui: nasce em `habito-tarefa`.
-- `E.bloco-fechado` é um tipo de verdade da família E, não uma passagem provisória: `catalogo-completo`, ao agrupar o que o parceiro fez, precisa mantê-lo e não recriar o aviso de tarefa concluída uma a uma.
+- Catálogo preenchido com treze tipos: `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `E.bloco-fechado`, `E.tarefa-feita`, `H.manha`, `H.fechamento`, mais o provisório `E.direto`. O formato do código (letra, ponto, nome) e a lista estão em `costuras.md`. O `A.foi` não é mais daqui: nasce em `habito-tarefa`.
+- `E.bloco-fechado` é um tipo de verdade da família E, não uma passagem provisória: `catalogo-completo`, ao agrupar o que o parceiro fez, precisa mantê-lo e não recriar o aviso de tarefa concluída uma a uma para as tarefas de bloco. `E.tarefa-feita` também é definitivo e vale só para as tarefas sem bloco (decisão do usuário em 17/12/2026).
 - A função da hora de costume do hábito: `medir-avisos`, que move horários pelo que a pessoa toca, precisa conversar com ela para os dois não puxarem o mesmo aviso para lados diferentes.
 - `notifyPartner` como passagem simples pela fila. Confirma a suposição do plano de `catalogo-completo`: as missões de lá trocam essa passagem, em vez das dezenas de chamadas.
 - `buildMorningSummary` (nome proposto, não está em `costuras.md`): o resumo da manhã em linhas separadas, para `resumo-no-grupo` mandar ao grupo e para `catalogo-completo` acrescentar contas.

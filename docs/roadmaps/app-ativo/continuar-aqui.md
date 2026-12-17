@@ -37,7 +37,15 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
    17/12/2026. As respostas estão em "Respostas da segunda rodada", em
    [perguntas-em-aberto.md](perguntas-em-aberto.md), e num bloco no começo da seção "Perguntas
    em aberto" de cada plano afetado.
-4b. **Passo atual:** refazer os planos onde a resposta não foi a que o plano supunha. Cada
+4b. ~~Refazer as missões dos planos onde a resposta não foi a que o plano supunha.~~ Feito em
+   17/12/2026: o roadmap ficou com 451 missões. **O que sobrou deste passo:** (1) nos planos
+   `agenda-google`, `robo-no-grupo`, `resumo-no-grupo`, `whatsapp-na-vps`, `emocoes-popup` e
+   `enxugar-modulos`, as missões e o bloco de respostas estão certos, mas o texto corrido das
+   seções de cima ainda descreve o desenho antigo e precisa ser reescrito; (2) os casos de
+   teste novos (UC) citados nesses planos precisam ser escritos por extenso na seção de casos
+   de teste; (3) em `chat-inicio`, falta a peça de tela "tocar na pergunta do robô para
+   responder" (usa `replyTo`); (4) a pesquisa da enquete na Evolution. Texto antigo do passo:
+   refazer os planos onde a resposta não foi a que o plano supunha. Cada
    bloco de respostas termina com "Falta no plano". Os maiores: `agenda-google` (duas contas
    Google), `robo-no-grupo` (áudio transcrito e nome do robô), `resumo-no-grupo` (tarefas em
    enquete, que depende de pesquisa na Evolution), `emocoes-popup` e `enxugar-modulos` (a

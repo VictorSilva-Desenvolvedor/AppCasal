@@ -83,7 +83,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - 1: (A) só o app avisa. 2: (A) sempre 1 hora. 3: (B) só o que ainda vem, mais as séries que valem. Já eram os valores do plano.
-- 4: **(C) cada um conecta a própria conta Google e o app escreve nas duas agendas** (antes A, uma pessoa só). Muda o desenho: duas autorizações, dois envios por compromisso, estado de envio por pessoa, e cada um pode estar conectado ou não. **Falta no plano:** refazer as missões de conexão, de envio e de reconexão para duas contas; rever a contagem (hoje 19).
+- 4: **(C) cada um conecta a própria conta Google e o app escreve nas duas agendas** (antes A). Já no plano: Missões 7 a 13, 16 e 19 reescritas para duas contas; a contagem continua 19. O texto das seções acima ainda descreve uma conta só com agenda "Casal" compartilhada: na execução, valem as missões.
 - 5: **o compromisso só de uma pessoa vai só para a agenda do dono**; o que é dos dois vai para as duas. Não há mais prefixo com o nome no título.
 
 1. **O Google também avisa, ou só o app avisa?** O roadmap diz que o Google "serve de aviso", mas o app passou a mandar o aviso de 1 hora e de 15 minutos antes.
@@ -166,19 +166,19 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [ ] Missão 4: Backend — tradutor: os casos que não batem (dia 31, dias 29 e 30, 29/02, semanal com intervalo, primeira data fora dos dias marcados) — verify: test (UC4, UC5, UC6, UC7)
 - [ ] Missão 5: Backend — teste de comparação entre as datas do app e as da regra enviada, para uma lista de regras, em 3 anos — verify: test (UC8)
 - [ ] Missão 6: Backend — tradutor: cada data de `Event.skippedDates` (semana pulada da rotina ou "apagar só este dia") vira exceção da série — verify: test (UC9)
-- [ ] Missão 7: Backend — registros `GoogleLink` e `GoogleEventLink`, com espaço do casal e chaves únicas — verify: test (UC10)
-- [ ] Missão 8: Backend — autorização: montar o endereço de consentimento, trocar o código, guardar cifrado, renovar o acesso — verify: test (UC11)
-- [ ] Missão 9: Backend — autorização retirada ou vencida: estado "precisa reconectar" e um aviso pela fila — verify: test (UC12)
-- [ ] Missão 10: Backend — cliente do Google: criar a agenda "Casal", compartilhar só para ver, criar, corrigir e apagar evento — verify: test (UC13)
-- [ ] Missão 11: Backend — conferência: o que mudou desde o último envio, com o recorte dos compromissos antigos — verify: test (UC14, UC15)
-- [ ] Missão 12: Backend — envio com fila de reenvio: espera crescente, sem duplicar, apagado que já não existe, correções seguidas — verify: test (UC16, UC17, UC18)
-- [ ] Missão 13: Backend — rotas `/api/google/*`: estado, conectar, retorno do Google, e-mails do par, desconectar, reenviar tudo — verify: test (UC19)
+- [ ] Missão 7: Backend — registros `GoogleLink` (um por pessoa: cada um conecta a própria conta) e `GoogleEventLink` (um por compromisso e por pessoa), com espaço do casal e chaves únicas — verify: test (UC10)
+- [ ] Missão 8: Backend — autorização por pessoa: montar o endereço de consentimento, trocar o código, guardar cifrado, renovar o acesso; a conta de um não dá acesso à do outro — verify: test (UC11)
+- [ ] Missão 9: Backend — autorização retirada ou vencida: estado "precisa reconectar" só daquela pessoa e um aviso pela fila só para ela; a agenda do par segue recebendo — verify: test (UC12)
+- [ ] Missão 10: Backend — cliente do Google: criar a agenda do app na conta de cada pessoa (sem compartilhar com ninguém), criar, corrigir e apagar evento — verify: test (UC13)
+- [ ] Missão 11: Backend — conferência por pessoa: o que mudou desde o último envio, com o recorte dos compromissos antigos; compromisso dos dois vai para as duas agendas, o de `onlyFor` só para a do dono, e mudar "de quem é" tira o evento da agenda de quem deixou de receber — verify: test (UC14, UC15)
+- [ ] Missão 12: Backend — envio com fila de reenvio por pessoa: espera crescente, sem duplicar, apagado que já não existe, correções seguidas; a falha numa conta não segura o envio para a outra — verify: test (UC16, UC17, UC18)
+- [ ] Missão 13: Backend — rotas `/api/google/*`, sempre da pessoa logada: estado (o dela e, só para ver, o do par), conectar, retorno do Google, desconectar, reenviar tudo — verify: test (UC19)
 - [ ] Missão 14: Backend — rodada no relógio de minuto, sem sobreposição e com lote máximo; uma conferência completa por dia, de madrugada — verify: test (UC20)
 - [ ] Missão 15: Backend — as ações de compromisso pedem uma rodada imediata — verify: test (UC21)
-- [ ] Missão 16: Frontend — cartão "Google Agenda" em Configurações: conectar (pelo navegador), estado, e-mail do par, última ida, erro, reconectar, desconectar, reenviar tudo — verify: build
+- [ ] Missão 16: Frontend — cartão "Google Agenda" em Configurações, um por pessoa: conectar (pelo navegador), estado, última ida, erro, reconectar, desconectar, reenviar tudo; mostra se o par já conectou a dele — verify: build
 - [ ] Missão 17: Frontend — texto de estado do cartão como função pura — verify: test (UC22)
 - [ ] Missão 18: Infra — cadastro do app no Google (tela de consentimento publicada, endereço de retorno no domínio da VPS), chaves e chave de cifra nas variáveis da VPS — verify: build
-- [ ] Missão 19: Verificação — numa conta Google real, criar no app os casos estranhos da tabela e conferir as datas no Google Agenda ao longo de um ano; anotar o resultado em `docs/tasks/agenda-google/pesquisa.md` — verify: build
+- [ ] Missão 19: Verificação — nas duas contas Google reais, criar no app os casos estranhos da tabela, um compromisso dos dois e um só de uma pessoa, e conferir as datas e quem recebeu no Google Agenda ao longo de um ano; anotar o resultado em `docs/tasks/agenda-google/pesquisa.md` — verify: build
 
 ## Como saber que ficou pronto
 

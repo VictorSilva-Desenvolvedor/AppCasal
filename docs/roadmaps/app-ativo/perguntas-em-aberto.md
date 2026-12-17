@@ -88,7 +88,8 @@ Surgiram ao aplicar as respostas nos planos. Cada plano segue pelo valor provis�
 
 Dadas pelo usuário pela ferramenta de perguntas. Regra que ele deu junto: **não separar as
 escolhas por entrega**; o que vale é como o produto final se comporta. Em que entrega cada
-peça entra é decisão do assistente. Os planos ainda **não** foram atualizados com esta tabela.
+peça entra é decisão do assistente. Os planos **já foram atualizados** com esta tabela (missões e
+casos de teste); cada plano tem um bloco de respostas no começo de "Perguntas em aberto".
 
 | Plano | Pergunta | Resposta |
 |---|---|---|

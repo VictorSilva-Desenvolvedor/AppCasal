@@ -76,7 +76,7 @@ Caso concreto: o Victor escreve no grupo do casal "dentista quinta 15h".
 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
-- 1: **(B) o grupo é escolhido numa lista** (antes A, código no grupo). Quem é quem passa a ser reconhecido pelo número de telefone de cada um, que a conta precisa guardar. **Falta no plano:** a consulta de grupos, o campo de telefone do par e o teste; a consulta é pesada para um núcleo, então é feita uma vez, a pedido.
+- 1: **(B) o grupo é escolhido numa lista** (antes A, código no grupo). Quem é quem passa a ser reconhecido pelo número de telefone de cada conta. Já no plano: Missões 11 e 15; o UC10 troca o código pela lista e pelo número.
 - 2: (A) "robô sem sinal" sem som, mais a faixa na tela inicial. Já era o valor do plano.
 - 3: **(C) manter um núcleo e aceitar o atraso** (antes A, subir de plano). A medição de 48 horas continua, só para registrar o tamanho do atraso.
 
@@ -151,14 +151,14 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [ ] Missão 8: Backend — rodada de sinal no relógio de minuto: "sem sinal", reinício dosado, registro de quedas e voltas — verify: test (UC6, UC7)
 - [ ] Missão 9: Backend — modo "só app", automático e à mão, com a pergunta única "o grupo está ativo?" que as outras tarefas consultam — verify: test (UC9)
 - [ ] Missão 10: Backend — avisos "robô sem sinal" e "robô voltou" pela fila, uma vez por queda — verify: test (UC8)
-- [ ] Missão 11: Backend — cadastro do grupo e de quem é quem pelo código mandado no grupo, com a mensagem de confirmação do robô — verify: test (UC10)
+- [ ] Missão 11: Backend — cadastro do grupo por lista: buscar na Evolution os grupos do número (uma vez, a pedido, sem guardar a lista), gravar o escolhido, e reconhecer quem é quem pelo número de telefone de cada conta; mensagem de confirmação do robô — verify: test (UC10)
 - [ ] Missão 12: Backend — rotas `/api/whatsapp/*` restritas ao espaço dono do número, e o estado do WhatsApp na rota de saúde — verify: test (UC11)
 - [ ] Missão 13: Infra — arquivo de serviços da Evolution, do banco e da memória rápida: versão fixa, teto de processador e memória, portas só internas, sessão em volume, sem guardar mensagens, registro só de erros — verify: build
 - [ ] Missão 14: Infra — subir na VPS, criar a ligação do número com as opções certas, apontar os avisos para o servidor e bloquear o caminho no endereço público — verify: build
-- [ ] Missão 15: Frontend — cartão "WhatsApp do robô" em Configurações: parear (QR e código), cadastrar o grupo, estado, reiniciar, "só app", últimas quedas — verify: build
+- [ ] Missão 15: Frontend — cartão "WhatsApp do robô" em Configurações: parear (QR e código), escolher o grupo numa lista, conferir os números de telefone dos dois, estado, reiniciar, "só app", últimas quedas — verify: build
 - [ ] Missão 16: Frontend — faixa "robô sem sinal" e "só app" na tela inicial — verify: build
 - [ ] Missão 17: Frontend — texto de cada estado como função pura — verify: test (UC13)
-- [ ] Missão 18: Infra — medir núcleo, memória e atraso do relógio por 48 horas com a Evolution ligada e anotar aqui; decidir a pergunta 3 — verify: build
+- [ ] Missão 18: Infra — medir núcleo, memória e atraso do relógio por 48 horas com a Evolution ligada e anotar aqui; o usuário decidiu manter um núcleo e aceitar o atraso, então a medição só registra o tamanho dele — verify: build
 - [ ] Missão 19: Verificação — pareamento real, cadastro do grupo, celular tocando, queda provocada e volta — verify: build
 
 ## Como saber que ficou pronto

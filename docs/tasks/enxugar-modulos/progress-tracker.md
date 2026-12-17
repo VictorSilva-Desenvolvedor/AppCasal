@@ -132,7 +132,7 @@ Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos do
 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
-- 1: **(C) a tela de simulações sai e os dados ficam no banco**, sem exportar nem apagar (antes A). **Falta no plano:** tirar as simulações da exportação e do comando de apagar; o modelo fica no código.
+- 1: **(C) a tela de simulações sai e os dados ficam no banco**, sem exportar nem apagar (antes A). Já no plano: Missões 11, 14, 17, 19 e 20.
 - 2: não foi levada ao usuário; vale (B) para Doces e Atualizações.
 - 3: (A) a tela Resumo só sai depois que o resumo na conversa existir. Já era o valor do plano.
 - Emoções **não** sai inteira: a tela continua, escondida (ver `emocoes-popup`). As peças do pote que este plano dividia com Doces não podem ser apagadas.
@@ -226,22 +226,22 @@ Mudar de lugar e tirar o que não tem dado:
 
 Copiar e conferir:
 
-- [ ] Missão 11: Backend — rota de exportação de Doces, Atualizações e Simulações, só do próprio casal, com contagem — verify: test (UC2)
+- [ ] Missão 11: Backend — rota de exportação de Doces e Atualizações, só do próprio casal, com contagem (as simulações não entram: ficam no banco) — verify: test (UC2)
 - [ ] Missão 12: Backend — a exportação entrega também uma planilha simples por módulo — verify: test (UC3)
 - [ ] Missão 13: Frontend — botão "Baixar meus dados" em Configurações, um por módulo — verify: build
-- [ ] Missão 14: Operação — o dono baixa os arquivos, abre cada um e confere a contagem com o que as telas de Doces, Atualizações e simulações ainda mostram — verify: build
+- [ ] Missão 14: Operação — o dono baixa os arquivos, abre cada um e confere a contagem com o que as telas de Doces e Atualizações ainda mostram — verify: build
 
 Tirar o código dos módulos apagados:
 
 - [ ] Missão 15: Frontend — Doces sai: telas, rota, entrada na lista, chamadas, estilos e o teste dele — verify: build
 - [ ] Missão 16: Frontend — Atualizações sai: telas, rota, entrada na lista e chamadas; os estilos usados por Convites ficam — verify: build
-- [ ] Missão 17: Backend — saem as rotas e os controllers de Doces, Atualizações e Simulações; a exportação e os modelos ficam até o fim — verify: test (UC5)
+- [ ] Missão 17: Backend — saem as rotas e os controllers de Doces, Atualizações e Simulações; a exportação e os modelos ficam até o fim, e o modelo das simulações fica de vez — verify: test (UC5)
 - [ ] Missão 18: Backend — comando de apagar que exige o arquivo de cópia e confere tudo antes de apagar — verify: test (UC4)
 
 Apagar, por último:
 
-- [ ] Missão 19: Operação — apagar do banco os dados de Doces, Atualizações e Simulações com o comando e os arquivos da missão 14 — verify: build
-- [ ] Missão 20: Full-stack — conferência depois de apagar: contagem zero no banco, arquivos guardados, app sem os módulos; saem do código os modelos, as sementes, a exportação, o botão e o comando; testes e build — verify: build
+- [ ] Missão 19: Operação — apagar do banco os dados de Doces e Atualizações com o comando e os arquivos da missão 14; os dados das simulações não são tocados — verify: build
+- [ ] Missão 20: Full-stack — conferência depois de apagar: contagem zero de Doces e Atualizações no banco, simulações intactas, arquivos guardados, app sem os módulos; saem do código os modelos de Doces e Atualizações, as sementes, a exportação, o botão e o comando; testes e build — verify: build
 
 ## Como saber que ficou pronto
 

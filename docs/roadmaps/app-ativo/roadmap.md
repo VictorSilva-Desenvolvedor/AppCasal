@@ -262,7 +262,7 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
 
 Cada tarefa tem um plano em `docs/tasks/<tarefa>/progress-tracker.md`, com: o problema, como
 funciona hoje, o resultado, onde cada coisa mora, o plano de testes, as missões em ordem, como
-saber que ficou pronto, os riscos e as perguntas em aberto. São 442 missões no total. Os nomes
+saber que ficou pronto, os riscos e as perguntas em aberto. São 451 missões no total. Os nomes
 que as tarefas compartilham estão em [costuras.md](costuras.md); as perguntas que só o usuário
 pode responder, com o valor provisório que cada plano assumiu, em
 [perguntas-em-aberto.md](perguntas-em-aberto.md).
@@ -270,9 +270,9 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | Entrega | Tarefa | Missões | Plano |
 |---|---|---|---|
 | 1 | acoes-do-robo | 18 | [plano](../../tasks/acoes-do-robo/progress-tracker.md) |
-| 1 | avisos-essenciais | 17 | [plano](../../tasks/avisos-essenciais/progress-tracker.md) |
+| 1 | avisos-essenciais | 19 | [plano](../../tasks/avisos-essenciais/progress-tracker.md) |
 | 1 | botoes-no-aviso | 16 | [plano](../../tasks/botoes-no-aviso/progress-tracker.md) |
-| 1 | cerebro-do-robo | 20 | [plano](../../tasks/cerebro-do-robo/progress-tracker.md) |
+| 1 | cerebro-do-robo | 21 | [plano](../../tasks/cerebro-do-robo/progress-tracker.md) |
 | 1 | chat-inicio | 22 | [plano](../../tasks/chat-inicio/progress-tracker.md) |
 | 1 | entrega-de-avisos | 14 | [plano](../../tasks/entrega-de-avisos/progress-tracker.md) |
 | 1 | fila-de-avisos | 16 | [plano](../../tasks/fila-de-avisos/progress-tracker.md) |
@@ -286,13 +286,13 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | 2 | emocoes-popup | 12 | [plano](../../tasks/emocoes-popup/progress-tracker.md) |
 | 2 | enxugar-modulos | 20 | [plano](../../tasks/enxugar-modulos/progress-tracker.md) |
 | 2 | habito-tarefa | 32 | [plano](../../tasks/habito-tarefa/progress-tracker.md) |
-| 2 | medir-avisos | 17 | [plano](../../tasks/medir-avisos/progress-tracker.md) |
+| 2 | medir-avisos | 16 | [plano](../../tasks/medir-avisos/progress-tracker.md) |
 | 2 | sem-vez-alternada | 13 | [plano](../../tasks/sem-vez-alternada/progress-tracker.md) |
 | 2 | texto-por-ia | 16 | [plano](../../tasks/texto-por-ia/progress-tracker.md) |
 | 2 | watchlist-enxuta | 11 | [plano](../../tasks/watchlist-enxuta/progress-tracker.md) |
 | 3 | agenda-google | 19 | [plano](../../tasks/agenda-google/progress-tracker.md) |
-| 3 | resumo-no-grupo | 14 | [plano](../../tasks/resumo-no-grupo/progress-tracker.md) |
-| 3 | robo-no-grupo | 19 | [plano](../../tasks/robo-no-grupo/progress-tracker.md) |
+| 3 | resumo-no-grupo | 17 | [plano](../../tasks/resumo-no-grupo/progress-tracker.md) |
+| 3 | robo-no-grupo | 23 | [plano](../../tasks/robo-no-grupo/progress-tracker.md) |
 | 3 | whatsapp-na-vps | 19 | [plano](../../tasks/whatsapp-na-vps/progress-tracker.md) |
 
 Dependências descobertas ao planejar, além das listadas nas tarefas acima:

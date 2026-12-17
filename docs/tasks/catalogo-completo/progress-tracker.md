@@ -223,7 +223,7 @@ Se o prazo apertar, saem nesta ordem, sem quebrar o resto: `F.em-andamento`, `D.
 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
-- 1: **(c) a IA concorda o gênero pelo nome** (antes b, frase neutra). O fato continua vindo do banco; a IA só escreve a frase. Se a IA falhar, sai a frase neutra. **Falta no plano:** o aviso de humor passar pelo texto da IA (`texto-por-ia`) e o teste da frase reserva.
+- 1: **(c) a IA concorda o gênero pelo nome** (antes b). O fato vem do banco; a IA só escreve a frase; se falhar, sai a frase neutra. Já no plano: Missão 15.
 - 2: **(b) o aviso mostra a emoção e o motivo** (antes a, só emoção e intensidade). A nota escrita não aparece.
 - 3: (a) pergunta de humor em aviso nas três faixas. 4: (a) abaixo do piso, manda menos e registra. 5: (a) resumo da semana na conversa. Já eram os valores do plano.
 - A pergunta de humor "de madrugada" (ver `emocoes-popup`) **não gera aviso nenhum**, nem o aviso de humor ao par.
@@ -321,7 +321,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [ ] Missão 12: Backend — aviso agrupado do parceiro: janela, limite por dia e atualização do aviso ainda não enviado — verify: test (UC10)
 - [ ] Missão 13: Backend — rotas de hábito, tarefa e humor passam a entregar o fato à porta única, no lugar da passagem provisória `E.direto` — verify: test (UC11)
 - [ ] Missão 14: Backend — rotas de financeiro, veículo, watchlist e compromisso passam pela porta única; o tipo provisório `E.direto` é apagado — verify: test (UC11)
-- [ ] Missão 15: Backend — aviso de humor do parceiro com a emoção, troca quando ela muda e cancela quando o registro é apagado; aviso de sugestão de apoio — verify: test (UC12)
+- [ ] Missão 15: Backend — aviso de humor do parceiro com a emoção e o motivo (sem a nota escrita), a frase concordando o gênero pelo nome via `texto-por-ia` e a frase neutra como reserva; troca quando a emoção muda e cancela quando o registro é apagado; registro da faixa "de madrugada" não gera aviso; aviso de sugestão de apoio — verify: test (UC12)
 - [ ] Missão 16: Backend — empurrão, "vocês dois fizeram", reação, tarefa posta na sua lista e tarefa apagada da sua lista, com cancelamento; o bloco fechado de `avisos-essenciais` fica como está — verify: test (UC12)
 - [ ] Missão 17: Backend — marco de sequência, recorde, desafio e recuperação — verify: test (UC13)
 - [ ] Missão 18: Backend — parcial de meta em quantidade e parcial da semana, só quando o número muda — verify: test (UC13)

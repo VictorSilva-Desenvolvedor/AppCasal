@@ -99,7 +99,7 @@ Vale, pequena. Uma tela própria com gráficos não se paga para duas pessoas. M
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - 1: (a) o motor muda sozinho, conta na conversa e deixa desfazer. 3: (a) ignorado = não tocou, não abriu em 10 min, não fez nada ligado. Já eram os valores do plano.
-- 2: **(b) só a lista de mudanças e o interruptor, sem números** (antes a, com corte para b). **Falta no plano:** tirar a missão dos números da semana.
+- 2: **(b) só a lista de mudanças e o interruptor, sem números** (antes a). Já no plano: a missão dos números da semana saiu (17 → 16 missões).
 
 1. **O motor muda sozinho ou pergunta antes?**
    - (a) Muda sozinho, conta na conversa e deixa desfazer. Custo: às vezes muda algo de que a pessoa gostava; um toque desfaz.
@@ -178,9 +178,8 @@ Só à mão, no aparelho: relato de mostrado e dispensado com o app fechado e co
 - [ ] Missão 12: Backend — motor, parte 2: descanso do tipo leve ignorado e reposição pelo planejador, mantendo o total — verify: test (UC9)
 - [ ] Missão 13: Backend — travas do motor: amostra mínima, limite de mudanças por semana, parar para quem bloqueou o app e chaves de desligar — verify: test (UC10)
 - [ ] Missão 14: Backend — passada diária no relógio, registro de cada mudança com desfazer, e a fala semanal do robô contando o que mudou — verify: test (UC11)
-- [ ] Missão 15: Frontend — bloco "Como estão meus avisos": mudanças do motor com "Desfazer" e o interruptor "Ajustar sozinho" — verify: test (UC12)
-- [ ] Missão 16: Frontend — números da semana no mesmo bloco — verify: build
-- [ ] Missão 17: Verificação em uso — duas semanas com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
+- [ ] Missão 15: Frontend — bloco "Como estão meus avisos", sem números (decisão do usuário): só as mudanças do motor com "Desfazer" e o interruptor "Ajustar sozinho" — verify: test (UC12)
+- [ ] Missão 16: Verificação em uso — duas semanas com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
 
 ## Como saber que ficou pronto
 

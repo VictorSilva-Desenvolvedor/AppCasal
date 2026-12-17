@@ -84,9 +84,9 @@ O que não existe hoje:
 
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
-- 1: **existe uma pergunta a mais, "de madrugada" (meia-noite às 5h), só dentro do app**; ela não gera aviso nenhum e não gasta a pergunta da manhã (antes B, não perguntar). **Falta no plano:** a quarta faixa no registro, o teste e a regra "sem aviso" em `catalogo-completo`.
+- 1: **existe uma pergunta a mais, "de madrugada" (meia-noite às 5h), só dentro do app**; não gera aviso nenhum e não gasta a pergunta da manhã (antes B). Já no plano: Missão 10; o UC7 passa a cobrir a quarta faixa e a ausência de aviso (antes cobria o apagar do pote, que não acontece mais).
 - 2: não foi levada ao usuário; vale (A), guardado no aparelho.
-- 3: **(C) a tela de Emoções continua existindo, só que mais escondida**: fora da lista de módulos, aberta por um link na folha da pergunta (antes B). O pote e as abas ficam. **Falta no plano:** tirar a missão do "meu dia e histórico" na folha e pôr o link; rever o que este plano e `enxugar-modulos` apagavam da tela.
+- 3: **(C) a tela de Emoções continua existindo, só que mais escondida** (antes B). Já no plano: Missões 7, 8 e 9. Nada do pote nem das abas é apagado.
 
 **1. E quando o app é aberto de madrugada (entre meia-noite e 5h)?**
 
@@ -166,10 +166,10 @@ Só em aparelho (roteiro manual): abrir pelo toque num aviso com o app fechado e
 - [ ] Missão 4: Frontend — a folha aparece na tela inicial depois de a faixa "hoje" carregar, na primeira abertura da faixa, e some com um toque — verify: build
 - [ ] Missão 5: Frontend — a conferência roda também ao voltar para o app, e a folha nunca aparece por cima de outra coisa — verify: build
 - [ ] Missão 6: Frontend — responder pela folha grava, fecha e avisa; o botão "Como estou" abre a mesma folha — verify: build
-- [ ] Missão 7: Frontend — "meu dia e histórico" simples dentro da folha, e o registro do par com a frase de apoio abrindo pelo endereço do aviso — verify: build
-- [ ] Missão 8: Backend — os avisos de humor passam a apontar para a tela inicial com o registro, no lugar da tela que sai — verify: test (UC6)
-- [ ] Missão 9: Frontend — a tela de Emoções sai: rota, entrada na lista de módulos e links que levavam a ela — verify: build
-- [ ] Missão 10: Frontend — apagar a página, o pote e os estilos sem uso, mudando antes de arquivo o que é compartilhado — verify: test (UC7)
+- [ ] Missão 7: Frontend — a folha ganha o link "ver meu histórico", que abre a tela de Emoções (ela continua existindo); o registro do par com a frase de apoio abre pelo endereço do aviso — verify: build
+- [ ] Missão 8: Backend — conferir para onde apontam os avisos de humor: o de "como você está" abre a folha na tela inicial; o do humor do par abre o registro dele na tela de Emoções — verify: test (UC6)
+- [ ] Missão 9: Frontend — a tela de Emoções fica escondida: sai da lista de módulos e dos atalhos, mas a rota, o pote e as abas continuam — verify: build
+- [ ] Missão 10: Full-stack — faixa "de madrugada" (meia-noite às 5h): o registro aceita a quarta faixa, a folha pergunta uma vez nela sem gastar a da manhã, e essa resposta não gera aviso nenhum — verify: test (UC7)
 - [ ] Missão 11: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela, voltar do Android e "reduzir movimento" — verify: build
 - [ ] Missão 12: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
 

@@ -78,7 +78,7 @@ Testes que existem em `calendario-web/backend/tests`:
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - 1: (C) parcela do veículo liga com o Financeiro. Já era o valor do plano.
-- 2: **(B) "cancela o psicólogo" oferece "só a próxima" ou "todas"** (antes A). Usa `Event.skippedDates`; por isso esta parte passa a depender de `habito-tarefa` ou `calendario-enxuto`, quem criar o campo. **Falta no plano:** a pergunta de duas saídas e o teste.
+- 2: **(B) "cancela o psicólogo" oferece "só a próxima" ou "todas"** (antes A). Já no plano: Missão 19. Usa `Event.skippedDates`, então esta tarefa passa a depender de quem criar o campo (`habito-tarefa` ou `calendario-enxuto`); se ele ainda não existir, a Missão 19 o cria.
 - 3: (B) a IA escolhe a categoria do gasto; sem certeza, sem categoria. Já era o valor do plano.
 
 **1. Marcar a parcela do veículo como paga também mexe no Financeiro?** Vale para o robô e para o botão da tela de Veículos, que passam a usar a mesma regra.
@@ -169,7 +169,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [ ] Missão 16: Backend — desfazer o apagar, recriando o compromisso como era — verify: test (UC13)
 - [ ] Missão 17: Backend — recusas do desfazer nas cinco ações — verify: test (UC14)
 - [ ] Missão 18: Backend — os cinco tipos passam a executar no robô, com parcelas e categorias no contexto — verify: test (UC15)
-- [ ] Missão 19: Backend — conferência pelo código e perguntas: qual parcela, qual compromisso, e a pergunta obrigatória antes de apagar uma série — verify: test (UC16)
+- [ ] Missão 19: Backend — conferência pelo código e perguntas: qual parcela, qual compromisso, e, antes de apagar um compromisso que se repete, a pergunta "só a próxima ou todas?" ("só a próxima" grava a data em `Event.skippedDates`; "todas" apaga a série; os dois se desfazem) — verify: test (UC16)
 - [ ] Missão 20: Backend — frases de resposta, de pergunta e de recusa das cinco ações — verify: test (UC17)
 - [ ] Missão 21: Backend — passar as frases E2 pelo motor inteiro e rodar o placar de novo — verify: test (UC18)
 - [ ] Missão 22: Backend — `itemChanged` e um aviso só ao par em cada ação — verify: test (UC19)

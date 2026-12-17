@@ -84,7 +84,7 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - 1: **(B) mais as tarefas**: resumo da manhã, resumo da semana, cobrança de conta às 18h e as tarefas do dia.
-- 3: **as tarefas vão no formato de lista/enquete do WhatsApp, e responder a um item quer dizer "fiz essa tarefa hoje"** (antes A, tarefas fora do grupo). **Falta no plano:** pesquisar se a Evolution envia enquete e entrega o voto (e de quem foi); o voto marcar a tarefa pela mesma ação do robô; desmarcar ao tirar o voto; limite de itens da enquete; missões e testes. Se a pesquisa mostrar que não dá, volta ao usuário.
+- 3: **as tarefas vão no formato de lista/enquete do WhatsApp, e responder a um item quer dizer "fiz essa tarefa hoje"** (antes A, tarefas fora do grupo). Já no plano: pesquisa na Missão 1, Missões 9b, 9c e 9d, UC17 e UC18. As enquetes contam no teto diário de mensagens automáticas. Se a pesquisa mostrar que a Evolution não entrega o voto, volta ao usuário.
 - 2: (A) o resumo chega no celular e no grupo. Já era o valor do plano.
 
 1. **O que conta como "assunto do casal" e vai ao grupo?**
@@ -146,7 +146,7 @@ Todos com jest em `calendario-web/backend`, banco em memória e a Evolution troc
 
 Missões de pesquisa e de verificação em uso real não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou".
 
-- [ ] Missão 1: Pesquisa — levantar o que se sabe sobre restrição de números por mensagem automática, o que a Evolution devolve quando o número está restrito ou o envio é recusado, e se há opção de atraso ou "digitando" no envio. Conferir também como `buildMorningSummary` identifica cada linha. Registrar em `docs/tasks/resumo-no-grupo/pesquisa.md` e corrigir este plano — verify: build
+- [ ] Missão 1: Pesquisa — levantar o que se sabe sobre restrição de números por mensagem automática, o que a Evolution devolve quando o número está restrito ou o envio é recusado, e se há opção de atraso ou "digitando" no envio. **Enquete:** se a Evolution envia enquete, quantas opções cabem, se o aviso do voto chega com quem votou e com qual opção, e o que chega quando o voto é tirado. Conferir também como `buildMorningSummary` identifica cada linha. Registrar em `docs/tasks/resumo-no-grupo/pesquisa.md` e corrigir este plano; se a enquete não servir, voltar ao usuário antes das missões 9b a 9d — verify: build
 - [ ] Missão 2: Backend — registro `GroupPost`, com chave única por assunto e dia — verify: test (UC1)
 - [ ] Missão 3: Backend — montar a mensagem do resumo da manhã do casal a partir das linhas das duas pessoas, sem o que é pessoal, e não montar em dia vazio — verify: test (UC2, UC3, UC4)
 - [ ] Missão 4: Backend — lista fechada dos assuntos do casal, com horário e validade de cada um — verify: test (UC5)
@@ -155,6 +155,9 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [ ] Missão 7: Backend — garantir que o push de cada pessoa não depende do grupo — verify: test (UC11)
 - [ ] Missão 8: Backend — cobrança das 18h para conta do casal ainda aberta, relendo antes de enviar — verify: test (UC12)
 - [ ] Missão 9: Backend — resumo da semana no grupo — verify: test (UC13)
+- [ ] Missão 9b: Backend — enquete de tarefas do dia no grupo, depois do resumo da manhã: uma por pessoa com tarefa aberta, cada opção ligada à tarefa, dentro do limite de opções — verify: test (UC17)
+- [ ] Missão 9c: Backend — o voto numa opção marca a tarefa como feita naquele dia, pela mesma ação do robô e em nome de quem votou; voto de desconhecido ou em enquete de outro dia não faz nada — verify: test (UC18)
+- [ ] Missão 9d: Backend — tirar o voto desmarca a tarefa; tarefa concluída pelo app não precisa de voto e não gera mensagem nova — verify: test (UC18)
 - [ ] Missão 10: Backend — disjuntor das mensagens automáticas e aviso ao dono — verify: test (UC14)
 - [ ] Missão 11: Backend — liga, desliga e horário do grupo no registro da ligação e nas rotas — verify: test (UC15)
 - [ ] Missão 12: Frontend — texto do estado do resumo como função pura — verify: test (UC16)
