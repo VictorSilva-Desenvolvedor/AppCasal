@@ -52,7 +52,7 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 
 - Informar marca e versão do Android dos dois celulares e como o app atual foi instalado.
 - Revisar a lista de frases de teste (cerca de 10 frases do jeito do casal).
-- Liberar o IP da VPS no MongoDB Atlas, quando a tarefa `servidor-na-vps` começar.
+- ~~Liberar o IP da VPS no MongoDB Atlas.~~ Não precisa: conferido em 17/12/2026, o Atlas já aceita qualquer endereço (`0.0.0.0/0`).
 
 ## O que não veio pelo git e precisa ser refeito no outro computador
 

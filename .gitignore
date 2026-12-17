@@ -2,4 +2,7 @@ node_modules
 .vercel
 .env*
 !.env.example
+# arquivos de chaves salvos sem o ponto (ficam so no computador)
+/env
+/env.*
 run/

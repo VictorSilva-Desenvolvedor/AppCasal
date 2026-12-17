@@ -103,6 +103,7 @@ Ainda não confirmado (cada item é conferido na missão indicada):
   e cadastrada pela API (missão 7).
 - **Certificado no nome da Hostinger.** Não se sabe se `srv2286044.hstgr.cloud` aceita um
   certificado https (missão 8). Se não aceitar, a saída é um domínio próprio.
+- **Conferido em 17/12/2026 pela API do Atlas:** a lista de endereços liberados já tem `0.0.0.0/0` (aberto a todos), então a VPS conecta sem liberar nada, e o passo do usuário na Missão 11 deixa de ser necessário. Essa entrada precisa ficar enquanto a Vercel estiver no ar, porque a Vercel não tem IP fixo. O banco está em AWS São Paulo (sa-east-1), plano gratuito. As chaves da API do Atlas estão no `.env.vps` (`ATLAS_PUBLIC_KEY`, `ATLAS_PRIVATE_KEY`, `ATLAS_PROJECT_ID`). O texto abaixo é o de antes dessa conferência.
 - **Liberação no MongoDB Atlas.** O usuário ainda precisa liberar o IP da VPS no painel do Atlas
   (missão 11). Sem isso o servidor não liga no banco.
 - **Local da máquina.** Em que região a Hostinger pôs a VPS, e a que distância ela fica do banco:
