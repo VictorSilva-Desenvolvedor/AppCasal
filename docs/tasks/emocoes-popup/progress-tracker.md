@@ -52,12 +52,12 @@ O que não existe hoje:
 - Responder pela folha grava o registro como hoje, fecha a folha e mostra um aviso rápido.
 - O botão rápido "Como estou", da tela inicial, abre a mesma folha a qualquer hora.
 - A tela de Emoções **continua existindo**, escondida (decisão do usuário em 17/12/2026): sai da lista de módulos e dos atalhos, mas o endereço `/app/emocoes`, as abas e o pote ficam. A folha tem um link para ela.
-- Um aviso de humor do par, ao ser tocado, abre o registro dele na tela inicial (onde dá para escrever a frase de apoio), e não a tela que deixou de existir.
+- Um aviso de humor do par, ao ser tocado, abre o registro dele na tela de Emoções (onde dá para escrever a frase de apoio), que continua existindo.
 - Nenhum registro de emoção é apagado.
 
 ## Decisões já tomadas
 
-- Emoções vira popup na primeira abertura do app em cada faixa do dia: manhã, tarde e noite (roadmap, tabela de módulos).
+- Emoções ganha o popup na primeira abertura do app em cada faixa do dia: manhã, tarde, noite e madrugada (esta só dentro do app). A tela continua, escondida (decisões do usuário em 17/12/2026).
 - É uma folha de baixo, aparece depois de a faixa "hoje" carregar, some com um toque e não aparece se o app abriu por um aviso (roadmap, tarefa `emocoes-popup` e seção "Ao abrir o app").
 - Ordem ao abrir: faixa "hoje" sem nada por cima; depois a folha de emoções; o campo da conversa não abre o teclado sozinho.
 - O aviso de humor do par diz qual foi o humor (isso é de `catalogo-completo`, tipo `E.humor`).
@@ -75,8 +75,8 @@ O que não existe hoje:
 - **A anotação no aparelho é por pessoa**, para duas contas no mesmo aparelho não se atrapalharem. Se o sistema limpar o armazenamento, o pior que acontece é a folha aparecer uma vez a mais.
 - **Dia e faixa vêm do relógio do aparelho** (`useEmotionClock`), como o registro de hoje. `costuras.md` pede horário de São Paulo para as contas de dia; os dois estão no Brasil, então coincidem. A confirmar se algum dos aparelhos usa outro fuso; não é tratado aqui.
 - **O formulário tem três passos.** Encurtar a resposta (por exemplo, um toque só na emoção) é decisão do protótipo; a gravação no servidor exige emoção e intensidade (`emotionEntryController.js:22-60`).
-- **Peças compartilhadas com Doces.** O pote usa `useEmotionJarPhysics.js` e `useDeviceTilt.js`, que a tela de Doces também usa (`calendario-web/frontend/src/features/doces/JusticeScale.jsx:3-4`). Doces sai em `enxugar-modulos`. Os dois arquivos só são apagados por quem rodar por último. Antes disso, a função `radiusForIntensity`, que o seletor de intensidade importa de `useEmotionJarPhysics.js`, precisa mudar de arquivo.
-- **Endereços antigos.** Avisos já gravados no sino apontam para `/app/emocoes`. Depois que a rota sair, o endereço desconhecido cai na tela inicial (`App.jsx:66`), o que é aceitável.
+- **Peças compartilhadas com Doces.** O pote usa `useEmotionJarPhysics.js` e `useDeviceTilt.js`, que a tela de Doces também usa (`calendario-web/frontend/src/features/doces/JusticeScale.jsx:3-4`). Doces sai em `enxugar-modulos`. Como o pote continua, os dois arquivos **não são apagados** por ninguém, e `radiusForIntensity` fica onde está.
+- **Endereços antigos.** Avisos já gravados no sino apontam para `/app/emocoes`, que continua funcionando.
 - **Os testes do frontend só cobrem funções puras.** A regra "devo perguntar agora?" é uma função pura com teste; a folha em si é conferida por `npm run build` e pelo roteiro manual.
 - **Limites visuais**: 390 px, alvos de toque de 42 px ou mais, contraste AA nos temas e nos modos claro e escuro, respeito a "reduzir movimento" (a folha aparece sem deslizar), e o foco do leitor de tela vai para a folha quando ela abre e volta para onde estava quando fecha.
 
@@ -121,11 +121,11 @@ O que não existe hoje:
 - **Relógio** — reaproveitar `calendario-web/frontend/src/hooks/useEmotionClock.js`.
 - **Quem decide e mostra** — novo, pequeno, em `calendario-web/frontend/src/features/inicio/` (pasta de `chat-inicio`), no lugar reservado depois de a faixa carregar.
 - **"Já registrou nesta faixa?"** — reaproveitar `api.getEmotionEntries`, que já filtra por pessoa, dia e faixa (`emotionEntryController.js:11-20`).
-- **Meu dia, histórico e detalhe do registro** — reaproveitar `EmotionDaySummary.jsx`, `EmotionHistoryList.jsx` e `EmotionDetailCard.jsx`, dentro da folha.
+- **Meu dia, histórico e detalhe do registro** — ficam na tela de Emoções, sem mudança; a folha só ganha o link "ver meu histórico".
 - **Endereço dos avisos de humor** — estender onde o aviso é montado: hoje `emotionEntryController.js:53-59` e os pontos de editar e apagar do mesmo arquivo; depois de `catalogo-completo`, o tipo `E.humor` do catálogo.
-- **Saída da tela** — `calendario-web/frontend/src/App.jsx:51` (rota), `calendario-web/frontend/src/constants/appModules.js:7`, `calendario-web/frontend/src/components/layout/appSections.js:10`.
-- **Apagar** — `EmocoesPage.jsx`, `EmotionJar.jsx` e o que só eles usam; os estilos correspondentes em `calendario-web/frontend/src/styles/emocoes.css`.
-- **`radiusForIntensity`** — extrair de `hooks/useEmotionJarPhysics.js` para `emocoesUtils.js`.
+- **Esconder a tela** — tirar a entrada em `calendario-web/frontend/src/constants/appModules.js:7`; a rota em `calendario-web/frontend/src/App.jsx:51` e a seção em `calendario-web/frontend/src/components/layout/appSections.js:10` ficam.
+- **Faixa "de madrugada"** — estender `currentPeriod` em `emocoesUtils.js` e a lista de faixas aceitas pelo registro no servidor (`emotionEntryController.js` e o modelo `EmotionEntry`); onde o aviso de humor é montado, a faixa nova não gera aviso.
+- **Nada é apagado** da tela de Emoções, do pote nem dos estilos.
 
 ## Especificação de tela
 
@@ -137,13 +137,13 @@ Comum às três variações: a folha sobe por baixo depois de a faixa "hoje" apa
 - **Variação B — um toque e pronto.** A folha mostra as emoções mais usadas pela pessoa em botões grandes e um "outras". Um toque grava com intensidade média; a folha oferece "contar mais" (intensidade e motivo) antes de fechar. Vale mostrar porque a pergunta aparece três vezes por dia e precisa custar um toque.
 - **Variação C — tira pequena que cresce.** Aparece só uma tira baixa, com a pergunta e uma fileira de emoções; tocar numa emoção abre a folha inteira para completar; tocar fora ou deslizar para baixo dispensa. Vale mostrar porque cobre menos a tela e incomoda menos quem só quer ver o dia.
 
-O protótipo precisa responder: quantos toques custa responder; como fica com o teclado fechado e a conversa atrás; onde entra "meu dia e histórico" (pergunta 3); como o registro do par aparece ao tocar no aviso de humor; como a folha se comporta com "reduzir movimento".
+O protótipo precisa responder: quantos toques custa responder; como fica com o teclado fechado e a conversa atrás; onde fica o link "ver meu histórico" (pergunta 3); como o registro do par aparece ao tocar no aviso de humor; como a folha se comporta com "reduzir movimento".
 
 ## Plano de testes
 
 Frontend (vitest, funções puras em `calendario-web/frontend/src/features/emocoes/emocoesUtils.test.js`, arquivo que já existe):
 
-- **UC1** — chave da faixa: 11:59 é manhã, 12:00 é tarde, 18:00 é noite, e a chave muda com o dia; 03:00 devolve "não perguntar". Missão 1.
+- **UC1** — chave da faixa: 11:59 é manhã, 12:00 é tarde, 18:00 é noite, e a chave muda com o dia; 03:00 é madrugada, com chave própria. Missão 1.
 - **UC2** — "devo perguntar agora?": sim na primeira vinda à frente da faixa; não se a anotação já é desta faixa; não se já existe registro da pessoa na faixa; não se abriu por um aviso; não se há outra folha aberta; de madrugada, sim, uma vez, pela faixa própria. Missão 1.
 - **UC3** — abriu por aviso ou tinha algo por cima: a decisão é "não", e a anotação não é gravada (a próxima vinda à frente pergunta). Missão 1.
 - **UC4** — a anotação é por pessoa: a da Maria não impede a pergunta ao Victor no mesmo aparelho; anotação ilegível é tratada como ausente. Missão 1.
@@ -154,7 +154,7 @@ Backend (jest, banco de mentira em memória):
 
 - **UC6** — o aviso de "como você está" abre a folha na tela inicial; o aviso ao par gerado ao registrar ou mudar uma emoção abre o registro na tela de Emoções, que continua existindo. `calendario-web/backend/tests/integration/controllers/emotionEntryController.test.js` (ou o teste do tipo `E.humor`, se `catalogo-completo` já existir). Missão 8.
 
-Testes que já existem e precisam continuar passando: `emocoesUtils.test.js` inteiro (em especial os três casos de `currentPeriod`, linhas 15-29), `calendario-web/frontend/src/constants/emotions.test.js`, `features/inicio/inicioUtils.test.js` (de `chat-inicio`) e os demais do frontend; no backend, `emotionEntryController.test.js` (todos os casos) e `weeklySummaryController.test.js`. O `npm run build` do frontend precisa passar em todas as missões de tela.
+Testes que já existem e precisam continuar passando: `emocoesUtils.test.js` inteiro (os três casos de `currentPeriod`, linhas 15-29; se algum deles testar horário antes das 5h como manhã, é ajustado para madrugada na Missão 10), `calendario-web/frontend/src/constants/emotions.test.js`, `features/inicio/inicioUtils.test.js` (de `chat-inicio`) e os demais do frontend; no backend, `emotionEntryController.test.js` (todos os casos) e `weeklySummaryController.test.js`. O `npm run build` do frontend precisa passar em todas as missões de tela.
 
 Só em aparelho (roteiro manual): abrir pelo toque num aviso com o app fechado e com o app na memória, no Android e na web; voltar ao app depois da virada de faixa.
 
@@ -180,7 +180,8 @@ Só em aparelho (roteiro manual): abrir pelo toque num aviso com o app fechado e
 3. Abrir à tarde: a folha aparece de novo. Responder: o registro é gravado, a folha fecha, e o par recebe o aviso.
 4. À noite, tocar num aviso qualquer do app para abrir: a folha não aparece. Abrir depois pelo ícone, ainda à noite: aparece.
 5. Registrar pelo botão "Como estou" antes de a folha aparecer numa faixa: naquela faixa a folha não aparece mais.
-6. Conferir que o módulo Emoções sumiu da lista, que o endereço antigo cai na tela inicial, e que os registros antigos continuam aparecendo no histórico (se a pergunta 3 ficou em B).
+6. Conferir que o módulo Emoções sumiu da lista, que o link "ver meu histórico" da folha abre a tela de Emoções com o pote e os registros antigos, e que o endereço antigo continua abrindo.
+7. Abrir o app à 1h da manhã: a folha pergunta "Como você está nesta madrugada?". Responder: o registro é gravado e o par **não** recebe aviso. Abrir de novo às 8h: a pergunta da manhã aparece normalmente.
 
 ## Riscos
 
