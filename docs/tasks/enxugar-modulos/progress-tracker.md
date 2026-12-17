@@ -130,6 +130,13 @@ Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos do
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: **(C) a tela de simulações sai e os dados ficam no banco**, sem exportar nem apagar (antes A). **Falta no plano:** tirar as simulações da exportação e do comando de apagar; o modelo fica no código.
+- 2: não foi levada ao usuário; vale (B) para Doces e Atualizações.
+- 3: (A) a tela Resumo só sai depois que o resumo na conversa existir. Já era o valor do plano.
+- Emoções **não** sai inteira: a tela continua, escondida (ver `emocoes-popup`). As peças do pote que este plano dividia com Doces não podem ser apagadas.
+
 **1. As simulações salvas do Financeiro: o que fazer com os dados?** O roadmap diz que as simulações saem, sem falar dos dados.
 
 - **A. Exportar junto com Doces e Atualizações e apagar.** Custo: quase nenhum; a rota de exportação e o comando já existem para os outros dois.

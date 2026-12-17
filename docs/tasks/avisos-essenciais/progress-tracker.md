@@ -158,6 +158,13 @@ Com isso a regra "nenhum aviso sai direto" de `costuras.md` passa a valer já na
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- Tarefa sem bloco ("o dia todo", avulsa, semanal, mensal): **concluir avisa o par na hora, um aviso por tarefa**. As tarefas de bloco continuam só com `E.bloco-fechado`. **Falta no plano:** um tipo para esse aviso (proposto `E.tarefa-feita`), um caso de teste e uma missão.
+- Aviso na hora do compromisso (`A.na-hora`): sim, sempre. Já era o valor do plano.
+- Hábito sem horário e sem histórico: resumo da manhã e aviso das 21h. Já era o valor do plano.
+- Contagem regressiva: **10, 5, 3 e 1 dia** (antes 5, 3 e 1). **Falta no plano:** trocar a lista padrão e os testes de `A.contagem`.
+
 As quatro perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
 
 - **Pergunta 1 — respondida:** nenhuma das três opções. Acaba o convite; todo compromisso é dos dois, menos o dito como de uma pessoa só.

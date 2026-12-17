@@ -80,6 +80,10 @@ Quantos hábitos desse tipo existem hoje no banco: a confirmar (nenhuma consulta
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (A) os hábitos de vez alternada viram Sincronizado. Já era o valor do plano.
+
 **1. Para que tipo vão os hábitos que hoje são de vez alternada?**
 
 - **A. Sincronizado** (no código, `casal`): cada um faz e marca o seu, todo dia. Custo: baixo. A regra fica mais exigente do que era: antes bastava um dos dois marcar no dia; depois, o dia só conta quando os dois marcam. Em compensação, o robô e a faixa "hoje" marcam esse tipo com um toque.

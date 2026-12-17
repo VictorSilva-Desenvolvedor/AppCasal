@@ -75,6 +75,12 @@ Testes que existem em `calendario-web/backend/tests`:
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (C) parcela do veículo liga com o Financeiro. Já era o valor do plano.
+- 2: **(B) "cancela o psicólogo" oferece "só a próxima" ou "todas"** (antes A). Usa `Event.skippedDates`; por isso esta parte passa a depender de `habito-tarefa` ou `calendario-enxuto`, quem criar o campo. **Falta no plano:** a pergunta de duas saídas e o teste.
+- 3: (B) a IA escolhe a categoria do gasto; sem certeza, sem categoria. Já era o valor do plano.
+
 **1. Marcar a parcela do veículo como paga também mexe no Financeiro?** Vale para o robô e para o botão da tela de Veículos, que passam a usar a mesma regra.
 
 - **A. Não; só a parcela muda, como hoje.** Custo: nenhum. O gasto com a moto não aparece no Financeiro, a menos que o casal lance à parte.

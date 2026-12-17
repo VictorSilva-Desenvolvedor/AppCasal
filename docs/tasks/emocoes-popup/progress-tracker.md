@@ -82,6 +82,12 @@ O que não existe hoje:
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: **existe uma pergunta a mais, "de madrugada" (meia-noite às 5h), só dentro do app**; ela não gera aviso nenhum e não gasta a pergunta da manhã (antes B, não perguntar). **Falta no plano:** a quarta faixa no registro, o teste e a regra "sem aviso" em `catalogo-completo`.
+- 2: não foi levada ao usuário; vale (A), guardado no aparelho.
+- 3: **(C) a tela de Emoções continua existindo, só que mais escondida**: fora da lista de módulos, aberta por um link na folha da pergunta (antes B). O pote e as abas ficam. **Falta no plano:** tirar a missão do "meu dia e histórico" na folha e pôr o link; rever o que este plano e `enxugar-modulos` apagavam da tela.
+
 **1. E quando o app é aberto de madrugada (entre meia-noite e 5h)?**
 
 - **A. Pergunta, como "manhã" do dia novo.** Custo: nenhum; à 1h da manhã o app pergunta "como você está nesta manhã?" e gasta a pergunta da manhã.

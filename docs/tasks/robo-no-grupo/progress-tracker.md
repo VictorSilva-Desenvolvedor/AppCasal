@@ -83,6 +83,13 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: **(B) áudio entra: é transcrito por IA e o texto vai para o motor** (antes A). **Falta no plano:** 3 a 4 missões (baixar o áudio pela Evolution, transcrever, limite de duração, somar em `AiUsage`, testes) e a escolha do serviço de transcrição.
+- 2: **emoji 🤖 mais um nome trocável em Configurações** (antes só o emoji). A trava de reconhecer a própria fala usa o emoji, não o nome. **Falta no plano:** 1 missão de tela e o campo.
+- 3: (A) o par responde citando a pergunta. 4: (A) edição desfaz e refaz. 5: (A) sem reação quando não entendeu; ❌ no erro. Já eram os valores do plano.
+- Vem de `resumo-no-grupo`: o voto numa enquete de tarefas é uma entrada nova do grupo.
+
 1. **Áudio entra?** Ninguém pediu; no WhatsApp é comum.
    - A. Não: áudio é ignorado em silêncio (recomendado para esta entrega). Custo: nenhum. Quem manda áudio não vê o ✅ e entende que não entrou.
    - B. Sim: o áudio é transcrito por IA e o texto entra no motor. Custo: 3 a 4 missões, um gasto de IA por áudio, baixar o arquivo pela Evolution na máquina de um núcleo, e erros de transcrição em nomes e números.

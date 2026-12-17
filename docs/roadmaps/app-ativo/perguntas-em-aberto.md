@@ -84,6 +84,74 @@ Surgiram ao aplicar as respostas nos planos. Cada plano segue pelo valor provis�
 
 **Ainda sem acordo entre planos:** quem pode responder uma pergunta do robô. Em `cerebro-do-robo`, só o dono da pergunta; em `robo-no-grupo`, quem citar a pergunta.
 
+## Respostas da segunda rodada (17/12/2026)
+
+Dadas pelo usuário pela ferramenta de perguntas. Regra que ele deu junto: **não separar as
+escolhas por entrega**; o que vale é como o produto final se comporta. Em que entrega cada
+peça entra é decisão do assistente. Os planos ainda **não** foram atualizados com esta tabela.
+
+| Plano | Pergunta | Resposta |
+|---|---|---|
+| acoes-do-robo | Nova 1: desfazer marcação de hábito depois que o dia virou | No produto final funciona: desfaz em até 3 dias e refaz a sequência. Fica onde já está planejado (`habito-tarefa`) |
+| avisos-essenciais | Nova 1: tarefa sem bloco avisa o par ao ser concluída? | **Avisa quando é feita** (resposta escrita pelo usuário). Vale para "o dia todo", avulsa, semanal e mensal: um aviso por tarefa. As de bloco seguem só com `E.bloco-fechado` |
+| avisos-essenciais | Nova 2: aviso na hora do compromisso | A: sim, sempre (`A.na-hora`) |
+| avisos-essenciais | Nova 3: hábito sem horário e sem histórico | A: resumo da manhã e aviso das 21h |
+| cerebro-do-robo | Nova 1: entendeu mas não pode fazer | A: explica em uma linha |
+| cerebro-do-robo, robo-no-grupo (3) | Quem responde a pergunta do robô | O par também pode, citando a pergunta (no app, tocando nela). Fecha a divergência entre os dois planos |
+| roadmap | Contagem regressiva | **10, 5, 3 e 1 dia** (o usuário acrescentou os 10 dias) |
+| acoes-restantes | 1: parcela do veículo e Financeiro | C: liga as duas coisas |
+| acoes-restantes | 2: "cancela o psicólogo" em série | B: oferece "só a próxima" ou "todas" |
+| acoes-restantes | 3: categoria do gasto dito no chat | B: a IA escolhe; sem certeza, sem categoria |
+| ajustes-de-avisos | 1: aviso de compromisso durante a pausa de 2h | (a): sai sem som |
+| ajustes-de-avisos | 2: níveis | (a): Completo, Médio e Essencial |
+| calendario-enxuto | 1: visões | A: mês e agenda |
+| calendario-enxuto | 2: edição de compromisso que se repete | A: "só este dia" e "este e os próximos" |
+| calendario-enxuto | 3: arrastar na tela larga | A: sim, corrigido; o que se repete não arrasta |
+| catalogo-completo | 1: como o aviso fala do humor | **(c): a IA concorda pelo nome** (não era a recomendada) |
+| catalogo-completo | 2: o que do humor aparece no aviso | **(b): emoção e motivo** (não era a recomendada) |
+| catalogo-completo | 3: aviso perguntando o humor | (a): manhã, tarde e noite |
+| catalogo-completo | 4: fatos acabam antes do piso | (a): manda menos e registra o dia |
+| catalogo-completo | 5: onde ler o resumo da semana | (a): na conversa com o robô |
+| emocoes-popup | 1: app aberto de madrugada | **Resposta escrita: existe uma pergunta "de madrugada", a mais, só dentro do app; não gera aviso nenhum** (nem para a pessoa nem para o par) |
+| emocoes-popup | 3: o que continua dando para ver | **C: a tela de Emoções continua, só que mais escondida** (fora da lista de módulos) |
+| enxugar-modulos | 1: simulações salvas do Financeiro | **C: a tela sai e os dados ficam no banco**, sem exportar nem apagar |
+| enxugar-modulos | 3: quando a tela Resumo sai | A: só depois que o resumo novo existir |
+| habito-tarefa | 1: semana da rotina | B: segunda a domingo |
+| habito-tarefa | 2: o que a sequência conta | A: semanas cheias seguidas |
+| habito-tarefa | 3: marcar com atraso | A: dentro da semana atual |
+| habito-tarefa | 4: pedido dos dois | **B: cria duas rotinas, uma para cada** (não era a recomendada) |
+| habito-tarefa | 5: rotina recebe o "foi?" | A: só se não foi marcada até 1 hora depois |
+| medir-avisos | 1: o motor muda sozinho? | (a): muda, conta na conversa e deixa desfazer |
+| medir-avisos | 2: bloco "Como estão meus avisos" | **(b): só a lista de mudanças e o interruptor, sem números** |
+| medir-avisos | 3: o que conta como ignorado | (a): não tocou, não abriu o app em 10 min e não fez nada ligado |
+| sem-vez-alternada | 1: destino dos hábitos de vez alternada | A: Sincronizado |
+| texto-por-ia | 1: tom padrão | (a): carinhoso |
+| texto-por-ia | 2: humor para a IA de fora | (a): só o nome da emoção |
+| watchlist-enxuta | 1: adicionar pela tela | B: campo de uma linha |
+| watchlist-enxuta | 2: "em andamento" | A: seção "Vendo" |
+| agenda-google | 1: o Google também avisa? | A: só o app avisa |
+| agenda-google | 2: duração do compromisso | A: sempre 1 hora |
+| agenda-google | 4: quem entra no Google | **C: cada um conecta a própria conta e o app escreve nas duas agendas** (não era a recomendada; muda o desenho do plano) |
+| agenda-google | 3: o que vai dos compromissos que já existem | B: só o que ainda vem, mais as séries que continuam valendo |
+| agenda-google | 5: compromisso só de uma pessoa | Refeita depois da resposta 4: **vai só para a agenda do dono**; o que é dos dois vai para as duas |
+| resumo-no-grupo | 1: o que vai ao grupo | **B mais as tarefas** (resposta escrita): resumo da manhã, resumo da semana, cobrança de conta às 18h e as tarefas |
+| resumo-no-grupo | 3: como as tarefas aparecem | **Resposta escrita: no formato de lista/enquete do WhatsApp; responder a um item quer dizer "fiz essa tarefa hoje"**. A confirmar na pesquisa se a Evolution envia enquete e entrega o voto |
+| resumo-no-grupo | 2: resumo no celular e no grupo | A: os dois ficam |
+| robo-no-grupo | 1: áudio | **B: sim, o áudio é transcrito por IA** (não era a recomendada; 3 a 4 missões a mais) |
+| robo-no-grupo | 2: marca do robô | **Emoji 🤖 mais um nome trocável em Configurações** (resposta escrita; junta A e C) |
+| robo-no-grupo | 4: mensagem editada | A: desfaz e refaz; se alguém mexeu no item, marca "confira" |
+| robo-no-grupo | 5: não entendeu ou deu erro no grupo | A: sem reação quando não entendeu; ❌ quando deu erro |
+| whatsapp-na-vps | 1: cadastro do grupo | **B: escolher numa lista de grupos** (não era a recomendada). Quem é quem passa a ser reconhecido pelo número de telefone de cada um |
+| whatsapp-na-vps | 2: aviso "robô sem sinal" | A: sem som, mais a faixa na tela inicial |
+| whatsapp-na-vps | 3: se um núcleo não bastar | **C: manter um núcleo e aceitar o atraso** (não era a recomendada) |
+
+Três perguntas técnicas não foram levadas ao usuário; o assistente ficou com a recomendada:
+`ajustes-de-avisos` 3 (a: quem silenciou "lembretes de hábito" começa com a família Hábitos
+desligada), `emocoes-popup` 2 (A: "já perguntei nesta faixa" fica guardado no aparelho) e
+`enxugar-modulos` 2 (B: cópia completa mais planilha, para Doces e Atualizações).
+
+A pergunta `texto-por-ia` 3 já estava respondida pela decisão "sem teto de gasto".
+
 ## Entrega 1
 
 As opções abaixo ficam registradas para consulta; o que vale é a tabela de respostas acima.

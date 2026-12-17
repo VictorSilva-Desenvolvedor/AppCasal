@@ -85,6 +85,11 @@ Caso concreto: a Maria quer anotar "aniversário da Ana amanhã, todo ano".
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- Entendeu mas não pode fazer: responde uma linha. Já era o valor do plano.
+- **Quem responde a pergunta do robô: o par também pode, tocando na pergunta** (no grupo, citando a mensagem). Antes era só o dono. **Falta no plano:** a resposta à `BotPending` aceitar o par quando vier ligada à pergunta, com um caso de teste.
+
 As três perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
 
 - **Pergunta 1 — respondida:** 1 hora (opção b).

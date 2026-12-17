@@ -33,18 +33,23 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 3. ~~Ajustar os planos das Entregas 2 e 3 afetados pelas respostas.~~ Feito em 17/12/2026; o
    que mudou em cada um está na seção "O que mudou nos planos das Entregas 2 e 3", no fim
    deste arquivo.
-4. Fazer ao usuário as perguntas das Entregas 2 e 3, pela ferramenta de perguntas, um bloco
-   de até quatro por vez, com a explicação dentro da própria pergunta.
+4. ~~Fazer ao usuário as perguntas das Entregas 2 e 3 e as novas da Entrega 1.~~ Feito em
+   17/12/2026. As respostas estão em "Respostas da segunda rodada", em
+   [perguntas-em-aberto.md](perguntas-em-aberto.md), e num bloco no começo da seção "Perguntas
+   em aberto" de cada plano afetado.
+4b. **Passo atual:** refazer os planos onde a resposta não foi a que o plano supunha. Cada
+   bloco de respostas termina com "Falta no plano". Os maiores: `agenda-google` (duas contas
+   Google), `robo-no-grupo` (áudio transcrito e nome do robô), `resumo-no-grupo` (tarefas em
+   enquete, que depende de pesquisa na Evolution), `emocoes-popup` e `enxugar-modulos` (a
+   tela de Emoções continua, escondida), `whatsapp-na-vps` (grupo escolhido numa lista),
+   `habito-tarefa` (duas rotinas), `avisos-essenciais` (tarefa sem bloco avisa; contagem de
+   10, 5, 3 e 1 dia), `cerebro-do-robo` (o par responde a pergunta). Depois, recontar as
+   missões no roadmap e atualizar `costuras.md`.
 5. O usuário valida os planos da Entrega 1. Só então começa a execução, por `sessao-login`,
    que não depende de nada.
 
 ## Pendências com o usuário
 
-- Confirmar três suposições do roadmap: rotina com um dono só na primeira versão; contagem
-  regressiva em 5, 3 e 1 dia; marcação atrasada só dentro da semana atual.
-- Decidir quem pode responder uma pergunta do robô (dois planos discordam).
-- Responder as 5 perguntas novas da Entrega 1 e confirmar a decisão de pôr a aba "Uso da IA" e
-  a retirada do convite dentro de `chat-inicio`.
 - Informar marca e versão do Android dos dois celulares e como o app atual foi instalado.
 - Revisar a lista de frases de teste (cerca de 10 frases do jeito do casal).
 - Liberar o IP da VPS no MongoDB Atlas, quando a tarefa `servidor-na-vps` começar.
@@ -70,7 +75,9 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 - Responder em português, em linguagem simples.
 - Planejamento primeiro; código só quando o usuário mandar começar.
 - Um subagente por vez.
-- Perguntas ao usuário pela ferramenta de perguntas: 3 opções, custo e 1 recomendação.
+- Perguntas ao usuário pela ferramenta de perguntas: 3 opções, custo e 1 recomendação. **Não
+  enquadrar a escolha por entrega**: o usuário decide como o produto final se comporta; em que
+  entrega cada peça entra é decisão do assistente.
 - Foco em qualidade e uso; segurança só a mínima.
 - **Nunca rodar o backend sem sobrescrever `MONGO_URI`**: o `.env` aponta para o banco de produção.
 - A porta 3000 é disputada pelo programa Hermes do usuário; usar outra porta nos testes. Não mexer no Hermes.

@@ -80,6 +80,12 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (A) só o app avisa. 2: (A) sempre 1 hora. 3: (B) só o que ainda vem, mais as séries que valem. Já eram os valores do plano.
+- 4: **(C) cada um conecta a própria conta Google e o app escreve nas duas agendas** (antes A, uma pessoa só). Muda o desenho: duas autorizações, dois envios por compromisso, estado de envio por pessoa, e cada um pode estar conectado ou não. **Falta no plano:** refazer as missões de conexão, de envio e de reconexão para duas contas; rever a contagem (hoje 19).
+- 5: **o compromisso só de uma pessoa vai só para a agenda do dono**; o que é dos dois vai para as duas. Não há mais prefixo com o nome no título.
+
 1. **O Google também avisa, ou só o app avisa?** O roadmap diz que o Google "serve de aviso", mas o app passou a mandar o aviso de 1 hora e de 15 minutos antes.
    - A. Lembretes do Google desligados (recomendado). Custo: nenhum. Sem aviso em dobro; o Google vira o lugar de ver. Se o push do app falhar, não há reserva.
    - B. Um lembrete do Google 30 minutos antes dos compromissos com hora. Custo: quase nenhum. Avisa em dobro com o app em todo compromisso.

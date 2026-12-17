@@ -107,6 +107,12 @@ Dois achados da leitura, sem execução (a confirmar com os testes da missão 1)
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (B) semana de segunda a domingo. 2: (A) semanas cheias seguidas. 3: (A) marcar com atraso dentro da semana atual. 5: (A) "foi?" só se não marcou. Já eram os valores do plano.
+- 4: **(B) pedido dos dois cria duas rotinas, uma para cada** (antes A). O calendário mostra as duas, cada uma com `onlyFor` do seu dono. **Falta no plano:** `createRoutine` aceitar "para os dois", o desfazer apagar as duas, e os testes.
+- Desfazer marcação de hábito depois que o dia virou: confirmado (até 3 dias, com o recálculo).
+
 **1. Quando começa a semana da rotina?** Hoje o hábito conta de domingo a sábado e a tarefa, de segunda a domingo.
 
 - **A. Domingo a sábado.** Custo: nenhum no hábito; a tarefa da rotina "vira" num dia diferente das outras tarefas semanais, e o resumo semanal (segunda a domingo, no plano de `catalogo-completo`) corta a semana no meio.

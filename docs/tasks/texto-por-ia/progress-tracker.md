@@ -105,6 +105,11 @@ Limites para os três: até 90 caracteres; no máximo um emoji; segunda pessoa; 
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (a) tom carinhoso. 2: (a) só o nome da emoção vai para a IA de fora. Já eram os valores do plano.
+- Vem de `catalogo-completo`: o aviso de humor do par passa pela IA para concordar o gênero pelo nome, e mostra o motivo. O motivo entra no texto pelo servidor, depois da IA; **não** é enviado à IA.
+
 1. **Qual o tom de quem ainda não escolheu?**
    - (a) Carinhoso. Custo: nenhum; combina com a personalidade do app.
    - (b) Direto. Custo: nenhum; mais seco, menos risco de soar forçado.

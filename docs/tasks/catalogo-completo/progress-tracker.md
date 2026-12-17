@@ -221,6 +221,14 @@ Se o prazo apertar, saem nesta ordem, sem quebrar o resto: `F.em-andamento`, `D.
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: **(c) a IA concorda o gênero pelo nome** (antes b, frase neutra). O fato continua vindo do banco; a IA só escreve a frase. Se a IA falhar, sai a frase neutra. **Falta no plano:** o aviso de humor passar pelo texto da IA (`texto-por-ia`) e o teste da frase reserva.
+- 2: **(b) o aviso mostra a emoção e o motivo** (antes a, só emoção e intensidade). A nota escrita não aparece.
+- 3: (a) pergunta de humor em aviso nas três faixas. 4: (a) abaixo do piso, manda menos e registra. 5: (a) resumo da semana na conversa. Já eram os valores do plano.
+- A pergunta de humor "de madrugada" (ver `emocoes-popup`) **não gera aviso nenhum**, nem o aviso de humor ao par.
+- Contagem regressiva: **10, 5, 3 e 1 dia**.
+
 1. **Como o aviso fala do humor, se a conta não guarda gênero?**
    - (a) Criar o campo "como tratar" (ele ou ela) na conta, preenchido em Configurações. Custo: um campo e uma linha de tela; as frases ficam naturais ("Maria está cansada").
    - (b) Frase neutra, sem concordância: "Humor da Maria nesta tarde: 😴 Cansado". Custo: nenhum; soa menos natural.

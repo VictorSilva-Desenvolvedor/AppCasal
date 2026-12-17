@@ -89,6 +89,12 @@ O que a Entrega 1 muda antes desta tarefa (lido nos planos, ainda não no códig
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (a) na pausa de 2h o aviso de hora marcada sai sem som. 2: (a) Completo, Médio e Essencial. Já eram os valores do plano.
+- 3: não foi levada ao usuário; vale (a).
+- Vem de `robo-no-grupo`: Configurações ganha o campo "nome do robô", que aparece depois do 🤖 nas mensagens do grupo.
+
 1. **Durante a "pausa de 2 horas", o aviso de compromisso com hora marcada sai?**
    - (a) Sai, mas em silêncio. Custo: uma regra a mais na fila; a pessoa pode não ver.
    - (b) Não sai; se ainda valer quando a pausa acabar, sai depois. Custo: risco de perder a hora de algo que ela mesma marcou.

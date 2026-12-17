@@ -75,6 +75,11 @@ Testes que existem: a conta de repetição das telas (`calendario-web/frontend/s
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (A) mês e agenda. 2: (A) "só este dia" e "este e os próximos". 3: (A) arrastar corrigido, sem arrastar o que se repete. Já eram os valores do plano.
+- Contagem regressiva padrão: **10, 5, 3 e 1 dia**.
+
 **1. Quais visões o Calendário mantém?**
 
 - **A. Mês e agenda.** Custo: pequeno (apagar duas visões). No celular o mês já é uma lista; a agenda mostra os próximos 60 dias.

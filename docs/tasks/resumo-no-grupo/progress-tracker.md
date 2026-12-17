@@ -81,6 +81,12 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: **(B) mais as tarefas**: resumo da manhã, resumo da semana, cobrança de conta às 18h e as tarefas do dia.
+- 3: **as tarefas vão no formato de lista/enquete do WhatsApp, e responder a um item quer dizer "fiz essa tarefa hoje"** (antes A, tarefas fora do grupo). **Falta no plano:** pesquisar se a Evolution envia enquete e entrega o voto (e de quem foi); o voto marcar a tarefa pela mesma ação do robô; desmarcar ao tirar o voto; limite de itens da enquete; missões e testes. Se a pesquisa mostrar que não dá, volta ao usuário.
+- 2: (A) o resumo chega no celular e no grupo. Já era o valor do plano.
+
 1. **O que conta como "assunto do casal" e vai ao grupo?**
    - A. Só o resumo da manhã e o resumo da semana. Custo: o menor; no máximo uma mensagem por dia e uma por semana; a conta que vence hoje aparece só de manhã.
    - B. Resumo da manhã, resumo da semana e uma cobrança às 18h se uma conta do casal que vence hoje continua aberta (recomendado). Custo: 1 missão a mais; até duas mensagens num dia comum.

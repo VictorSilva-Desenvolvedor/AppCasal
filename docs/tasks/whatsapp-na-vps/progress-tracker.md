@@ -74,6 +74,12 @@ Caso concreto: o Victor escreve no grupo do casal "dentista quinta 15h".
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: **(B) o grupo é escolhido numa lista** (antes A, código no grupo). Quem é quem passa a ser reconhecido pelo número de telefone de cada um, que a conta precisa guardar. **Falta no plano:** a consulta de grupos, o campo de telefone do par e o teste; a consulta é pesada para um núcleo, então é feita uma vez, a pedido.
+- 2: (A) "robô sem sinal" sem som, mais a faixa na tela inicial. Já era o valor do plano.
+- 3: **(C) manter um núcleo e aceitar o atraso** (antes A, subir de plano). A medição de 48 horas continua, só para registrar o tamanho do atraso.
+
 1. **Como o grupo do casal é cadastrado?**
    - A. Código no grupo (recomendado): o app mostra um código para cada um, cada um manda o seu no grupo, e o robô aprende o grupo e quem é quem. Custo: 1 missão; durante os 10 minutos do cadastro o robô confere o texto das mensagens que chegam só para achar o código, sem guardar nada.
    - B. Escolher numa lista: o app mostra os grupos do número e o usuário toca no certo. Custo: 1 missão; listar todos os grupos de um número pessoal é uma consulta pesada para um núcleo só, e não resolve quem é o par (ele teria de ser identificado pelo número).

@@ -59,6 +59,10 @@ Não existe nenhum teste das telas nem das regras puras da watchlist no frontend
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- 1: (B) campo de uma linha na tela. 2: (A) seção "Vendo". Já eram os valores do plano.
+
 **1. Dá para adicionar um item pela própria tela?**
 
 - **A. Não; só pela conversa.** A tela tem um botão "Adicionar pelo chat", que leva à tela inicial. Custo: nenhum; sem o robô (IA fora do ar), não há como adicionar.

@@ -80,6 +80,10 @@ Testes existentes em `calendario-web/backend/tests`:
 
 ## Perguntas em aberto
 
+**Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
+
+- Desfazer marcação de hábito depois que o dia virou: no produto final funciona (até 3 dias, refazendo a sequência). Continua planejado em `habito-tarefa`; aqui nada muda.
+
 As três perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
 
 - **Pergunta 1 — respondida:** nenhuma das três opções. Com um toque por 3 dias; depois disso ainda dá, mas o app mostra o que vai mudar e pede confirmação.
