@@ -30,7 +30,7 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 - Servidor: nada. As fotos são os anexos dos compromissos e continuam lá.
 - Dependências: `Lightbox.jsx` só é usado pela Galeria. `IMAGE_MIME` e `parseDateOnly`, de `features/calendar/calendarUtils.js`, são usados pela Galeria e por outras telas, e ficam. Se `calendario-enxuto` escolher mostrar as fotos em tela cheia, o `Lightbox.jsx` muda de pasta em vez de ser apagado.
 
-**Simulações do Financeiro — saem. Têm dado (as simulações salvas).**
+**Simulações do Financeiro — a tela sai; os dados ficam no banco (decisão do usuário em 17/12/2026).**
 
 - Telas: `features/financeiro/FinanceSimulation.jsx`; em `features/financeiro/FinanceiroPage.jsx`, a importação (linha 17), a aba "Simulação" (linha 30) e o trecho que a desenha (506-513).
 - Chamadas: `services/api.js:308-322` e a lista de exportação nas linhas 708-711.
@@ -87,13 +87,13 @@ Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos do
 
 **Restos da tela inicial antiga** (herdados de `chat-inicio`): `features/lobby/LobbyPage.jsx`, `App.jsx:8`, `styles/lobby.css` (incluído em `styles/index.css:15`) e os textos que ainda dizem "lobby" (`components/layout/Topbar.jsx:65-66`, `features/auth/RegisterPage.jsx:79`). `features/lobby/CouplePairing.jsx` é reaproveitado pela tela nova e fica.
 
-**Emoções** não é desta tarefa: a saída da tela é de `emocoes-popup`.
+**Emoções** não é desta tarefa, e a tela não sai: `emocoes-popup` só a tira da lista de módulos.
 
 ## Resultado
 
 - A lista de módulos fica com Calendário, Tarefas, Financeiro, Hábitos, Veículos, Watchlist e Configurações.
 - Galeria e a aba de simulações deixam de existir.
-- Doces e Atualizações deixam de existir no app, e os dados deles (e os das simulações, conforme a pergunta 1) estão guardados em arquivos que o dono baixou e conferiu **antes** de qualquer coisa ser apagada do banco.
+- Doces e Atualizações deixam de existir no app, e os dados deles estão guardados em arquivos que o dono baixou e conferiu **antes** de qualquer coisa ser apagada do banco.
 - Atividades passa a morar dentro de Configurações; o endereço antigo leva para o novo. Convites não existe mais.
 - A tela Resumo sai (pergunta 3), e o resumo da semana deixa de ler Doces.
 - Nenhuma tela que fica perde estilo, ícone ou peça por causa das que saíram.
@@ -107,7 +107,7 @@ Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos do
 - Atividades vira um registro dentro de Configurações.
 - Convites saiu do app (decisão do usuário em 17/12/2026, executada em `chat-inicio`).
 - Resumo da semana vira aviso semanal; a tela sai. O resumo deixa de ler Doces.
-- Emoções vira popup (tarefa `emocoes-popup`); o resumo continua lendo Emoções.
+- Emoções ganha o popup e a tela fica escondida (tarefa `emocoes-popup`); o resumo continua lendo Emoções.
 - Sem migração de banco: continua o mesmo MongoDB.
 - Regra deste planejamento: toda tarefa que apaga dados tem um passo de cópia antes e um de conferência depois, e a missão que apaga vem por último.
 
@@ -123,7 +123,7 @@ Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos do
 - **O histórico de atividades guarda linhas de módulos que saem.** Linhas antigas com o módulo "doce" ou de pedidos de atualização continuam no registro; os rótulos delas ficam na tela, para não aparecer um nome vazio. O valor "doce" continua aceito na lista de `ActivityLog.js:9`.
 - **Configurações vai receber mais gente.** `ajustes-de-avisos` cria a página "Avisos" e `agenda-google` um cartão do Google, os dois em `features/settings/`. A forma de Configurações escolhida no protótipo desta tarefa precisa ter lugar para eles.
 - **O fornecedor de dados do calendário** já não carrega convites quando esta tarefa roda (`chat-inicio` tirou). Se sobrar alguma leitura, ela sai na Missão 4.
-- **Peças compartilhadas com outras tarefas da Entrega 2.** `hooks/useEmotionJarPhysics.js` e `hooks/useDeviceTilt.js` (Doces e pote de emoções) e `components/ui/MoveControls.jsx` (Atualizações e Watchlist) só são apagados por quem rodar por último entre esta tarefa, `emocoes-popup` e `watchlist-enxuta`.
+- **Peças compartilhadas com outras tarefas da Entrega 2.** `hooks/useEmotionJarPhysics.js` e `hooks/useDeviceTilt.js` (Doces e pote de emoções) e `components/ui/MoveControls.jsx` (Atualizações e Watchlist) só são apagados por quem rodar por último entre esta tarefa e `watchlist-enxuta`. Atenção: `useEmotionJarPhysics.js` e `useDeviceTilt.js` **não são apagados por ninguém**, porque o pote de emoções continua.
 - **Anexos de pedidos de atualização.** Se o pedido de atualização guarda imagem fora do banco (a confirmar ao ler `UpdateRequest.js` na missão 11), a cópia leva o endereço da imagem, e as imagens em si não são apagadas nesta tarefa.
 - **Os testes do frontend só cobrem funções puras.** Aqui isso significa testar as listas (módulos, seções, rótulos); as telas são conferidas por `npm run build` e pelo roteiro manual.
 - **Verificação "build"**: no backend, `npm test` inteiro em `calendario-web/backend`; no frontend, `npm test` e `npm run build` em `calendario-web/frontend`.
@@ -245,7 +245,7 @@ Apagar, por último:
 
 ## Como saber que ficou pronto
 
-1. Abrir a lista de módulos: aparecem Calendário, Tarefas, Financeiro, Hábitos, Veículos, Watchlist e Configurações. (Emoções também some, pela tarefa `emocoes-popup`.)
+1. Abrir a lista de módulos: aparecem Calendário, Tarefas, Financeiro, Hábitos, Veículos, Watchlist e Configurações. (Emoções também some da lista, pela tarefa `emocoes-popup`, mas a tela continua aberta pelo link da folha de humor.)
 2. Abrir Configurações: lá está o registro de atividades. Tocar num aviso antigo de convite: ele abre a tela inicial, sem erro.
 3. Abrir o Financeiro: não há aba de simulação, e o resto funciona. Abrir um compromisso com foto no Calendário: a foto continua lá.
 4. Conferir os arquivos baixados: abrem, têm a quantidade de registros anotada na missão 14, e a planilha é legível.
@@ -259,7 +259,7 @@ Apagar, por último:
 - **Tirar um estilo, ícone ou componente que outra tela usa** (o caso das classes `update-*` e de Convites). Corte: busca pelo nome antes de cada remoção; na dúvida, fica. O passo 6 da verificação confere Convites de propósito.
 - **O casal fica sem resumo da semana** entre a saída da tela e a chegada do aviso. Corte: a pergunta 3, com a missão 10 esperando `catalogo-completo`.
 - **`chat-inicio` cortou a retirada do convite** (é o último corte previsto naquele plano). Corte aqui: a Missão 4 passa a fazer a retirada inteira, com a lista do inventário acima.
-- **Alguém ainda usa as simulações ou os Doces.** Corte: as telas só saem (missões 7, 15 e 16) com os arquivos já baixados; desfazer é devolver a tela, porque o dado continua no banco até a missão 19.
+- **Alguém ainda usa as simulações ou os Doces.** Corte: as telas só saem (missões 7, 15 e 16) com os arquivos já baixados; desfazer é devolver a tela, porque o dado de Doces continua no banco até a missão 19 e o das simulações fica no banco de vez.
 - **A tarefa é comprida (20 missões) e tem espera humana no meio.** Corte: os três blocos são independentes; o primeiro (1 a 10) entrega a lista enxuta sozinho, e os outros podem ficar para depois sem deixar nada quebrado.
 - **Outra tarefa da Entrega 2 apaga uma peça compartilhada antes da hora.** Corte: a nota das peças compartilhadas vale nos três planos (`emocoes-popup`, `watchlist-enxuta` e este).
 
@@ -279,7 +279,7 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 
 ## Fora do escopo
 
-- Tirar a tela de Emoções (`emocoes-popup`).
+- Mexer na tela de Emoções (ela continua; ver `emocoes-popup`).
 - Enxugar Calendário e Watchlist (`calendario-enxuto`, `watchlist-enxuta`).
 - Criar o aviso semanal (`catalogo-completo`).
 - Mudar como o histórico de atividades é gravado, ou limpar linhas antigas dele.
