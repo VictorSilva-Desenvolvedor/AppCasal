@@ -6,7 +6,7 @@ Palavras usadas neste plano:
 
 - **Mensagem automática**: a que o robô manda ao grupo sem ninguém ter escrito antes (o resumo, por exemplo). É diferente da resposta do robô a uma mensagem de alguém.
 - **Assunto do casal**: algo que interessa aos dois e não expõe nada de um só: compromissos do dia, conta que vence, a semana em números.
-- **Aviso pessoal**: o push que cada um recebe no próprio celular, com as coisas dele (hábito, tarefa, humor do parceiro). Esses não vão ao grupo.
+- **Aviso pessoal**: o push que cada um recebe no próprio celular, com as coisas dele (hábito, tarefa, humor do parceiro). Esses não vão ao grupo. A exceção, decidida pelo usuário em 17/12/2026, são as tarefas do dia, que vão ao grupo numa enquete em que votar marca a tarefa como feita.
 - **Dono do número**: a pessoa cujo WhatsApp o robô usa.
 
 ## Problema
@@ -36,7 +36,7 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 - Dia sem nada: o grupo não recebe nada.
 - Uma vez por semana, o resumo da semana do casal também vai ao grupo.
 - No fim da tarde, se uma conta do casal que vence hoje continua aberta, o grupo recebe uma cobrança curta. Uma por dia, no máximo.
-- Nenhum aviso pessoal vai ao grupo: hábito e tarefa de cada um, humor do parceiro, perguntas do robô, incentivo.
+- Nenhum aviso pessoal vai ao grupo: hábito de cada um, humor do parceiro, perguntas do robô, incentivo. As tarefas do dia de cada um vão, uma vez, como enquete (uma por pessoa), logo depois do resumo da manhã.
 - Os dois continuam recebendo o push de cada um, como antes. O dono do número depende do push, porque o WhatsApp não toca para mensagens que saem do próprio número.
 - Há um teto diário de mensagens automáticas, uma distância mínima entre elas, silêncio à noite e validade: resumo atrasado não é enviado.
 - Em Configurações, no cartão do WhatsApp, dá para desligar o resumo no grupo e mudar o horário.
@@ -68,7 +68,7 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
   - três falhas seguidas de envio, ou resposta da Evolution que indique restrição, abrem o disjuntor: o grupo é desligado ("só app") e o dono é avisado por push.
   O que o WhatsApp considera abuso não é publicado; esses números são cautela, não garantia. A confirmar na pesquisa da missão 1 o que há de relato e o que a Evolution devolve num número restrito.
 - **O grupo não é uma pessoa, e a fila é por pessoa.** O `NotificationJob` tem dono; se o resumo do grupo fosse dois avisos da fila, sairia em dobro. Por isso há um registro próprio, um por assunto e por dia, com chave única (proposta: `GroupPost`). A regra "nenhum aviso sai direto" continua valendo para os avisos às pessoas; a mensagem ao grupo é outra saída, com suas próprias travas.
-- **`buildMorningSummary` é por pessoa.** Ele devolve as linhas do dia de uma pessoa, separadas. O resumo do grupo chama para os dois, junta os compromissos sem repetir, aproveita as linhas de contas e deixa de fora as linhas pessoais (hábitos e tarefas de cada um). Se as linhas não vierem identificadas por assunto, pede-se isso a `avisos-essenciais`.
+- **`buildMorningSummary` é por pessoa.** Ele devolve as linhas do dia de uma pessoa, separadas. O resumo do grupo chama para os dois, junta os compromissos sem repetir, aproveita as linhas de contas e deixa de fora as linhas pessoais (hábitos e tarefas de cada um; as tarefas saem à parte, na enquete). Se as linhas não vierem identificadas por assunto, pede-se isso a `avisos-essenciais`.
 - **A lista de assuntos do casal é fechada e mora num lugar só.** Um tipo novo de aviso nunca vai ao grupo por descuido: precisa ser acrescentado à lista. Humor do parceiro e qualquer coisa da família E ficam de fora por regra, mesmo que alguém peça depois "manda tudo".
 - **Validade.** O resumo da manhã vale até as 10h; a cobrança de conta, até as 21h; o resumo da semana, até a manhã seguinte. Se o WhatsApp esteve fora e voltou depois disso, a mensagem é descartada, não enviada atrasada.
 - **A cobrança relê antes de enviar.** Às 18h o código confere de novo se a conta continua aberta; se alguém pagou (pelo app ou respondendo no grupo), não sai.
@@ -127,7 +127,7 @@ Todos com jest em `calendario-web/backend`, banco em memória e a Evolution troc
 |---|---|---|---|
 | UC1 | Um assunto no mesmo dia gera um registro só, mesmo com a rodada passando várias vezes | integração | 2 |
 | UC2 | A mensagem junta os compromissos dos dois sem repetir, em ordem de hora, com as contas, e começa com marca e prefixo | unitário da montagem | 3 |
-| UC3 | Linhas pessoais (hábitos e tarefas de cada um) não entram; com "esconder valores" ligado em qualquer um, as contas saem sem valor | unitário | 3 |
+| UC3 | Linhas pessoais (hábitos e tarefas de cada um) não entram no texto do resumo (as tarefas vão na enquete, UC17); com "esconder valores" ligado em qualquer um, as contas saem sem valor | unitário | 3 |
 | UC4 | Dia sem compromisso e sem conta: nenhum registro e nenhum envio | integração | 3 |
 | UC5 | Só os assuntos da lista viram mensagem; um tipo pessoal oferecido ao grupo é recusado | unitário | 4 |
 | UC6 | Teto diário, distância mínima e silêncio à noite: a mensagem que passa do limite é descartada, não adiada para o dia seguinte | integração | 5 |

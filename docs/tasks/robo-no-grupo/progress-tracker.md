@@ -45,7 +45,7 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 ## Decisões já tomadas
 
 - O robô lê um grupo dedicado do casal, não a conversa privada.
-- Usa o número do próprio usuário; toda linha do robô leva um prefixo visível.
+- Usa o número do próprio usuário; toda linha do robô leva um prefixo visível: o 🤖 e o nome que o casal escolher em Configurações.
 - No grupo o robô responde com reação ✅ e uma linha curta; texto maior só para perguntar.
 - Confiança alta faz e avisa; média pergunta; baixa ignora. Um "sim" só responde a uma pergunta ainda válida.
 - Pergunta sem resposta: depois do prazo, o robô grava o palpite e marca "confira".
@@ -75,7 +75,7 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 - **Edição.** O WhatsApp passou a cifrar edições e a Evolution nem sempre consegue ler o texto novo; às vezes chega só "esta mensagem foi editada" (lição registrada em `n8n/src/filtrar-evento.js`, no material de referência). Quando o texto novo vem, o robô desfaz e refaz, desde que nada tenha sido mexido; quando não vem, marca "confira" e avisa o autor por push. A confirmar na documentação quais avisos chegam em cada caso.
 - **Apagar não desfaz**, por decisão do roadmap. O que este plano acrescenta: a mensagem fica marcada como apagada na conversa do app, e uma pergunta em aberto nascida dela é cancelada sem gravar o palpite (quem apagou desistiu).
 - **O grupo é conversa entre duas pessoas.** No chat do app tudo é dito ao robô; no grupo, não. Regras a mais só para o grupo: mensagem sem nada para anotar fica sem resposta nenhuma; dúvida em conversa solta não vira pergunta, vira item "confira" com aviso silencioso ao autor; há um teto de perguntas do robô por hora.
-- **Mensagens temporárias e de "ver uma vez" chegam embrulhadas**; o filtro desembrulha. Foto ou vídeo com legenda: só a legenda é lida, como texto; a imagem é ignorada (leitura de foto está fora do escopo). Figurinha, reação, enquete, localização e áudio são descartados em silêncio (áudio: ver pergunta 1).
+- **Mensagens temporárias e de "ver uma vez" chegam embrulhadas**; o filtro desembrulha. Foto ou vídeo com legenda: só a legenda é lida, como texto; a imagem é ignorada (leitura de foto está fora do escopo). O áudio é transcrito e tratado como texto (decisão do usuário em 17/12/2026); o voto numa enquete de tarefas do robô é tratado por `resumo-no-grupo`. Figurinha, reação, enquete de outra pessoa e localização são descartados em silêncio (áudio: ver pergunta 1).
 - **O que nasce no grupo e o robô diz depois também vai ao grupo.** Quando uma pergunta feita no grupo vence e o palpite é gravado, a fala do robô (`announce`) sai também no grupo, numa linha. O que nasceu no app fica só no app.
 - **Sem sinal ou em "só app", o robô não escreve.** Antes de reagir ou responder ele consulta a pergunta única "o grupo está ativo?" de `whatsapp-na-vps`.
 - **O placar das frases vale para o grupo.** As frases de grupo entram no arquivo de `frases-de-teste` e rodam em `npm run eval:bot`; o número de "falou quando devia ficar quieto" é o que mais importa aqui.
@@ -141,7 +141,7 @@ Todos com jest em `calendario-web/backend`, banco em memória, a IA trocada por 
 
 | Caso | O que prova | Onde | Missão |
 |---|---|---|---|
-| UC1 | O filtro lê texto simples, texto longo, legenda de foto, mensagem temporária e de "ver uma vez"; figurinha, reação, enquete e áudio viram "descartar" | unitário de `filter` | 2 |
+| UC1 | O filtro lê texto simples, texto longo, legenda de foto, mensagem temporária e de "ver uma vez"; figurinha, reação e enquete de outra pessoa viram "descartar"; áudio vira "transcrever"; voto em enquete do robô vira "voto" | unitário de `filter` | 2 |
 | UC2 | Mensagem do robô é descartada por cada uma das três travas sozinha (identificador guardado, marca invisível, prefixo) | unitário e integração | 3 |
 | UC3 | "Enviada por mim" sem marca é do dono do número; participante cadastrado é o par; desconhecido é ignorado | integração | 4 |
 | UC4 | Mensagem do grupo chega ao motor com origem, autor, texto, identificador e hora de envio; a mesma entregue duas vezes grava uma vez | integração da rota, com supertest | 5 |
