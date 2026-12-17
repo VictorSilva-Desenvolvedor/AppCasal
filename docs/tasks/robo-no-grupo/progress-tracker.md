@@ -31,7 +31,7 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 
 ## Resultado
 
-- Uma mensagem de texto no grupo entra no mesmo motor do chat do app, com o autor certo.
+- Uma mensagem de texto no grupo entra no mesmo motor do chat do app, com o autor certo. Um áudio também: é transcrito por IA e tratado como texto (decisão do usuário em 17/12/2026).
 - Quando o robô faz algo, reage com ✅ na mensagem e manda uma linha curta com o prefixo ("🤖 Dentista, qui 18/12 às 15h"). Quando falta um dado, pergunta numa mensagem, respondendo àquela. Quando não é com ele, fica quieto.
 - O robô nunca trata as próprias mensagens, nem quando o WhatsApp as devolve como "enviadas por mim".
 - A mesma mensagem entregue duas vezes pela Evolution vira um item só.
@@ -54,7 +54,7 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 - "O que alguém já mexeu no app não se desfaz" (regra copiada do app-familia).
 - As notificações pessoais não vão para o grupo; o dono do número é avisado por push.
 - Ação do robô não gera o aviso "novo evento" ao par; quem avisa é a fila.
-- Do plano de `cerebro-do-robo`: as respostas são frases prontas do código; o texto é limitado a 1.000 caracteres; a IA tem 12 segundos; qualquer um dos dois pode desfazer (valor provisório de lá).
+- Do plano de `cerebro-do-robo`: as respostas são frases prontas do código; o texto é limitado a 1.000 caracteres; a IA tem 12 segundos; qualquer um dos dois pode desfazer (decisão do usuário).
 
 ## Restrições e notas
 
@@ -69,13 +69,14 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 - **A linha curta não é a resposta do chat.** O motor devolve uma frase pronta pensada para o app. Para o grupo, a linha é montada a partir das ações feitas (nome, dia, hora), com no máximo duas ações e "e mais N". A frase completa continua indo para a conversa do app.
 - **Histórico não é pedido.** Ao parear, ou depois de uma queda, a Evolution pode entregar mensagens antigas. Só são tratadas as mensagens enviadas depois do cadastro do grupo e há menos de 6 horas; mais velhas que isso são descartadas sem gravar.
 - **"Amanhã" conta a partir da hora em que a mensagem foi escrita**, não da hora em que chegou. Uma mensagem de 23h50 entregue 00h10 mudaria de dia. Hoje `receive` monta o "agora" na hora em que roda; esta tarefa precisa que ele aceite a hora de envio. Não está em `costuras.md`.
-- **Responder citando.** No grupo, o par pode responder à pergunta que o robô fez ao outro. O plano de `cerebro-do-robo` diz que um "sim" de quem não é o dono da pergunta não vale. Para o grupo, a regra proposta é: resposta que cita a pergunta do robô vale para aquela pergunta, venha de quem vier; "sim" solto continua valendo só para a pergunta de quem escreveu. Isso pede que `receive` aceite "em resposta a qual mensagem" (já em `costuras.md`). Continua sendo pergunta ao usuário antes desta tarefa.
-- **Decisões da Entrega 1 que valem aqui (17/12/2026).** No app, mensagem que o robô não entendeu ou que deu erro fica só com um X, sem texto. No grupo, por valor provisório: mensagem não entendida fica sem reação nenhuma (o grupo tem conversa que não é para o robô), e erro numa mensagem que ele ia tratar ganha a reação ❌. Qualquer um dos dois desfaz. Todo compromisso é dos dois, menos o dito como de uma pessoa só. A pergunta do robô vale 1 hora.
+- **Responder citando.** No grupo, o par pode responder à pergunta que o robô fez ao outro. O plano de `cerebro-do-robo` diz que um "sim" de quem não é o dono da pergunta não vale. Para o grupo, a regra proposta é: resposta que cita a pergunta do robô vale para aquela pergunta, venha de quem vier; "sim" solto continua valendo só para a pergunta de quem escreveu. Isso usa o campo `replyTo` de `receive`, criado em `cerebro-do-robo`. Confirmado pelo usuário em 17/12/2026, e vale também no app (tocar na pergunta).
+- **Decisões da Entrega 1 que valem aqui (17/12/2026).** No app, mensagem que o robô não entendeu ou que deu erro fica só com um X, sem texto. No grupo, por decisão do usuário (pergunta 5): mensagem não entendida fica sem reação nenhuma (o grupo tem conversa que não é para o robô), e erro numa mensagem que ele ia tratar ganha a reação ❌. Qualquer um dos dois desfaz. Todo compromisso é dos dois, menos o dito como de uma pessoa só. A pergunta do robô vale 1 hora.
 - **Mensagens em ordem.** Duas mensagens seguidas do casal precisam ser tratadas na ordem em que foram escritas (a segunda pode ser o "sim" da primeira). A rota responde à Evolution na hora e trata as mensagens do grupo uma por vez, em fila na memória. Se o servidor reiniciar no meio, a mensagem em andamento se perde; a falta do ✅ mostra isso.
 - **Edição.** O WhatsApp passou a cifrar edições e a Evolution nem sempre consegue ler o texto novo; às vezes chega só "esta mensagem foi editada" (lição registrada em `n8n/src/filtrar-evento.js`, no material de referência). Quando o texto novo vem, o robô desfaz e refaz, desde que nada tenha sido mexido; quando não vem, marca "confira" e avisa o autor por push. A confirmar na documentação quais avisos chegam em cada caso.
 - **Apagar não desfaz**, por decisão do roadmap. O que este plano acrescenta: a mensagem fica marcada como apagada na conversa do app, e uma pergunta em aberto nascida dela é cancelada sem gravar o palpite (quem apagou desistiu).
 - **O grupo é conversa entre duas pessoas.** No chat do app tudo é dito ao robô; no grupo, não. Regras a mais só para o grupo: mensagem sem nada para anotar fica sem resposta nenhuma; dúvida em conversa solta não vira pergunta, vira item "confira" com aviso silencioso ao autor; há um teto de perguntas do robô por hora.
-- **Mensagens temporárias e de "ver uma vez" chegam embrulhadas**; o filtro desembrulha. Foto ou vídeo com legenda: só a legenda é lida, como texto; a imagem é ignorada (leitura de foto está fora do escopo). O áudio é transcrito e tratado como texto (decisão do usuário em 17/12/2026); o voto numa enquete de tarefas do robô é tratado por `resumo-no-grupo`. Figurinha, reação, enquete de outra pessoa e localização são descartados em silêncio (áudio: ver pergunta 1).
+- **Mensagens temporárias e de "ver uma vez" chegam embrulhadas**; o filtro desembrulha. Foto ou vídeo com legenda: só a legenda é lida, como texto; a imagem é ignorada (leitura de foto está fora do escopo). O áudio é transcrito e tratado como texto (decisão do usuário em 17/12/2026); o voto numa enquete de tarefas do robô é tratado por `resumo-no-grupo`. Figurinha, reação, enquete de outra pessoa e localização são descartados em silêncio.
+- **Áudio.** Só áudio de quem está no cadastro, enviado depois do cadastro e dentro do limite de duração (valor de partida: 2 minutos) é baixado; o resto é ignorado sem baixar. O arquivo fica só na memória e é jogado fora depois da transcrição. A transcrição passa pelo mesmo caminho do texto, com a mesma regra de confiança; como nomes e números saem errados com frequência, toda ação nascida de áudio responde com a linha do que foi entendido, para a pessoa conferir e usar o "desfaz". Cada transcrição soma em `AiUsage` com o motivo "áudio" e aparece na aba "Uso da IA". O serviço de transcrição é escolhido na Missão 1; o primeiro candidato é a IA que o app já usa (Gemini), para não abrir outra conta. Num núcleo só, um áudio é tratado por vez.
 - **O que nasce no grupo e o robô diz depois também vai ao grupo.** Quando uma pergunta feita no grupo vence e o palpite é gravado, a fala do robô (`announce`) sai também no grupo, numa linha. O que nasceu no app fica só no app.
 - **Sem sinal ou em "só app", o robô não escreve.** Antes de reagir ou responder ele consulta a pergunta única "o grupo está ativo?" de `whatsapp-na-vps`.
 - **O placar das frases vale para o grupo.** As frases de grupo entram no arquivo de `frases-de-teste` e rodam em `npm run eval:bot`; o número de "falou quando devia ficar quieto" é o que mais importa aqui.
@@ -126,6 +127,8 @@ Caso concreto: a Maria escreve no grupo "dentista quinta 15h" e o Victor, mais t
 - **Ler o aviso de mensagem** (texto, legenda, embrulhos, autor bruto, hora, identificador, "em resposta a", nova, editada ou apagada) — estender `services/whatsapp/filter`. Função pura. O molde é `n8n/src/filtrar-evento.js` do material de referência, reescrito.
 - **Quem escreveu** — reaproveitar `WhatsappLink` (participantes e dono), de `whatsapp-na-vps`.
 - **Enviar texto ao grupo** — reaproveitar `sendToGroup`, de `whatsapp-na-vps` (prefixo, marca, trava de destino, identificador guardado).
+- **Áudio** — novo, `services/whatsapp/audio` (limites, baixar pela Evolution, transcrever); estender `services/whatsapp/evolutionClient` com a chamada de baixar mídia e `services/aiService.js` com a transcrição; somar em `AiUsage` (`cerebro-do-robo`).
+- **Nome do robô** — campo novo em `WhatsappLink`; `sendToGroup` monta o prefixo com ele; a tela é um campo no cartão do WhatsApp em Configurações.
 - **Reagir e responder citando** — estender `services/whatsapp/evolutionClient` com essas duas chamadas. O molde da reação é `n8n/src/montar-reacao.js` do material de referência.
 - **Ligação entre o aviso e o motor** (fila em ordem, mensagens velhas, tetos, o que responder) — novo, `services/whatsapp/groupInbox`.
 - **Linha curta a partir das ações** — nova, função pura, em `services/whatsapp/`, ao lado das frases prontas de `services/bot/`.
@@ -200,7 +203,9 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 3. Alguém escreve "aniversário da Ana amanhã": o robô pergunta, citando, se é todo ano. O outro responde "sim" citando a pergunta: ✅ e o compromisso vira anual.
 4. Os dois conversam de outro assunto por alguns minutos ("que horas você chega?", "kkk"): o robô não reage nem escreve.
 5. Responder "desfaz" à linha do dentista: o compromisso some e o robô confirma numa linha.
-6. Conferir, olhando o grupo, que o robô não respondeu a nenhuma linha dele mesmo, e que não mandou nada a nenhuma outra conversa do número.
+6. A Maria manda um áudio de 10 segundos: "marca dentista quinta às três da tarde". Aparece ✅ e a linha "🤖 … Dentista, qui … às 15h". Um áudio de 5 minutos: nada acontece. Na aba "Uso da IA" aparece a transcrição contada.
+7. Trocar o nome do robô em Configurações: a próxima linha dele sai com o nome novo depois do 🤖, e ele continua sem responder a si mesmo.
+8. Conferir, olhando o grupo, que o robô não respondeu a nenhuma linha dele mesmo, e que não mandou nada a nenhuma outra conversa do número.
 
 ## Riscos
 
@@ -208,10 +213,12 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - **O robô fala demais e o grupo vira um painel de automação.** Corte: teto de perguntas por hora; se ainda incomodar, no grupo ele só reage (✅ ou nada) e as perguntas vão por push.
 - **O robô anota conversa que não era pedido.** Corte: subir o corte de confiança só para a origem grupo; tudo tem "desfaz".
 - **A Evolution não entrega o texto das edições.** Corte: opção B da pergunta 4 (só "confira").
-- **O autor chega de um jeito que o cadastro não previu.** Corte: mensagem de autor desconhecido é ignorada e anotada no registro do WhatsApp, sem o texto; refaz-se o cadastro por código.
+- **O autor chega de um jeito que o cadastro não previu.** Corte: mensagem de autor desconhecido é ignorada e anotada no registro do WhatsApp, sem o texto; refaz-se o "quem é quem" no cartão do WhatsApp.
 - **`receive` não ganha as duas entradas novas.** Corte: sem hora de envio, mensagens com mais de 10 minutos de atraso são descartadas em vez de tratadas; sem "em resposta a", vale a opção B da pergunta 3.
 - **Mensagem perdida num reinício do servidor.** Corte: aceito; a falta do ✅ avisa quem escreveu.
 - **A linha curta e a reação contam como automação para o WhatsApp.** Risco aceito pelo usuário. Corte: tetos; último recurso, só a reação.
+- **A transcrição erra nomes, horas e valores.** Corte: a linha do que foi entendido em toda ação de áudio, e o "desfaz"; se errar demais, áudio passa a virar só pergunta ("entendi X, confirma?").
+- **Áudio pesa no único núcleo ou no gasto de IA.** Corte: limite de duração, um por vez, e o número aparece na aba "Uso da IA"; último recurso, desligar o áudio por um interruptor.
 - **Custo de IA sobe**, porque o grupo tem mais conversa que o chat. Corte: mensagens muito curtas e sem palavra de ação ("kkk", "ok", emoji) são descartadas pelo código antes da IA; medir no placar.
 
 ## Entrega para as próximas
@@ -223,7 +230,8 @@ Conferido com `costuras.md`:
 
 Não estão em `costuras.md` e precisam entrar:
 
-- Duas entradas opcionais em `receive`: a hora em que a mensagem foi enviada e "em resposta a qual mensagem". **Contraria** a regra do plano de `cerebro-do-robo` de que só o dono da pergunta responde, no caso da resposta citada.
+- Uma entrada opcional em `receive`: a hora em que a mensagem foi enviada. A outra, `replyTo`, já está em `costuras.md` e vem de `cerebro-do-robo`.
+- `services/whatsapp/audio` e o campo "nome do robô" em `WhatsappLink`.
 - Campos novos em `BotMessage`: apagada no grupo, editada, identificador da resposta enviada ao grupo.
 - `services/whatsapp/groupInbox` e a função da linha curta.
 - Reagir e responder citando, em `evolutionClient`.
