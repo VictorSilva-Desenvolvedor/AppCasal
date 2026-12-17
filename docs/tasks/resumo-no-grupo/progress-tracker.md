@@ -58,8 +58,9 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 ## Restrições e notas
 
 - **Limites para não parecer automação em massa** (valores de partida, num lugar só, fáceis de trocar):
-  - no máximo 3 mensagens automáticas por dia no grupo, sem contar as respostas a mensagens de alguém;
-  - pelo menos 30 minutos entre duas mensagens automáticas;
+  - no máximo 5 mensagens automáticas por dia no grupo (eram 3, antes de as enquetes de tarefas entrarem), sem contar as respostas a mensagens de alguém;
+  - pelo menos 30 minutos entre duas mensagens automáticas; a exceção é o "pacote da manhã": o resumo e as enquetes de tarefas saem juntos, com alguns segundos entre eles;
+  - no máximo uma enquete por pessoa e por dia, com até 10 tarefas (limite da Evolution); o que passar disso fica só no app;
   - nada entre 22h e 7h;
   - uma mensagem por assunto: o resumo é um texto só, não várias mensagens seguidas;
   - o horário varia alguns minutos a cada dia (7h00 a 7h06), para não sair sempre no mesmo segundo;
@@ -69,12 +70,14 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
   O que o WhatsApp considera abuso não é publicado; esses números são cautela, não garantia. A confirmar na pesquisa da missão 1 o que há de relato e o que a Evolution devolve num número restrito.
 - **O grupo não é uma pessoa, e a fila é por pessoa.** O `NotificationJob` tem dono; se o resumo do grupo fosse dois avisos da fila, sairia em dobro. Por isso há um registro próprio, um por assunto e por dia, com chave única (proposta: `GroupPost`). A regra "nenhum aviso sai direto" continua valendo para os avisos às pessoas; a mensagem ao grupo é outra saída, com suas próprias travas.
 - **`buildMorningSummary` é por pessoa.** Ele devolve as linhas do dia de uma pessoa, separadas. O resumo do grupo chama para os dois, junta os compromissos sem repetir, aproveita as linhas de contas e deixa de fora as linhas pessoais (hábitos e tarefas de cada um; as tarefas saem à parte, na enquete). Se as linhas não vierem identificadas por assunto, pede-se isso a `avisos-essenciais`.
-- **A lista de assuntos do casal é fechada e mora num lugar só.** Um tipo novo de aviso nunca vai ao grupo por descuido: precisa ser acrescentado à lista. Humor do parceiro e qualquer coisa da família E ficam de fora por regra, mesmo que alguém peça depois "manda tudo".
+- **A lista de assuntos do casal é fechada e mora num lugar só.** Um tipo novo de aviso nunca vai ao grupo por descuido: precisa ser acrescentado à lista. Humor do parceiro e qualquer coisa da família E ficam de fora por regra, mesmo que alguém peça depois "manda tudo". As tarefas do dia entraram na lista por decisão do usuário (17/12/2026), só no formato de enquete.
 - **Validade.** O resumo da manhã vale até as 10h; a cobrança de conta, até as 21h; o resumo da semana, até a manhã seguinte. Se o WhatsApp esteve fora e voltou depois disso, a mensagem é descartada, não enviada atrasada.
 - **A cobrança relê antes de enviar.** Às 18h o código confere de novo se a conta continua aberta; se alguém pagou (pelo app ou respondendo no grupo), não sai.
 - **O par recebe duas vezes de manhã**: o push dele (o dia dele) e a mensagem do grupo (o dia do casal). São conteúdos diferentes, e o push não pode depender do WhatsApp estar de pé. Ver pergunta 2.
 - **O resumo começa com a marca invisível e o prefixo**, para o robô não tratar o próprio resumo como mensagem de alguém. A linha final ("para dar baixa, respondam aqui") só aparece quando há conta ou compromisso a confirmar, como no app-familia (`n8n/src/resumo-montar.js`, no material de referência).
-- **Quem responde ao resumo** ("paguei a luz") é tratado por `robo-no-grupo`, como qualquer mensagem. Esta tarefa não lê nada.
+- **Quem responde ao resumo** ("paguei a luz") é tratado por `robo-no-grupo`, como qualquer mensagem. A única coisa que esta tarefa lê é o voto nas enquetes que ela mesma mandou.
+- **A enquete de tarefas** (detalhes e riscos em [pesquisa.md](pesquisa.md)): cada opção é o título de uma tarefa aberta da pessoa naquele dia; títulos iguais ganham um número para ficarem diferentes, porque a enquete não aceita opções repetidas. O registro guarda qual opção é qual tarefa. Cada aviso de voto traz a escolha inteira da pessoa: o que entrou na escolha é marcado como feito, pela mesma ação que o robô usa; o que saiu é desmarcado, mas **só depois de conferir o placar** (`getPollVote`), porque uma falha de leitura do voto chega igual a "tirou o voto". Só vale voto de quem está no cadastro do grupo, e cada um só marca tarefa da própria enquete ou do par, como já pode fazer no app. Enquete de ontem não marca nada.
+- **A enquete depende de a Evolution guardar mensagens**, o que contraria `whatsapp-na-vps`. Decisão pendente com o usuário; sem ela, as missões 9b a 9d não começam, e a reserva é a reação com ✅ numa mensagem por tarefa.
 - **O horário do grupo é do casal**, não de uma pessoa: o silêncio e a pausa individuais (`quietStart`, `quietEnd`, `pausedUntil`) valem para o push de cada um, não para o grupo. O grupo tem seu próprio horário e seu próprio liga e desliga.
 - **Valores em dinheiro aparecem no grupo.** Existe a preferência "esconder valores" por pessoa (`calendario-web/backend/src/models/Settings.js:23`); no grupo os dois veem. Se qualquer um dos dois tiver essa preferência ligada, as contas saem sem o valor.
 - **Verificação "build" no backend**: não há etapa de build; "verify: build" é o `npm test` inteiro passando em `calendario-web/backend`.
@@ -108,7 +111,8 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 - **As linhas do resumo da manhã** — reaproveitar `buildMorningSummary`, de `services/notify/` (`avisos-essenciais`), com as linhas de contas que `catalogo-completo` acrescenta.
 - **Os textos do resumo da semana** — reaproveitar o que `catalogo-completo` deixou pronto para `H.semanal`.
 - **Contas do casal que vencem hoje** — reaproveitar a fonte de dinheiro de `services/notify/sources` (`catalogo-completo`).
-- **Enviar ao grupo** — reaproveitar `sendToGroup`, de `services/whatsapp/` (`whatsapp-na-vps`).
+- **Enviar ao grupo** — reaproveitar `sendToGroup`, de `services/whatsapp/` (`whatsapp-na-vps`); estender com o envio de enquete (`sendPoll`), sob as mesmas travas de destino.
+- **Enquete de tarefas** — nova, em `services/whatsapp/groupPosts`: montar as opções a partir das tarefas abertas, guardar em `GroupPost` o identificador da enquete e o mapa opção → tarefa, e tratar o voto. A rota `POST /api/bot/whatsapp` (de `whatsapp-na-vps`) entrega o aviso de voto a este módulo; marcar e desmarcar usam a ação de tarefa de `services/actions/`.
 - **"O grupo está ativo?" e o modo "só app"** — reaproveitar `isGroupActive`, de `whatsapp-na-vps`.
 - **Tetos do robô e disjuntor** — reaproveitar os de `robo-no-grupo`; estender com o teto diário das mensagens automáticas.
 - **Montar a mensagem do grupo** (juntar os dois, tirar o pessoal, pôr prefixo e linha final) — nova, função pura, em `services/whatsapp/groupPosts`. O molde é `n8n/src/resumo-montar.js` do material de referência, reescrito.
@@ -173,7 +177,8 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 3. Num dia sem compromisso e sem conta, o grupo não recebe nada; o push pessoal continua saindo se houver hábito ou tarefa.
 4. Parar a Evolution das 6h50 às 11h: o resumo daquela manhã não aparece quando ela volta. O push chegou normalmente.
 5. Desligar "resumo no grupo" em Configurações: no dia seguinte o grupo fica em silêncio; as respostas do robô a mensagens continuam.
-6. Depois de uma semana, olhar o grupo: no máximo três mensagens automáticas por dia, nenhuma à noite, nenhuma com hábito, tarefa ou humor de um dos dois.
+6. Num dia em que cada um tem tarefas abertas, logo depois do resumo o grupo recebe uma enquete por pessoa com as tarefas dela. Votar numa opção: a tarefa aparece como feita no app, em nome de quem votou. Tirar o voto: ela volta a ficar aberta.
+7. Depois de uma semana, olhar o grupo: no máximo cinco mensagens automáticas por dia, nenhuma à noite, nenhuma com hábito ou humor de um dos dois.
 
 ## Riscos
 
@@ -183,7 +188,8 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - **`buildMorningSummary` não separa as linhas por assunto.** Corte: a missão 1 confere; se não separar, pede-se o ajuste a `avisos-essenciais` ou o resumo do grupo lê direto as mesmas fontes de compromisso e de conta.
 - **`catalogo-completo` não entregou as contas ou o resumo da semana.** Corte: o resumo da manhã sai só com a agenda; as missões 8 e 9 esperam.
 - **O grupo vira ruído e o casal silencia o grupo.** Corte: interruptor em Configurações e opção A da pergunta 1.
-- **O resumo chega tarde** porque o relógio atrasou com a Evolution na mesma máquina. Corte: validade; e a medição de `whatsapp-na-vps` decide o plano de 2 núcleos.
+- **O resumo chega tarde** porque o relógio atrasou com a Evolution na mesma máquina. Corte: validade; o usuário decidiu manter um núcleo e aceitar o atraso.
+- **O voto da enquete não chega, chega ilegível ou é atribuído à pessoa errada** (trecho da Evolution com histórico de defeitos). Corte: teste no grupo real antes das missões 9b a 9d; conferência com o placar antes de desmarcar; se não for confiável, trocar pela reação com ✅ numa mensagem por tarefa, ou mandar as tarefas só como texto.
 - **O dono do número não vê o resumo no WhatsApp e acha que não saiu.** Corte: o push dele chega de qualquer forma, e o cartão do WhatsApp mostra a hora do último resumo enviado.
 
 ## Entrega para as próximas
@@ -198,6 +204,7 @@ Não estão em `costuras.md` e precisam entrar (nomes propostos):
 - `GroupPost`.
 - `services/whatsapp/groupPosts` (montagem, lista de assuntos, limites, rodada).
 - Dois campos em `WhatsappLink`: resumo no grupo ligado e horário.
+- Em `GroupPost`: o identificador da enquete e o mapa opção → tarefa.
 - O pedido a `avisos-essenciais`: cada linha de `buildMorningSummary` dizer de que assunto é (compromisso, conta, hábito, tarefa).
 
 Para a ideia do Hermes no PC, depois do roadmap: os limites e o disjuntor daqui valem para qualquer coisa nova que escreva no grupo.
