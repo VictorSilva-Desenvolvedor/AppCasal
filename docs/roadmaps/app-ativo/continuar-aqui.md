@@ -41,7 +41,8 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
    17/12/2026: o roadmap ficou com 452 missões. **O que sobrou deste passo:** (1) uma releitura
    inteira, de ponta a ponta, de `agenda-google`, `robo-no-grupo`, `resumo-no-grupo`,
    `whatsapp-na-vps`, `emocoes-popup` e `enxugar-modulos`: missões, casos de teste e os trechos
-   achados por busca já estão no desenho novo, mas ninguém releu o plano todo depois; (2) a pesquisa da enquete na Evolution (Missão 1 de `resumo-no-grupo`). Os casos de teste
+   achados por busca já estão no desenho novo, mas ninguém releu o plano todo depois; (2) testar a enquete no grupo real; a pesquisa em papel está em
+   `docs/tasks/resumo-no-grupo/pesquisa.md`. Os casos de teste
    novos já estão escritos, e `chat-inicio` ganhou a Missão 16b (tocar na pergunta do robô). Texto antigo do passo:
    refazer os planos onde a resposta não foi a que o plano supunha. Cada
    bloco de respostas termina com "Falta no plano". Os maiores: `agenda-google` (duas contas
@@ -56,6 +57,10 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 
 ## Pendências com o usuário
 
+- **Decidir a enquete de tarefas:** ela exige que a Evolution guarde as mensagens do grupo na
+  VPS (hoje o plano `whatsapp-na-vps` manda não guardar). Opções: aceitar guardar por 7 dias
+  (recomendada), trocar por reação com emoji, ou tarefas no grupo só como texto. Detalhes em
+  `docs/tasks/resumo-no-grupo/pesquisa.md`.
 - Informar marca e versão do Android dos dois celulares e como o app atual foi instalado.
 - Revisar a lista de frases de teste (cerca de 10 frases do jeito do casal).
 - ~~Liberar o IP da VPS no MongoDB Atlas.~~ Não precisa: conferido em 17/12/2026, o Atlas já aceita qualquer endereço (`0.0.0.0/0`).

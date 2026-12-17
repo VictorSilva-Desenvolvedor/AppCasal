@@ -84,7 +84,7 @@ Caso concreto: quinta-feira, o casal tem dentista às 15h e a conta de luz vence
 **Respostas do usuário na segunda rodada (17/12/2026).** Onde o texto deste plano disser outra coisa, vale o que está aqui.
 
 - 1: **(B) mais as tarefas**: resumo da manhã, resumo da semana, cobrança de conta às 18h e as tarefas do dia.
-- 3: **as tarefas vão no formato de lista/enquete do WhatsApp, e responder a um item quer dizer "fiz essa tarefa hoje"** (antes A, tarefas fora do grupo). Já no plano: pesquisa na Missão 1, Missões 9b, 9c e 9d, UC17 e UC18. As enquetes contam no teto diário de mensagens automáticas. Se a pesquisa mostrar que a Evolution não entrega o voto, volta ao usuário.
+- 3: **as tarefas vão no formato de lista/enquete do WhatsApp, e responder a um item quer dizer "fiz essa tarefa hoje"** (antes A, tarefas fora do grupo). Já no plano: pesquisa na Missão 1, Missões 9b, 9c e 9d, UC17 e UC18. As enquetes contam no teto diário de mensagens automáticas. Pesquisa feita em 17/12/2026, em [pesquisa.md](pesquisa.md): dá para fazer na Evolution 2.3.8, com no máximo 10 opções por enquete (acima disso, mais de uma enquete). **Pendente com o usuário:** a enquete exige que a Evolution guarde as mensagens do grupo no banco dela, o que contraria `whatsapp-na-vps`; as saídas estão no fim da pesquisa. Lista vazia de voto não desmarca a tarefa sem conferir o placar, porque falha de leitura do voto chega igual.
 - 2: (A) o resumo chega no celular e no grupo. Já era o valor do plano.
 
 1. **O que conta como "assunto do casal" e vai ao grupo?**
