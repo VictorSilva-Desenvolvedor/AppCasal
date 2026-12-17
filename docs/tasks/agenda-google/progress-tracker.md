@@ -75,7 +75,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 
 ### Hora de fim e fuso
 
-- Com hora: início = dia do compromisso + hora, em São Paulo; fim = 1 hora depois (valor provisório, ver pergunta 2). Se passar da meia-noite, o fim cai no dia seguinte, sem problema.
+- Com hora: início = dia do compromisso + hora, em São Paulo; fim = 1 hora depois (decisão do usuário, pergunta 2). Se passar da meia-noite, o fim cai no dia seguinte, sem problema.
 - Sem hora: evento de dia inteiro, com fim no dia seguinte (no Google o fim de um dia inteiro é o dia seguinte, sem incluir). A confirmar na documentação.
 
 ## Perguntas em aberto
@@ -121,12 +121,12 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 - **Falar com o Google** (criar agenda, criar, corrigir e apagar evento, sempre com a autorização da pessoa dona daquela agenda): novo, `services/google/calendarClient`, no estilo de `services/aiService.js`.
 - **Conferência e fila de reenvio**: novo, `services/google/sync`.
 - **Registro da conexão** (`GoogleLink`, um por pessoa: espaço do casal, pessoa, e-mail da conta, autorização cifrada, endereço da agenda, estado, última ida, último erro): novo modelo. O e-mail mora aqui, não em `User`. `GoogleEventLink` guarda, por compromisso e por pessoa, o identificador do evento naquela agenda.
-- **Registro por compromisso enviado** (`GoogleEventLink`: compromisso, identificador no Google, quando foi enviado e com que conteúdo, estado, tentativas, próxima tentativa, último erro): novo modelo. É a resposta para "onde guardar o identificador do Google" e é a própria fila de reenvio.
+- **Registro por compromisso enviado** (`GoogleEventLink`: compromisso, pessoa dona da agenda, identificador no Google, quando foi enviado e com que conteúdo, estado, tentativas, próxima tentativa, último erro): novo modelo. É a resposta para "onde guardar o identificador do Google" e é a própria fila de reenvio. Como há duas agendas, um compromisso dos dois tem dois registros, um por pessoa; o mesmo identificador serve nas duas agendas, porque cada agenda tem os seus.
 - **Datas puladas**: reaproveitar a lista `Event.skippedDates`, do próprio compromisso (criada por `habito-tarefa` ou `calendario-enxuto`, a que rodar primeiro), só leitura. A `Routine` guarda as semanas puladas e não é lida aqui.
 - **Relógio**: reaproveitar `services/clock.js` (tarefa `servidor-na-vps`, que tira os despertadores de `calendario-web/backend/src/server.js:21-51` e os deixa ligados só na VPS), registrando nele uma rodada própria que não se sobrepõe.
 - **Empurrão para a rodada**: estender as ações de compromisso em `services/actions/` (`createEvent`, de `acoes-do-robo`; `updateEvent` e `deleteEvent`, de `acoes-restantes`; e as de "só este dia" e de pular semana) com uma chamada de uma linha.
 - **Aviso "reconecte o Google"**: reaproveitar `services/notify/queue`; estender `services/notify/catalog` com um tipo novo (família G, grupo de som `sistema`).
-- **Rotas** `/api/google/*` (estado, conectar, retorno do Google, e-mails, desconectar, reenviar tudo): novo `routes/googleRoutes.js` e `controllers/googleController.js`, registrados em `calendario-web/backend/src/app.js` junto das outras (linhas 54-83).
+- **Rotas** `/api/google/*` (estado, conectar, retorno do Google, desconectar, reenviar tudo; sempre da pessoa logada): novo `routes/googleRoutes.js` e `controllers/googleController.js`, registrados em `calendario-web/backend/src/app.js` junto das outras (linhas 54-83).
 - **Tela**: estender `calendario-web/frontend/src/features/settings/SettingsPage.jsx` (onde hoje entram os cartões das linhas 78-80) com um cartão novo `GoogleCalendarCard.jsx`; chamadas em `calendario-web/frontend/src/services/api.js`.
 
 ## Plano de testes
@@ -142,11 +142,11 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 | UC7 | Semanal a cada 2 semanas com a primeira data fora dos dias marcados: início na primeira ocorrência real e semana começando no domingo | jest, unitário | 4 |
 | UC8 | Para uma lista de regras, as datas que o app calcula em 3 anos são as mesmas que a regra enviada produz | jest, unitário, comparando `getOccurrencesInRange` com uma biblioteca de repetição instalada só para testes | 5 |
 | UC9 | Semana pulada vira exceção daquela data, e só daquela | jest, unitário | 6 |
-| UC10 | Compromisso de outro espaço de casal nunca entra na agenda deste | jest, integração com banco em memória | 7 |
+| UC10 | Compromisso de outro espaço de casal nunca entra na agenda deste; cada pessoa tem no máximo uma conexão, e um compromisso tem no máximo um registro por pessoa | jest, integração com banco em memória | 7 |
 | UC11 | Autorização é guardada cifrada e o acesso é renovado sozinho quando vence | jest, integração, rede simulada | 8 |
-| UC12 | Autorização retirada: estado vira "precisa reconectar", um aviso só entra na fila, nenhum envio pendente se perde | jest, integração | 9 |
+| UC12 | Autorização retirada: o estado daquela pessoa vira "precisa reconectar", um aviso só entra na fila e só para ela, nenhum envio pendente se perde, e a agenda do par continua recebendo | jest, integração | 9 |
 | UC13 | Criar agenda e criar/corrigir/apagar evento montam os pedidos certos, com a autorização da pessoa certa; nenhum pedido de compartilhar é feito | jest, unitário de `calendarClient`, rede simulada | 10 |
-| UC14 | A conferência acha o novo, o alterado, o apagado e a semana pulada, e não reenvia o que não mudou | jest, integração | 11 |
+| UC14 | A conferência acha o novo, o alterado, o apagado e a semana pulada, e não reenvia o que não mudou; compromisso dos dois vai para as duas agendas e o de `onlyFor` só para a do dono; mudar "de quem é" apaga o evento da agenda de quem deixou de receber; com só um conectado, só a agenda dele recebe | jest, integração | 11 |
 | UC15 | O recorte dos antigos: compromisso único já passado não vai; série que continua vai | jest, integração | 11 |
 | UC16 | Google fora do ar: o envio fica pendente e a espera entre tentativas cresce | jest, integração | 12 |
 | UC17 | Resposta perdida e nova tentativa não criam evento em dobro | jest, integração | 12 |
@@ -160,7 +160,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 
 Missões de pesquisa e de infraestrutura não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou", e a conferência de verdade está em "Como saber que ficou pronto".
 
-- [ ] Missão 1: Pesquisa — confirmar na documentação do Google: permissões mínimas para criar agenda própria, compartilhar e escrever eventos; validade da autorização em modo teste e em produção; identificador de evento escolhido pelo app e o que acontece ao recriar um apagado; lembretes por pessoa; formato aceito de repetição, exceção e data extra (`WKST`, `BYSETPOS`, `EXDATE`, `RDATE`); bloqueio de login em janela embutida; limites de uso; como o par passa a ver a agenda compartilhada. Registrar em `docs/tasks/agenda-google/pesquisa.md` e corrigir este plano — verify: build
+- [ ] Missão 1: Pesquisa — confirmar na documentação do Google: permissões mínimas para criar agenda própria e escrever eventos; validade da autorização em modo teste e em produção; identificador de evento escolhido pelo app e o que acontece ao recriar um apagado; lembretes por pessoa; formato aceito de repetição, exceção e data extra (`WKST`, `BYSETPOS`, `EXDATE`, `RDATE`); bloqueio de login em janela embutida; limites de uso, agora com duas contas escrevendo. Registrar em `docs/tasks/agenda-google/pesquisa.md` e corrigir este plano — verify: build
 - [ ] Missão 2: Backend — tradutor: compromisso com hora (início em São Paulo, fim 1h depois) e compromisso de dia inteiro — verify: test (UC1, UC2)
 - [ ] Missão 3: Backend — tradutor: repetição simples, com intervalo, com fim em data, com fim após N vezes e o antigo "repete" — verify: test (UC3)
 - [ ] Missão 4: Backend — tradutor: os casos que não batem (dia 31, dias 29 e 30, 29/02, semanal com intervalo, primeira data fora dos dias marcados) — verify: test (UC4, UC5, UC6, UC7)
@@ -182,11 +182,11 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 
 ## Como saber que ficou pronto
 
-1. Na versão web, em Configurações, tocar em "Conectar", entrar com o Google e voltar para o app com o cartão dizendo "Conectado como …". No Google Agenda aparece a agenda "Casal"; o par recebe o convite e passa a vê-la.
-2. No chat, pedir "dentista quinta às 15h". Em até 2 minutos o dentista aparece na agenda "Casal", quinta, das 15h às 16h, sem lembrete do Google. Pedir "muda o dentista para 16h": muda lá. Apagar: some de lá.
+1. Na versão web, em Configurações, tocar em "Conectar", entrar com o Google e voltar para o app com o cartão dizendo "Conectado como …". No Google Agenda dessa pessoa aparece a agenda "AppCasal". O par faz o mesmo na conta dele.
+2. No chat, pedir "dentista quinta às 15h". Em até 2 minutos o dentista aparece na agenda "AppCasal" dos dois, quinta, das 15h às 16h, sem lembrete do Google. Pedir "festa da minha mãe sábado às 16h, só pra mim": aparece só na agenda de quem pediu. Pedir "muda o dentista para 16h": muda lá. Apagar: some de lá.
 3. Criar "psicólogo toda quarta às 15h" e pular uma semana: no Google a série aparece toda quarta, menos naquela.
 4. Criar um compromisso mensal no dia 31 e um aniversário em 29/02, e conferir no Google os meses curtos e um ano comum: as datas são as mesmas do calendário do app.
-5. Na conta Google, retirar o acesso do app. Marcar um compromisso: o app avisa que precisa reconectar e o cartão mostra "Reconectar". Reconectar: o compromisso que ficou esperando aparece no Google, uma vez só.
+5. Na conta Google de um dos dois, retirar o acesso do app (a agenda do outro continua recebendo). Marcar um compromisso: o app avisa que precisa reconectar e o cartão mostra "Reconectar". Reconectar: o compromisso que ficou esperando aparece no Google, uma vez só.
 6. Conferir que os compromissos antigos apareceram conforme a resposta da pergunta 3, e que nenhum aparece duas vezes.
 
 ## Riscos
@@ -196,9 +196,11 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - **O Google trata "a cada 2 semanas" diferente do app.** Corte: a missão 19 confere na conta real; se não bater, séries semanais com intervalo são enviadas como eventos soltos dos próximos 12 meses, renovados pela conferência diária.
 - **Identificador igual ao do app é recusado ou não pode ser recriado.** Corte: deixar o Google gerar o identificador e marcar o evento com o identificador do app num campo privado, procurando por essa marca antes de criar (como faz o app-familia).
 - **Primeiro envio pesado no único núcleo ou barrado por limite do Google.** Corte: lote menor por rodada; o primeiro envio pode levar alguns minutos.
-- **Alguém edita direto no Google e estranha quando o app "desfaz".** Corte: o par só vê; na descrição de cada evento vai a linha "Marcado pelo AppCasal; para mudar, use o app".
+- **Alguém edita direto no Google e estranha quando o app "desfaz".** Corte: na descrição de cada evento vai a linha "Marcado pelo AppCasal; para mudar, use o app".
 - **Reconectar com outra conta Google.** A agenda antiga fica na conta antiga. Corte: o app cria uma agenda nova, reenvia tudo e o cartão avisa para apagar a antiga à mão.
 - **A conta de teste pública do README conectar um Google e gastar a cota do projeto.** Corte: uma lista, nas variáveis da VPS, dos espaços de casal que podem conectar.
+- **Duas contas dobram os envios e as falhas** (escolha do usuário, sabendo do custo). Corte: a fila é por pessoa, então uma conta com problema não atrasa a outra; o lote por rodada é dividido entre as duas.
+- **Só um dos dois conecta.** Não é erro: a agenda dele recebe tudo o que é dele e dos dois; o cartão do outro continua oferecendo "Conectar".
 - **`calendario-enxuto` ou `habito-tarefa` entregarem as datas puladas com outro nome ou formato** que não `Event.skippedDates`. Corte: o tradutor recebe a lista de datas puladas por uma função só, fácil de trocar.
 - **"Mudar só este dia" e "este e os próximos" chegam como mais de um compromisso** (uma data pulada mais um compromisso avulso; ou uma série terminada mais uma nova, como também acontece ao mudar a regra de uma rotina). Corte: nenhum trabalho a mais, a conferência trata cada compromisso por si; o teste da conferência (UC14) ganha esses dois casos.
 
