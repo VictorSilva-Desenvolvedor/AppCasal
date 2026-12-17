@@ -1,0 +1,5 @@
+- [Never run backend without MONGO_URI](never-run-backend-without-mongo-uri.md) — .env aponta para o Atlas de produção; sempre sobrescrever MONGO_URI
+- [Hermes bridge disputa a porta 3000](hermes-bridge-port-3000.md) — causa das quedas/404 do backend local; usar outra porta nos testes
+- [SkillTree: skills locais](skilltree-local-skills.md) — pasta das skills do usuário, instalador e o que é o "grillme"
+- [Contas do gh](github-contas-gh.md) — repos pessoais exigem o token da conta VictorSilva-Desenvolvedor
+- [Sem co-autoria nos commits](no-coauthor-in-commits.md) — nunca pôr Co-Authored-By/atribuição ao Claude em commits ou PRs

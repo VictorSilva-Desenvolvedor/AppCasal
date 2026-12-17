@@ -56,8 +56,12 @@ respostas antes de confiar nele.
   painel da Hostinger; IP e nome saem da própria API.
 - **`calendario-web/backend/.env`**: também ignorado; copiar do computador original.
 - **Chave SSH da VPS**: ainda não foi criada. Será gerada no computador que for fazer a instalação.
-- **Memória do assistente**: fica só no computador original. As regras que estavam nela estão
-  na seção abaixo.
+- **Memória do assistente**: uma cópia veio pelo git, em
+  [memoria-assistente/](memoria-assistente/). Para o assistente usá-la no outro computador,
+  copie os arquivos dessa pasta para a pasta de memória do projeto, que fica em
+  `<pasta do usuário>/.claude/projects/<caminho do repositório com hífens>/memory/`
+  (ou peça ao assistente: "restaure a memória da pasta memoria-assistente"). Os caminhos
+  citados dentro dela (SkillTree, Hermes) são do computador original.
 
 ## Regras de trabalho combinadas
 
