@@ -15,6 +15,7 @@ O código do projeto usa nomes em inglês; os nomes abaixo seguem isso. Caminhos
 | `BotMessage` | Toda mensagem que o robô recebeu, do app ou do grupo, com a resposta dada. Tem o identificador de origem, único, para a mesma mensagem não ser tratada duas vezes | cerebro-do-robo |
 | `BotPending` | A pergunta em aberto de cada pessoa: o rascunho do que o robô ia criar, a pergunta feita e até quando vale | cerebro-do-robo |
 | `BotAction` | O que cada mensagem criou ou mudou, com o valor de antes. É o que permite desfazer | acoes-do-robo |
+| `AiUsage` | Contador do uso da IA por dia: espaço do casal, dia, para que foi usada, fornecedor, chamadas, texto que entrou e que saiu. Alimenta a aba "Uso da IA" | cerebro-do-robo (texto-por-ia soma nele) |
 | `Routine` | A rotina conectada: a regra guardada uma vez (dias, hora, dono, semanas puladas) e as referências ao compromisso, ao hábito e à tarefa | habito-tarefa |
 
 ## Módulos novos
@@ -31,7 +32,9 @@ O código do projeto usa nomes em inglês; os nomes abaixo seguem isso. Caminhos
 |---|---|---|
 | `POST /api/bot/message` | Mensagem do chat do app para o robô | cerebro-do-robo |
 | `GET /api/bot/conversation` | A conversa do casal | cerebro-do-robo |
-| `POST /api/bot/undo/:messageId` | Desfazer | cerebro-do-robo |
+| `POST /api/bot/undo/:messageId` | Desfazer. Qualquer um dos dois. Depois de 3 dias responde "precisa confirmar" com a lista do que vai mudar, e desfaz quando recebe `confirm` | cerebro-do-robo |
+| `GET /api/bot/usage` | O uso da IA por dia e no mês, com o custo estimado | cerebro-do-robo |
+| `GET /api/notifications/feed` | A lista do sino: todos os avisos enviados à pessoa pela fila, 30 por vez, com a marca de "tem mais" | fila-de-avisos |
 | `GET /api/today` | Os dados da faixa "hoje": compromissos, hábitos e tarefas do dia, e o contador "confira" | chat-inicio |
 | `POST /api/notifications/:id/action` | Ação vinda de um aviso: feito, adiar, responder | botoes-no-aviso |
 | `POST /api/bot/whatsapp` | Aviso da Evolution com uma mensagem do grupo | robo-no-grupo |
@@ -47,7 +50,7 @@ Acrescentado depois dos planos de `sessao-login` e `servidor-na-vps`.
 | `services/sessionToken.js` | O único lugar que emite a sessão (hoje são três cópias) | sessao-login |
 | `frontend/src/services/session.js` | Guarda e lê a sessão no app, inclusive no armazenamento nativo do Android (chave `calendario_token`), de onde os botões nativos vão ler | sessao-login |
 | `services/clock.js` | O relógio de minuto: ligar, desligar e registrar o que roda a cada minuto. Desligado por padrão; ligado só na VPS pela variável `CLOCK_ENABLED` | servidor-na-vps |
-| Endereço público da VPS | Endereço estável, com certificado, de que o Google e a Evolution precisam para chamar o servidor. As telas continuam chamando `/api/` na Vercel, que repassa para a VPS | servidor-na-vps |
+| Endereço público da VPS | `srv2286044.hstgr.cloud`, o nome que a Hostinger deu à máquina (decisão do usuário); se ele não aceitar certificado, a saída é um domínio próprio. É o endereço de que o Google e a Evolution precisam para chamar o servidor. As telas continuam chamando `/api/` na Vercel, que repassa para a VPS | servidor-na-vps |
 
 ## Robô e tela inicial
 
@@ -58,10 +61,13 @@ Acrescentado depois dos planos de `frases-de-teste`, `acoes-do-robo`, `cerebro-d
 |---|---|---|
 | `interpret` (contexto e resultado) | A forma do que vai para a IA e do que volta: lista de ações com confiança, o que falta, a pergunta. A lista de tipos de ação mora aqui e é estendida por `acoes-restantes` | frases-de-teste |
 | `BOT_AI_PROVIDER`, `npm run eval:bot`, `backend/evals/` | Qual IA está ligada, e o placar das frases de teste | frases-de-teste |
-| `undoAction` | Desfaz uma ação. O `undo` de `services/bot/` desfaz todas as ações de uma mensagem | acoes-do-robo |
+| `undoAction` | Desfaz uma ação. Devolve "desfeito", "precisa confirmar" (passados 3 dias, com a lista do que vai mudar) ou a recusa. O `undo` de `services/bot/` desfaz todas as ações de uma mensagem | acoes-do-robo |
+| `Event.onlyFor` | "É só de fulano". Vazio quer dizer dos dois, que é o normal. Decide quem recebe os avisos do compromisso; não esconde nada no calendário. **Substitui o convite**, que é tirado do app em `chat-inicio` | acoes-do-robo (cria), chat-inicio (formulário e retirada do convite) |
+| Desfecho da mensagem em `BotMessage` | Fez, perguntou, recusou com explicação, não entendeu, erro. Os dois últimos viram um X na mensagem, sem resposta em texto | cerebro-do-robo |
+| Aba "Uso da IA" | Em Configurações; lê `GET /api/bot/usage` | chat-inicio |
 | `itemChanged` em `services/notify/queue.js` | **Decisão de reconciliação:** as ações chamam a fila direto por esta função quando um item muda; não existe um gancho separado `onItemChanged` | fila-de-avisos (oferece), acoes-do-robo (chama) |
 | Marca "confira" | Fica dentro de `BotAction` | acoes-do-robo |
-| `BotPending` | Campos: `team`, `user`, `message`, `draft`, `missing`, `question`, `guess`, `expiresAt` | cerebro-do-robo |
+| `BotPending` | Campos: `team`, `user`, `message`, `draft`, `missing`, `question`, `guess`, `expiresAt`. A pergunta vale 1 hora | cerebro-do-robo |
 | `clientId` em `POST /api/bot/message` | Identificador gerado pelo app, para o reenvio da mesma mensagem não criar item em dobro | cerebro-do-robo |
 | `POST /api/bot/review/:actionId` | Confirmar um item "confira" | cerebro-do-robo |
 | `sweepExpiredPending` | Fecha as perguntas vencidas gravando o palpite; registrada no relógio | cerebro-do-robo |
@@ -83,10 +89,10 @@ Acrescentado depois dos planos de `entrega-de-avisos`, `fila-de-avisos`, `botoes
 | `catalog` | **Ajuste:** a casca (o que é um "tipo de aviso") nasce em `fila-de-avisos`, porque a rodada precisa dela para reler o item. Os tipos de verdade entram em `avisos-essenciais` e `catalogo-completo` | fila-de-avisos |
 | Campos do aviso em `deliver` | `id`, `type`, `title`, `body`, `link`, `tag`, `soundGroup`, `expiresAt` e os botões | entrega-de-avisos |
 | Endereço do item | A tela + `?item=<id>`; para compromisso que repete, `&dia=<AAAA-MM-DD>` | entrega-de-avisos |
-| `Settings`: `quietStart`, `quietEnd`, `pausedUntil` | Silêncio à noite e pausa | fila-de-avisos |
-| Códigos dos tipos | Formato letra da família + nome: `A.vespera`, `A.1h`, `A.15min`, `A.contagem`, `A.foi`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `H.manha`, `H.fechamento`. `E.direto` é provisório: os avisos ao par de hoje passando pela fila até `catalogo-completo` agrupá-los | avisos-essenciais |
+| `Settings`: `quietStart`, `quietEnd`, `pausedUntil` | Silêncio à noite (padrão 22:00 a 04:30) e pausa. Só os tipos "de hora marcada" tocam dentro do silêncio | fila-de-avisos |
+| Códigos dos tipos | Formato letra da família + nome: `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `E.bloco-fechado`, `H.manha`, `H.fechamento`. `A.1h`, `A.15min` e `A.na-hora` são os tipos "de hora marcada". `E.bloco-fechado` é definitivo: avisa o par quando todas as tarefas de um bloco (manhã, tarde ou noite) da lista de alguém foram feitas, no lugar do aviso por tarefa. `E.direto` é provisório: os avisos ao par de hoje passando pela fila até `catalogo-completo` agrupá-los. O `A.foi` saiu da Entrega 1 e nasce em `habito-tarefa` | avisos-essenciais |
 | `buildMorningSummary` | O resumo da manhã em linhas separadas, reaproveitado por `resumo-no-grupo` | avisos-essenciais |
-| Botões | Códigos: feito, adiar, responder e `no` ("não fui"). `appVersion` em `DeviceToken` decide, por aparelho, se o Android recebe o aviso no formato novo (com botões) ou no antigo | botoes-no-aviso |
+| Botões | Códigos: `done`, `snooze` e `reply`. O `no` ("não fui") nasce na Entrega 2, com o aviso "foi?" (`habito-tarefa`). `appVersion` em `DeviceToken` decide, por aparelho, se o Android recebe o aviso no formato novo (com botões) ou no antigo. Sem internet, o aviso diz que não registrou e o celular tenta de novo sozinho (`NoticeRetryWorker`) | botoes-no-aviso |
 | `POST /api/notifications/:id/action` | O `:id` é o do `NotificationJob`. A rota que já existe, `PATCH /api/notifications/:id/read`, usa o histórico antigo (`Notification`): mesmo prefixo, registros diferentes | botoes-no-aviso |
 
 Acrescentado depois dos planos de `catalogo-completo`, `texto-por-ia`, `ajustes-de-avisos` e
@@ -124,15 +130,16 @@ Acrescentado depois dos planos de `sem-vez-alternada`, `habito-tarefa`, `acoes-r
 | Referência à rotina | Campo em `Event`, `Habit` e `TaskItem` apontando para a `Routine` | habito-tarefa |
 | `Event.skippedDates` | **Decisão de reconciliação:** a `Routine` guarda as semanas puladas; o compromisso guarda as datas puladas numa lista própria, que é o que o Google Agenda lê. Quem rodar primeiro entre `habito-tarefa` e `calendario-enxuto` cria o campo | habito-tarefa ou calendario-enxuto |
 | `A.rotina-1h` | O aviso único da rotina, 1h antes. As peças de uma rotina ficam fora dos tipos A e B comuns | habito-tarefa |
+| `A.foi` e o botão `no` | O aviso "foi?" completo: registra a resposta e, no "não fui", o robô pergunta se remarca. Veio da Entrega 1 por decisão do usuário | habito-tarefa |
 | Semana da rotina | Começa na segunda; "início da semana" e "estado da rotina na semana" em `utils/dayKey.js` | habito-tarefa |
 | `payVehiclePayment`, `createFinanceEntry`, `saveWatchlistItem`, `updateEvent`, `deleteEvent` | As cinco ações restantes | acoes-restantes |
 | `PATCH /api/events/:id` | Mudança parcial de compromisso. Hoje a edição substitui tudo, e arrastar no calendário apaga a hora e a cor | calendario-enxuto |
 | Sinal "o app abriu por um aviso" | Para o popup de emoções não aparecer nesse caso. **Sem dono definido**: fica com `entrega-de-avisos`, que já trata o toque no aviso | entrega-de-avisos |
-| `/app/configuracoes/atividades`, `/app/configuracoes/convites` | Novos endereços dentro de Configurações | enxugar-modulos |
+| `/app/configuracoes/atividades` | Novo endereço dentro de Configurações. O de Convites não existe mais: o convite sai do app em `chat-inicio` | enxugar-modulos |
 
 Peças usadas por mais de uma tarefa da Entrega 2, que só a última a rodar pode apagar:
 `useEmotionJarPhysics.js` e `useDeviceTilt.js` (Doces e o pote de emoções), `MoveControls.jsx`
-(Atualizações e Watchlist), e os estilos `update-*`, que Convites também usa.
+(Atualizações e Watchlist), e os estilos `update-*`, que Convites também usava (o convite sai em `chat-inicio`, que deixa esses estilos onde estão).
 
 ## Google e WhatsApp
 
@@ -171,11 +178,11 @@ executar `robo-no-grupo`.
 
 | Letra | Família | Exemplos |
 |---|---|---|
-| A | Compromissos | véspera, 1h antes, 15 min antes, contagem regressiva, "foi?" |
+| A | Compromissos | véspera, 1h antes, 15 min antes, na hora, contagem regressiva; "foi?" na Entrega 2 |
 | B | Hábitos | na hora, sequência em risco, marco, parcial de meta |
 | C | Tarefas | abre o período, fecha o período, semanal parada |
 | D | Dinheiro e veículo | conta vencendo, manutenção, meta, reembolso, mês aberto |
-| E | Casal | o que o parceiro fez, empurrão, humor do parceiro, reação |
+| E | Casal | bloco de tarefas fechado, o que o parceiro fez, empurrão, humor do parceiro, reação |
 | F | Lazer | sugestão de filme, falta a sua nota |
 | G | Robô | pergunta pendente, itens "confira", respostas do chat |
 | H | Resumos | manhã, placar do meio-dia, fechamento, semanal |

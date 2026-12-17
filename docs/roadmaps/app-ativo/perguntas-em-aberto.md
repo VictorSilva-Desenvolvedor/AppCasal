@@ -6,9 +6,10 @@ tarefa (é a fonte) e avise, para os planos vizinhos serem conferidos.
 
 ## Respostas da Entrega 1 (17/12/2026)
 
-Respondidas pelo usuário. **Valem no lugar dos valores provisórios abaixo.** Os planos das
-tarefas ainda não foram atualizados com elas. Itens marcados com "(interpretação)" são a minha
-leitura de uma resposta escrita à mão e precisam de confirmação.
+Respondidas pelo usuário. **Valem no lugar dos valores provisórios abaixo.** Os dez planos da
+Entrega 1, o roadmap e `costuras.md` já foram atualizados com elas (conferido em 17/12/2026).
+Os planos das Entregas 2 e 3 ainda não: o que muda neles está listado em
+[continuar-aqui.md](continuar-aqui.md).
 
 | Tarefa | Pergunta | Resposta |
 |---|---|---|
@@ -40,7 +41,52 @@ leitura de uma resposta escrita à mão e precisam de confirmação.
 | servidor-na-vps | 3. Alerta de queda | Sem alerta. |
 | sessao-login | 1. Sessão | 90 dias. |
 
+### Perguntas novas depois das respostas
+
+Surgiram ao aplicar as respostas nos planos. Cada plano segue pelo valor provisório.
+
+**acoes-do-robo — Nova 1. Marcação de hábito feita pelo robô: dá para desfazer depois que o dia virou?** A sequência é fechada à 00:05 e, hoje, não é refeita.
+
+- **A. Não nesta entrega; só no mesmo dia.** O desfazer de 3 dias para hábito chega na Entrega 2, com o recálculo da sequência. Custo: nenhum; quem percebe o erro no dia seguinte apaga a marcação pela tela de Hábitos.
+- **B. Sim, já: desfaz e refaz a sequência daquele hábito.** Custo: 2 a 3 missões a mais na Entrega 1.
+- **C. Sim, mas sem refazer a sequência.** Custo: nenhum; o app fica mostrando uma sequência errada.
+- **Recomendação**: A. **Valor provisório**: A.
+
+**avisos-essenciais — Nova 1. Tarefas que não têm bloco: concluir avisa o par?** Ficam de fora dos blocos as diárias de "o dia todo", as avulsas, as semanais e as mensais.
+
+- **A. Não avisam.** Custo: nenhum; o par não fica sabendo que a avulsa que ele pediu foi feita, a não ser abrindo o app.
+- **B. "O dia todo" vira um quarto bloco, e a avulsa criada pelo par avisa quando é concluída.** Custo: uma regra a mais; de 1 a 3 avisos a mais por dia.
+- **C. Um aviso só no fim do dia, quando tudo fecha, como hoje.** Custo: nenhum; contraria "um aviso por bloco".
+- **Recomendação**: A agora; B se o par sentir falta. **Valor provisório**: A.
+
+**avisos-essenciais — Nova 2. Existe um aviso na hora do compromisso, além dos de 1 hora e de 15 minutos antes?** A resposta sobre o silêncio fala em avisar "antes e na hora".
+
+- **A. Sim, para todo compromisso com hora que não repete por dia ou por semana** ("Dentista: é agora"). Custo: um aviso a mais por compromisso, que agora chega para os dois.
+- **B. Só para compromisso dentro do silêncio da noite.** Custo: uma regra a mais.
+- **C. Não; "na hora" quer dizer os avisos de hora marcada que já existem.** Custo: nenhum.
+- **Recomendação**: A. **Valor provisório**: A.
+
+**avisos-essenciais — Nova 3. Hábito sem horário e ainda sem histórico: quando avisa?**
+
+- **A. Entra no resumo da manhã e no aviso das 21h, mesmo sem sequência.** Custo: nenhum.
+- **B. Só no resumo da manhã.** Custo: nenhum; o hábito novo fica com um lembrete só.
+- **C. Avisa num horário padrão (por exemplo 9h) até aprender.** Custo: pequeno; o app chuta um horário que a pessoa não escolheu.
+- **Recomendação**: A. **Valor provisório**: A.
+
+**cerebro-do-robo — Nova 1. Quando o robô entendeu o pedido mas não vai fazer, ele responde em texto ou só marca o X?** Casos: ação que só chega na Entrega 2 ("parcela da moto paga"), hábito colaborativo, compromisso que já existe.
+
+- **A. Responde uma linha explicando** ("Ainda não faço isso por aqui", "Já está marcado"). Custo: nenhum.
+- **B. Só o X.** Custo: nenhum; a pessoa não sabe se o robô não entendeu ou se entendeu e não pôde.
+- **C. Um X com o motivo ao tocar nele.** Custo: um toque a mais e uma peça de tela a mais.
+- **Recomendação**: A. **Valor provisório**: A.
+
+**Decisão minha a confirmar (não é pergunta de três opções).** A aba "Uso da IA" e a retirada do convite ficaram na Entrega 1, dentro de `chat-inicio`: a aba, porque sem teto de gasto é ela que mostra a conta desde o primeiro mês; o convite, para as telas e o servidor saírem juntos, sem um período com tela de convite que não faz nada. Com isso `chat-inicio` passou de 19 para 22 missões. Se preferir, as duas coisas podem ir para a Entrega 2.
+
+**Ainda sem acordo entre planos:** quem pode responder uma pergunta do robô. Em `cerebro-do-robo`, só o dono da pergunta; em `robo-no-grupo`, quem citar a pergunta.
+
 ## Entrega 1
+
+As opções abaixo ficam registradas para consulta; o que vale é a tabela de respostas acima.
 
 ### acoes-do-robo
 

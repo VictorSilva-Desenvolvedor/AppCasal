@@ -8,17 +8,14 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
   em aparelho.
 - As 25 tarefas têm plano escrito em `docs/tasks/<tarefa>/progress-tracker.md`.
 - As perguntas da **Entrega 1** foram respondidas pelo usuário. As respostas estão na tabela
-  do topo de [perguntas-em-aberto.md](perguntas-em-aberto.md).
+  do topo de [perguntas-em-aberto.md](perguntas-em-aberto.md), e os dez planos da Entrega 1, o
+  roadmap e `costuras.md` já foram atualizados com elas.
+- Dessa atualização saíram 5 perguntas novas, na subseção "Perguntas novas depois das
+  respostas" do mesmo arquivo. Os planos seguem pelo valor provisório.
 - As perguntas das Entregas 2 e 3 (47) ainda valem pelo valor provisório.
 - A VPS já existe (Hostinger KVM 1, Ubuntu 24.04 LTS) e a API da Hostinger respondeu num
   teste de leitura. SSH e certificado https ainda **não** foram testados.
 
-## Atenção ao estado dos planos da Entrega 1
-
-No momento do primeiro commit, a atualização dos dez planos da Entrega 1 com as respostas
-estava **em andamento**. Veja a seção "Estado da atualização" no fim deste arquivo: ela diz se
-a atualização terminou. Se disser "em andamento", confira cada plano contra a tabela de
-respostas antes de confiar nele.
 
 ## Ordem de leitura
 
@@ -29,12 +26,10 @@ respostas antes de confiar nele.
 
 ## Próximos passos, em ordem
 
-1. Terminar (ou conferir) a atualização dos dez planos da Entrega 1 com as respostas.
+1. ~~Terminar a atualização dos dez planos da Entrega 1 com as respostas.~~ Feito em 17/12/2026.
 2. Corrigir o plano `catalogo-completo`, que tem cinco referências defasadas.
-3. Ajustar os planos das Entregas 2 e 3 afetados pelas respostas. Os principais:
-   - compromisso sempre dos dois, sem convite (afeta `agenda-google` e `calendario-enxuto`);
-   - aviso "foi?" passou para a Entrega 2, completo, junto com a rotina (`catalogo-completo`, `habito-tarefa`);
-   - aba de uso da IA em Configurações (`medir-avisos` ou `ajustes-de-avisos`).
+3. Ajustar os planos das Entregas 2 e 3 afetados pelas respostas. A lista do que muda em cada
+   um está na seção "O que muda nos planos das Entregas 2 e 3", no fim deste arquivo.
 4. Fazer ao usuário as perguntas das Entregas 2 e 3, pela ferramenta de perguntas, um bloco
    de até quatro por vez, com a explicação dentro da própria pergunta.
 5. O usuário valida os planos da Entrega 1. Só então começa a execução, por `sessao-login`,
@@ -45,6 +40,8 @@ respostas antes de confiar nele.
 - Confirmar três suposições do roadmap: rotina com um dono só na primeira versão; contagem
   regressiva em 5, 3 e 1 dia; marcação atrasada só dentro da semana atual.
 - Decidir quem pode responder uma pergunta do robô (dois planos discordam).
+- Responder as 5 perguntas novas da Entrega 1 e confirmar a decisão de pôr a aba "Uso da IA" e
+  a retirada do convite dentro de `chat-inicio`.
 - Informar marca e versão do Android dos dois celulares e como o app atual foi instalado.
 - Revisar a lista de frases de teste (cerca de 10 frases do jeito do casal).
 - Liberar o IP da VPS no MongoDB Atlas, quando a tarefa `servidor-na-vps` começar.
@@ -55,6 +52,8 @@ respostas antes de confiar nele.
   `HOSTINGER_API_TOKEN`, `VPS_IP`, `VPS_HOSTNAME` e `VPS_SSH_PORT=22`. O token é gerado no
   painel da Hostinger; IP e nome saem da própria API.
 - **`calendario-web/backend/.env`**: também ignorado; copiar do computador original.
+- **Cuidado com o nome**: o arquivo precisa começar com ponto (`.env...`). Um arquivo chamado
+  `env` ou `env.vps`, sem o ponto, não é ignorado pelo git e pode ir parar num commit.
 - **Chave SSH da VPS**: ainda não foi criada. Será gerada no computador que for fazer a instalação.
 - **Memória do assistente**: uma cópia veio pelo git, em
   [memoria-assistente/](memoria-assistente/). Para o assistente usá-la no outro computador,
@@ -80,40 +79,44 @@ respostas antes de confiar nele.
 
 ## Estado da atualização
 
-**Interrompida de propósito em 17/12/2026, às 17h34**, a pedido do usuário, para o trabalho
-seguir em outro computador. O agente que aplicava as respostas foi parado no meio.
+**Concluída em 17/12/2026**, no segundo computador.
 
 | Plano da Entrega 1 | Estado |
 |---|---|
-| `sessao-login` | Mexido pelo agente; a conferir contra a tabela de respostas |
-| `servidor-na-vps` | Mexido pelo agente; a conferir |
-| `entrega-de-avisos` | Mexido pelo agente; a conferir |
-| `fila-de-avisos` | Mexido pelo agente; a conferir |
-| `botoes-no-aviso` | Mexido pelo agente; a conferir |
-| `avisos-essenciais` | **Parado no meio da edição**; pode estar incoerente. Reler inteiro |
-| `frases-de-teste` | Não atualizado |
-| `acoes-do-robo` | Não atualizado |
-| `cerebro-do-robo` | Não atualizado |
-| `chat-inicio` | Não atualizado |
+| `sessao-login` | Conferido contra a tabela de respostas; nada a corrigir |
+| `servidor-na-vps` | Conferido; nada a corrigir |
+| `entrega-de-avisos` | Conferido; nada a corrigir |
+| `fila-de-avisos` | Conferido; nada a corrigir |
+| `botoes-no-aviso` | Conferido; nada a corrigir |
+| `avisos-essenciais` | Relido inteiro: estava completo e coerente. Só mudou onde o convite é tirado (era `acoes-do-robo`, ficou `chat-inicio`) |
+| `frases-de-teste` | Atualizado: frase 36 ("só pra mim"), revisão do usuário antes da Missão 3, sem teto de gasto |
+| `acoes-do-robo` | Atualizado: campo `onlyFor`, desfazer de 3 dias com confirmação depois, fim do aviso de tarefa concluída uma a uma (16 → 18 missões) |
+| `cerebro-do-robo` | Atualizado: pergunta vale 1 hora, X no lugar do texto, qualquer um desfaz, contador de uso da IA (19 → 20 missões) |
+| `chat-inicio` | Atualizado: X na conversa, confirmação do desfazer antigo, "de quem é" no lugar do convite, retirada do convite, aba "Uso da IA" (19 → 22 missões) |
 
-Também **não** foram atualizados: `roadmap.md`, `costuras.md` e a subseção de perguntas novas
-em `perguntas-em-aberto.md`. O agente não entregou relatório, então nada do que ele mexeu foi
-conferido por ninguém.
+`roadmap.md` e `costuras.md` receberam as decisões, e as perguntas novas estão em
+`perguntas-em-aberto.md`.
 
-### Como retomar este passo
+Foi conferência de leitura: os planos foram comparados com a tabela de respostas e entre si.
+Nenhum código foi escrito nem executado.
 
-Peça ao assistente, com um subagente só:
+## O que muda nos planos das Entregas 2 e 3
 
-1. Ler a tabela "Respostas da Entrega 1" em `perguntas-em-aberto.md`.
-2. Conferir os cinco planos "mexidos" contra a tabela e corrigir o que faltar.
-3. Reler `avisos-essenciais` inteiro e terminar a atualização (o aviso "foi?" sai dele e vai
-   para a Entrega 2; fechamento do dia às 21h45; compromisso sempre dos dois, sem convite;
-   hábito sem horário aprende a hora habitual).
-4. Atualizar os quatro planos que faltam.
-5. Levar as decisões para `roadmap.md` e `costuras.md`, e registrar as perguntas novas que
-   surgirem (por exemplo: como uma tarefa pertence ao bloco da manhã, tarde ou noite).
-6. Listar o que muda nos planos das Entregas 2 e 3.
+Nenhum destes planos foi alterado ainda. É a lista de trabalho do passo 3.
 
-Para ver exatamente o que o agente alterou: compare os planos com o commit `796f2d3..06d09db`
-(estado antes das respostas não existe no git; o primeiro commit já pegou três planos
-mexidos). Na dúvida, a tabela de respostas é a fonte.
+| Plano | O que muda |
+|---|---|
+| `catalogo-completo` | As cinco referências defasadas. O "foi?" não é mais dele nem da Entrega 1: vem de `habito-tarefa`. Manter `E.bloco-fechado` e não recriar o aviso de tarefa concluída uma a uma. Fechamento às 21h45; silêncio até 4h30. Compromisso dos dois nos resumos. Pergunta do robô vale 1 hora (o aviso de 30 minutos antes continua cabendo) |
+| `habito-tarefa` | Passa a criar o aviso "foi?" completo (`A.foi`, botão `no`, "não fui" pergunta se remarca). Recebe o desfazer de marcação de hábito depois que o dia virou (3 dias, com o recálculo da sequência). O compromisso da rotina nasce só do dono (`onlyFor`), já que a rotina é de uma pessoa |
+| `acoes-restantes` | Sem convites na "foto de antes" ao apagar compromisso. Desfazer de 3 dias com confirmação. Corrigir compromisso aceita mudar "de quem é". As frases "ainda não faço isso" deixam de existir para os tipos que ele liga |
+| `calendario-enxuto` | A edição simples ganha "de quem é"; nada de convite. `PATCH /api/events/:id` aceita `onlyFor` |
+| `enxugar-modulos` | Convites já saiu em `chat-inicio`: tirar as missões e o endereço `/app/configuracoes/convites` |
+| `ajustes-de-avisos` | Silêncio padrão 22h–4h30. A chave "avisar sobre convites" não existe mais. `E.bloco-fechado` e `A.na-hora` entram nas famílias. A página divide Configurações com a aba "Uso da IA" |
+| `medir-avisos` | Conversar com a hora de costume do hábito (os dois movem horário). Um "feito" pode chegar minutos depois do toque (nova tentativa sem internet). O tempo de guarda dos avisos limita o "listar mais" do sino |
+| `texto-por-ia` | Sem teto de gasto: a pergunta 3 do plano muda. Somar as chamadas no contador `AiUsage` |
+| `sem-vez-alternada` | Os testes de `acoes-do-robo` mudaram de número de missão; conferir as referências |
+| `emocoes-popup`, `watchlist-enxuta` | Nada direto; conferir só referências a convite e a silêncio |
+| `agenda-google` | Sem convite. Decidir se o compromisso "só de fulano" vai para a agenda "Casal" (pergunta nova para o usuário) |
+| `resumo-no-grupo` | "Compromisso dos dois" agora existe: a opção C da pergunta 2 deixou de ser inviável. O que é `onlyFor` fica fora do grupo |
+| `robo-no-grupo` | O X do app vira o quê no grupo (reação?). Quem pode responder a pergunta do robô. Desfazer por qualquer um dos dois |
+| `whatsapp-na-vps` | Endereço `srv2286044.hstgr.cloud`; silêncio até 4h30 para os avisos de sinal |

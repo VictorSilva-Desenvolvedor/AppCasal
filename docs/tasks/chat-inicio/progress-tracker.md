@@ -18,6 +18,7 @@ Caso concreto: o Victor abre o app de manhã querendo marcar "Levar o lixo" e ve
 6. Para marcar o hábito, volta para o início, entra em Hábitos e abre o formulário de registro (`calendario-web/frontend/src/features/habitos/HabitCheckinForm.jsx`).
 7. Não existe nenhum campo de conversa em nenhuma tela, e o servidor não tem endereço que devolva "o dia de hoje" de uma vez (`calendario-web/backend/src/app.js:54-83`).
 8. O sino de avisos só existe dentro da moldura (`calendario-web/frontend/src/components/layout/Topbar.jsx:84`); a tela inicial não tem sino.
+9. Para um compromisso valer para o par, existe o convite: uma parte do formulário (`calendario-web/frontend/src/features/calendar/InviteSection.jsx`), uma tela própria (`/app/convites`, `frontend/src/App.jsx:61`, com as peças de `frontend/src/features/invites/`), um item no menu (`frontend/src/constants/appModules.js:15`), marcas nos itens do calendário, uma chave em Configurações (`frontend/src/features/settings/PreferencesForm.jsx:87-90`) e, no servidor, as rotas `/api/invitations` (`backend/src/app.js:61`) com três avisos próprios (`backend/src/controllers/invitationController.js:13-36`).
 
 ## Resultado
 
@@ -29,6 +30,10 @@ Caso concreto: o Victor abre o app de manhã querendo marcar "Levar o lixo" e ve
 - Quando o robô gravou algo por palpite, aparece um contador "confira" discreto; tocar nele mostra os itens, cada um com "Está certo" e "Desfazer".
 - O campo da conversa não abre o teclado sozinho.
 - O que a tela inicial de hoje tem de útil continua acessível: entrar nos módulos, convidar o par, trocar o tema e sair.
+- Mensagem que o robô não entendeu, ou que deu erro, não ganha resposta em texto: fica com uma marca de X. No erro, tocar no X oferece "tentar de novo".
+- Desfazer algo com mais de 3 dias mostra antes o que vai mudar e pede confirmação.
+- O convite de compromisso deixa de existir. O formulário de compromisso pergunta "de quem é" (dos dois, só meu, só do par), e o normal é "dos dois". A tela de Convites, o item no menu e as rotas de convite saem.
+- Configurações ganha a aba "Uso da IA": chamadas e custo estimado de hoje, do mês e por dia.
 
 ## Decisões já tomadas
 
@@ -42,10 +47,24 @@ Caso concreto: o Victor abre o app de manhã querendo marcar "Levar o lixo" e ve
 - Chamada recusada por sessão vencida é tratada pela função de chamadas do app (tarefa `sessao-login`).
 - O registro do aparelho para avisos sobe para a raiz das telas protegidas (tarefa `entrega-de-avisos`); esta tela não cuida disso.
 - Respostas e perguntas do robô não tocam som.
+- Respostas do usuário em 17/12/2026:
+  - A faixa mostra as tarefas diárias e as avulsas ainda abertas.
+  - O compromisso da faixa não é marcado como "foi"; ele é só lembrete.
+  - A tela inicial tem o mesmo sino das telas internas. Esse sino passa a listar todos os avisos da fila, 30 por vez (feito em `fila-de-avisos`).
+  - Mensagem não entendida ou com erro: sem texto do robô, só um X na mensagem (resposta dada em `cerebro-do-robo`).
+  - Desfazer com um toque por 3 dias; depois, com confirmação (resposta dada em `acoes-do-robo`). Qualquer um dos dois desfaz.
+  - Acaba o convite; todo compromisso é dos dois, menos o dito como de uma pessoa só (resposta dada em `avisos-essenciais`).
+  - Sem teto de gasto com IA no primeiro mês, com uma aba em Configurações que mostra o uso (resposta dada em `frases-de-teste`).
 
 ## Restrições e notas
 
-- **Compromisso não tem "feito".** O registro de compromisso não guarda se a pessoa foi (`calendario-web/backend/src/models/Event.js`). Na faixa, o compromisso aparece com a hora e fica esmaecido depois do horário; tocar nele abre o Calendário naquele dia. Ver pergunta 2.
+- **Compromisso não tem "feito".** O registro de compromisso não guarda se a pessoa foi (`calendario-web/backend/src/models/Event.js`). Na faixa, o compromisso aparece com a hora e fica esmaecido depois do horário; tocar nele abre o Calendário naquele dia. Decisão do usuário: não se marca "foi" na faixa.
+- **De quem é o compromisso na faixa.** Compromisso dos dois aparece para os dois, entre os itens de cada um. Compromisso só de uma pessoa (`onlyFor`, criado em `acoes-do-robo`) aparece entre os itens dela; o par vê na parte "do par".
+- **O X na mensagem.** A conversa lê o desfecho que `cerebro-do-robo` guarda em cada mensagem. "Não entendeu" e "erro" desenham um X pequeno ao lado da fala, na cor neutra de erro, nunca na cor da pessoa. No erro, tocar no X mostra "tentar de novo", que reenvia com o mesmo `clientId`. Falha de rede antes de chegar ao servidor continua sendo "tentar de novo" na própria fala, como já estava previsto.
+- **O X não é o ponto-cruz.** O "feito" do app é um X bordado na cor de quem fez (`DESIGN.md`). O X de "não entendi" precisa ser outro desenho, para os dois não se confundirem: é um dos pontos que o protótipo responde.
+- **Tirar o convite sem quebrar nada.** Tela e servidor saem na mesma tarefa, nesta ordem: primeiro as telas param de chamar as rotas de convite, depois as rotas saem. Os registros de convite que já estão no banco ficam lá, sem uso, até o usuário autorizar a remoção (mesma regra das marcas de lembrete em `avisos-essenciais`). A chave "avisar sobre convites" sai de Configurações; o campo fica no banco, sem uso.
+- **Compromissos antigos.** Todos passam a ser dos dois, tenham ou não convite. Quem quiser um compromisso antigo só para si troca em "de quem é" na edição.
+- **A aba "Uso da IA"** lê `GET /api/bot/usage` (de `cerebro-do-robo`). O valor em reais é estimativa, pela tabela de preços de `frases-de-teste`, e a aba diz isso. Antes de o robô ser usado, mostra o estado vazio.
 - **O "feito" da faixa é um ponto-cruz na cor da pessoa, não um "✓".** A linha de tarefa atual desenha "✓" (`TarefaItemRow.jsx:106`), o que contraria a regra do Ponto Feito de `DESIGN.md`. A faixa usa uma linha compacta nova, própria; a tela de Tarefas não é mexida aqui.
 - **Cor de pessoa diz quem, nunca o estado.** Na conversa, cada fala leva o nome e um fio na cor de quem escreveu; as falas do robô ficam em superfície neutra, sem cor de pessoa.
 - **Pesponto só em superfície de destaque.** O cartão "Hoje" pode ter (`.card-stitched`); os balões da conversa não.
@@ -68,23 +87,31 @@ Caso concreto: o Victor abre o app de manhã querendo marcar "Levar o lixo" e ve
 
 ## Perguntas em aberto
 
+As três perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
+
+- **Pergunta 1 — respondida:** diárias e avulsas abertas (opção b).
+- **Pergunta 2 — respondida:** não; o compromisso da faixa é só lembrete (opção a).
+- **Pergunta 3 — respondida:** sim, o mesmo sino (opção a).
+
+### Perguntas antigas, já respondidas
+
 **1. O que entra em "tarefas do dia" na faixa?**
 - (a) Só as diárias. Custo: "Comprar ração", que é avulsa, não aparece; a pessoa precisa ir à tela de Tarefas.
 - (b) As diárias e as avulsas ainda abertas. Custo: a faixa cresce se as avulsas acumularem; resolve-se mostrando as cinco primeiras e um "ver todas". **Recomendada.**
 - (c) Tudo o que está aberto, incluindo semanais e mensais. Custo: a faixa vira a tela de Tarefas inteira; a semanal hoje não tem dia e ficaria ali a semana toda.
-- Valor provisório: (b).
+- Decisão: (b).
 
 **2. O compromisso da faixa pode ser marcado como "foi"?**
 - (a) Não; ele só aparece com a hora e esmaece depois que passa. Custo: nenhum. **Recomendada.**
 - (b) Sim, guardando o "foi" de cada dia. Custo: um registro novo no servidor e regra para compromisso repetido; faz mais sentido junto do aviso "foi?" da tarefa `catalogo-completo`.
 - (c) Sim, mas só escondendo da faixa neste aparelho. Custo: o par não vê, e a marca se perde ao reinstalar.
-- Valor provisório: (a).
+- Decisão: (a).
 
 **3. A tela inicial nova tem o sino de avisos?**
 - (a) Sim, o mesmo sino das telas internas, no cabeçalho. Custo: quase nenhum; o componente já existe. **Recomendada.**
 - (b) Não; o que pede resposta aparece na conversa e no contador "confira". Custo: avisos que não são do robô (contas, lembretes) ficam sem lugar na tela inicial.
 - (c) Um sino só com os avisos que pedem ação e ainda estão sem resposta. Custo: lista nova com filtro no servidor; é a opção C que a tarefa `fila-de-avisos` deixou para cá.
-- Valor provisório: (a).
+- Decisão: (a). A lista do sino já vem completa de `fila-de-avisos`.
 
 ## Onde cada coisa mora
 
@@ -105,8 +132,13 @@ Caso concreto: o Victor abre o app de manhã querendo marcar "Levar o lixo" e ve
 - **Botão Como estou** — reaproveitar `EmotionBottomSheet` com `EmotionEntryForm` e `useEmotionClock`, como em `calendario-web/frontend/src/features/emocoes/EmocoesPage.jsx:277-279`.
 - **Desfazer com aviso rápido** — reaproveitar o aviso com botão de `ToastContext.jsx:23-36`, já usado para "Desfazer" em `EmocoesPage.jsx:165`.
 - **Chamadas novas ao servidor** — estender `calendario-web/frontend/src/services/api.js`: ler o dia, enviar mensagem, ler a conversa, desfazer, confirmar "confira".
-- **Regras puras da tela** — novo `inicioUtils.js` com teste: ordenar e agrupar a faixa, contar "feitos de tantos", juntar a conversa do servidor com as falas ainda em envio, achar a última fala desfazível, decidir o intervalo da consulta.
-- **Sino** — reaproveitar `NotificationBell.jsx` (se a pergunta 3 ficar em (a)).
+- **Regras puras da tela** — novo `inicioUtils.js` com teste: ordenar e agrupar a faixa, contar "feitos de tantos", juntar a conversa do servidor com as falas ainda em envio, achar a última fala desfazível, decidir o intervalo da consulta, dizer qual marca cada fala leva (nada, X, X com "tentar de novo") e montar os números da aba "Uso da IA".
+- **Sino** — reaproveitar `NotificationBell.jsx`, já com a lista nova de `fila-de-avisos`.
+- **"De quem é" no formulário de compromisso** — estender `EventForm.jsx`: um seletor de três opções no lugar de `InviteSection.jsx`, que é apagada. O valor vai no campo `onlyFor`.
+- **Tirar o convite das telas** — apagar a pasta `frontend/src/features/invites/`, a rota de `App.jsx:61`, o item de `constants/appModules.js:15`, a parte de convites de `context/CalendarDataContext.jsx`, as marcas de convite em `EventListItem.jsx`, `MonthView.jsx`, `WeekView.jsx`, `UpcomingEventsList.jsx` e `calendarUtils.js`, as chamadas de `services/api.js`, a chave de `PreferencesForm.jsx:87-90` e os estilos que só o convite usa em `calendar.css`, `components.css` e `lobby.css` (os estilos `update-*`, que Atualizações também usa, ficam para `enxugar-modulos`).
+- **Tirar o convite do servidor** — apagar `routes/invitationRoutes.js`, `controllers/invitationController.js`, `models/Invitation.js`, a linha de `app.js:61` e a limpeza de convites ao apagar compromisso (`eventController.js:148`, ou onde `acoes-do-robo` a tiver deixado).
+- **Aba "Uso da IA"** — estender `frontend/src/features/settings/` com uma aba nova, e `services/api.js` com a leitura de `GET /api/bot/usage`.
+- **Confirmação do desfazer antigo** — reaproveitar `Modal`, mostrando a lista que a rota de desfazer devolve.
 - **Estilos** — novo `calendario-web/frontend/src/styles/inicio.css`, incluído em `styles/index.css`; `lobby.css` continua enquanto o bastidor do mês for reaproveitado.
 - **Módulos ("A casa")** — reaproveitar `constants/appModules.js`.
 
@@ -120,7 +152,7 @@ O que as três variações têm em comum: o cabeçalho com os dois avatares, o t
 - **Variação B — o dia na frente.** O cartão "Hoje", com pesponto, ocupa a metade de cima com a lista aberta. A conversa é um painel embaixo que mostra as duas últimas falas e o campo; ao tocar no campo ou puxar para cima, o painel cresce e cobre a faixa. Os botões rápidos ficam entre o cartão e o painel. Vale mostrar porque o "marcar com um toque" fica sempre à vista, sem expandir nada.
 - **Variação C — duas abas.** "Hoje" e "Conversa" como duas abas no topo; o campo e os botões rápidos ficam presos embaixo nas duas. A aba Conversa mostra uma bolinha quando há fala nova. Em telas largas (768 px ou mais) as duas viram colunas lado a lado. Vale mostrar porque é a mais simples de usar com uma mão e a que melhor aproveita o tablet.
 
-Pontos que o protótipo precisa responder, em qualquer variação: onde fica o bastidor do mês que a tela de hoje tem (`LobbyPage.jsx:252-291`); como se chega aos módulos; como fica a faixa com 12 itens e com nenhum; como fica a conta sem par (boas-vindas e convite, `LobbyPage.jsx:222-238`); como a pergunta em aberto do robô se destaca na conversa; como o campo se comporta com o teclado aberto no Android.
+Pontos que o protótipo precisa responder, em qualquer variação: como é o X de "não entendi" sem se parecer com o ponto-cruz de "feito"; onde fica o seletor "de quem é" no formulário de compromisso; onde fica o bastidor do mês que a tela de hoje tem (`LobbyPage.jsx:252-291`); como se chega aos módulos; como fica a faixa com 12 itens e com nenhum; como fica a conta sem par (boas-vindas e convite, `LobbyPage.jsx:222-238`); como a pergunta em aberto do robô se destaca na conversa; como o campo se comporta com o teclado aberto no Android.
 
 ## Plano de testes
 
@@ -131,6 +163,7 @@ Backend (jest, banco de mentira em memória):
 - **UC3** — `getToday` depois da virada do dia mostra a tarefa diária de ontem como aberta. Mesmo arquivo. Missão 2.
 - **UC4** — `getToday` traz o contador e a lista "confira" e a pergunta em aberto de quem pediu, e não a pergunta do par. Mesmo arquivo. Missão 3.
 - **UC5** — `GET /api/today`: sem login é recusado; cada casal recebe só o seu. `tests/integration/controllers/todayController.test.js`. Missão 3.
+- **UC11** — sem convite: as rotas `/api/invitations` não existem mais; criar, editar e apagar compromisso continuam funcionando; apagar compromisso não depende do registro de convite; um convite antigo no banco não quebra nada. `tests/integration/controllers/eventController.test.js` (arquivo de `acoes-do-robo`). Missão 21.
 
 Frontend (vitest, funções puras em `src/features/inicio/inicioUtils.test.js`):
 
@@ -139,6 +172,9 @@ Frontend (vitest, funções puras em `src/features/inicio/inicioUtils.test.js`):
 - **UC8** — achar a última fala desfazível de quem está usando; nenhuma quando não há. Missão 6.
 - **UC9** — o que um toque faz em cada tipo de item: tarefa inverte; hábito de sim ou não cria ou apaga o registro; hábito de quantidade pede o formulário; colaborativo, alternado e individual do par não marcam; compromisso abre o Calendário. Missão 6.
 - **UC10** — intervalo da consulta da conversa: 10 segundos com a tela visível, parada com a tela escondida, imediata ao voltar. Missão 6.
+- **UC12** — marca de cada fala: desfecho "não entendeu" leva X sem ação; "erro" leva X com "tentar de novo"; "fez", "perguntou" e "recusou com explicação" não levam X. Missão 6.
+- **UC13** — aba "Uso da IA": soma de hoje e do mês a partir da lista por dia; lista vazia vira estado vazio; valores em reais com duas casas. Missão 6.
+- **UC14** — "de quem é": o formulário manda `onlyFor` vazio para "dos dois", a própria pessoa para "só meu" e o par para "só do par"; ao editar, mostra a opção certa. Missão 6.
 
 Testes que já existem e precisam continuar passando: no backend, toda a pasta `calendario-web/backend/tests` (em especial `tests/unit/services/habitStreakService.test.js`, `tests/integration/controllers/taskItemController.test.js` e `tests/integration/controllers/taskItemResetOnRead.test.js`); no frontend, todos os `*.test.js` de `calendario-web/frontend/src` (em especial `features/habitos/habitUtils.test.js`). O `npm run build` do frontend precisa passar em todas as missões de tela.
 
@@ -149,20 +185,23 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [ ] Missão 3: Backend — contador e lista "confira" e pergunta em aberto dentro de `getToday`, e a rota `GET /api/today` atrás do login — verify: test (UC4, UC5)
 - [ ] Missão 4: Frontend — subir o fornecedor de dados do calendário e o tratamento do botão voltar para a raiz das telas protegidas — verify: build
 - [ ] Missão 5: Frontend — chamadas novas em `api.js`: ler o dia, enviar mensagem com identificador, ler a conversa, desfazer e confirmar "confira" — verify: build
-- [ ] Missão 6: Frontend — regras puras da tela inicial em `inicioUtils.js` — verify: test (UC6, UC7, UC8, UC9, UC10)
+- [ ] Missão 6: Frontend — regras puras da tela inicial em `inicioUtils.js` — verify: test (UC6, UC7, UC8, UC9, UC10, UC12, UC13, UC14)
 - [ ] Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build
 - [ ] Missão 8: Frontend — esqueleto da tela inicial nova num endereço provisório, com cabeçalho, acesso aos módulos, tema e sair — verify: build
 - [ ] Missão 9: Frontend — faixa "hoje" carregada de `GET /api/today`, com estado de carregando, de vazio e de erro com "tentar de novo" — verify: build
 - [ ] Missão 10: Frontend — marcar tarefa e hábito com um toque na faixa, com ponto-cruz e trava contra toque duplo — verify: build
 - [ ] Missão 11: Frontend — conversa do casal: ler, atualizar de tempos em tempos e mostrar quem falou — verify: build
-- [ ] Missão 12: Frontend — enviar mensagem: aparecer na hora, mostrar a resposta do robô, tentar de novo se falhar e atualizar a faixa — verify: build
-- [ ] Missão 13: Frontend — desfazer dentro da fala do robô e no aviso rápido, e botão "Desfazer último" — verify: build
-- [ ] Missão 14: Frontend — botões rápidos Compromisso e Tarefa abrindo os formulários que já existem — verify: build
+- [ ] Missão 12: Frontend — enviar mensagem: aparecer na hora, mostrar a resposta do robô ou o X quando ele não entendeu ou deu erro, tentar de novo se falhar e atualizar a faixa — verify: build
+- [ ] Missão 13: Frontend — desfazer dentro da fala do robô e no aviso rápido, botão "Desfazer último", e a confirmação com a lista do que vai mudar quando a ação tem mais de 3 dias — verify: build
+- [ ] Missão 14: Frontend — botões rápidos Compromisso e Tarefa abrindo os formulários que já existem, com "de quem é" no lugar do convite no formulário de compromisso — verify: build
 - [ ] Missão 15: Frontend — botões rápidos Gasto e Como estou abrindo os formulários que já existem — verify: build
 - [ ] Missão 16: Frontend — contador "confira" e a lista com "Está certo" e "Desfazer" — verify: build
 - [ ] Missão 17: Frontend — ordem de abertura, conta sem par e troca do endereço `/app` para a tela nova — verify: build
 - [ ] Missão 18: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build
-- [ ] Missão 19: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+- [ ] Missão 19: Frontend — aba "Uso da IA" em Configurações — verify: build
+- [ ] Missão 20: Frontend — tirar o convite das telas: tela de Convites, item do menu, marcas no calendário, dados e chamadas — verify: build
+- [ ] Missão 21: Backend — tirar o convite do servidor: rotas, controller e modelo (os dados ficam no banco) — verify: test (UC11)
+- [ ] Missão 22: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
 
 ## Como saber que ficou pronto
 
@@ -172,6 +211,9 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 4. Tocar em "Desfazer" na resposta do robô: a conversa mostra que foi desfeito e o compromisso sumiu do Calendário.
 5. Entrar com a conta do par em outro aparelho: a mesma conversa aparece, e a tarefa marcada no passo 2 aparece feita na cor de quem marcou.
 6. Tocar em cada botão rápido: Compromisso, Tarefa, Gasto e Como estou abrem o formulário por cima, salvam e voltam para a tela inicial; o botão voltar do Android fecha o formulário, não o app.
+7. Escrever "kkk" e enviar: não vem resposta em texto; a fala fica com um X.
+8. No formulário de compromisso não há mais convite; há "de quem é", já em "dos dois". O menu não tem mais Convites.
+9. Abrir Configurações, aba "Uso da IA": aparecem as chamadas de hoje e do mês, com o custo estimado.
 
 ## Riscos
 
@@ -182,7 +224,8 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - **A tela nova demora e a antiga some antes de a nova estar boa.** Corte: a tela nova nasce num endereço provisório (missão 8) e só assume o `/app` na missão 17; a antiga continua até lá.
 - **O formulário de gasto na tela inicial dá mais trabalho que o previsto.** Corte: o botão Gasto leva ao Financeiro já com o formulário aberto.
 - **`cerebro-do-robo` entrega as rotas com formato diferente do planejado.** Corte: só `api.js` e `inicioUtils.js` conhecem o formato.
-- **A tarefa é grande (19 missões).** Corte, nesta ordem: missão 16 ("confira" vira só o contador, com a lista depois); missão 15 (Gasto e Como estou viram links, como hoje); "Desfazer último" fica só dentro da fala.
+- **Tirar o convite apaga algo que alguém ainda usa.** Corte: as missões 20 e 21 são as últimas antes da conferência e saem em commits próprios; os dados ficam no banco, então voltar atrás é desfazer os dois commits.
+- **A tarefa é grande (22 missões).** Corte, nesta ordem: missão 16 ("confira" vira só o contador, com a lista depois); missão 15 (Gasto e Como estou viram links, como hoje); "Desfazer último" fica só dentro da fala; as missões 20 e 21 (tirar o convite) passam para `enxugar-modulos`, ficando aqui só o "de quem é" no formulário. A aba "Uso da IA" (missão 19) não é cortada: sem teto de gasto, é ela que mostra a conta.
 
 ## Entrega para as próximas
 
@@ -196,12 +239,16 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - A faixa como destino de aviso (tela inicial + `?item=`) — usa o formato que `entrega-de-avisos` definiu.
 - A conversa mostra de onde veio cada fala (app, e depois grupo) — `robo-no-grupo` só passa a gravar a origem.
 - `LobbyPage.jsx` deixa de ser usada; apagar o arquivo e o que sobrar de `lobby.css` fica para `enxugar-modulos`.
+- O convite não existe mais: `enxugar-modulos` não precisa levar Convites para Configurações; `acoes-restantes` não guarda convites na "foto de antes" ao apagar compromisso; `agenda-google` e `resumo-no-grupo` leem `onlyFor` para saber de quem é o compromisso.
+- A aba "Uso da IA" em Configurações: `texto-por-ia` passa a aparecer nela ao somar no mesmo contador; `ajustes-de-avisos` mexe na mesma tela de Configurações.
 
 ## Fora do escopo
 
 - O popup de emoções na abertura (é `emocoes-popup`); aqui só o botão "Como estou".
 - Avisos por push e som (são `entrega-de-avisos`, `fila-de-avisos` e os catálogos).
-- Marcar compromisso como "foi" (ver pergunta 2).
+- Marcar compromisso como "foi" (decisão do usuário; o aviso "foi?" chega na Entrega 2, com `habito-tarefa`).
+- Apagar do banco os registros de convite antigos.
+- Teto ou alerta de gasto com IA.
 - Áudio e foto na conversa.
 - Mostrar no app as mensagens do grupo de WhatsApp (é `robo-no-grupo`).
 - Enxugar ou remover as telas de módulo (são `calendario-enxuto`, `watchlist-enxuta` e `enxugar-modulos`).

@@ -1,7 +1,7 @@
 # Roadmap: AppCasal ativo
 
 **Criado**: 2026-12-17
-**Status**: Planejado — as 25 tarefas têm plano escrito, ainda não validado pelo usuário (nenhum código escrito)
+**Status**: Planejado — as 25 tarefas têm plano escrito; os dez planos da Entrega 1 já levam as respostas do usuário de 17/12/2026 e esperam a validação dele (nenhum código escrito)
 
 ## Objetivo
 
@@ -34,7 +34,9 @@ atrasado. Continua sendo o mesmo app, neste repo, para o casal do usuário, em A
 - Onde roda: o servidor do app sai da Vercel e vai para uma VPS, junto com o relógio de minuto
   e, depois, a Evolution. A Vercel continua servindo só as telas. O banco (MongoDB Atlas) e as
   fotos (Cloudinary) ficam onde estão. Candidata vista pelo usuário: Hostinger KVM 1 (1 núcleo,
-  4 GB de memória, 50 GB de disco); a memória sobra, o núcleo único é o ponto apertado.
+  4 GB de memória, 50 GB de disco); a memória sobra, o núcleo único é o ponto apertado. A VPS
+  já foi contratada (Ubuntu 24.04 LTS). O endereço do servidor é o nome que a Hostinger deu,
+  `srv2286044.hstgr.cloud`. A sessão do app vale 90 dias. Não há alerta de queda.
 - Só o casal do usuário usa. Android e web continuam.
 - Prioridade: qualidade e uso no dia a dia. Segurança só a mínima (cada casal vê só o seu
   espaço; chaves fora do app).
@@ -45,11 +47,14 @@ atrasado. Continua sendo o mesmo app, neste repo, para o casal do usuário, em A
   do dia, marcáveis com um toque), a conversa com o robô, e botões rápidos.
 - Há uma conversa só, do casal. Os dois veem a mesma, e ela mostra também o que veio do grupo.
 - O robô faz e avisa quando tem confiança alta, com opção de desfazer. Com dúvida, pergunta.
-- Pergunta sem resposta: depois de um prazo, o robô grava o palpite e marca o item "confira".
+- Pergunta sem resposta: depois de 1 hora, o robô grava o palpite e marca o item "confira".
+- Mensagem que o robô não entendeu, ou que deu erro, não ganha resposta em texto: fica com uma marca de X.
+- Desfazer: com um toque por 3 dias, por qualquer um dos dois; depois disso, o app mostra o que vai mudar e pede confirmação.
 
 ### Compromissos e Google Agenda
 
 - O app guarda os compromissos. O Google Agenda só recebe (ida): serve de aviso.
+- Todo compromisso é dos dois, e os dois recebem os avisos dele. A exceção é o compromisso dito como de uma pessoa só ("festa da minha mãe, só pra mim"). O convite de compromisso deixa de existir.
 - Uma agenda "Casal" é compartilhada com os dois e-mails; só uma pessoa conecta a conta.
 - Correção de compromisso: pelo chat ("muda o dentista para 16h") ou tocando nele no calendário,
   que abre uma edição simples. Nada é trazido de volta do Google.
@@ -79,7 +84,7 @@ atrasado. Continua sendo o mesmo app, neste repo, para o casal do usuário, em A
 | Resumo da semana | Vira aviso semanal; a tela sai |
 | Emoções | Vira popup na primeira abertura do app em cada faixa do dia (manhã, tarde, noite) |
 | Atividades | Vira um registro dentro de Configurações |
-| Convites | Vai para Configurações |
+| Convites | Sai: todo compromisso passa a ser dos dois, menos o dito como de uma pessoa só |
 | Galeria | Sai (não tem dado próprio; só lia os anexos dos compromissos) |
 | Doces, Atualizações | Exportar os dados para arquivo e apagar |
 
@@ -119,12 +124,23 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
   algo, compromisso chegando). Chegam em silêncio as respostas do chat e os avisos simples de
   uso do sistema. Nas Configurações cada pessoa muda o que toca e o que não toca.
 - Humor do parceiro: o aviso diz qual foi ("ela está se sentindo cansada hoje").
-- Silêncio à noite (22h–7h por padrão) e "pausar por 2h", ajustáveis por pessoa.
+- Silêncio à noite (22h–4h30 por padrão) e "pausar por 2h", ajustáveis por pessoa. Só os avisos de hora marcada de um compromisso (antes e na hora) tocam dentro do silêncio.
+- Distância mínima de 5 minutos entre dois avisos para a mesma pessoa; hora marcada passa na frente.
+- Tarefa criada para o par avisa na hora. Tarefa concluída não avisa uma a uma: sai um aviso só quando o bloco do dia (manhã, tarde ou noite) fecha.
+- Hábito sem horário: o app aprende a hora e o dia em que ele costuma ser marcado e avisa perto disso.
+- Quem tem o app no celular recebe só no celular; o navegador é reserva.
+- O sino do app lista todos os avisos: os 30 mais recentes e um "listar mais".
+- Sem internet, o "Feito" do aviso diz que não registrou e o celular tenta de novo sozinho.
 
 ### IA
 
 - Gemini (já configurado no backend) e Claude Haiku são comparados com frases reais antes de
-  escolher. A escolha sai da tarefa `frases-de-teste`.
+  escolher. A escolha sai da tarefa `frases-de-teste`. O que pesa é o acerto.
+- Sem teto de gasto no primeiro mês; uma aba em Configurações mostra o uso da IA.
+
+### Regra geral dada pelo usuário (17/12/2026)
+
+- O que só funciona bem numa entrega futura fica para ela. Prazo não importa.
 
 ## Suposições a confirmar com o usuário
 
@@ -160,26 +176,29 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
       nativo no Android, botões na web, e a rota do servidor que recebe a ação sem abrir o app
       depends-on: [fila-de-avisos]
 - [ ] **avisos-essenciais** — os lembretes de hoje passam para a fila, com texto fixo:
-      compromisso (véspera, 1h antes, 15 min antes, contagem regressiva, "foi?"), hábito (na
-      hora e só nos dias certos, sequência em risco), tarefas (abre e fecha cada período), resumo
-      da manhã e fechamento do dia
+      compromisso (véspera, 1h antes, 15 min antes, na hora, contagem regressiva), hábito (na
+      hora e só nos dias certos, hora de costume para o hábito sem horário, sequência em risco),
+      tarefas (abre e fecha cada período; bloco fechado para o par), resumo da manhã e
+      fechamento do dia às 21h45
       depends-on: [fila-de-avisos]
-- [ ] **frases-de-teste** — cerca de 30 mensagens reais com o resultado esperado, incluindo
+- [ ] **frases-de-teste** — 36 mensagens, revisadas pelo usuário, com o resultado esperado, incluindo
       "aniversário da X amanhã" (pergunta se é todo ano), "saindo da academia", "amanhã vou na
       academia" e "parcela da moto paga"; placar de acerto e preço por IA
       depends-on: []
 - [ ] **acoes-do-robo** — quatro regras saem de dentro das rotas e viram funções que o robô
       chama, cada uma com seu desfazer: criar compromisso, criar tarefa, concluir tarefa, marcar
       hábito. Antes de mexer, escrever os testes das rotas de compromisso e de hábito, que hoje
-      não têm. Cada ação avisa a fila, para cancelar ou criar avisos
+      não têm. Cada ação avisa a fila, para cancelar ou criar avisos. Cria o campo "é só de
+      fulano" no compromisso e tira o aviso de tarefa concluída uma a uma
       depends-on: []
 - [ ] **cerebro-do-robo** — o motor, só com texto: recebe a mensagem, decide as ações, guarda a
-      pergunta pendente (uma por pessoa, com prazo e palpite "confira"), registra o que fez para
-      desfazer e não grava a mesma coisa duas vezes
+      pergunta pendente (uma por pessoa, com prazo de 1 hora e palpite "confira"), registra o
+      que fez para desfazer, não grava a mesma coisa duas vezes e conta o uso da IA
       depends-on: [frases-de-teste, acoes-do-robo]
 - [ ] **chat-inicio** — a tela nova: faixa "hoje" marcável, conversa do casal, desfazer, contador
       de itens "confira", e botões rápidos que abrem os formulários que já existem (Compromisso,
-      Tarefa, Gasto, Como estou, Desfazer último)
+      Tarefa, Gasto, Como estou, Desfazer último). Tira o convite do app (o formulário passa a
+      perguntar "de quem é") e cria a aba "Uso da IA" em Configurações
       depends-on: [cerebro-do-robo, sessao-login, entrega-de-avisos]
 
 ### Entrega 2 — notificações vivas, rotina e limpeza
@@ -206,7 +225,8 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
       vira cada hábito que hoje é desse tipo
       depends-on: []
 - [ ] **habito-tarefa** — a rotina conectada, conforme a seção "Desenho", com um aviso só por
-      rotina
+      rotina. Recebe da Entrega 1 o aviso "foi?" completo e o desfazer de marcação de hábito
+      depois que o dia virou
       depends-on: [acoes-do-robo, sem-vez-alternada, fila-de-avisos]
 - [ ] **acoes-restantes** — pagar parcela de veículo, lançar gasto, salvar filme na watchlist,
       corrigir e apagar compromisso pelo chat
@@ -219,8 +239,8 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
       de a faixa "hoje" carregar, some com um toque e não aparece se o app abriu por um aviso
       depends-on: [chat-inicio]
 - [ ] **enxugar-modulos** — Galeria e simulações saem; Doces e Atualizações são exportados e
-      apagados; Atividades vira registro em Configurações; Convites vai para Configurações; a
-      tela Resumo sai e o resumo deixa de ler Doces
+      apagados; Atividades vira registro em Configurações; a tela Resumo sai e o resumo deixa
+      de ler Doces (o convite já saiu em `chat-inicio`)
       depends-on: [chat-inicio]
 
 ### Entrega 3 — Google e WhatsApp
@@ -242,20 +262,20 @@ Substitui o que as rodadas anteriores diziam ("um resumo por dia", "no máximo 2
 
 Cada tarefa tem um plano em `docs/tasks/<tarefa>/progress-tracker.md`, com: o problema, como
 funciona hoje, o resultado, onde cada coisa mora, o plano de testes, as missões em ordem, como
-saber que ficou pronto, os riscos e as perguntas em aberto. São 427 missões no total. Os nomes
+saber que ficou pronto, os riscos e as perguntas em aberto. São 437 missões no total. Os nomes
 que as tarefas compartilham estão em [costuras.md](costuras.md); as perguntas que só o usuário
 pode responder, com o valor provisório que cada plano assumiu, em
 [perguntas-em-aberto.md](perguntas-em-aberto.md).
 
 | Entrega | Tarefa | Missões | Plano |
 |---|---|---|---|
-| 1 | acoes-do-robo | 16 | [plano](../../tasks/acoes-do-robo/progress-tracker.md) |
-| 1 | avisos-essenciais | 16 | [plano](../../tasks/avisos-essenciais/progress-tracker.md) |
-| 1 | botoes-no-aviso | 15 | [plano](../../tasks/botoes-no-aviso/progress-tracker.md) |
-| 1 | cerebro-do-robo | 19 | [plano](../../tasks/cerebro-do-robo/progress-tracker.md) |
-| 1 | chat-inicio | 19 | [plano](../../tasks/chat-inicio/progress-tracker.md) |
+| 1 | acoes-do-robo | 18 | [plano](../../tasks/acoes-do-robo/progress-tracker.md) |
+| 1 | avisos-essenciais | 17 | [plano](../../tasks/avisos-essenciais/progress-tracker.md) |
+| 1 | botoes-no-aviso | 16 | [plano](../../tasks/botoes-no-aviso/progress-tracker.md) |
+| 1 | cerebro-do-robo | 20 | [plano](../../tasks/cerebro-do-robo/progress-tracker.md) |
+| 1 | chat-inicio | 22 | [plano](../../tasks/chat-inicio/progress-tracker.md) |
 | 1 | entrega-de-avisos | 14 | [plano](../../tasks/entrega-de-avisos/progress-tracker.md) |
-| 1 | fila-de-avisos | 14 | [plano](../../tasks/fila-de-avisos/progress-tracker.md) |
+| 1 | fila-de-avisos | 16 | [plano](../../tasks/fila-de-avisos/progress-tracker.md) |
 | 1 | frases-de-teste | 14 | [plano](../../tasks/frases-de-teste/progress-tracker.md) |
 | 1 | servidor-na-vps | 18 | [plano](../../tasks/servidor-na-vps/progress-tracker.md) |
 | 1 | sessao-login | 12 | [plano](../../tasks/sessao-login/progress-tracker.md) |
@@ -282,6 +302,7 @@ Dependências descobertas ao planejar, além das listadas nas tarefas acima:
 - `whatsapp-na-vps` também depende de `fila-de-avisos` e `avisos-essenciais`.
 - `sem-vez-alternada` limpa restos que a Entrega 1 cria; o plano cobre as duas ordens.
 - `enxugar-modulos` só tira a tela Resumo depois que o aviso semanal de `catalogo-completo` existir.
+- `avisos-essenciais` usa o campo `onlyFor`, de `acoes-do-robo`; sem ele, trata todo compromisso como dos dois.
 
 Antes de executar: o plano de `catalogo-completo` foi escrito antes dos planos de que depende e
 tem cinco referências defasadas (listadas em costuras.md e nos planos vizinhos); e os planos de
@@ -335,7 +356,7 @@ conferido na documentação.
 - Um dia de exemplo com 34 avisos, sem repetir informação, foi montado na rodada 5: resumo às
   7h, abertura e fechamento de cada período de tarefas, avisos de 1h e de 15 min antes do
   compromisso, "foi?" depois dele, o que o parceiro fez ao longo do dia, placar ao meio-dia,
-  contas, sequência em risco às 21h e fechamento às 22h.
+  contas, sequência em risco às 21h e fechamento às 21h45. (O "foi?" só entra na Entrega 2.)
 
 ### Ao abrir o app
 
@@ -427,10 +448,11 @@ Só como referência, reescrito aqui:
 
 ## Próximo passo
 
-Planejar as tarefas da Entrega 1, uma por sessão. Não dependem de nada e podem começar em
-paralelo: `sessao-login`, `servidor-na-vps`, `entrega-de-avisos`, `frases-de-teste`,
-`acoes-do-robo`. Depois: `fila-de-avisos`, `avisos-essenciais`, `botoes-no-aviso`,
-`cerebro-do-robo`, `chat-inicio`.
+O usuário valida os dez planos da Entrega 1. Depois começa a execução. Não dependem de nada e
+podem começar em paralelo: `sessao-login`, `servidor-na-vps`, `entrega-de-avisos`,
+`frases-de-teste`, `acoes-do-robo`. Depois: `fila-de-avisos`, `avisos-essenciais`,
+`botoes-no-aviso`, `cerebro-do-robo`, `chat-inicio`. O estado do trabalho e o que falta antes
+disso estão em [continuar-aqui.md](continuar-aqui.md).
 
 A Entrega 1 passou de 6 para 10 tarefas na rodada 5, porque as notificações viraram o centro
 do app e os botões nativos entram desde o início.

@@ -109,7 +109,7 @@ Resposta do usuário: tarefa criada para o par avisa na hora; tarefa concluída 
 | Marcas `ReminderLog` e `HabitReminderLog` | Deixam de ser escritas: a chave única da fila faz esse papel. Os dois modelos são apagados do código; os dados que já estão no banco ficam lá, sem uso, até o usuário autorizar a remoção |
 | Aviso "Tarefa concluída", um por tarefa da lista do par | Já deixa de sair em `acoes-do-robo`. Não volta |
 | Aviso "Dia completo" (todas as diárias de uma pessoa, uma vez por dia; `taskItemController.js:217-242`) | Substituído por `E.bloco-fechado`, um por bloco. O envio antigo é apagado no mesmo passo em que o novo liga |
-| Avisos "Novo convite", "Convite aceito" e "Convite recusado" (`invitationController.js:13-36`) | Deixam de existir junto com o convite, aposentado em `acoes-do-robo` |
+| Avisos "Novo convite", "Convite aceito" e "Convite recusado" (`invitationController.js:13-36`) | Deixam de existir junto com o convite, que é tirado em `chat-inicio`. Enquanto existirem, passam pela fila como `E.direto`, como os outros avisos ao parceiro |
 | Avisos ao parceiro (`notifyPartner`, incluindo o empurrão de `habitNudgeService`) | Passagem simples pela fila: o histórico do sino continua sendo gravado e a chave de desligar continua valendo; no lugar do envio direto, entra na fila um aviso do tipo provisório `E.direto` (grupo `casal`, P4, vale 30 minutos, mesmo texto de hoje). Passa a respeitar silêncio, prioridade e distância. `catalogo-completo` troca essa passagem pelos tipos da família E |
 | Botão "testar notificação" | Continua direto por `deliver`: é uma ferramenta de teste, a única exceção à regra |
 | Funções da Vercel em `api/cron/` e os agendamentos de `vercel.json` | São de `servidor-na-vps` (troca e limpeza). Esta tarefa não mexe neles |
@@ -337,7 +337,7 @@ Só em uso real (verificação manual): os horários ao longo de um dia inteiro,
 - Campos novos em compromisso, hábito ou tarefa (hora de fim, prazo, vários horários). O campo "é só de fulano" do compromisso é de `acoes-do-robo`.
 - A rotina conectada, o "feito" do compromisso e o aviso "foi?" (`habito-tarefa`, Entrega 2).
 - Gravar a hora de costume no hábito ou mostrá-la na tela de Hábitos.
-- Aposentar o convite (rotas, conversão dos convites antigos e telas): servidor em `acoes-do-robo`, formulário em `chat-inicio`, tela de Convites em `enxugar-modulos`.
+- Tirar o convite (rotas, registro e telas): tudo em `chat-inicio`. O campo `onlyFor` é de `acoes-do-robo`. Os compromissos antigos não precisam de conversão: ficam dos dois.
 - Mandar o resumo ao grupo de WhatsApp (`resumo-no-grupo`).
 - Apagar do banco os dados de `ReminderLog` e `HabitReminderLog`.
 - Corrigir a conta de dias da lista "próximos lembretes" do sino.

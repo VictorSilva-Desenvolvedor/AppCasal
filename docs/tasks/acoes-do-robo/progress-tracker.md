@@ -34,9 +34,10 @@ Testes existentes em `calendario-web/backend/tests`:
 ## Resultado
 
 - As quatro regras passam a existir como funções em `calendario-web/backend/src/services/actions/`, que podem ser chamadas sem um pedido do app: `createEvent`, `createTask`, `completeTask` e `checkinHabit`.
-- As rotas atuais chamam essas funções e continuam respondendo exatamente igual: mesmos códigos, mesmas mensagens, mesmos avisos ao par.
+- As rotas atuais chamam essas funções e continuam respondendo igual: mesmos códigos e mesmas mensagens. Os avisos ao par ficam iguais, com uma exceção decidida pelo usuário: concluir uma tarefa da lista do par deixa de avisar uma a uma.
+- O compromisso ganha o campo `onlyFor` ("é só de fulano"). Vazio quer dizer "dos dois", que passa a ser o normal.
 - Quando quem chama é o robô, cada ação grava um registro `BotAction` com o que criou ou mudou e o valor de antes.
-- Existe `undoAction`, que desfaz uma ação gravada, respeitando a regra "o que alguém já mexeu no app não se desfaz".
+- Existe `undoAction`, que desfaz uma ação gravada, respeitando a regra "o que alguém já mexeu no app não se desfaz". Nos 3 primeiros dias, desfaz direto; depois disso, primeiro devolve o que vai mudar e só desfaz com a confirmação.
 - Toda ação, e todo desfazer, avisa que "aquele item mudou", para a fila de avisos reagir quando ela existir.
 - As rotas de compromisso e de marcar hábito ganham testes antes de qualquer mudança.
 
@@ -50,16 +51,26 @@ Testes existentes em `calendario-web/backend/tests`:
 - Do app-familia: a regra "o que alguém já mexeu no app não se desfaz".
 - Todo cálculo de dia usa o horário de São Paulo, por `utils/dayKey.js`.
 - O tipo de hábito "vez alternada" sai do app, mas só na tarefa `sem-vez-alternada`, da Entrega 2. Aqui ele ainda existe e continua funcionando.
+- Respostas do usuário em 17/12/2026:
+  - Desfazer: com um toque por 3 dias; depois disso ainda dá, mas o app mostra o que vai mudar e pede confirmação.
+  - Tarefa criada para o par avisa na hora. Tarefa concluída não avisa uma a uma: sai um aviso só quando o bloco do dia (manhã, tarde ou noite) fecha. O aviso do bloco é de `avisos-essenciais` (`E.bloco-fechado`).
+  - O empurrãozinho de hábito sai também quando a marcação veio do robô, igual ao app.
+  - Qualquer um dos dois pode desfazer (resposta dada em `cerebro-do-robo`).
+  - Acaba o convite. Todo compromisso é dos dois, menos o dito como de uma pessoa só (resposta dada em `avisos-essenciais`). Esta tarefa cria o campo; tirar o convite das telas e do servidor é de `chat-inicio`.
 
 ## Restrições e notas
 
-- **A fila ainda não existe.** Esta tarefa não depende de `fila-de-avisos`. Por isso o "avisa a fila" vira um gancho: as ações anunciam "item mudou" e, por enquanto, ninguém escuta. A tarefa `fila-de-avisos` liga a fila nesse gancho.
-- **Os avisos ao par de hoje ficam.** As chamadas a `notifyPartner` continuam para o que vem das rotas do app. Elas só migram para a fila nas tarefas de avisos.
+- **A fila ainda não existe.** Esta tarefa não depende de `fila-de-avisos`. Por isso as ações já chamam `itemChanged` ("item mudou") e, por enquanto, a função não faz nada. A tarefa `fila-de-avisos` preenche essa função.
+- **Os avisos ao par de hoje ficam, menos um.** As chamadas a `notifyPartner` continuam para o que vem das rotas do app e só migram para a fila nas tarefas de avisos. A exceção é o aviso "Tarefa concluída" (um por tarefa da lista do par, `taskItemController.js:274-282`): ele é apagado aqui, para o app e para o robô. O aviso "Dia completo" (`:283-287` e `:217-242`) continua até `avisos-essenciais` trocá-lo por `E.bloco-fechado`. Entre uma tarefa e outra, concluir uma tarefa da lista do par não avisa; fechar o dia inteiro avisa.
+- **O campo `onlyFor`.** Fica em `Event`, aponta para uma pessoa do casal e nasce vazio. Os compromissos que já existem ficam vazios, isto é, dos dois; nenhuma conversão é necessária. `createEvent` aceita o campo, e a rota de editar também, conferindo que a pessoa é do mesmo espaço. O campo não esconde o compromisso de ninguém: os dois continuam vendo tudo no calendário. Ele só decide quem recebe os avisos (`avisos-essenciais`).
+- **O convite continua funcionando enquanto esta tarefa roda.** Esta tarefa não mexe em tela. O convite (rotas, registro, telas e os três avisos dele) é tirado de uma vez em `chat-inicio`, que troca a parte de convite do formulário por "de quem é".
+- **Prazo do desfazer.** O prazo de 3 dias conta da hora da ação e fica num ponto só. Depois dele, `undoAction` sem confirmação não desfaz: devolve a lista do que vai mudar ("apaga o compromisso Dentista de 22/12", "a tarefa Levar o lixo volta a ficar pendente"). Chamado de novo com a confirmação, desfaz. A regra "alguém já mexeu" vale antes e depois dos 3 dias.
+- **Qualquer um dos dois desfaz.** `undoAction` confere só o espaço do casal, não quem pediu a ação.
 - **Concluir não é alternar.** A rota de hoje alterna. Para o robô isso é perigoso: "levei o lixo" dito duas vezes desmarcaria a tarefa. A função nova recebe o estado desejado (concluída ou não). A rota continua alternando, calculando o estado contrário antes de chamar.
 - **Avisos saem depois da resposta.** Hoje a rota responde e só então avisa o par, sem esperar. Os testes de aviso precisam aguardar o registro aparecer no banco, com um limite de tempo, em vez de conferir na hora.
 - **Push não dispara nos testes.** Sem as chaves no ambiente, os dois envios devolvem "não enviado" sem erro (`pushService.js:19`, `fcmService.js:33`). Dá para testar os avisos pelo registro gravado, sem trocar nada por mentira.
 - **Erros iguais aos de hoje.** As funções lançam erros com o mesmo código e o mesmo texto que as rotas devolvem hoje. O tratador geral de erros já devolve o corpo no mesmo formato (`calendario-web/backend/src/app.js:87-110`).
-- **Desfazer marcação de hábito tem prazo natural.** A sequência é julgada às 00:05 do dia seguinte (`calendario-web/backend/src/server.js:37-43`) e não é recalculada. Por isso só dá para desfazer a marcação de um dia que ainda não foi julgado.
+- **Desfazer marcação de hábito tem prazo natural, mais curto que os 3 dias.** A sequência é julgada às 00:05 do dia seguinte (`calendario-web/backend/src/server.js:37-43`) e não é recalculada. Por isso, nesta entrega, só dá para desfazer a marcação de um dia que ainda não foi julgado; depois disso o desfazer é recusado com a explicação. O desfazer de 3 dias para hábito chega com o recálculo da sequência, em `habito-tarefa` (Entrega 2). É a regra geral do usuário aplicada aqui: o que só funciona bem numa entrega futura fica para ela (ver "Perguntas novas", pergunta 1).
 - **Marcação com reação do par.** Se o par já reagiu à marcação, ela conta como "alguém já mexeu" e não é desfeita sozinha.
 - **Desfazer compromisso criado** apaga também os convites dele, como a rota de apagar já faz (`eventController.js:148`).
 - **Como saber se alguém mexeu.** O `BotAction` guarda uma foto do item logo depois da ação. No desfazer, compara com o item de agora; se a data da última alteração for outra, alguém mexeu.
@@ -69,37 +80,58 @@ Testes existentes em `calendario-web/backend/tests`:
 
 ## Perguntas em aberto
 
+As três perguntas abaixo foram respondidas em 17/12/2026. As opções ficam registradas para consulta.
+
+- **Pergunta 1 — respondida:** nenhuma das três opções. Com um toque por 3 dias; depois disso ainda dá, mas o app mostra o que vai mudar e pede confirmação.
+- **Pergunta 2 — respondida:** tarefa criada para o par avisa na hora (parte da opção A). Tarefa concluída não avisa uma a uma: sai um aviso só quando o bloco do dia fecha.
+- **Pergunta 3 — respondida:** sim, igual ao app (opção A).
+
+### Perguntas novas (abertas em 17/12/2026, depois das respostas)
+
+Estão também em `docs/roadmaps/app-ativo/perguntas-em-aberto.md`, na subseção "Perguntas novas depois das respostas".
+
+**Nova 1. Marcação de hábito feita pelo robô: dá para desfazer depois que o dia virou?** A sequência é fechada à 00:05 e, hoje, não é refeita.
+
+- **A. Não nesta entrega; só no mesmo dia.** O desfazer de 3 dias para hábito chega na Entrega 2, junto com o recálculo da sequência (`habito-tarefa`). Custo: nenhum; quem percebe o erro no dia seguinte apaga a marcação pela tela de Hábitos, e a sequência pode ficar um dia a mais até a Entrega 2.
+- **B. Sim, já: desfaz e refaz a sequência daquele hábito.** Custo: 2 a 3 missões a mais, trazendo para cá um pedaço de `habito-tarefa`.
+- **C. Sim, mas sem refazer a sequência;** a confirmação avisa que o número não muda. Custo: nenhum; o app fica mostrando uma sequência errada.
+- **Recomendação**: A.
+- **Valor provisório**: A.
+
+### Perguntas antigas, já respondidas
+
 **1. Até quando dá para desfazer uma ação do robô?**
 - (a) Só nos primeiros 5 minutos. Custo: simples e seguro, mas quem vê o erro uma hora depois precisa corrigir à mão.
 - (b) Até o fim do dia (meia-noite de São Paulo), enquanto ninguém mexeu no item. Custo: nenhum a mais; casa com o prazo natural do hábito. **Recomendada.**
 - (c) Sempre, enquanto ninguém mexeu no item. Custo: desfazer coisas antigas pode surpreender (um compromisso de semanas some) e complica a sequência de hábitos.
-- Valor provisório: (b).
+- Decisão: nenhuma das três. 3 dias com um toque; depois, com confirmação.
 
 **2. Quando o robô cria ou conclui uma tarefa na lista do par ("Victor, leva o carro na revisão"), o par recebe aviso já na Entrega 1?**
 - (a) Sim, o mesmo aviso que o app manda hoje nesses casos. Custo: nenhum; depois migra para a fila junto com os outros. **Recomendada.**
 - (b) Não; aparece só na conversa do casal. Custo: o par pode não ver que ganhou uma tarefa.
 - (c) Esperar a fila ficar pronta. Custo: esta tarefa passaria a depender de `fila-de-avisos`.
-- Valor provisório: (a). Só o aviso "Novo evento" é cortado para o robô, como está em `costuras.md`.
+- Decisão: criar avisa na hora, como hoje. Concluir não avisa uma a uma; avisa quando o bloco fecha. O aviso "Novo evento" continua cortado para o robô, como está em `costuras.md`.
 
 **3. O empurrãozinho de hábito ("Victor já fez Academia hoje. Sua vez!") sai também quando a marcação veio do robô?**
 - (a) Sim, igual a marcar pelo app. Custo: nenhum. **Recomendada**, porque o par não sabe por onde o outro marcou.
 - (b) Não, até a fila existir. Custo: marcar pelo robô fica mais "mudo" do que marcar pelo app.
 - (c) Só nos hábitos de casal, não nos colaborativos. Custo: uma regra a mais para explicar.
-- Valor provisório: (a).
+- Decisão: (a).
 
 ## Onde cada coisa mora
 
 - **Criar compromisso** — extrair de `eventController.js:47-91` para `services/actions/`. A rota fica só com ler o pedido, chamar a função e responder.
 - **Criar tarefa** — extrair de `taskItemController.js:58-119`, junto com a regra de período (`normalizePeriod`, linhas 14-17).
-- **Concluir tarefa** — extrair de `taskItemController.js:244-288`, junto com o aviso de "dia completo" (217-242), que hoje depende do pedido do app e passa a receber quem agiu e o espaço do casal.
+- **Concluir tarefa** — extrair de `taskItemController.js:244-288`, junto com o aviso de "dia completo" (217-242), que hoje depende do pedido do app e passa a receber quem agiu e o espaço do casal. O aviso "Tarefa concluída" (274-282) é apagado depois da extração.
+- **"É só de fulano"** — estender `calendario-web/backend/src/models/Event.js` com `onlyFor`; `createEvent` e a rota de editar (`eventController.js`) passam a aceitá-lo.
 - **Marcar hábito** — extrair de `habitCheckinController.js:24-109`.
 - **Histórico de atividades** — reaproveitar `logActivity` de `calendario-web/backend/src/services/activityLogger.js:34-48`, chamado de dentro das funções.
 - **Avisos ao par** — reaproveitar `notifyPartner` (`services/notificationService.js`) e os empurrões (`services/habitNudgeService.js`), chamados de dentro das funções conforme a origem (app ou robô).
 - **Zerar tarefas na virada** — reaproveitar `calendario-web/backend/src/services/taskItemResetService.js`, sem mudança.
 - **Dia de São Paulo** — reaproveitar `todayKeyInTimezone` e `addDaysToKey` de `utils/dayKey.js`.
 - **`BotAction`** — novo, em `calendario-web/backend/src/models/`. Guarda: espaço do casal, mensagem do robô que originou, quem pediu, tipo de ação, tipo e identificador do item, valor de antes, foto de depois, quando e por quem foi desfeita, e a marca "confira".
-- **`undoAction`** — novo, em `services/actions/`.
-- **Gancho "item mudou"** — novo, em `services/actions/`: `onItemChanged` para quem quer escutar. Começa sem ninguém escutando.
+- **`undoAction`** — novo, em `services/actions/`. Recebe a ação e se a pessoa já confirmou; devolve "desfeito", "precisa confirmar" (com a lista do que vai mudar) ou a recusa com o motivo.
+- **Aviso "item mudou"** — as ações chamam `itemChanged`, de `services/notify/queue.js` (decisão de reconciliação em `costuras.md`: não existe um gancho separado). Enquanto `fila-de-avisos` não existir, a função existe vazia nesse lugar.
 - **Ajuda de teste para aguardar aviso** — nova, em `calendario-web/backend/tests/helpers/`, ao lado de `db.js` e `authToken.js`.
 
 ## Plano de testes
@@ -111,13 +143,16 @@ Testes novos, com jest, banco de mentira em memória e chamadas reais às rotas 
 - **UC3** — marcar hábito simples: grava; repetir no mesmo dia é recusado; dia futuro e dia anterior a ontem são recusados; hábito arquivado ou de outro espaço não é encontrado; hábito individual de outra pessoa é recusado. `tests/integration/controllers/habitCheckinController.test.js`. Missão 3.
 - **UC4** — os outros jeitos de marcar: por quantidade (exige valor, aceita vários no dia); por etapa (etapa inválida, etapa repetida); vez alternada (fora da vez é recusado; depois de marcar, a vez passa). Mesmo arquivo. Missão 4.
 - **UC5** — empurrão ao par: sai quando o par ainda não fez; não sai quando já fez; apagar a própria marcação funciona e a do outro é recusada. Mesmo arquivo. Missão 5.
-- **UC6** — concluir tarefa: avisa o dono quando quem concluiu foi o par; avisa "dia completo" uma vez só no dia, mesmo desmarcando e marcando de novo; criar na lista do par avisa, na própria não. `tests/integration/controllers/taskItemNotifications.test.js`. Missão 6.
+- **UC6** — avisos de tarefa como são hoje: concluir avisa o dono quando quem concluiu foi o par; avisa "dia completo" uma vez só no dia, mesmo desmarcando e marcando de novo; criar na lista do par avisa, na própria não. `tests/integration/controllers/taskItemNotifications.test.js`. Missão 6. O caso "concluir avisa o dono" é invertido na Missão 16 (ver UC13).
 - **UC7** — a função de concluir, chamada duas vezes seguidas pedindo "concluída", deixa a tarefa concluída (não alterna). `tests/integration/services/actions/completeTask.test.js`. Missão 9.
-- **UC8** — ação com origem "robô" grava um `BotAction` com o valor de antes e a foto de depois; ação com origem "app" não grava. `tests/integration/services/actions/botAction.test.js`. Missão 11.
-- **UC9** — desfazer "criar compromisso" e "criar tarefa" apaga o item (e os convites do compromisso). `tests/integration/services/actions/undo.test.js`. Missão 12.
+- **UC8** — ação com origem "robô" grava um `BotAction` com o valor de antes e a foto de depois; ação com origem "app" não grava. `tests/integration/services/actions/botAction.test.js`. Missão 12.
+- **UC9** — desfazer "criar compromisso" e "criar tarefa" apaga o item (e os convites do compromisso, enquanto o convite existir). `tests/integration/services/actions/undo.test.js`. Missão 13.
 - **UC10** — desfazer "concluir tarefa" volta a tarefa para pendente; desfazer "marcar hábito" apaga a marcação e, na vez alternada, devolve a vez. Mesmo arquivo. Missão 13.
-- **UC11** — desfazer é recusado, com mensagem clara, quando: alguém editou o item depois; a tarefa criada já foi concluída; a marcação tem reação do par; o dia do hábito já foi julgado; passou o prazo; a ação já tinha sido desfeita. Mesmo arquivo. Missão 14.
-- **UC12** — origem "robô" não grava o aviso "Novo evento"; toda ação e todo desfazer anunciam "item mudou" com o tipo e o identificador certos. `tests/integration/services/actions/itemChanged.test.js`. Missão 15.
+- **UC11** — desfazer é recusado, com mensagem clara, quando: alguém editou o item depois; a tarefa criada já foi concluída; a marcação tem reação do par; o dia do hábito já foi julgado; a ação já tinha sido desfeita; a ação é de outro casal. Quem desfaz pode ser qualquer um dos dois. Mesmo arquivo. Missão 14.
+- **UC14** — prazo: até 3 dias depois da ação, desfaz direto; depois de 3 dias, sem confirmação não desfaz e devolve a lista do que vai mudar; com confirmação, desfaz; "alguém já mexeu" recusa também depois dos 3 dias. Mesmo arquivo. Missão 15.
+- **UC12** — origem "robô" não grava o aviso "Novo evento"; marcar hábito pelo robô manda o empurrão ao par, igual ao app; toda ação e todo desfazer anunciam "item mudou" com o tipo e o identificador certos. `tests/integration/services/actions/itemChanged.test.js`. Missão 17.
+- **UC13** — concluir uma tarefa da lista do par não grava mais o aviso "Tarefa concluída", pelo app e pelo robô; "Dia completo" continua saindo uma vez por dia; criar na lista do par continua avisando. `tests/integration/controllers/taskItemNotifications.test.js`. Missão 16.
+- **UC15** — `onlyFor`: compromisso novo nasce vazio (dos dois); criar e editar aceitam uma pessoa do casal e recusam alguém de outro espaço; os dois continuam vendo o compromisso na lista. `tests/integration/controllers/eventController.test.js`. Missão 11.
 
 Testes que já existem e precisam continuar passando sem alteração:
 
@@ -140,18 +175,20 @@ Testes que já existem e precisam continuar passando sem alteração:
 - [ ] Missão 8: Extração — levar "criar tarefa" para `services/actions/` e fazer a rota chamar a função — verify: test (UC6)
 - [ ] Missão 9: Extração — levar "concluir tarefa" para `services/actions/` recebendo o estado desejado; a rota segue alternando — verify: test (UC6, UC7)
 - [ ] Missão 10: Extração — levar "marcar hábito" para `services/actions/` e fazer a rota chamar a função — verify: test (UC3, UC4, UC5)
-- [ ] Missão 11: Backend — criar o registro `BotAction` e gravá-lo quando a ação vem do robô — verify: test (UC8)
-- [ ] Missão 12: Backend — desfazer "criar compromisso" e "criar tarefa" — verify: test (UC9)
-- [ ] Missão 13: Backend — desfazer "concluir tarefa" e "marcar hábito" — verify: test (UC10)
-- [ ] Missão 14: Backend — recusar o desfazer quando alguém já mexeu, quando passou o prazo ou quando já foi desfeito — verify: test (UC11)
-- [ ] Missão 15: Backend — cortar o "Novo evento" para ações do robô e anunciar "item mudou" em toda ação e todo desfazer — verify: test (UC12)
-- [ ] Missão 16: Backend — conferência final com a bateria inteira de testes — verify: build
+- [ ] Missão 11: Backend — campo `onlyFor` no compromisso ("é só de fulano"), aceito em criar e em editar — verify: test (UC15)
+- [ ] Missão 12: Backend — criar o registro `BotAction` e gravá-lo quando a ação vem do robô — verify: test (UC8)
+- [ ] Missão 13: Backend — desfazer "criar compromisso", "criar tarefa", "concluir tarefa" e "marcar hábito" — verify: test (UC9, UC10)
+- [ ] Missão 14: Backend — recusar o desfazer quando alguém já mexeu, quando o dia do hábito já foi julgado ou quando já foi desfeito; qualquer um dos dois desfaz — verify: test (UC11)
+- [ ] Missão 15: Backend — prazo do desfazer: direto por 3 dias; depois, devolver o que vai mudar e só desfazer com confirmação — verify: test (UC14)
+- [ ] Missão 16: Backend — tirar o aviso "Tarefa concluída" (um por tarefa da lista do par), mantendo "Dia completo" e "Nova tarefa" — verify: test (UC13)
+- [ ] Missão 17: Backend — cortar o "Novo evento" para ações do robô, manter o empurrão de hábito e chamar `itemChanged` em toda ação e todo desfazer — verify: test (UC12)
+- [ ] Missão 18: Backend — conferência final com a bateria inteira de testes — verify: build
 
 ## Como saber que ficou pronto
 
 1. Em `calendario-web/backend`, rodar `npm test`: tudo passa, os testes antigos sem nenhuma alteração.
 2. No app (ambiente de teste, nunca com o banco de produção), criar um compromisso, criar uma tarefa na lista do par, concluir uma tarefa e marcar um hábito: tudo se comporta como antes.
-3. Conferir no sino de avisos do par que chegaram os mesmos avisos de antes ("Novo evento", "Nova tarefa", "Empurrãozinho").
+3. Conferir no sino de avisos do par que chegaram os avisos de antes ("Novo evento", "Nova tarefa", "Empurrãozinho") e que concluir uma tarefa da lista dele não gerou aviso.
 4. Abrir os quatro arquivos de rota e ver que cada função ficou curta: lê o pedido, chama a ação, responde.
 5. Rodar só os testes de desfazer e ler os nomes dos casos: cada regra desta tarefa aparece como um caso com nome em português.
 
@@ -161,7 +198,9 @@ Testes que já existem e precisam continuar passando sem alteração:
 - **Testes de aviso instáveis**, porque o aviso sai depois da resposta. Corte: a ajuda de teste aguarda com limite de tempo. Se ainda assim oscilar, os testes passam a chamar a função da ação direto (que pode esperar o aviso), deixando a rota só com o caminho principal.
 - **O desfazer do hábito conflita com a sequência.** Corte: só se desfaz marcação de dia ainda não julgado. O recálculo de sequência fica para `habito-tarefa`.
 - **A vez alternada complica o desfazer.** Corte: se devolver a vez der trabalho além do previsto, o desfazer de marcação em hábito de vez alternada passa a ser recusado com mensagem, já que o tipo sai na Entrega 2.
-- **Ninguém escuta o gancho "item mudou" e ele apodrece.** Corte: o UC12 fixa o que ele anuncia; `fila-de-avisos` usa esse teste como contrato.
+- **Ninguém escuta o "item mudou" e ele apodrece.** Corte: o UC12 fixa o que ele anuncia; `fila-de-avisos` usa esse teste como contrato.
+- **Semanas sem aviso de tarefa concluída**, entre esta tarefa e `avisos-essenciais`. Corte: aceito; o "Dia completo" continua. Se incomodar, a Missão 16 passa para `avisos-essenciais` e sai junto com o `E.bloco-fechado`.
+- **Desfazer antigo surpreende** (um compromisso de dois dias atrás some com um toque). Corte: o prazo fica num ponto só; baixar de 3 dias para 1 é trocar um número, e a confirmação passa a valer mais cedo.
 
 ## Entrega para as próximas
 
@@ -169,9 +208,11 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 
 - Pasta `services/actions/` — está em `costuras.md`. Entrega `createEvent`, `createTask`, `completeTask` e `checkinHabit`. Cada uma recebe quem age (pessoa, espaço do casal, origem "app" ou "robô", mensagem do robô quando houver) e devolve o resultado e o necessário para desfazer. Usadas por `cerebro-do-robo`; `acoes-restantes` acrescenta as outras na mesma pasta e no mesmo molde.
 - `BotAction` — está em `costuras.md`, criado por esta tarefa. Usado por `cerebro-do-robo` (desfazer por mensagem, marca "confira") e `chat-inicio` (contador "confira").
-- `undoAction` — não está em `costuras.md` com esse nome. `costuras.md` põe `undo` em `services/bot/`; a proposta é: `undoAction` aqui desfaz uma ação, e o `undo` de `services/bot/` (tarefa `cerebro-do-robo`) desfaz todas as ações de uma mensagem chamando esta.
-- `onItemChanged` (gancho "item mudou") — não está em `costuras.md`. É como esta tarefa cumpre "cada ação avisa a fila" sem depender da fila. `fila-de-avisos` se liga aqui para cancelar ou criar avisos.
-- Campo "confira" no `BotAction` — não está em `costuras.md`. Esta tarefa cria o campo; `cerebro-do-robo` o preenche; `chat-inicio` o conta.
+- `undoAction` — está em `costuras.md`. Desfaz uma ação; o `undo` de `services/bot/` (tarefa `cerebro-do-robo`) desfaz todas as ações de uma mensagem chamando esta. As três respostas possíveis ("desfeito", "precisa confirmar" com a lista do que vai mudar, e a recusa) são o que `cerebro-do-robo` repassa pela rota e `chat-inicio` mostra.
+- `itemChanged` — está em `costuras.md`, em `services/notify/queue.js`. As ações chamam; `fila-de-avisos` preenche.
+- Campo "confira" no `BotAction` — está em `costuras.md`. Esta tarefa cria o campo; `cerebro-do-robo` o preenche; `chat-inicio` o conta.
+- `Event.onlyFor` — campo novo. Usado por `avisos-essenciais` (quem recebe os avisos), `frases-de-teste` e `cerebro-do-robo` (a frase "só pra mim"), `chat-inicio` (o formulário e a faixa) e, depois, `agenda-google` e `resumo-no-grupo`.
+- O aviso "Tarefa concluída" deixa de existir aqui; `avisos-essenciais` cria o `E.bloco-fechado` e troca o "Dia completo" por ele.
 - Os testes das rotas de compromisso e de hábito — base para `habito-tarefa`, `calendario-enxuto` e `sem-vez-alternada` mexerem nessas rotas com segurança.
 
 ## Fora do escopo
@@ -183,3 +224,6 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Recalcular a sequência do hábito quando uma marcação é desfeita ou feita com atraso (é `habito-tarefa`).
 - Dar data ou prazo à tarefa.
 - Mudar qualquer tela do app.
+- Tirar o convite (rotas, registro, telas e avisos): é de `chat-inicio`.
+- O aviso de bloco fechado (`E.bloco-fechado`): é de `avisos-essenciais`.
+- Desfazer marcação de hábito de um dia já julgado (é `habito-tarefa`).
