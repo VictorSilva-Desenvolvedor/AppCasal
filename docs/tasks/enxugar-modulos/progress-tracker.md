@@ -35,7 +35,7 @@ Caminhos do frontend relativos a `calendario-web/frontend/src/`; do backend, a `
 - Telas: `features/financeiro/FinanceSimulation.jsx`; em `features/financeiro/FinanceiroPage.jsx`, a importação (linha 17), a aba "Simulação" (linha 30) e o trecho que a desenha (506-513).
 - Chamadas: `services/api.js:308-322` e a lista de exportação nas linhas 708-711.
 - Estilos: blocos `finance-simulation-*` em `styles/finance.css`, a partir da linha 436.
-- Servidor: `src/models/FinanceSimulation.js`, `src/controllers/financeSimulationController.js`, `src/routes/financeSimulationRoutes.js`; `src/app.js:21` e `:70`.
+- Servidor: `src/controllers/financeSimulationController.js`, `src/routes/financeSimulationRoutes.js`; `src/app.js:21` e `:70` saem. O modelo `src/models/FinanceSimulation.js` **fica**, porque os dados ficam no banco.
 - Testes: nenhum.
 
 **Doces — exportar e apagar. Tem dado (os registros de doces).**
@@ -92,7 +92,7 @@ Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos do
 ## Resultado
 
 - A lista de módulos fica com Calendário, Tarefas, Financeiro, Hábitos, Veículos, Watchlist e Configurações.
-- Galeria e a aba de simulações deixam de existir.
+- Galeria e a aba de simulações deixam de existir. As simulações já salvas continuam guardadas no banco, sem tela.
 - Doces e Atualizações deixam de existir no app, e os dados deles estão guardados em arquivos que o dono baixou e conferiu **antes** de qualquer coisa ser apagada do banco.
 - Atividades passa a morar dentro de Configurações; o endereço antigo leva para o novo. Convites não existe mais.
 - A tela Resumo sai (pergunta 3), e o resumo da semana deixa de ler Doces.
@@ -102,7 +102,7 @@ Decisão do usuário em 17/12/2026: o convite acabou; todo compromisso é dos do
 ## Decisões já tomadas
 
 - Galeria sai: não tem dado próprio, só lia os anexos dos compromissos.
-- Financeiro fica, sem as simulações.
+- Financeiro fica, sem a tela de simulações; os dados das simulações ficam no banco (decisão do usuário em 17/12/2026).
 - Doces e Atualizações: exportar os dados para arquivo e apagar.
 - Atividades vira um registro dentro de Configurações.
 - Convites saiu do app (decisão do usuário em 17/12/2026, executada em `chat-inicio`).
@@ -200,14 +200,14 @@ Backend (jest, banco de mentira em memória):
 - **UC1** — o resumo da semana responde sem a parte de doces, e as partes de hábitos, finanças, emoções e tarefas continuam iguais. `calendario-web/backend/tests/integration/controllers/weeklySummaryController.test.js` (ajustado: saem as linhas 9, 99 e 144-146). Missão 9.
 - **UC2** — exportação: devolve todos os registros do módulo pedido que são do casal de quem pediu, com a contagem; não devolve nada de outro casal; sem login é recusado; módulo desconhecido é recusado. `tests/integration/controllers/exportController.test.js` (novo). Missão 11.
 - **UC3** — planilha: uma linha por registro, com cabeçalho, datas no formato do Brasil, e texto com vírgula, aspas ou quebra de linha sem estragar as colunas. `tests/unit/exportSheet.test.js` (novo). Missão 12.
-- **UC4** — apagar: com o arquivo completo, os três conjuntos de dados ficam vazios e nada mais é tocado; com um registro do banco faltando no arquivo, nada é apagado e o erro diz qual; rodar de novo depois de apagar não quebra. `tests/integration/services/moduleCleanup.test.js` (novo). Missão 18.
+- **UC4** — apagar: com o arquivo completo, os dados de Doces e de Atualizações ficam vazios e nada mais é tocado, em especial as simulações; com um registro do banco faltando no arquivo, nada é apagado e o erro diz qual; rodar de novo depois de apagar não quebra. `tests/integration/services/moduleCleanup.test.js` (novo). Missão 18.
 - **UC5** — os endereços de Doces, Atualizações e Simulações deixam de responder; o de histórico de atividades continua respondendo como antes; o de convites já não responde desde `chat-inicio`. `tests/integration/controllers/removedRoutes.test.js` (novo). Missão 17.
 - **UC6** — não sobrou nada de convite: nenhuma rota do servidor com esse prefixo, e a lista de módulos e as seções não citam Convites. `tests/integration/controllers/removedRoutes.test.js` e `appSections.test.js`. Missão 4.
 
 Testes que já existem e precisam continuar passando:
 
 - Frontend: todos os `*.test.js` de `calendario-web/frontend/src`, menos `features/doces/candyUtils.test.js`, que é apagado junto com Doces na missão 15.
-- Backend: toda a pasta `calendario-web/backend/tests`. Atenção a `tests/integration/controllers/authIsolation.test.js` (a confirmar se cita alguma rota que sai) e a `couple.test.js` (a junção de dois espaços percorre todos os modelos que têm `team`; tirar modelos não pode quebrá-la).
+- Backend: toda a pasta `calendario-web/backend/tests`. O modelo das simulações continua no código, então `couple.test.js` segue cobrindo esses dados na junção de dois espaços. Atenção a `tests/integration/controllers/authIsolation.test.js` (a confirmar se cita alguma rota que sai) e a `couple.test.js` (a junção de dois espaços percorre todos os modelos que têm `team`; tirar modelos não pode quebrá-la).
 
 ## Missões
 
@@ -256,10 +256,10 @@ Apagar, por último:
 
 - **Apagar dado que não foi copiado.** Corte: o comando só apaga com o arquivo completo em mãos; a missão 19 vem depois da conferência do dono na 14; se qualquer contagem não bater, a 19 não roda e os dados ficam no banco sem tela, que não faz mal a ninguém.
 - **Rodar o apagar no banco errado.** Corte: endereço informado na hora, nome do banco e contagens na tela, confirmação escrita; sem confirmação, o comando só mostra o que faria.
-- **Tirar um estilo, ícone ou componente que outra tela usa** (o caso das classes `update-*` e de Convites). Corte: busca pelo nome antes de cada remoção; na dúvida, fica. O passo 6 da verificação confere Convites de propósito.
+- **Tirar um estilo, ícone ou componente que outra tela usa** (o caso das classes `update-*` e de Convites). Corte: busca pelo nome antes de cada remoção; na dúvida, fica. O passo 6 da verificação confere o formulário de compromisso de propósito.
 - **O casal fica sem resumo da semana** entre a saída da tela e a chegada do aviso. Corte: a pergunta 3, com a missão 10 esperando `catalogo-completo`.
 - **`chat-inicio` cortou a retirada do convite** (é o último corte previsto naquele plano). Corte aqui: a Missão 4 passa a fazer a retirada inteira, com a lista do inventário acima.
-- **Alguém ainda usa as simulações ou os Doces.** Corte: as telas só saem (missões 7, 15 e 16) com os arquivos já baixados; desfazer é devolver a tela, porque o dado de Doces continua no banco até a missão 19 e o das simulações fica no banco de vez.
+- **Alguém ainda usa as simulações ou os Doces.** Corte: as telas de Doces e Atualizações só saem (missões 15 e 16) com os arquivos já baixados; a de simulações (missão 7) sai sem arquivo, porque o dado não é apagado; desfazer é devolver a tela, porque o dado de Doces continua no banco até a missão 19 e o das simulações fica no banco de vez.
 - **A tarefa é comprida (20 missões) e tem espera humana no meio.** Corte: os três blocos são independentes; o primeiro (1 a 10) entrega a lista enxuta sozinho, e os outros podem ficar para depois sem deixar nada quebrado.
 - **Outra tarefa da Entrega 2 apaga uma peça compartilhada antes da hora.** Corte: a nota das peças compartilhadas vale nos três planos (`emocoes-popup`, `watchlist-enxuta` e este).
 
@@ -274,7 +274,7 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
   - onde ficam os comandos avulsos do servidor (este plano e o de `sem-vez-alternada` usam `calendario-web/backend/src/`, ao lado de `seed.js`).
 - Para `catalogo-completo`: o resumo da semana sem Doces; os avisos de pedido de atualização deixam de existir junto com o módulo; aviso de convite não existe mais.
 - Para `ajustes-de-avisos` e `agenda-google`: a forma de Configurações escolhida no protótipo, com lugar para a página "Avisos" e para o cartão do Google.
-- Para `emocoes-popup` e `watchlist-enxuta`: o combinado sobre as peças compartilhadas (`useEmotionJarPhysics.js`, `useDeviceTilt.js`, `MoveControls.jsx`).
+- Para `emocoes-popup` e `watchlist-enxuta`: o combinado sobre as peças compartilhadas (`MoveControls.jsx` só é apagado por quem rodar por último; `useEmotionJarPhysics.js` e `useDeviceTilt.js` ficam, porque o pote de emoções continua).
 - Para `calendario-enxuto`: a Galeria saiu; as fotos só aparecem dentro do Calendário.
 
 ## Fora do escopo

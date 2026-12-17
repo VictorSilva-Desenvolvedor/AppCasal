@@ -38,10 +38,11 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
    [perguntas-em-aberto.md](perguntas-em-aberto.md), e num bloco no começo da seção "Perguntas
    em aberto" de cada plano afetado.
 4b. ~~Refazer as missões dos planos onde a resposta não foi a que o plano supunha.~~ Feito em
-   17/12/2026: o roadmap ficou com 452 missões. **O que sobrou deste passo:** (1) uma releitura
-   inteira, de ponta a ponta, de `enxugar-modulos`: missões, casos de teste e os trechos achados
-   por busca já estão no desenho novo, mas ninguém releu o plano todo depois (`agenda-google`,
-   `whatsapp-na-vps`, `emocoes-popup`, `resumo-no-grupo` e `robo-no-grupo` já foram relidos); (2) testar a enquete no grupo real; a pesquisa em papel está em
+   17/12/2026: o roadmap ficou com 452 missões. **O que sobrou deste passo:** os seis planos mais
+   mexidos (`agenda-google`, `whatsapp-na-vps`, `emocoes-popup`, `resumo-no-grupo`,
+   `robo-no-grupo` e `enxugar-modulos`) já foram relidos nas seções principais; os outros
+   afetados tiveram só as missões, os casos de teste e os trechos achados por busca
+   corrigidos. Falta testar a enquete no grupo real; a pesquisa em papel está em
    `docs/tasks/resumo-no-grupo/pesquisa.md`. Os casos de teste
    novos já estão escritos, e `chat-inicio` ganhou a Missão 16b (tocar na pergunta do robô). Texto antigo do passo:
    refazer os planos onde a resposta não foi a que o plano supunha. Cada
