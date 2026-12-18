@@ -186,6 +186,11 @@ async function answerByAi({ raw, target, refs, today, team, authorId, msg, now, 
   const checked = validateAction(raw, { refs, today });
   if (!checked.ok || !target) return;
   const base = target.guess || { ...(target.draft || {}), ids: {} };
+  // Pergunta aberta pelo "Não fui" (habito-tarefa): o rascunho já diz qual
+  // compromisso remarcar, pelo identificador do banco.
+  if (!target.guess && target.draft && target.draft.eventId) {
+    base.ids = { itemId: target.draft.eventId, title: target.draft.title, day: target.draft.day };
+  }
   const answer = Object.fromEntries(
     Object.entries(raw).filter(([k, v]) => !['type', 'itemId', 'confidence', 'ids'].includes(k) && v !== undefined)
   );
