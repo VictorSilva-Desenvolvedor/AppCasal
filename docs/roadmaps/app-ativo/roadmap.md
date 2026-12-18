@@ -261,6 +261,9 @@ As demais respostas da segunda rodada estão em
 - [ ] **resumo-no-grupo** — o resumo da manhã, os assuntos do casal e as tarefas do dia (em
       enquete: votar marca como feita) também vão para o grupo
       depends-on: [robo-no-grupo, avisos-essenciais]
+- [ ] **contexto-no-drive** — as conversas com o robô (app e grupo) e o contexto do casal viram
+      arquivos `.md` numa pasta do Drive do Victor, para outro assistente (como o Hermes) ler
+      depends-on: [cerebro-do-robo]
 
 ## Planos das tarefas
 
@@ -297,6 +300,7 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | 2 | texto-por-ia | 16 | [plano](../../tasks/texto-por-ia/progress-tracker.md) |
 | 2 | watchlist-enxuta | 11 | [plano](../../tasks/watchlist-enxuta/progress-tracker.md) |
 | 3 | agenda-google | 19 | [plano](../../tasks/agenda-google/progress-tracker.md) |
+| 3 | contexto-no-drive | 7 | [plano](../../tasks/contexto-no-drive/progress-tracker.md) |
 | 3 | resumo-no-grupo | 17 | [plano](../../tasks/resumo-no-grupo/progress-tracker.md) |
 | 3 | robo-no-grupo | 23 | [plano](../../tasks/robo-no-grupo/progress-tracker.md) |
 | 3 | whatsapp-na-vps | 19 | [plano](../../tasks/whatsapp-na-vps/progress-tracker.md) |
