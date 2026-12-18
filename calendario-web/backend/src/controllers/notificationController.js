@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Notification = require('../models/Notification');
 const NotificationJob = require('../models/NotificationJob');
+const { answerNotice } = require('../services/notify/answer');
 
 const FEED_PAGE = 30;
 const SENT = ['sent', 'answered'];
@@ -129,4 +130,22 @@ async function markAllRead(req, res) {
   res.status(204).send();
 }
 
-module.exports = { list, unreadCount, markRead, markAllRead, feed, markFeedSeen };
+// POST /api/notifications/:id/action { action, text? }: um botão tocado no
+// aviso (botoes-no-aviso). Responde { status, action, message }; nos erros,
+// { code, message } para o aparelho mostrar a frase.
+async function action(req, res) {
+  try {
+    const result = await answerNotice({
+      userId: req.userId,
+      jobId: req.params.id,
+      action: req.body?.action,
+      text: req.body?.text,
+    });
+    res.json(result);
+  } catch (err) {
+    if (!err.code || !err.status) throw err;
+    res.status(err.status).json({ code: err.code, message: err.message });
+  }
+}
+
+module.exports = { action, list, unreadCount, markRead, markAllRead, feed, markFeedSeen };

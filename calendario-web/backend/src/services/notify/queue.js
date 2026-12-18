@@ -49,6 +49,7 @@ async function schedule(params) {
     priority: def.priority,
     link: params.link || '',
     notification: params.notification || null,
+    snoozeCount: params.snoozeCount || 0,
   };
 
   const updated = await NotificationJob.findOneAndUpdate(
@@ -222,7 +223,8 @@ async function tickOnce(now) {
       }
       if (paused) continue;
       if (quiet && !def.timed) continue;
-      if (!gapOk && !def.timed) continue;
+      // Adiamento pedido pela pessoa fura a distância mínima (não o silêncio).
+      if (!gapOk && !def.timed && !(job.snoozeCount > 0)) continue;
 
       const claimed = await NotificationJob.findOneAndUpdate(
         { _id: job._id, status: 'pending', claimedAt: job.claimedAt },

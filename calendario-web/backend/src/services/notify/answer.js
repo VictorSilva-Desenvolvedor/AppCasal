@@ -1,0 +1,112 @@
+// Resposta a um botão do aviso (botoes-no-aviso): o que a rota
+// POST /api/notifications/:id/action faz. O `:id` é o aviso da fila
+// (NotificationJob), não o histórico do sino.
+//
+// Genérica: confere o aviso, chama o tipo (catalog: onAction) e marca o aviso
+// como respondido. Repetir o mesmo botão devolve a mesma resposta, sem fazer
+// nada de novo. O "Adiar 1h" é daqui, igual para todos os tipos.
+const mongoose = require('mongoose');
+const NotificationJob = require('../../models/NotificationJob');
+const Settings = require('../../models/Settings');
+const catalog = require('./catalog');
+const { makeActor } = require('../actions/actor');
+
+const MAX_REPLY = 1000;
+// Só abre o item no aparelho; não passa pelo servidor.
+const LOCAL_ONLY = ['open'];
+
+function answerError(status, code, message) {
+  const err = new Error(message);
+  err.status = status;
+  err.code = code;
+  return err;
+}
+
+const notFound = () => answerError(404, 'NOT_FOUND', 'Aviso não encontrado.');
+const gone = () => answerError(410, 'NOTICE_GONE', 'Esse aviso não vale mais.');
+const badAction = () => answerError(400, 'BAD_ACTION', 'Esse aviso não tem esse botão.');
+const snoozeRefused = (message) => answerError(409, 'SNOOZE_REFUSED', message);
+
+// Pela fila na hora do uso: queue -> catalog -> types seria circular se um
+// tipo usasse este módulo.
+const queue = () => require('./queue');
+
+// O mesmo aviso volta dali a uma hora, com a mesma etiqueta (substitui o de
+// agora na tela) e o mesmo item. A chave nasce da chave do aviso: tocar duas
+// vezes agenda um só.
+async function snooze(def, job, now) {
+  if (!catalog.canSnooze(def, job, now)) {
+    const message = (job.snoozeCount || 0) >= catalog.MAX_SNOOZES ? 'Já foi adiado três vezes.' : 'Não dá mais para adiar.';
+    throw snoozeRefused(message);
+  }
+  const sendAt = new Date(now.getTime() + catalog.SNOOZE_MS);
+  const settings = await Settings.findOne({ user: job.user }).lean();
+  if (queue().isQuiet(sendAt, settings)) throw snoozeRefused('Daqui a 1 hora já é horário de silêncio.');
+
+  const limit = new Date(def.snoozeUntil(job)).getTime();
+  await queue().schedule({
+    team: job.team,
+    user: job.user,
+    type: job.type,
+    key: `${job.key}:adiar`,
+    itemType: job.itemType,
+    itemId: job.itemId,
+    basis: job.basis,
+    day: job.day,
+    sendAt,
+    expiresAt: new Date(Math.min(sendAt.getTime() + def.validityMs, limit)),
+    tag: job.tag,
+    link: job.link,
+    snoozeCount: (job.snoozeCount || 0) + 1,
+  });
+  return 'Volto a avisar em 1 hora.';
+}
+
+async function runAction(def, job, item, action, text, actor, now) {
+  if (action === 'snooze') return snooze(def, job, now);
+  if (action === 'done' && def.isDone && item && (await def.isDone(item, job))) return 'Já estava feito.';
+  const handler = def.onAction && def.onAction[action];
+  if (!handler) throw badAction();
+  const result = await handler({ job, item, actor, text, now });
+  return (result && result.message) || 'Feito.';
+}
+
+// Devolve { status: 'answered', action, message }. Lança erro com
+// { status, code, message } (404, 410, 400, 409).
+async function answerNotice({ userId, jobId, action, text, now = new Date() }) {
+  if (!mongoose.isValidObjectId(jobId)) throw notFound();
+  const job = await NotificationJob.findOne({ _id: jobId, user: userId });
+  if (!job) throw notFound();
+
+  if (job.status === 'answered') {
+    if (job.answerAction === action) return { status: 'answered', action, message: job.answerMessage };
+    throw gone();
+  }
+  if (job.status !== 'sent' || job.expiresAt.getTime() <= now.getTime()) throw gone();
+  if (typeof action !== 'string' || LOCAL_ONLY.includes(action) || !job.actions.includes(action)) throw badAction();
+
+  let reply = '';
+  if (action === 'reply') {
+    reply = String(text || '').trim().slice(0, MAX_REPLY);
+    if (!reply) throw answerError(400, 'EMPTY_REPLY', 'Escreva a resposta.');
+  }
+
+  const def = catalog.getType(job.type);
+  if (!def) throw gone();
+  let item = null;
+  if (def.load) {
+    item = await def.load(job);
+    if (!item) throw gone();
+  }
+
+  const actor = makeActor({ userId, team: job.team, source: 'app' });
+  const message = await runAction(def, job, item, action, reply, actor, now);
+
+  await NotificationJob.updateOne(
+    { _id: job._id, status: 'sent' },
+    { $set: { status: 'answered', answeredAt: now, answerAction: action, answerText: reply, answerMessage: message } }
+  );
+  return { status: 'answered', action, message };
+}
+
+module.exports = { answerNotice };

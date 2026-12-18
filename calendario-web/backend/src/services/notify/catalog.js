@@ -96,7 +96,7 @@ function canSnooze(def, job, now = new Date()) {
   if (!def.snoozeUntil) return false;
   if ((job.snoozeCount || 0) >= MAX_SNOOZES) return false;
   const limit = def.snoozeUntil(job);
-  return Boolean(limit) && now.getTime() + SNOOZE_MS <= new Date(limit).getTime();
+  return Boolean(limit) && now.getTime() + SNOOZE_MS < new Date(limit).getTime();
 }
 
 // Os botões deste aviso agora: os do tipo, sem o "Adiar" que não cabe mais,
