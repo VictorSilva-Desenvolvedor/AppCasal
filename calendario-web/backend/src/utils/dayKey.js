@@ -51,4 +51,64 @@ function daysBetweenKeys(fromKey, toKey) {
   return Math.round((to - from) / 86400000);
 }
 
-module.exports = { todayKeyInTimezone, addDaysToKey, dayOfWeekFromKey, weekStartKey, daysBetweenKeys };
+// Hora "HH:MM" (24h) de um instante, no fuso do app.
+function timeKeyFromDate(date, tz = TIMEZONE) {
+  return date.toLocaleTimeString('pt-BR', {
+    timeZone: tz,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+}
+
+// Hora atual "HH:MM" no fuso do app (o relógio do processo pode estar em
+// outro fuso).
+function currentTimeInTimezone(tz = TIMEZONE) {
+  return timeKeyFromDate(new Date(), tz);
+}
+
+// Diferença (ms) entre o relógio de parede do fuso e o horário universal,
+// naquele instante. São Paulo dá -3h, mas a conta passa pelo Intl para não
+// haver "-03:00" escrito à mão.
+function tzOffsetMs(instantMs, tz) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+      .formatToParts(new Date(instantMs))
+      .map((p) => [p.type, p.value])
+  );
+  const wall = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return wall - Math.floor(instantMs / 1000) * 1000;
+}
+
+// "Dia + hora de São Paulo" para o instante real: ('2026-12-18', '21:30') ->
+// 2026-12-19T00:30Z.
+function zonedDateTime(dayKey, timeKey = '00:00', tz = TIMEZONE) {
+  const [y, m, d] = dayKey.split('-').map(Number);
+  const [hh, mm] = timeKey.split(':').map(Number);
+  const wall = Date.UTC(y, m - 1, d, hh, mm);
+  let instant = wall - tzOffsetMs(wall, tz);
+  instant = wall - tzOffsetMs(instant, tz);
+  return new Date(instant);
+}
+
+module.exports = {
+  TIMEZONE,
+  todayKeyInTimezone,
+  addDaysToKey,
+  dayOfWeekFromKey,
+  weekStartKey,
+  daysBetweenKeys,
+  dayKeyFromDate,
+  timeKeyFromDate,
+  currentTimeInTimezone,
+  zonedDateTime,
+};

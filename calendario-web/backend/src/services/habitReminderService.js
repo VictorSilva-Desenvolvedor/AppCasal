@@ -5,25 +5,11 @@ const User = require('../models/User');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./notify/deliver');
 const { itemLink } = require('./notify/itemLink');
-const { todayKeyInTimezone } = require('../utils/dayKey');
+const { todayKeyInTimezone, currentTimeInTimezone } = require('../utils/dayKey');
 const { resolveTargetUsersAndCompletion, groupUsersByTeam } = require('./habitStreakService');
-
-const TIMEZONE = 'America/Sao_Paulo';
 
 // "Hora de X" perde o sentido depois de um tempo: o aviso vale 2 horas.
 const HABIT_REMINDER_VALIDITY_MS = 2 * 60 * 60 * 1000;
-
-// node-cron's `timezone` option só controla QUANDO o callback dispara, não o
-// que `new Date()` retorna dentro dele — por isso resolvemos a hora atual
-// explicitamente no fuso do app, em vez de confiar no relógio local do processo.
-function currentTimeInTimezone() {
-  return new Date().toLocaleTimeString('pt-BR', {
-    timeZone: TIMEZONE,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  });
-}
 
 async function checkAndSendHabitReminders() {
   const nowStr = currentTimeInTimezone();

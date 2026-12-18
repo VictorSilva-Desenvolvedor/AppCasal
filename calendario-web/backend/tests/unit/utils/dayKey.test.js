@@ -67,3 +67,30 @@ describe('todayKeyInTimezone', () => {
     expect(todayKeyInTimezone()).toBe('2026-07-25');
   });
 });
+
+describe('hora de São Paulo (UC10)', () => {
+  const { dayKeyFromDate, timeKeyFromDate, zonedDateTime } = require('../../../src/utils/dayKey');
+
+  test('21h30 de São Paulo continua sendo o mesmo dia (já é 00h30 em UTC)', () => {
+    const instant = new Date('2026-12-19T00:30:00.000Z');
+    expect(dayKeyFromDate(instant)).toBe('2026-12-18');
+    expect(timeKeyFromDate(instant)).toBe('21:30');
+  });
+
+  test('meia-noite e madrugada em São Paulo', () => {
+    expect(dayKeyFromDate(new Date('2026-12-19T03:00:00.000Z'))).toBe('2026-12-19');
+    expect(timeKeyFromDate(new Date('2026-12-19T03:00:00.000Z'))).toBe('00:00');
+    expect(timeKeyFromDate(new Date('2026-12-19T07:29:00.000Z'))).toBe('04:29');
+  });
+
+  test('"dia + 21:30" vira o instante certo', () => {
+    expect(zonedDateTime('2026-12-18', '21:30').toISOString()).toBe('2026-12-19T00:30:00.000Z');
+    expect(zonedDateTime('2026-12-31', '23:59').toISOString()).toBe('2027-01-01T02:59:00.000Z');
+    expect(zonedDateTime('2026-12-18', '00:00').toISOString()).toBe('2026-12-18T03:00:00.000Z');
+  });
+
+  test('a data de criação de um hábito vira o dia certo', () => {
+    // criado às 22h de 10/03 em São Paulo
+    expect(dayKeyFromDate(new Date('2026-03-11T01:00:00.000Z'))).toBe('2026-03-10');
+  });
+});
