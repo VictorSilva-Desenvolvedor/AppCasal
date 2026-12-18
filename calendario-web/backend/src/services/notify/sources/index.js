@@ -2,3 +2,4 @@
 // arquivo lê o banco de uma família e registra os tipos dela no catalog.
 require('./bills');
 require('./vehicle');
+require('./goals');

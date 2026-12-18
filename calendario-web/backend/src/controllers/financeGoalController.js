@@ -2,6 +2,11 @@ const FinanceGoal = require('../models/FinanceGoal');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { deriveInstallmentAmount } = require('../services/financeGoalUtils');
+const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
+
+// A fila replaneja o aviso de marco do objetivo (D.meta-marco).
+const changed = (req, goal, change) => announceItemChanged(appActor(req), { itemType: 'FinanceGoal', itemId: goal._id, change });
 
 async function list(req, res) {
   const { creator } = req.query;
@@ -43,6 +48,7 @@ async function create(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, goal, 'created');
   res.status(201).json(goal);
 
   notifyPartner({
@@ -103,6 +109,7 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, goal, 'updated');
   res.json(goal);
 
   notifyPartner({

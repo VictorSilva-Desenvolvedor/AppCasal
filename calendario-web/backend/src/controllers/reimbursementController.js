@@ -1,5 +1,11 @@
 const Reimbursement = require('../models/Reimbursement');
 const { notifyPartner } = require('../services/notificationService');
+const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
+
+// Reembolso novo e quitado viram avisos do catálogo (D.reembolso-novo e
+// D.reembolso-quitado), planejados pela fila a partir daqui.
+const changed = (req, item, change) => announceItemChanged(appActor(req), { itemType: 'Reimbursement', itemId: item._id, change });
 
 const REIMBURSEMENT_POPULATE = [
   { path: 'owedBy', select: 'name' },
@@ -27,21 +33,14 @@ async function create(req, res) {
     team: req.userTeam,
   });
   const populated = await reimbursement.populate(REIMBURSEMENT_POPULATE);
+  await changed(req, reimbursement, 'created');
   res.status(201).json(populated);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo reembolso',
-    body: `💰 Novo reembolso registrado: "${description}" (R$ ${Number(amount).toFixed(2)}).`,
-    link: '/app/financeiro',
-    category: 'reimbursement',
-  }).catch((err) => console.error('Falha ao notificar reembolso:', err.message));
 }
 
 async function settle(req, res) {
   const reimbursement = await Reimbursement.findOneAndUpdate(
     { _id: req.params.id, team: req.userTeam },
-    { status: 'quitado', settledAt: new Date() },
+    { status: 'quitado', settledAt: new Date(), settledBy: req.userId },
     { new: true }
   ).populate(REIMBURSEMENT_POPULATE);
 
@@ -49,15 +48,8 @@ async function settle(req, res) {
     return res.status(404).json({ message: 'Reembolso não encontrado' });
   }
 
+  await changed(req, reimbursement, 'updated');
   res.json(reimbursement);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Reembolso quitado',
-    body: `💰 O reembolso "${reimbursement.description}" foi marcado como quitado.`,
-    link: '/app/financeiro',
-    category: 'reimbursement',
-  }).catch((err) => console.error('Falha ao notificar quitação de reembolso:', err.message));
 }
 
 async function remove(req, res) {
