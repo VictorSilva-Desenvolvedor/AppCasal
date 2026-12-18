@@ -1,6 +1,6 @@
 # Tarefa: Fila de avisos (a única porta de saída)
 
-**Status**: Brainstormed · **Tipo**: Backend (mais um botão de teste em Configurações e a lista do sino) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: servidor-na-vps, entrega-de-avisos
+**Status**: Missões 1 a 15 feitas (18/12/2026); falta a 16, na VPS, depois da publicação · **Tipo**: Backend (mais um botão de teste em Configurações e a lista do sino) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: servidor-na-vps, entrega-de-avisos
 
 ## Problema
 
@@ -146,22 +146,41 @@ Só em servidor real: o relógio rodando sozinho a cada minuto e sobrevivendo a 
 
 ## Missões
 
-- [ ] Missão 1: Backend (extração) — hora de São Paulo num lugar só: exportar "data para dia", mover "hora atual" para o utilitário e criar "dia + hora para instante" — verify: test (UC10)
-- [ ] Missão 2: Backend — registro `NotificationJob` com chave única, estados e índices de busca — verify: test (UC1)
-- [ ] Missão 3: Backend — agendar um aviso sem duplicar e reagendar o que ainda está pendente — verify: test (UC1)
-- [ ] Missão 4: Backend — cancelar os avisos pendentes de um item — verify: test (UC8)
-- [ ] Missão 5: Backend — casca do `catalog`: o que todo tipo de aviso precisa declarar (inclusive se é "de hora marcada"), mais o tipo de teste `G.teste` — verify: test (UC2)
-- [ ] Missão 6: Backend — a rodada: pegar o que venceu, marcar "vencido" o que passou da validade, enviar por `deliver` e tratar falha — verify: test (UC2, UC3, UC11)
-- [ ] Missão 7: Backend — reler o item antes de enviar e cancelar se foi feito, apagado ou mudou — verify: test (UC4)
-- [ ] Missão 8: Backend — um aviso por pessoa por rodada, ordem de prioridade e distância mínima — verify: test (UC5, UC6)
-- [ ] Missão 9: Backend — silêncio das 22h às 4h30 com a exceção dos tipos de hora marcada, pausa e chaves de desligar por pessoa, com os campos novos em `Settings` — verify: test (UC7, UC12)
-- [ ] Missão 10: Backend — trava para duas rodadas não enviarem o mesmo aviso — verify: test (UC9)
-- [ ] Missão 11: Backend — "item mudou" e "planejar o dia" (a mecânica, ainda sem tipos reais) — verify: test (UC13)
-- [ ] Missão 12: Backend — registrar a rodada no relógio de minuto (`services/clock.js`), rodar uma vez na subida, planejar o dia na virada e mostrar o estado na rota de saúde — verify: test (UC14)
-- [ ] Missão 13: Backend — lista do sino: rota que devolve os avisos enviados à pessoa, 30 por vez, com "tem mais", juntando o histórico antigo sem repetir — verify: test (UC15)
-- [ ] Missão 14: Frontend — o sino mostra a lista nova, com "listar mais" e o toque que abre o item — verify: build
-- [ ] Missão 15: Full-stack — botão "aviso de teste em 1 minuto" em Configurações — verify: build
+- [x] Missão 1: Backend (extração) — hora de São Paulo num lugar só: exportar "data para dia", mover "hora atual" para o utilitário e criar "dia + hora para instante" — verify: test (UC10)
+- [x] Missão 2: Backend — registro `NotificationJob` com chave única, estados e índices de busca — verify: test (UC1)
+- [x] Missão 3: Backend — agendar um aviso sem duplicar e reagendar o que ainda está pendente — verify: test (UC1)
+- [x] Missão 4: Backend — cancelar os avisos pendentes de um item — verify: test (UC8)
+- [x] Missão 5: Backend — casca do `catalog`: o que todo tipo de aviso precisa declarar (inclusive se é "de hora marcada"), mais o tipo de teste `G.teste` — verify: test (UC2)
+- [x] Missão 6: Backend — a rodada: pegar o que venceu, marcar "vencido" o que passou da validade, enviar por `deliver` e tratar falha — verify: test (UC2, UC3, UC11)
+- [x] Missão 7: Backend — reler o item antes de enviar e cancelar se foi feito, apagado ou mudou — verify: test (UC4)
+- [x] Missão 8: Backend — um aviso por pessoa por rodada, ordem de prioridade e distância mínima — verify: test (UC5, UC6)
+- [x] Missão 9: Backend — silêncio das 22h às 4h30 com a exceção dos tipos de hora marcada, pausa e chaves de desligar por pessoa, com os campos novos em `Settings` — verify: test (UC7, UC12)
+- [x] Missão 10: Backend — trava para duas rodadas não enviarem o mesmo aviso — verify: test (UC9)
+- [x] Missão 11: Backend — "item mudou" e "planejar o dia" (a mecânica, ainda sem tipos reais) — verify: test (UC13)
+- [x] Missão 12: Backend — registrar a rodada no relógio de minuto (`services/clock.js`), rodar uma vez na subida, planejar o dia na virada e mostrar o estado na rota de saúde — verify: test (UC14)
+- [x] Missão 13: Backend — lista do sino: rota que devolve os avisos enviados à pessoa, 30 por vez, com "tem mais", juntando o histórico antigo sem repetir — verify: test (UC15)
+- [x] Missão 14: Frontend — o sino mostra a lista nova, com "listar mais" e o toque que abre o item — verify: build
+- [x] Missão 15: Full-stack — botão "aviso de teste em 1 minuto" em Configurações — verify: build
 - [ ] Missão 16: Verificação no servidor — rodar o roteiro de "Como saber que ficou pronto" na VPS — verify: build
+
+## Decisões tomadas na execução (18/12/2026)
+
+Sem perguntar, por serem o caminho mais simples e coerente com o plano:
+
+1. **Agendar com chave já existente.** Pendente: atualiza. Cancelado: volta a pendente com os dados novos (é assim que `itemChanged` recria o aviso de um item editado: cancela tudo do item e o replanejamento revive a mesma chave com a base nova). Enviado, vencido ou respondido: fica como está.
+2. **`itemChanged`** cancela os pendentes do item (motivo `item-<change>`) e replaneja **hoje** para todas as pessoas do mesmo `team` (`planDayForAll`). Sem tipos reais ainda, não agenda nada; os tipos de `avisos-essenciais` passam a responder.
+3. **Prioridade em números** (`catalog.PRIORITY`, menor sai primeiro): hora marcada 10, dinheiro 20, robô 30, parceiro 40, hábito/tarefa 50, resumo 60, lazer 70, teste 90.
+4. **Releitura genérica na fila**: o tipo dá `load` (relê), `isDone` e `basisOf`; a fila compara a base com `JSON.stringify` e cancela com `deleted`, `done` ou `changed`. Um aviso cancelado na releitura não gasta a vez da pessoa: o próximo dela pode sair na mesma rodada.
+5. **Falha**: `failed` ou exceção mantém pendente (solta a reserva, soma `attempts`, guarda `lastError`) e para os envios daquela pessoa nesta rodada; `no-device` cancela; `expired` vira vencido. Tipo que não existe mais no catálogo é cancelado (`unknown-type`).
+6. **Reserva**: `claimedAt` gravado com condição (mesmo valor lido), numa operação só. Reserva com mais de 2 minutos é de uma rodada que caiu e pode ser retomada. Além disso, uma rodada não começa no mesmo processo se a anterior não terminou.
+7. **Distância mínima** contada a partir do último `sentAt` da pessoa (de qualquer tipo); os tipos `timed` ignoram a distância, mas continuam um por rodada.
+8. **Pausa** segura todos os tipos, inclusive hora marcada (como o plano pedia até `ajustes-de-avisos`). Chave desligada cancela com motivo `muted`, mesmo durante silêncio ou pausa.
+9. **Relógio**: rodada da fila a cada minuto e `planejar-o-dia` às 00:10 (depois da virada das tarefas às 00:05). Na subida, `recoverMissedWork` planeja o dia e roda uma rodada. A rota de saúde ganhou `notifyQueue` (`lastTickAt`, `lastTickMs`, `pending`), com corte de 2 s para não travar se o banco não responder. Rodada acima de 5 s escreve um aviso no registro do servidor.
+10. **Sino**: rota nova `PATCH /api/notifications/feed/seen` marca os avisos da fila como vistos ao abrir o sino; `read-all` também marca; o contador soma os dois registros. Cursor da paginação `<ISO>|<id>`, ordem (hora, id) decrescente nos dois registros, para páginas sem repetir nem pular quando há horas iguais. Cada linha mostra a hora (só "HH:MM" se for hoje em São Paulo; "DD/MM HH:MM" se não) e, para os da fila, o título em cima.
+11. **Botão de teste**: rota nova `POST /api/push/test-queued`; cada toque gera chave nova (dois toques, dois avisos). O cartão em Configurações passou a aparecer também no navegador, com o botão "Aviso de teste em 1 minuto"; o envio imediato antigo continua só no celular. O cartão avisa que entre 22h e 4h30 o teste não sai.
+12. **Sem mudar os "-03:00" escritos à mão** que já existem em `weeklySummaryController`, `completeTask` e `reminderService` (só `taskItemController` era citado e não tinha mais). Ficam para quem mexer neles; o código novo usa só `utils/dayKey.js`.
+
+**Não verificado aqui:** capturas "antes/depois" e revisão visual de [visual.md](../../roadmaps/app-ativo/visual.md) para o sino e o cartão de teste (só build e testes); o relógio rodando sozinho na VPS (missão 16).
 
 ## Como saber que ficou pronto
 

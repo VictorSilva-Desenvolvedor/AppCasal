@@ -74,7 +74,7 @@ Acrescentado depois dos planos de `frases-de-teste`, `acoes-do-robo`, `cerebro-d
 | `announce` | Fala iniciada pelo robô na conversa, sem mensagem de alguém antes | cerebro-do-robo |
 | `getToday` | A função por trás de `GET /api/today`; devolve também a lista curta "confira" e a pergunta em aberto de quem abriu | chat-inicio |
 | `isDayExpected` | "Este hábito vale hoje?", exportada de `habitStreakService.js` | chat-inicio |
-| `dayKeyFromDate` | Exportada de `utils/dayKey.js`; quem chegar primeiro entre `chat-inicio` e `fila-de-avisos` faz | chat-inicio ou fila-de-avisos |
+| `dayKeyFromDate` | Exportada de `utils/dayKey.js` (feito por `fila-de-avisos`, 18/12/2026) | fila-de-avisos |
 | `frontend/src/features/inicio/` | A pasta da tela nova | chat-inicio |
 
 ## Notificações
@@ -232,3 +232,27 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | Sinal "o app abriu por um aviso" | No Android, `location.state.fromNotice === true` na tela aberta pelo toque | `frontend/src/hooks/useFcmRegistration.js` |
 | `forgetThisDevice` | Desregistra celular e navegador ao sair da conta | `frontend/src/services/deviceRegistration.js` |
 | Payload do navegador | `sw.js` lê `title`, `body`, `link`, `tag`, `silent` (e guarda `id`) | `frontend/public/sw.js` |
+
+## Fila, como ficou no código (fila-de-avisos, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `NotificationJob` | Campos além dos de cima: `team`, `user`, `type`, `itemType`, `itemId`, `basis` (base da hora), `day`, `sendAt`, `expiresAt`, `key` (única), `tag`, `soundGroup`, `priority`, `link`, `status`, `reason` (motivo de cancelado/vencido: `done`, `deleted`, `changed`, `muted`, `no-device`, `item-<change>`, `expired`), `claimedAt` (reserva), `attempts`, `lastError`, `title`, `body`, `bodySource` (`fixed`/`ai`), `via`, `notification` (registro do sino antigo correspondente), `sentAt`, `openedAt`, `answeredAt`, `seenAt` (visto no sino) | `backend/src/models/NotificationJob.js` |
+| `schedule(params)` | Agenda; mesma `key`: pendente é atualizado, cancelado volta a pendente, enviado/vencido/respondido fica. Sem `key`, monta tipo+pessoa+item+hora. Validade padrão = `sendAt` + `validityMs` do tipo | `services/notify/queue.js` |
+| `cancelForItem({ itemType, itemId, reason, user? })` | Cancela os pendentes do item; devolve quantos | `queue.js` |
+| `itemChanged(...)` | Cancela os pendentes do item (`reason: item-<change>`) e roda `planDayForAll({ filter: { team } })` para hoje | `queue.js` |
+| `planDay({ user, dayKey, now })`, `planDayForAll({ dayKey, now, filter })` | Pergunta a cada tipo com `planDay` e agenda (põe `team`, `user`, `type`, `day`). Tipo que falha não para os outros | `queue.js` |
+| `runTick({ now })`, `queueStatus()` | A rodada (um aviso por pessoa, prioridade, 5 min de distância, silêncio, pausa, chaves, releitura, reserva) e o estado para a rota de saúde (`lastTickAt`, `lastTickMs`, `pending`) | `queue.js` |
+| `MIN_GAP_MS`, `isQuiet(now, settings)` | Distância mínima (5 min) e o teste de silêncio | `queue.js` |
+| Contrato do tipo | `code`, `family`, `soundGroup`, `priority`, `validityMs`, `build(job, item, now)` obrigatórios; `timed`, `offSwitch: { field, offWhen }`, `load(job)`, `isDone(item, job)`, `basisOf(item, job)`, `planDay({ user, dayKey, now })` opcionais. `build` devolve `{ title, body, link?, bodySource? }` | `services/notify/catalog.js` |
+| `PRIORITY` | `timed` 10, `money` 20, `bot` 30, `partner` 40, `routine` 50, `summary` 60, `leisure` 70, `test` 90 (menor sai primeiro) | `catalog.js` |
+| `defineType`, `getType`, `listTypes`, `removeType`, `isMutedBy` | Registro dos tipos (`removeType` é para testes) | `catalog.js` |
+| `G.teste` | Tipo de teste: `atencao`, prioridade `test`, vale 10 min | `catalog.js` |
+| Relógio | Despertadores novos: `fila-de-avisos` (`* * * * *`) e `planejar-o-dia` (`10 0 * * *`, depois da virada das tarefas às 00:05). Na subida, `recoverMissedWork` planeja o dia e roda uma rodada | `services/clock.js` |
+| `GET /api/health` → `notifyQueue` | `{ lastTickAt, lastTickMs, pending }` (ou `{ error }` se o banco não responder em 2 s) | `backend/src/app.js` |
+| `GET /api/notifications/feed?before=<cursor>` | `{ items, hasMore, nextCursor }`; linha: `{ id, source ('queue'/'history'), type, title, body, link, at, read }`. Cursor `<ISO>|<id>` | `controllers/notificationController.js` |
+| `PATCH /api/notifications/feed/seen` | Marca os avisos da fila como vistos (abrir o sino). `read-all` também marca; `unread-count` soma os dois registros | `controllers/notificationController.js` |
+| `POST /api/push/test-queued` | Agenda `G.teste` para daqui a 1 minuto (chave nova a cada toque) | `controllers/pushController.js` |
+| `timeKeyFromDate`, `currentTimeInTimezone`, `zonedDateTime(dayKey, 'HH:MM')`, `dayKeyFromDate` | Hora de São Paulo num lugar só | `backend/src/utils/dayKey.js` |
+| `appendFeedPage`, `feedTimeLabel` | Regras puras da lista do sino | `frontend/src/lib/notificationFeed.js` |
+| `api.getNotificationFeed(before)`, `api.markNotificationFeedSeen()`, `api.testQueuedPush()` | Chamadas novas | `frontend/src/services/api.js` |
