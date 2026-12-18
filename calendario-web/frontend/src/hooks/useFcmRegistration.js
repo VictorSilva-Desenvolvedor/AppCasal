@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { api } from '../services/api.js';
 import { useAuth } from './useAuth.js';
+import { channelOptions } from '../lib/notifyChannels.js';
 
 // Registra o token FCM do app Android nativo (Capacitor) para receber push
 // mesmo com o app totalmente fechado — o Web Push (usePushSubscription) não
@@ -28,18 +29,12 @@ export function useFcmRegistration() {
       }
       if (!granted || cancelled) return;
 
-      // Precisa bater com o channelId enviado pelo backend (fcmService.js)
-      // — sem um canal explícito de importância alta, o Android usa o
-      // canal "Miscellaneous" padrão do FCM (importância normal), que não
-      // gera heads-up nem som.
-      await PushNotifications.createChannel({
-        id: 'appcasal_default',
-        name: 'AppCasal',
-        description: 'Notificações de atividade do parceiro',
-        importance: 4, // IMPORTANCE_HIGH
-        visibility: 1, // pública (mostra na tela de bloqueio)
-        vibration: true,
-      });
+      // Um canal por grupo de som (lib/notifyChannels.js), com os mesmos ids
+      // que o backend manda (services/notify/soundGroups.js), mais o antigo.
+      // Criar de novo um canal que já existe não muda nada.
+      for (const channel of channelOptions()) {
+        await PushNotifications.createChannel(channel);
+      }
 
       registrationListener = await PushNotifications.addListener('registration', (token) => {
         api.registerDeviceToken(token.value).catch((err) => console.error('Falha ao registrar token FCM:', err.message));
