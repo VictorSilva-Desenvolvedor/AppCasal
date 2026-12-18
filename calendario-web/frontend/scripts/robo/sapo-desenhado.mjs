@@ -47,46 +47,66 @@ const P = {
   mao: '#A6DD3C', maoFaixa: '#7CC52E', contorno: '#151515',
 };
 
-// Desenho base do sapo sentado (viewBox 0 0 260 230), como no desenho do dono:
-// olhos de vidro em cima, telinha preta grande, ombros laranja com espiral,
-// patas da frente descendo até o chão com mãos verdes listradas, patinhas de trás sob a barriga.
-function sapo({ expressao = 'sorriso', traco = 4, contorno = P.contorno, adesivo = false, sombra = true, olhos = 1, led = P.led, ledW = 5 }) {
+// Desenho base do sapo sentado (viewBox 0 0 260 230), lido do desenho do dono:
+// as partes laranja com espiral são as COXAS das patas de trás, dobradas ao lado do corpo;
+// os pés verdes grandes são pés de sapo (dedos longos com pontas redondas e membrana);
+// as patinhas pequenas do meio são as patas da frente, com a bolinha laranja no pulso.
+function sapo({ modelo = 'A', expressao = 'sorriso', traco = 4, contorno = P.contorno, sombra = true, led = P.led, ledW = 5 }) {
   const k = contorno;
   const s = traco;
   const tela = SCREENS[expressao](led, ledW);
   const st = (w = 1) => `stroke="${k}" stroke-width="${s * w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const espelho = (flip, conteudo) => `<g transform="translate(${flip ? 260 : 0} 0) scale(${flip ? -1 : 1} 1)">${conteudo}</g>`;
   const olho = (cx, flip) => `
-    <g transform="translate(${cx} 74) scale(${flip ? -olhos : olhos} ${olhos})">
+    <g transform="translate(${cx} 74) scale(${flip ? -1 : 1} 1)">
       <path d="M-32 28 C-38 -8 -24 -50 0 -56 C20 -52 34 -18 30 28 Z" fill="${P.corpo}" ${st()}/>
       <path d="M-12 -44 C-26 -28 -28 -4 -24 16 L18 10 C20 -14 14 -34 0 -48 Z" fill="url(#vidro)" ${st(0.6)}/>
       <path class="pisca" d="M-16 -2 C-18 -16 -14 -28 -6 -38" fill="none" stroke="${P.brilho}" stroke-width="${s * 1.1}" stroke-linecap="round"/>
     </g>`;
-  const mao = (flip) => `
-    <g transform="translate(${flip ? 260 : 0} 0) scale(${flip ? -1 : 1} 1)">
-      <path d="M52 176 C36 172 16 178 6 188 C-4 196 0 208 12 206 C14 216 28 216 30 207 C36 214 48 212 48 202 C58 204 62 188 52 176 Z" fill="${P.mao}" ${st()}/>
-      <path d="M28 182 C36 180 44 182 48 186" fill="none" stroke="${P.corpoClaro}" stroke-width="${s * 0.9}" stroke-linecap="round"/>
-      <path d="M12 193 C22 187 36 187 48 192" fill="none" stroke="${P.maoFaixa}" stroke-width="${s * 1.3}" stroke-linecap="round"/>
-      <path d="M18 203 C26 198 36 198 44 200" fill="none" stroke="${P.corpoClaro}" stroke-width="${s * 0.9}" stroke-linecap="round"/>
+  // Pé de sapo: membrana verde, três dedos longos com pontas redondas, faixas claras.
+  const pe = (x, y, ang = 0, esc = 1) => `
+    <g transform="translate(${x} ${y}) rotate(${ang}) scale(${esc})">
+      <path d="M2 -6 C-12 -8 -30 -4 -40 4 L-36 14 C-28 12 -22 16 -20 22 L-12 24 C-10 18 -4 16 2 20 L8 14 C10 6 8 -2 2 -6 Z" fill="${P.mao}" ${st()}/>
+      <circle cx="-40" cy="8" r="5.5" fill="${P.mao}" ${st(0.8)}/>
+      <circle cx="-17" cy="22" r="5.5" fill="${P.mao}" ${st(0.8)}/>
+      <circle cx="5" cy="16" r="5.5" fill="${P.mao}" ${st(0.8)}/>
+      <path d="M-30 4 C-22 6 -14 8 -6 6" fill="none" stroke="${P.maoFaixa}" stroke-width="${s}" stroke-linecap="round"/>
+      <path d="M-24 10 C-18 12 -12 12 -6 10" fill="none" stroke="${P.corpoClaro}" stroke-width="${s * 0.8}" stroke-linecap="round"/>
     </g>`;
-  const pata = (flip) => `
-    <g transform="translate(${flip ? 260 : 0} 0) scale(${flip ? -1 : 1} 1)">
-      <path d="M44 130 C30 148 24 164 30 176 L54 178 C60 162 66 146 62 130 Z" fill="${P.braco}" ${st()}/>
-      <path d="M36 158 C40 152 48 152 50 158 C48 166 38 168 36 158 Z" fill="${P.espiral}" opacity=".8"/>
-      <path d="M50 140 c4 4 4 10 0 14" fill="none" stroke="${P.espiral}" stroke-width="${s * 0.7}" stroke-linecap="round"/>
-      <ellipse cx="42" cy="177" rx="13" ry="5" fill="#2b2b2b" ${st(0.5)}/>
-    </g>`;
-  const ombro = (flip) => `
-    <g transform="translate(${flip ? 260 : 0} 0) scale(${flip ? -1 : 1} 1)">
-      <path d="M30 104 C24 124 34 142 52 142 C66 140 72 124 68 108 C62 94 38 92 30 104 Z" fill="${P.braco}" ${st()}/>
-      <path d="M48 118 c4 -6 12 -2 10 5 c-2 7 -14 7 -16 -1 c-2 -10 10 -16 18 -10" fill="none" stroke="${P.espiral}" stroke-width="${s * 0.8}" stroke-linecap="round"/>
-      <path d="M36 112 c3 6 3 12 0 18" fill="none" stroke="${P.espiral}" stroke-width="${s * 0.7}" stroke-linecap="round" opacity=".8"/>
-      ${flip ? `<circle cx="52" cy="98" r="7" fill="${P.parafuso}" ${st(0.5)}/><path d="M49 95 l6 6 M55 95 l-6 6" stroke="#ddd" stroke-width="1.5"/>` : ''}
-    </g>`;
-  const patinha = (cx) => `
+  const espiral = (x, y, r = 1) => `<path d="M${x} ${y} c${4 * r} ${-6 * r} ${12 * r} ${-2 * r} ${10 * r} ${5 * r} c${-2 * r} ${7 * r} ${-14 * r} ${7 * r} ${-16 * r} ${-1 * r} c${-2 * r} ${-10 * r} ${10 * r} ${-16 * r} ${18 * r} ${-10 * r}" fill="none" stroke="${P.espiral}" stroke-width="${s * 0.8}" stroke-linecap="round"/>`;
+  const parafuso = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" fill="${P.parafuso}" ${st(0.5)}/><path d="M${x - 3} ${y - 3} l6 6 M${x + 3} ${y - 3} l-6 6" stroke="#ddd" stroke-width="1.5"/>`;
+
+  // Pata de trás, um lado (desenhada para o lado esquerdo; o direito é espelhado).
+  const traseira = {
+    // A — coxa dobrada como no desenho: joelho para cima e para fora, canela descendo, pé aberto para fora.
+    A: (flip) => espelho(flip, `
+      <path d="M70 176 C46 178 26 160 28 130 C30 106 50 98 64 110 C78 124 84 160 70 176 Z" fill="${P.braco}" ${st()}/>
+      ${espiral(44, 134, 1.1)}
+      <path d="M36 150 c4 6 10 8 16 6" fill="none" stroke="${P.espiral}" stroke-width="${s * 0.7}" stroke-linecap="round" opacity=".8"/>
+      ${flip ? parafuso(58, 112) : ''}
+      <path d="M32 146 C26 160 34 178 44 188 L58 186 C56 172 50 158 42 148 Z" fill="${P.braco}" ${st()}/>
+      <ellipse cx="50" cy="190" rx="12" ry="4.5" fill="#2b2b2b" ${st(0.5)}/>
+      ${pe(58, 196, -8, 1.15)}`),
+    // B — sapo agachado: coxas grandes e redondas encostadas no quadril, pés compridos à frente delas.
+    B: (flip) => espelho(flip, `
+      <ellipse cx="50" cy="160" rx="34" ry="28" fill="${P.braco}" ${st()} transform="rotate(-18 50 160)"/>
+      ${espiral(44, 160, 1.2)}
+      ${flip ? parafuso(62, 138) : ''}
+      <ellipse cx="54" cy="190" rx="11" ry="4.5" fill="#2b2b2b" ${st(0.5)}/>
+      ${pe(60, 198, -4, 1.25)}`),
+    // C — pronto para pular: coxas atrás do corpo (só aparecem dos lados), pés grandes no chão.
+    C: (flip) => espelho(flip, `
+      <path d="M78 150 C60 112 24 116 20 146 C16 172 40 190 66 186 Z" fill="${P.braco}" ${st()}/>
+      ${espiral(34, 150, 1.1)}
+      ${flip ? parafuso(52, 124) : ''}
+      ${pe(62, 198, -6, 1.3)}`),
+  }[modelo];
+  const atras = modelo === 'C'; // no C as coxas ficam atrás do corpo
+  const frente = (cx) => `
     <g transform="translate(${cx} 0)">
-      <ellipse cx="0" cy="194" rx="10" ry="6" fill="${P.braco}" ${st(0.7)}/>
-      <path d="M-18 212 C-20 202 -10 198 0 198 C10 198 20 202 18 212 C14 218 6 218 4 214 C0 218 -6 218 -6 214 C-10 218 -16 218 -18 212 Z" fill="${P.mao}" ${st()}/>
-      <path d="M-6 208 l0 5 M5 208 l0 5" stroke="${k}" stroke-width="${s * 0.5}" stroke-linecap="round"/>
+      <ellipse cx="3" cy="194" rx="10" ry="6" fill="${P.braco}" ${st(0.7)}/>
+      <path d="M-14 212 C-16 202 -8 198 3 198 C14 198 20 202 18 212 Z" fill="${P.mao}" ${st()}/>
+      <circle cx="-12" cy="212" r="4" fill="${P.mao}" ${st(0.7)}/><circle cx="3" cy="214" r="4" fill="${P.mao}" ${st(0.7)}/><circle cx="17" cy="212" r="4" fill="${P.mao}" ${st(0.7)}/>
     </g>`;
   const corpo = `
     <path d="M130 58 C192 56 222 104 220 148 C218 182 182 194 130 194 C78 194 42 182 40 148 C38 104 68 56 130 58 Z" fill="${P.corpo}" ${st()}/>
@@ -94,28 +114,26 @@ function sapo({ expressao = 'sorriso', traco = 4, contorno = P.contorno, adesivo
     <path d="M56 104 C66 82 88 70 112 66" fill="none" stroke="${P.corpoClaro}" stroke-width="${s * 1.6}" stroke-linecap="round" opacity=".7"/>
     <ellipse cx="130" cy="114" rx="60" ry="34" fill="${P.tela}" ${st(0.7)}/>
     <g class="telinha" transform="translate(84 90) scale(0.92)">${tela}</g>`;
-  const sticker = adesivo ? `<path d="M130 6 C236 10 262 120 256 176 C252 226 190 228 130 228 C70 228 8 226 4 176 C-2 120 24 10 130 6 Z" fill="#fff"/>` : '';
-  const chao = sombra ? `<ellipse cx="130" cy="216" rx="114" ry="8" fill="#000" opacity=".12"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 230" width="260" height="230">
+  const chao = sombra ? `<ellipse cx="130" cy="214" rx="116" ry="8" fill="#000" opacity=".12"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 0 272 230" width="272" height="230">
     <defs><linearGradient id="vidro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FE2FF"/><stop offset=".45" stop-color="${P.vidro}"/><stop offset="1" stop-color="${P.vidroFundo}"/></linearGradient></defs>
-    ${sticker}${chao}
+    ${chao}
     ${olho(98, false)}${olho(162, true)}
+    ${atras ? traseira(false) + traseira(true) : ''}
     ${corpo}
-    ${patinha(108)}${patinha(152)}
-    ${pata(false)}${pata(true)}
-    ${mao(false)}${mao(true)}
-    ${ombro(false)}${ombro(true)}
+    ${atras ? '' : traseira(false) + traseira(true)}
+    ${frente(108)}${frente(152)}
   </svg>`;
 }
 
 const VERSOES = [
-  { id: 'v1-fiel', nome: '1. Fiel ao desenho', nota: 'traço preto médio, igual ao seu', opts: { traco: 4 } },
-  { id: 'v2-fofo', nome: '2. Fofo', nota: 'traço grosso, olhos maiores, mais "mascote"', opts: { traco: 6, olhos: 1.15 } },
-  { id: 'v3-adesivo', nome: '3. Adesivo', nota: 'borda branca de figurinha, sem sombra', opts: { traco: 4, adesivo: true, sombra: false } },
-  { id: 'v4-suave', nome: '4. Traço suave', nota: 'contorno verde-escuro fino, mais delicado', opts: { traco: 2.5, contorno: '#3E5A12' } },
+  { id: 'a-coxa-dobrada', nome: 'A. Coxa dobrada', nota: 'como no seu desenho: joelho para cima, canela descendo, pé de sapo aberto', opts: { modelo: 'A' } },
+  { id: 'b-agachado', nome: 'B. Agachado', nota: 'coxas grandes e redondas no quadril, pés compridos à frente', opts: { modelo: 'B' } },
+  { id: 'c-pronto-pra-pular', nome: 'C. Pronto para pular', nota: 'coxas atrás do corpo, só os pés grandes à frente', opts: { modelo: 'C' } },
 ];
 const EXPR = ['sorriso', 'pensando', 'feito', 'pergunta', 'lingua', 'linha', 'ondulada', 'erro'];
 
+for (const f of fs.readdirSync(out)) if (f.endsWith('.svg')) fs.unlinkSync(path.join(out, f));
 for (const v of VERSOES) {
   for (const e of EXPR) fs.writeFileSync(path.join(out, `${v.id}-${e}.svg`), sapo({ ...v.opts, expressao: e }));
 }
@@ -138,7 +156,7 @@ fs.writeFileSync(path.join(out, 'folha.html'), `<!doctype html><meta charset="ut
   body{font-family:system-ui,sans-serif;background:#f7f4f9;margin:24px;color:#222;width:1260px}
   h1{font-size:22px;margin:0 0 4px} h2{font-size:18px;margin:18px 0 0} p{margin:2px 0 8px;color:#666;font-size:13px}
   .linha{display:flex;gap:18px;align-items:center}
-  .grande svg{width:260px;height:230px;background:#e9e4ef;border-radius:16px}
+  .grande svg{width:272px;height:230px;background:#e9e4ef;border-radius:16px}
   .exprs{display:grid;grid-template-columns:repeat(4,96px);gap:6px}
   figure{margin:0;text-align:center;font-size:11px;color:#666} figure svg{width:96px;height:88px;background:#e9e4ef;border-radius:10px}
   .chat{display:flex;flex-direction:column;gap:8px;width:330px}
@@ -147,6 +165,6 @@ fs.writeFileSync(path.join(out, 'folha.html'), `<!doctype html><meta charset="ut
   .robo{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e3dcea}
   .robo.escuro{background:#1b1a26;color:#eee;border-color:#1b1a26}
   .av svg{width:52px;height:48px;display:block}
-</style><h1>Sapo-robô desenhado — 4 versões (vetor, anima por código)</h1>
+</style><h1>Sapo-robô desenhado — modelos de pata (vetor, anima por código)</h1>
 <p>Cada versão: grande, as 8 expressões da telinha e uma prévia na conversa (claro e escuro).</p>${linhas}`);
 console.log('ok', VERSOES.length, 'versões');
