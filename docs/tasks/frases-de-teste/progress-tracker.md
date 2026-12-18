@@ -1,6 +1,6 @@
 # Tarefa: Frases de teste para escolher a IA do robô
 
-**Status**: Em execução (18/12/2026: missões 1 a 13 feitas; a 14 espera a decisão sobre a frase 10; bateria 436 → 720 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução (18/12/2026: missões 1 a 13 feitas; a 14 espera a frase 37 passar numa nova rodada, depois que a cota gratuita do dia voltar; bateria 436 → 720 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 ## Problema
 
@@ -41,6 +41,7 @@ Caso concreto: a pessoa abre "Atualizações", escreve uma ideia curta e pede pa
   - Teto de gasto: sem teto no primeiro mês. No lugar do teto, uma aba em Configurações mostra o uso da IA (o registro é de `cerebro-do-robo`; a aba, de `chat-inicio`).
   - Todo compromisso é dos dois, menos o dito como de uma pessoa só (resposta dada em `avisos-essenciais`): entra uma frase para isso, a 36.
   - Mensagem não entendida não ganha resposta em texto, só um X (resposta dada em `cerebro-do-robo`): não muda o que a IA devolve, que continua sendo "ignorar".
+  - Pedido a uma pessoa num dia específico, sem dizer se é compromisso ou tarefa ("fulano, faz tal coisa na sexta"): o robô **pergunta** se é compromisso naquele dia ou tarefa da pessoa (resposta do usuário em 18/12/2026). Palpite, se ninguém responder: tarefa única na lista da pessoa citada, com a data (o mais natural para quem recebeu um pedido). É mudança de comportamento do produto, por isso entrou nas instruções (regra 5 de "sempre perguntar", com exemplo genérico) mesmo depois do grupo de prova. Só a frase 10 é desse tipo; nenhuma outra mudou de esperado.
 
 ## Restrições e notas
 
@@ -89,7 +90,7 @@ Grupo A = ajuste; grupo P = prova. "E2" marca ações que só existem na Entrega
 | 7 | psicólogo toda quarta às 15h | Victor | A | Fazer: criar compromisso semanal às quartas, 15:00, começando em 23/12/2026. A resposta avisa que hábito e tarefa ligados chegam depois. Nenhum hábito e nenhuma tarefa criados |
 | 8 | academia seg, qua e sex às 7h | Maria | P | Fazer: criar compromisso semanal em segunda, quarta e sexta, 07:00, começando no próximo desses dias. Mesmo aviso da frase 7. Não marca hábito |
 | 9 | preciso comprar pilha pro controle | Victor | A | Fazer: criar tarefa única "Comprar pilha pro controle" na lista do Victor |
-| 10 | Victor, leva o carro na revisão sexta | Maria | P | Fazer: criar tarefa única na lista do Victor. A data 18/12/2026 vem na interpretação |
+| 10 | Victor, leva o carro na revisão sexta | Maria | P | Perguntar: "Coloco como compromisso na sexta ou como tarefa do Victor?" (decisão do usuário, 18/12/2026). Palpite: tarefa única na lista do Victor, com a data 18/12/2026 |
 | 11 | todo dia de manhã: regar as plantas | Victor | A | Fazer: criar tarefa diária, período manhã, na lista do Victor (era "arrumar a cama", que agora já existe) |
 | 12 | arrumei a cama | Victor | A | Fazer: concluir a tarefa T2 (era "levei o lixo") |
 | 13 | peguei a marmta | Victor | P | Fazer: concluir a tarefa T5 (frase com erro de digitação; era "trokei a lampada da cozinha") |
@@ -217,7 +218,8 @@ Rodada de 18/12/2026, sem chamar nenhuma IA de verdade (toda resposta nos testes
 - **Conferência por código depois do ajuste 1** (`services/bot/contextCheck.js`, chamada pelo `interpret`): item do tipo certo e presente no contexto (hábito para `checkinHabit`, tarefa para `completeTask`, compromisso para corrigir e apagar, parcela, pergunta em aberto da própria pessoa), pessoa do casal, hábito nunca em dia futuro. O que não passa vira `AI_BAD_RESPONSE`: nada é gravado e a reserva é tentada. Pega o erro grave solto da frase 30.
 - **Reserva** (`interpret`, só no Gemini, ligada por padrão): resposta inválida (inclusive pela conferência acima) ou alguma ação com confiança baixa ganha uma segunda tentativa no `gemini-3.8-flash`; tokens e tempo saem somados, com `fallbackUsed` e `attempts`. Se a reserva falha, fica a primeira resposta (ou o primeiro erro). No comando de avaliação ela fica **desligada** por padrão (`--fallback` liga), para medir o modelo principal sozinho e não gastar as 20 chamadas por dia do 3.8.
 - **Chamadas gastas no dia** nesta etapa (as medições de partida foram feitas antes): 81 no ajuste 1, 126 na Missão 12 e 10 na Missão 13, todas no 3.5 Flash-Lite (fora as novas tentativas em 503). Nenhum 429.
-- **Missão 12 (todas as frases, 3 rodadas)**: 41/42 (98%), ajuste 27/27, prova 14/15. Erro grave na maioria das rodadas só na frase 10 (prova): "leva o carro na revisão sexta" virou compromisso em vez de tarefa nas 3. Soltos (1 de 3): 14 (as duas "Academia") e 37 (criou sem perguntar). Falhas: 2 estouros de tempo e 2 recusas da conferência por código. Pela regra, instrução não muda depois do grupo de prova.
+- **Missão 12, 2ª rodada completa** (depois da decisão sobre a frase 10, instruções com a regra 5): 39/42 (93%); ajuste 25/27, prova 14/15; erro grave na maioria das rodadas só na 37 (2 de 3; a 3ª caiu em 429). A 10 acertou 3/3. Erradas sem gravidade: 11 (0/3, recusou: "ainda não sei criar hábitos") e 33 (palpite inventado em 2 de 3). Constância 31/42; mediana 6,42 s, p90 13,39 s. A cota diária gratuita do 3.5 Flash-Lite acabou no fim: 4 chamadas da 3ª rodada e 9 dos 10 avisos deram 429; a medição dos avisos que vale é a da 1ª rodada. Chamadas: 126 + 10.
+- **Missão 12 (1ª rodada completa, 3 rodadas)**: 41/42 (98%), ajuste 27/27, prova 14/15. Erro grave na maioria das rodadas só na frase 10 (prova): "leva o carro na revisão sexta" virou compromisso em vez de tarefa nas 3. Soltos (1 de 3): 14 (as duas "Academia") e 37 (criou sem perguntar). Falhas: 2 estouros de tempo e 2 recusas da conferência por código. Pela regra, instrução não muda depois do grupo de prova.
 - **Preços** (`prices.js`, `confirmed: false`, fonte: agregadores): 3.1 Flash-Lite US$ 0,25/1,50; 3.5 Flash-Lite US$ 0,30/2,50; 3.8 Flash US$ 0,75/3,75 por milhão de tokens. No plano gratuito o custo é zero.
 
 ## Onde cada coisa mora
@@ -264,7 +266,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `calendario-w
 - [x] Missão 11: Avaliação — rodar o grupo de ajuste nos dois e melhorar as instruções, no máximo 2 rodadas — verify: build. Feita só no Gemini 3.5 Flash-Lite (decisão do usuário): 1 rodada de ajuste bastou (21/27 com 3 graves → 25/27 com zero grave). Ver "Escolha do Gemini e Missão 11"
 - [x] Missão 12: Avaliação — rodar todas as frases, com o grupo de prova à parte, e gravar o placar em `docs/tasks/frases-de-teste/placar.md` — verify: build. 41/42 (98%); ajuste 27/27, prova 14/15; 1 frase com erro grave (10, prova); constância 30/42; mediana 4,74 s, p90 10,35 s; 4/126 falhas; R$ 12,22 por mês no plano pago (60 mensagens por dia)
 - [x] Missão 13: Avaliação — medir custo e demora de um lote de exemplo de textos de aviso em cada fornecedor e anexar ao placar — verify: build. 3.5 Flash-Lite: US$ 0,000081 por texto (R$ 0,54 por mês com 40 textos por dia), mediana 5,31 s, p90 6,76 s, 0/10 falhas
-- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build. O padrão já é `gemini` com `gemini-3.5-flash-lite` (escolha do usuário) e a decisão está registrada no placar. **Falta decidir**: a regra formal não aprova por causa da frase 10 (prova), que virou compromisso em vez de tarefa nas 3 rodadas. Ou o esperado aceita compromisso, ou o erro vai para `cerebro-do-robo` tratar
+- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build. O padrão já é `gemini` com `gemini-3.5-flash-lite` (escolha do usuário) e a decisão está no placar. **Falta**: a regra ainda não aprova. Na rodada depois da decisão sobre a frase 10, a 10 passou (3/3), mas a 37 ("fui psicol hj", ajuste) criou o compromisso sem perguntar em 2 rodadas. Próximo passo, quando a cota gratuita voltar: um ajuste no grupo A para a 37 e para a 11 (recusou criar a tarefa diária, achando que era hábito; vale dizer nas instruções que "todo dia" + algo a fazer é tarefa diária, e que o robô não cria hábito), e depois `npm run eval:bot -- --providers gemini --write --notices`
 
 ## Como saber que ficou pronto
 
