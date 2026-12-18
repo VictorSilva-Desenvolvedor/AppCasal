@@ -177,3 +177,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Medir se o aviso chegou ou foi tocado (`medir-avisos`).
 - Mudar o histórico do sino (`Notification`).
 - iPhone.
+
+## Aparelho (18/12/2026)
+
+O dono instalou o APK novo (assinado com a chave fixa, já com o sapo) nos dois celulares e confirmou que está funcionando. Avisos chegam nos dois aparelhos.

@@ -268,3 +268,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Fila de vários pedidos guardados sem internet além do que cada aviso carrega (cada aviso guarda só o próprio pedido).
 - Publicar o app na loja do Google.
 - iPhone.
+
+## Aparelho (18/12/2026)
+
+O dono instalou o APK novo (assinado com a chave fixa, já com o sapo) nos dois celulares e confirmou que está funcionando. Avisos chegam nos dois aparelhos.
