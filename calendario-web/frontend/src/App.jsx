@@ -23,8 +23,6 @@ import { TarefasPage } from './features/tarefas/TarefasPage.jsx';
 import { ResumoPage } from './features/resumo/ResumoPage.jsx';
 import { VeiculosPage } from './features/veiculos/VeiculosPage.jsx';
 import { useAuth } from './hooks/useAuth.js';
-// PROTÓTIPO DESCARTÁVEL (chat-inicio, Missão 7): sai depois da escolha do dono.
-import { PrototipoInicioPage } from './features/inicio/prototipo/PrototipoInicioPage.jsx';
 
 function RootRedirect() {
   const { isAuthenticated, loading } = useAuth();
@@ -47,7 +45,6 @@ export default function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/app" element={<LobbyPage />} />
-              <Route path="/app/prototipo-inicio" element={<PrototipoInicioPage />} />
               <Route element={<AppShell />}>
                 <Route path="/app/calendario" element={<CalendarPage />} />
                 <Route path="/app/financeiro" element={<FinanceiroPage />} />
