@@ -1,6 +1,6 @@
 # Tarefa: Conversas e contexto do robô no Drive
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-18 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: cerebro-do-robo (as conversas em `BotMessage` e o montador de contexto); pega as mensagens do grupo sozinha quando `robo-no-grupo` existir
+**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-18 · **Roadmap**: app-ativo · **Entrega**: Extra (no fim, depois de todas as entregas) · **Depende de**: cerebro-do-robo (as conversas em `BotMessage` e o montador de contexto); pega as mensagens do grupo sozinha quando `robo-no-grupo` existir
 
 Caminhos relativos a `calendario-web/`. "Robô" é o motor que entende o que se escreve no app ou no grupo. "Drive" é o Google Drive do Victor.
 
