@@ -41,6 +41,7 @@ async function completeRoutineTask(actor, item, desired) {
   } else if (!desired && markedToday) {
     if (String(routine.owner) !== actor.userId) throw actionError(403, 'Este hábito individual não é seu');
     await HabitCheckin.deleteOne({ _id: markedToday._id });
+    await require('../routineStreakRecalc').recalcRoutineStreak(routine.habit, { todayKey: today });
     await announceItemChanged(actor, { itemType: 'HabitCheckin', itemId: markedToday._id, change: 'deleted' });
     changed = true;
   }

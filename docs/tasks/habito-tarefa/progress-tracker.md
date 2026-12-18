@@ -249,7 +249,7 @@ Segundo bloco (a semana):
 
 - [x] Missão 16: Backend — função da sequência por semana: cheia soma, pulada não conta nem quebra, corrente não quebra — verify: test (UC14)
 - [x] Missão 17: Backend — marcar qualquer dia da semana corrente em hábito de rotina — verify: test (UC15)
-- [ ] Missão 18: Backend — recalcular a sequência ao marcar, desmarcar e na virada do dia; o julgamento da meia-noite deixa de julgar a rotina pelo dia — verify: test (UC16)
+- [x] Missão 18: Backend — recalcular a sequência ao marcar, desmarcar e na virada do dia; o julgamento da meia-noite deixa de julgar a rotina pelo dia — verify: test (UC16)
 - [ ] Missão 19: Backend — `skipRoutineWeek` e o desfazer do pulo, com a data fora da repetição do compromisso e o aviso cancelado — verify: test (UC17)
 - [ ] Missão 20: Frontend — a repetição das telas respeita as datas puladas — verify: test (UC18)
 - [ ] Missão 21: Frontend — semana da rotina no cartão do hábito, com marcar outro dia e "Pular esta semana", e a sequência sem a soma da tela — verify: test (UC19)

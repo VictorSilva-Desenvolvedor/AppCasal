@@ -202,6 +202,13 @@ async function evaluateWeekUnit(habit, saturdayKey, users) {
 }
 
 async function evaluateOneHabit(habit, yesterdayKey, users) {
+  // Hábito de rotina não é julgado pelo dia: a sequência é a conta por semana,
+  // refeita a cada virada (habito-tarefa).
+  if (habit.routine) {
+    const { recalcRoutineStreak } = require('./routineStreakRecalc');
+    await recalcRoutineStreak(habit, { todayKey: addDaysToKey(yesterdayKey, 1) });
+    return;
+  }
   if (habit.frequency.kind === 'vezes_por_semana') {
     if (dayOfWeekFromKey(yesterdayKey) === 6) {
       await evaluateWeekUnit(habit, yesterdayKey, users);

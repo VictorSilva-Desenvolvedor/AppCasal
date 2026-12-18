@@ -4,6 +4,7 @@ const { notifyPartner } = require('../services/notificationService');
 const { checkinHabit, CHECKIN_POPULATE: POPULATE } = require('../services/actions/checkinHabit');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
+const { recalcRoutineStreak } = require('../services/routineStreakRecalc');
 
 async function list(req, res) {
   const { habit, user, day } = req.query;
@@ -31,6 +32,8 @@ async function remove(req, res) {
   }
 
   await HabitCheckin.findByIdAndDelete(checkin._id);
+  // Rotina: a sequência é refeita sem a marcação (habito-tarefa).
+  await recalcRoutineStreak(checkin.habit);
   // Desfazer a marcação: o aviso do hábito pode voltar a valer hoje.
   await announceItemChanged(appActor(req), { itemType: 'HabitCheckin', itemId: checkin._id, change: 'deleted' });
   res.status(204).send();

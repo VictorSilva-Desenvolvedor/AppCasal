@@ -199,6 +199,7 @@ const HANDLERS = {
       changes: [`apaga a marcação do hábito ${habit?.name ?? ''} de ${dayKeyLabel(checkin.day)}`],
       async apply() {
         await HabitCheckin.deleteOne({ _id: checkin._id });
+        await require('../routineStreakRecalc').recalcRoutineStreak(checkin.habit);
       },
     };
   },

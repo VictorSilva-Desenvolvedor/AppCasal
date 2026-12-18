@@ -82,6 +82,12 @@ async function checkinHabit(actor, input = {}, { now = new Date() } = {}) {
     team: actor.team,
   });
 
+  // Rotina: a sequência é refeita na hora (habito-tarefa).
+  if (habit.routine) {
+    const { recalcRoutineStreak } = require('../routineStreakRecalc');
+    await recalcRoutineStreak(habit, { todayKey });
+  }
+
   // Desfazer só apaga a marcação: não há valor de antes a restaurar.
   const botAction = await recordBotAction(actor, { kind: 'checkinHabit', itemType: 'HabitCheckin', item: checkin });
   await announceItemChanged(actor, { itemType: 'HabitCheckin', itemId: checkin._id, change: 'created' });
