@@ -158,7 +158,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [x] Missão 5: Extração — levar "pagar parcela" para `services/actions/` e fazer a rota chamar a função — verify: test (UC1)
 - [x] Missão 6: Backend — desfazer "pagar parcela" — verify: test (UC5)
 - [x] Missão 7: Extração — levar "lançar gasto" para `services/actions/`, com a forma do robô (hoje, pago, por quem escreveu) — verify: test (UC2, UC6)
-- [ ] Missão 8: Backend — desfazer "lançar gasto" — verify: test (UC7)
+- [x] Missão 8: Backend — desfazer "lançar gasto" — verify: test (UC7)
 - [ ] Missão 9: Backend — parcela paga conversa com o Financeiro: marca a despesa correspondente ou lança uma nova — verify: test (UC8)
 - [ ] Missão 10: Backend — desfazer a parcela desfaz também o lado do Financeiro — verify: test (UC8)
 - [ ] Missão 11: Extração — levar "salvar filme" para `services/actions/`, sem repetir título e com a capa quando a busca responde — verify: test (UC3, UC9)

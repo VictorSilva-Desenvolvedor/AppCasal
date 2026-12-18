@@ -8,6 +8,10 @@ const db = require('../../../helpers/db');
 const { makeActor } = require('../../../../src/services/actions/actor');
 const { payVehiclePayment } = require('../../../../src/services/actions/payVehiclePayment');
 const { undoAction } = require('../../../../src/services/actions/undoAction');
+const FinanceEntry = require('../../../../src/models/FinanceEntry');
+const FinanceGoal = require('../../../../src/models/FinanceGoal');
+const FinanceMonth = require('../../../../src/models/FinanceMonth');
+const { createFinanceEntry, expenseFromChat } = require('../../../../src/services/actions/createFinanceEntry');
 
 let me;
 let partner;
@@ -67,5 +71,48 @@ describe('desfazer "pagar parcela" (UC5)', () => {
     const p = await payment();
     const out = await payVehiclePayment(meActor, { paymentId: p._id });
     expect(out.botAction).toBeNull();
+  });
+});
+
+describe('desfazer "lançar gasto" (UC7)', () => {
+  test('apaga o lançamento', async () => {
+    const { entry, botAction } = await createFinanceEntry(bot, expenseFromChat({ description: 'Mercado', amount: 54.9, date: '2026-12-17' }));
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out).toEqual({ status: 'undone', changes: ['apaga o gasto Mercado de R$ 54,90 de 17/12'] });
+    expect(await FinanceEntry.findById(entry._id)).toBeNull();
+  });
+
+  test('devolve o objetivo ligado', async () => {
+    const goal = await FinanceGoal.create({
+      name: 'Moto',
+      targetAmount: 1200,
+      totalInstallments: 12,
+      currentAmount: 200,
+      paidInstallments: 2,
+      creator: me._id,
+      team: 'principal',
+    });
+    const { botAction } = await createFinanceEntry(bot, {
+      ...expenseFromChat({ description: 'Parcela', amount: 100, date: '2026-12-17' }),
+      linkedGoal: goal._id,
+    });
+    expect((await FinanceGoal.findById(goal._id)).currentAmount).toBe(300);
+
+    await undoAction(botAction._id, { actor: meActor });
+
+    const saved = await FinanceGoal.findById(goal._id);
+    expect(saved.currentAmount).toBe(200);
+    expect(saved.paidInstallments).toBe(2);
+  });
+
+  test('mês fechado depois recusa', async () => {
+    const { botAction } = await createFinanceEntry(bot, expenseFromChat({ description: 'Mercado', amount: 10, date: '2026-12-17' }));
+    await FinanceMonth.create({ month: 12, year: 2026, status: 'fechado', team: 'principal' });
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+    expect(out.status).toBe('refused');
+    expect(out.reason).toBe('O mês deste lançamento já foi fechado no Financeiro; não dá para desfazer');
   });
 });
