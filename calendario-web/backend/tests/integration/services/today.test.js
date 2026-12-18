@@ -232,3 +232,73 @@ describe('UC4 — "confira" e a pergunta em aberto', () => {
     expect(out.pending).toBeNull();
   });
 });
+
+// habito-tarefa (UC11): a rotina aparece uma vez, e as três peças dela não.
+describe('rotina na faixa "hoje"', () => {
+  const Routine = require('../../../src/models/Routine');
+  const { makeActor } = require('../../../src/services/actions/actor');
+  const { createRoutine } = require('../../../src/services/actions/routine');
+
+  // 18/12/2026 é sexta (5).
+  async function routine(overrides = {}) {
+    const actor = makeActor({ userId: victor._id, team: 'principal' });
+    const { routine: r } = await createRoutine(actor, { name: 'Psicólogo', daysOfWeek: [5], time: '15:00', ...overrides }, { now: NOW });
+    return r;
+  }
+
+  test('no dia dela, aparece uma vez com hora e sequência; as peças não aparecem soltas', async () => {
+    const r = await routine();
+    await Habit.updateOne({ _id: r.habit }, { currentStreak: 4 });
+
+    const data = await today();
+
+    expect(data.routines).toEqual([
+      {
+        id: String(r._id),
+        name: 'Psicólogo',
+        time: '15:00',
+        owner: String(victor._id),
+        habitId: String(r.habit),
+        taskId: String(r.task),
+        eventId: String(r.event),
+        streak: 4,
+        done: false,
+        checkinId: null,
+        week: { done: 0, expected: 1 },
+      },
+    ]);
+    expect(data.events).toEqual([]);
+    expect(data.habits).toEqual([]);
+    expect(data.tasks).toEqual([]);
+  });
+
+  test('marcada hoje, aparece feita com a marcação', async () => {
+    const r = await routine();
+    const checkin = await HabitCheckin.create({ habit: r.habit, user: victor._id, day: DAY, team: 'principal' });
+
+    const [row] = (await today()).routines;
+
+    expect(row.done).toBe(true);
+    expect(row.checkinId).toBe(String(checkin._id));
+  });
+
+  test('em outro dia da semana, não aparece', async () => {
+    await routine({ daysOfWeek: [3] });
+    expect((await today()).routines).toEqual([]);
+  });
+
+  test('semana pulada ou rotina apagada não aparecem', async () => {
+    const r = await routine();
+    await Routine.updateOne({ _id: r._id }, { skippedWeeks: ['2026-12-14'] });
+    const other = await routine({ name: 'Academia' });
+    await Routine.updateOne({ _id: other._id }, { archived: true });
+
+    expect((await today()).routines).toEqual([]);
+  });
+
+  test('a rotina do outro casal não aparece', async () => {
+    const actor = makeActor({ userId: stranger._id, team: 'teste' });
+    await createRoutine(actor, { name: 'Psicólogo', daysOfWeek: [5], time: '15:00' }, { now: NOW });
+    expect((await today()).routines).toEqual([]);
+  });
+});

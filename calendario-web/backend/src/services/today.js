@@ -12,6 +12,9 @@ const { occurrencesBetween } = require('../utils/recurrence');
 const { isDayExpected, resolveTargetUsersAndCompletion } = require('./habitStreakService');
 const { ensureTaskItemsReset } = require('./taskItemResetService');
 const { toReview, openPendingFor } = require('./bot/conversation');
+const Routine = require('../models/Routine');
+const { weekStates } = require('./routineState');
+const { dayOfWeekFromKey } = require('../utils/dayKey');
 
 const idOf = (v) => (v ? String(v._id || v) : null);
 
@@ -27,7 +30,8 @@ async function eventsOn(team, day) {
       { 'recurrenceRule.frequency': { $in: ['daily', 'weekly', 'monthly', 'yearly'] } },
     ],
   });
-  return occurrencesBetween(candidates, day, day).map(({ event }) => ({
+  // O compromisso de uma rotina aparece pela linha da rotina (habito-tarefa).
+  return occurrencesBetween(candidates.filter((e) => !e.routine), day, day).map(({ event }) => ({
     id: String(event._id),
     title: event.title,
     day,
@@ -38,7 +42,9 @@ async function eventsOn(team, day) {
 }
 
 async function habitsOn(team, day, users) {
-  const habits = (await Habit.find({ team, active: true }).sort({ createdAt: 1 })).filter((h) => isDayExpected(h, day));
+  const habits = (await Habit.find({ team, active: true, routine: null }).sort({ createdAt: 1 })).filter((h) =>
+    isDayExpected(h, day)
+  );
   if (!habits.length) return [];
   const checkins = await HabitCheckin.find({ habit: { $in: habits.map((h) => h._id) }, day }).sort({ createdAt: 1 });
 
@@ -88,6 +94,38 @@ async function tasksOn(team, day) {
     }));
 }
 
+// As rotinas do dia (habito-tarefa): uma linha por rotina que vale hoje, com
+// a sequência (em semanas) e se já está feita. Feita = marcada hoje ou com a
+// semana já completa em outros dias. Semana pulada não aparece.
+async function routinesOn(team, day) {
+  const dow = dayOfWeekFromKey(day);
+  const routines = await Routine.find({ team, archived: false, daysOfWeek: dow, startDay: { $lte: day } }).sort({ time: 1, createdAt: 1 });
+  if (!routines.length) return [];
+  const states = await weekStates(routines, day);
+  const visible = routines.filter((r) => !states.get(String(r._id)).skipped);
+  const habits = await Habit.find({ _id: { $in: visible.map((r) => r.habit) } }, 'currentStreak');
+  const streakOf = new Map(habits.map((h) => [String(h._id), h.currentStreak || 0]));
+  const todays = await HabitCheckin.find({ habit: { $in: visible.map((r) => r.habit) }, day }, 'habit user');
+
+  return visible.map((r) => {
+    const state = states.get(String(r._id));
+    const mine = todays.find((c) => String(c.habit) === String(r.habit) && String(c.user) === String(r.owner));
+    return {
+      id: String(r._id),
+      name: r.name,
+      time: r.time,
+      owner: idOf(r.owner),
+      habitId: idOf(r.habit),
+      taskId: idOf(r.task),
+      eventId: idOf(r.event),
+      streak: streakOf.get(String(r.habit)) || 0,
+      done: state.doneToday || state.complete,
+      checkinId: mine ? String(mine._id) : null,
+      week: { done: state.done, expected: state.expected },
+    };
+  });
+}
+
 async function getToday({ team, userId, now = new Date() }) {
   // Sem isto, quem abre o app antes de alguém abrir a tela de Tarefas veria a
   // diária de ontem ainda feita.
@@ -97,7 +135,7 @@ async function getToday({ team, userId, now = new Date() }) {
   const users = await User.find({ team }).sort({ createdAt: 1 }).select('name includeInHabits');
   const habitUsers = users.filter((u) => u.includeInHabits !== false);
 
-  const [events, habits, tasks, review, pending] = await Promise.all([
+  const [events, habits, tasks, review, pending, routines] = await Promise.all([
     eventsOn(team, day),
     habitsOn(team, day, habitUsers),
     tasksOn(team, day),
@@ -105,6 +143,7 @@ async function getToday({ team, userId, now = new Date() }) {
     // (a do par não aparece aqui; ela está na conversa).
     toReview({ team }),
     openPendingFor({ team, userId, now }),
+    routinesOn(team, day),
   ]);
 
   return {
@@ -114,6 +153,7 @@ async function getToday({ team, userId, now = new Date() }) {
     events,
     habits,
     tasks,
+    routines,
     review,
     pending,
   };
