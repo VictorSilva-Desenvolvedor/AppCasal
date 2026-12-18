@@ -147,7 +147,7 @@ Cópias do script, do serviço e da configuração do Caddy estão em `docs/task
 - Com o ok do usuário (o app não está em uso nestes dias, então as janelas de horário não importaram).
 - Primeiro o relógio foi ligado na VPS (`CLOCK_ENABLED=true`); depois `vercel.json` passou a repassar `/api/` para `https://srv2286044.hstgr.cloud` e perdeu os dois agendamentos (commit 8ee6232, no `main`).
 - Conferido pelo endereço do app: a resposta mostra "Via: Caddy", a saúde diz relógio ligado e rodando a cada minuto, login e renovação da sessão respondem 200, listar compromissos 200 em 0,46 s, a tela abre.
-- O serviço de fora que chamava `/api/cron/habit-reminders` (se ainda existir) agora bate na VPS e recebe 401, então não há aviso em dobro. Cancelar no cron-job.org é opcional e só o usuário tem acesso.
+- O serviço de fora que chamava `/api/cron/habit-reminders` (se ainda existir) agora bate na VPS e recebe 401, então não há aviso em dobro. Cancelar no cron-job.org é opcional e só o usuário tem acesso. O usuário apagou a tarefa do cron-job.org em 18/12/2026. O celular do Victor recebeu e abriu o aviso de teste pela VPS no mesmo dia; falta a Maria abrir o app uma vez.
 - Falta da UC14: aviso chegando no celular e um hábito com lembrete para dali a 3 minutos; e, no dia seguinte, o lembrete das 8h uma vez só e as tarefas zeradas.
 - Medição inicial (Missão 17): 430 MB usados de 3915;node: 113 MB, 1.0% CPU;load average: 0.00, 0.00, 0.00.
 
