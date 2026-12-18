@@ -279,3 +279,8 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Mudar a tela de Tarefas ou de Hábitos (inclusive trocar o "✓" da linha de tarefa).
 - Conversa em tempo real sem atraso.
 - Apagar ou editar falas da conversa.
+
+## Escolha do dono (18/12/2026)
+
+- **Tela inicial:** nenhuma das três variações. O visual vai ser refeito do zero com as skills de aparência; agora a tela é construída pelo funcionamento, sem tratar a aparência como produto. Depois, o dono recebe **5 opções de caminho visual** para escolher. A Missão 18 (acabamento) espera esse redesenho.
+- **Robô:** é o personagem desenhado pelo dono, em `prototipo/rosto/referencia-do-dono.jpg`. Corpo redondo verde-limão, orelhas de gato com janelas azuis de vidro, tela preta no rosto com olhos e boca em LED verde (as expressões moram na tela), braços laranja com espiral e parafuso, mãos e pés verdes. A versão do app pode mudar a aparência (traço, pixel, tamanho) e ganhar ações, mas continua sendo esse personagem. Os três rostos do protótipo (Bastidor, Retalho, Novelo) foram descartados.
