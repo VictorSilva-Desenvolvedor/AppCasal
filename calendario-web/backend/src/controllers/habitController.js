@@ -4,6 +4,12 @@ const HabitReminderLog = require('../models/HabitReminderLog');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
+const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
+
+// O hábito mudou: a fila refaz os avisos dele (avisos-essenciais).
+const habitChanged = (req, habit, change) =>
+  announceItemChanged(appActor(req), { itemType: 'Habit', itemId: habit._id, change });
 
 const POPULATE = [
   { path: 'createdBy', select: 'name' },
@@ -163,6 +169,8 @@ async function create(req, res) {
     team: req.userTeam,
   });
 
+  await habitChanged(req, habit, 'created');
+
   res.status(201).json(populated);
 
   notifyPartner({
@@ -288,6 +296,8 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  await habitChanged(req, habit, 'updated');
+
   res.json(habit);
 
   notifyPartner({
@@ -321,6 +331,8 @@ async function archive(req, res) {
     details: 'Hábito arquivado',
     team: req.userTeam,
   });
+
+  await habitChanged(req, habit, 'updated');
 
   res.json(habit);
 
@@ -357,6 +369,8 @@ async function remove(req, res) {
     details: 'Hábito excluído permanentemente',
     team: req.userTeam,
   });
+
+  await habitChanged(req, habit, 'deleted');
 
   res.status(204).send();
 
@@ -401,6 +415,7 @@ async function freeze(req, res) {
 
   habit.freezeDays.push({ day });
   await habit.save();
+  await habitChanged(req, habit, 'updated');
   await habit.populate(POPULATE);
   res.status(201).json(habit);
 

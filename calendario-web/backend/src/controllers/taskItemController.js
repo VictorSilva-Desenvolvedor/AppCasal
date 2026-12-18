@@ -7,6 +7,7 @@ const { KINDS, normalizePeriod, TASK_POPULATE: POPULATE } = require('../services
 const { createTask } = require('../services/actions/createTask');
 const { completeTask, findTaskInTeam } = require('../services/actions/completeTask');
 const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
 
 // O dono da lista manda sempre. Quem só adicionou (createdBy) mexe enquanto o
 // item não foi concluído — o suficiente pra desfazer um item colocado na lista
@@ -82,6 +83,8 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  await announceItemChanged(appActor(req), { itemType: 'TaskItem', itemId: item._id, change: 'updated' });
+
   res.json(item);
 }
 
@@ -134,6 +137,9 @@ async function reorder(req, res) {
     team: req.userTeam,
   });
 
+  // Mover de período muda os avisos de tarefa da pessoa: replaneja o dia.
+  await announceItemChanged(appActor(req), { itemType: 'TaskItem', itemId: null, change: 'updated' });
+
   const updated = await TaskItem.find({ _id: { $in: ids } })
     .populate(POPULATE)
     .sort({ order: 1, createdAt: 1 });
@@ -167,6 +173,8 @@ async function remove(req, res) {
     itemTitle: item.title,
     team: req.userTeam,
   });
+
+  await announceItemChanged(appActor(req), { itemType: 'TaskItem', itemId: item._id, change: 'deleted' });
 
   res.status(204).send();
 

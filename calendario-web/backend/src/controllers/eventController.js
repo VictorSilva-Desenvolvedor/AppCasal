@@ -7,6 +7,7 @@ const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/c
 const { appActor } = require('../services/actions/actor');
 const { resolveOnlyFor } = require('../services/actions/eventRules');
 const { itemLink } = require('../services/notify/itemLink');
+const { announceItemChanged } = require('../services/actions/announce');
 
 async function list(req, res) {
   const events = await Event.find({ team: req.userTeam }).populate('creator', 'name').sort({ date: 1 });
@@ -96,6 +97,9 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  // Dia, hora ou "de quem é" mudou: a fila refaz os avisos do compromisso.
+  await announceItemChanged(appActor(req), { itemType: 'Event', itemId: event._id, change: 'updated' });
+
   res.json(event);
 
   notifyPartner({
@@ -123,6 +127,8 @@ async function remove(req, res) {
     details: `Excluiu o evento de ${formatDate(event.date)}`,
     team: req.userTeam,
   });
+
+  await announceItemChanged(appActor(req), { itemType: 'Event', itemId: event._id, change: 'deleted' });
 
   res.status(204).send();
 
