@@ -168,3 +168,94 @@ describe('POST /api/habit-checkins — hábito simples', () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe('POST /api/habit-checkins — por quantidade', () => {
+  test('exige uma quantidade maior que zero', async () => {
+    const habit = await habitFor({ goalType: 'quantitativo', targetValue: 8, unit: 'copos' });
+
+    const semValor = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+    const zero = await checkin(meAuth, { habit: habit._id.toString(), day: today, value: 0 });
+
+    expect(semValor.status).toBe(400);
+    expect(semValor.body.message).toBe('Informe uma quantidade maior que zero');
+    expect(zero.status).toBe(400);
+  });
+
+  test('aceita vários lançamentos no mesmo dia e guarda o valor de cada um', async () => {
+    const habit = await habitFor({ goalType: 'quantitativo', targetValue: 8, unit: 'copos' });
+
+    const primeiro = await checkin(meAuth, { habit: habit._id.toString(), day: today, value: 2 });
+    const segundo = await checkin(meAuth, { habit: habit._id.toString(), day: today, value: 3 });
+
+    expect(primeiro.status).toBe(201);
+    expect(segundo.status).toBe(201);
+    expect(segundo.body.value).toBe(3);
+    expect(await HabitCheckin.countDocuments({ habit: habit._id, day: today })).toBe(2);
+  });
+});
+
+describe('POST /api/habit-checkins — por etapa (colaborativo)', () => {
+  async function collaborativeHabit() {
+    return habitFor({
+      type: 'colaborativo',
+      subtasks: [{ label: 'Lavar' }, { label: 'Secar' }, { label: 'Arquivada', active: false }],
+    });
+  }
+
+  test('grava a etapa marcada', async () => {
+    const habit = await collaborativeHabit();
+    const lavar = habit.subtasks[0];
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today, subtask: lavar._id.toString() });
+
+    expect(res.status).toBe(201);
+    expect(res.body.subtask).toBe(lavar._id.toString());
+  });
+
+  test('etapa inválida ou arquivada é recusada', async () => {
+    const habit = await collaborativeHabit();
+
+    const semEtapa = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+    const arquivada = await checkin(meAuth, {
+      habit: habit._id.toString(),
+      day: today,
+      subtask: habit.subtasks[2]._id.toString(),
+    });
+
+    expect(semEtapa.status).toBe(400);
+    expect(semEtapa.body.message).toBe('Subtarefa inválida');
+    expect(arquivada.status).toBe(400);
+  });
+
+  test('etapa já feita no dia é recusada, mesmo por outra pessoa', async () => {
+    const habit = await collaborativeHabit();
+    const lavar = habit.subtasks[0]._id.toString();
+    await checkin(meAuth, { habit: habit._id.toString(), day: today, subtask: lavar });
+
+    const res = await checkin(partnerAuth, { habit: habit._id.toString(), day: today, subtask: lavar });
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toBe('Essa subtarefa já foi concluída nesse dia');
+  });
+});
+
+describe('POST /api/habit-checkins — vez alternada', () => {
+  test('fora da vez é recusado', async () => {
+    const habit = await habitFor({ type: 'alternado', currentTurnUserId: partner._id });
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(403);
+    expect(res.body.message).toBe('Não é sua vez neste hábito');
+  });
+
+  test('depois de marcar, a vez passa para o outro', async () => {
+    const habit = await habitFor({ type: 'alternado', currentTurnUserId: me._id });
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(201);
+    const after = await Habit.findById(habit._id);
+    expect(String(after.currentTurnUserId)).toBe(String(partner._id));
+  });
+});
