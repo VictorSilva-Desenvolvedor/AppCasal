@@ -240,7 +240,7 @@ Primeiro corte (a rotina existe e funciona no dia):
 - [x] Missão 9: Backend — desfazer a criação de uma rotina por `undoAction` — verify: test (UC9)
 - [x] Missão 10: Backend — rotas de criar, listar e apagar rotina, atrás do login e separadas por casal — verify: test (UC10)
 - [x] Missão 11: Backend — `getToday` mostra a rotina uma vez e esconde as três peças — verify: test (UC11)
-- [ ] Missão 12: Backend — aviso único: tipo `A.rotina-1h`, peças da rotina sem outros avisos e resumo da manhã contando uma vez — verify: test (UC12)
+- [x] Missão 12: Backend — aviso único: tipo `A.rotina-1h`, peças da rotina sem outros avisos e resumo da manhã contando uma vez — verify: test (UC12)
 - [ ] Missão 13: Backend — o robô cria a rotina: tipo de ação novo, perguntas de hora e de dono, e frases de teste novas; quando o pedido é dos dois ("nós dois vamos..."), cria duas rotinas, uma de cada um, numa ação só, e o desfazer apaga as duas — verify: test (UC13)
 - [ ] Missão 14: Frontend — protótipo aprovado e linha da rotina na faixa "hoje", marcável com um toque — verify: build
 - [ ] Missão 15: Frontend — selo "rotina" no cartão do hábito, na linha da tarefa e no compromisso, com "Apagar rotina" — verify: build

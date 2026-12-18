@@ -61,7 +61,8 @@ describe('hora marcada (UC1)', () => {
     expect(now.expiresAt.toISOString()).toBe(sp('15:15').toISOString());
     expect(new Set([h1.tag, m15.tag, now.tag])).toEqual(new Set([`A:${e._id}:${DAY}`]));
     for (const code of ['A.1h', 'A.15min', 'A.na-hora']) expect(catalog.getType(code).timed).toBe(true);
-    expect(catalog.listTypes().filter((t) => t.timed).map((t) => t.code).sort()).toEqual(['A.15min', 'A.1h', 'A.na-hora']);
+    // A.rotina-1h (habito-tarefa) é o "em 1 hora" da rotina: também de hora marcada.
+    expect(catalog.listTypes().filter((t) => t.timed).map((t) => t.code).sort()).toEqual(['A.15min', 'A.1h', 'A.na-hora', 'A.rotina-1h']);
     expect(h1.link).toBe(`/app/calendario?item=${e._id}&dia=${DAY}`);
   });
 

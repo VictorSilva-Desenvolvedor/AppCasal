@@ -49,11 +49,12 @@ async function habitStateFor(habit, user, dayKey, users) {
   return { habit, done: mine.done };
 }
 
-// Todos os hábitos da pessoa que valem no dia, com "já fez?".
+// Todos os hábitos da pessoa que valem no dia, com "já fez?". O hábito de uma
+// rotina fica de fora: ele aparece como rotina (routineDay.js).
 async function habitsForUserOnDay(user, dayKey) {
   const users = await habitUsers(user.team);
   if (!users.some((u) => String(u._id) === String(user._id))) return [];
-  const habits = await Habit.find({ team: user.team, active: true }).sort({ createdAt: 1 });
+  const habits = await Habit.find({ team: user.team, active: true, routine: null }).sort({ createdAt: 1 });
   const states = [];
   for (const habit of habits) {
     const state = await habitStateFor(habit, user, dayKey, users);

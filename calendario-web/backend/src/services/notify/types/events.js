@@ -29,9 +29,10 @@ function offsetsOf(event) {
   return event.reminderOffsets?.length ? event.reminderOffsets : DEFAULT_OFFSETS;
 }
 
-// Compromissos da pessoa: os do casal sem dono e os só dela.
+// Compromissos da pessoa: os do casal sem dono e os só dela. O compromisso de
+// uma rotina fica de fora: quem avisa é a rotina (types/routines.js).
 function eventsFor(user) {
-  return Event.find({ team: user.team, $or: [{ onlyFor: null }, { onlyFor: user._id }] });
+  return Event.find({ team: user.team, routine: null, $or: [{ onlyFor: null }, { onlyFor: user._id }] });
 }
 
 const tagFor = (eventId, day) => `A:${eventId}:${day}`;

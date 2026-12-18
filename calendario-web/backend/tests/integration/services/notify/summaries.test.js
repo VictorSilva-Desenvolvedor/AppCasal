@@ -56,7 +56,7 @@ describe('resumo da manhã (UC9)', () => {
     await task('Avulsa', { kind: 'unica', period: 'dia-todo' });
 
     const summary = await buildMorningSummary({ user: me, dayKey: DAY });
-    expect(summary.counts).toEqual({ events: 2, habits: 2, tasks: 2 });
+    expect(summary.counts).toEqual({ events: 2, habits: 2, tasks: 2, routines: 0 });
     expect(summary.title).toBe('Hoje: 2 compromissos, 2 hábitos, 2 tarefas');
     expect(summary.lines).toEqual([
       { subject: 'events', text: '9h Dentista · 15h Psicólogo' },

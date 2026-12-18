@@ -5,3 +5,4 @@ require('./habits');
 require('./tasks');
 require('./summaries');
 require('./couple');
+require('./routines');

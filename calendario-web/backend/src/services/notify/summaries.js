@@ -6,6 +6,7 @@ const TaskItem = require('../../models/TaskItem');
 const { occursOn } = require('../../utils/recurrence');
 const { ensureTaskItemsReset } = require('../taskItemResetService');
 const { habitsForUserOnDay } = require('./habitDay');
+const { routinesForUserOnDay } = require('./routineDay');
 const { hourLabel, joinList, plural } = require('./wording');
 
 async function dailyTasks(user) {
@@ -28,9 +29,11 @@ async function buildMorningSummary({ user, dayKey }) {
   const events = await eventsOfDay(user, dayKey);
   const habits = await habitsForUserOnDay(user, dayKey);
   const tasks = (await dailyTasks(user)).filter((t) => !t.completed);
+  const routines = await routinesForUserOnDay(user, dayKey);
 
-  const counts = { events: events.length, habits: habits.length, tasks: tasks.length };
+  const counts = { events: events.length, habits: habits.length, tasks: tasks.length, routines: routines.length };
   const parts = [
+    counts.routines && plural(counts.routines, 'rotina', 'rotinas'),
     counts.events && plural(counts.events, 'compromisso', 'compromissos'),
     counts.habits && plural(counts.habits, 'hábito', 'hábitos'),
     counts.tasks && plural(counts.tasks, 'tarefa', 'tarefas'),
@@ -38,6 +41,9 @@ async function buildMorningSummary({ user, dayKey }) {
   if (parts.length === 0) return null;
 
   const lines = [];
+  if (routines.length) {
+    lines.push({ subject: 'routines', text: routines.map(({ routine }) => `${hourLabel(routine.time)} ${routine.name}`).join(' · ') });
+  }
   if (events.length) {
     lines.push({ subject: 'events', text: events.map((e) => (e.time ? `${hourLabel(e.time)} ${e.title}` : e.title)).join(' · ') });
   }
@@ -50,7 +56,8 @@ async function buildMorningSummary({ user, dayKey }) {
 async function buildNightSummary({ user, dayKey }) {
   const habits = await habitsForUserOnDay(user, dayKey);
   const tasks = await dailyTasks(user);
-  if (habits.length === 0 && tasks.length === 0) return null;
+  const routines = await routinesForUserOnDay(user, dayKey);
+  if (habits.length === 0 && tasks.length === 0 && routines.length === 0) return null;
 
   const tasksDone = tasks.filter((t) => t.completed).length;
   const habitsDone = habits.filter((h) => h.done).length;
@@ -58,14 +65,18 @@ async function buildNightSummary({ user, dayKey }) {
     tasks.length && `${tasksDone} de ${plural(tasks.length, 'tarefa', 'tarefas')}`,
     habits.length && `${habitsDone} de ${plural(habits.length, 'hábito', 'hábitos')}`,
   ].filter(Boolean);
-  const open = [...tasks.filter((t) => !t.completed).map((t) => t.title), ...habits.filter((h) => !h.done).map((h) => h.habit.name)];
+  const open = [
+    ...tasks.filter((t) => !t.completed).map((t) => t.title),
+    ...habits.filter((h) => !h.done).map((h) => h.habit.name),
+    ...routines.filter((r) => !r.done).map((r) => r.routine.name),
+  ];
   const lines = [
     { subject: 'tasks', text: `${tasksDone} de ${tasks.length}` },
     { subject: 'habits', text: `${habitsDone} de ${habits.length}` },
     { subject: 'open', text: open.length ? `Ficou aberto: ${joinList(open)}` : 'Tudo feito' },
   ];
   return {
-    counts: { tasks: tasks.length, tasksDone, habits: habits.length, habitsDone, open: open.length },
+    counts: { tasks: tasks.length, tasksDone, habits: habits.length, habitsDone, routines: routines.length, open: open.length },
     lines,
     title: `Hoje: ${parts.join(', ')}`,
     body: `${lines[2].text}.`,
