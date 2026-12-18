@@ -1,12 +1,11 @@
 const TaskItem = require('../models/TaskItem');
 const User = require('../models/User');
-const Notification = require('../models/Notification');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { ensureTaskItemsReset } = require('../services/taskItemResetService');
-const { todayKeyInTimezone } = require('../utils/dayKey');
 const { KINDS, normalizePeriod, TASK_POPULATE: POPULATE } = require('../services/actions/taskRules');
 const { createTask } = require('../services/actions/createTask');
+const { completeTask, findTaskInTeam } = require('../services/actions/completeTask');
 const { appActor } = require('../services/actions/actor');
 
 // O dono da lista manda sempre. Quem só adicionou (createdBy) mexe enquanto o
@@ -142,80 +141,12 @@ async function reorder(req, res) {
   res.json(updated);
 }
 
-// Avisa uma única vez por dia que a pessoa fechou 100% das próprias diárias.
-// A dedupe é por ator + dia: sem ela, desmarcar e remarcar o último item
-// dispararia o aviso de novo.
-async function notifyDailyGoalReached(req, item) {
-  const pending = await TaskItem.countDocuments({
-    team: req.userTeam,
-    belongsTo: item.belongsTo._id,
-    kind: 'diaria',
-    completed: false,
-  });
-  if (pending > 0) return;
-
-  const startOfDay = new Date(`${todayKeyInTimezone()}T00:00:00.000-03:00`);
-  const alreadySent = await Notification.exists({
-    actor: req.userId,
-    category: 'tarefa-dia',
-    createdAt: { $gte: startOfDay },
-  });
-  if (alreadySent) return;
-
-  const actor = await User.findById(req.userId, 'name');
-  await notifyPartner({
-    actorId: req.userId,
-    title: 'Dia completo',
-    body: `🎉 ${actor?.name ?? 'Seu par'} concluiu todas as tarefas diárias de hoje.`,
-    link: '/app/tarefas',
-    category: 'tarefa-dia',
-  });
-}
-
+// A rota do app alterna: calcula o estado contrário e pede esse estado à ação.
 async function toggle(req, res) {
-  const item = await TaskItem.findById(req.params.id);
-  if (!item || String(item.team) !== req.userTeam) {
-    return res.status(404).json({ message: 'Tarefa não encontrada' });
-  }
-
-  // Qualquer membro do team pode marcar/desmarcar qualquer item.
-  const isOwnList = String(item.belongsTo) === req.userId;
-  item.completed = !item.completed;
-  item.completedAt = item.completed ? new Date() : null;
-  await item.save();
-  await item.populate(POPULATE);
-
-  await logActivity({
-    actor: req.userId,
-    action: 'updated',
-    module: 'tarefa',
-    item,
-    itemTitle: item.title,
-    details: item.completed ? 'Tarefa marcada como concluída' : 'Tarefa desmarcada',
-    team: req.userTeam,
-  });
-
-  res.json(item);
-
-  if (!item.completed) return;
-
-  // Concluir item da própria lista é rotina: notificar cada um viraria uma
-  // notificação por tarefa diária, todo dia. Só avisa o que o outro precisa
-  // saber — alguém mexeu na lista dele, ou o dia inteiro fechou.
-  if (!isOwnList) {
-    notifyPartner({
-      actorId: req.userId,
-      recipientId: item.belongsTo._id,
-      title: 'Tarefa concluída',
-      body: `✅ A tarefa "${item.title}" da sua lista foi marcada como concluída.`,
-      link: '/app/tarefas',
-      category: 'tarefa',
-    }).catch((err) => console.error('Falha ao notificar conclusão de tarefa:', err.message));
-  } else if (item.kind === 'diaria') {
-    notifyDailyGoalReached(req, item).catch((err) =>
-      console.error('Falha ao notificar dia completo de tarefas:', err.message)
-    );
-  }
+  const actor = appActor(req);
+  const current = await findTaskInTeam(req.params.id, actor.team);
+  const { task } = await completeTask(actor, { taskId: current._id, completed: !current.completed });
+  res.json(task);
 }
 
 async function remove(req, res) {
