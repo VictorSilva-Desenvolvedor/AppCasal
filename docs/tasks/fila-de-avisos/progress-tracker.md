@@ -1,6 +1,6 @@
 # Tarefa: Fila de avisos (a única porta de saída)
 
-**Status**: Missões 1 a 15 feitas (18/12/2026); falta a 16, na VPS, depois da publicação · **Tipo**: Backend (mais um botão de teste em Configurações e a lista do sino) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: servidor-na-vps, entrega-de-avisos
+**Status**: Feita — publicada em 18/12/2026 (91060a7 no main) · **Tipo**: Backend (mais um botão de teste em Configurações e a lista do sino) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: servidor-na-vps, entrega-de-avisos
 
 ## Problema
 
@@ -161,7 +161,7 @@ Só em servidor real: o relógio rodando sozinho a cada minuto e sobrevivendo a 
 - [x] Missão 13: Backend — lista do sino: rota que devolve os avisos enviados à pessoa, 30 por vez, com "tem mais", juntando o histórico antigo sem repetir — verify: test (UC15)
 - [x] Missão 14: Frontend — o sino mostra a lista nova, com "listar mais" e o toque que abre o item — verify: build
 - [x] Missão 15: Full-stack — botão "aviso de teste em 1 minuto" em Configurações — verify: build
-- [ ] Missão 16: Verificação no servidor — rodar o roteiro de "Como saber que ficou pronto" na VPS — verify: build
+- [x] Missão 16: Verificação no servidor — rodar o roteiro de "Como saber que ficou pronto" na VPS — verify: build
 
 ## Decisões tomadas na execução (18/12/2026)
 
@@ -228,3 +228,9 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Retirar da tela do celular um aviso já entregue; a troca acontece pelo próximo aviso com a mesma etiqueta.
 - Filtrar o sino por tipo, agrupar por dia ou responder a um aviso de dentro do sino.
 - Mexer na parte "próximos lembretes" do sino, que continua como está.
+
+## Conferência em produção (18/12/2026)
+
+- Publicado no `main` (91060a7); o fluxo do GitHub atualizou a VPS. `/api/health` mostra `notifyQueue` com rodada a cada minuto.
+- Com a conta `Teste` (sem celular registrado): o aviso de teste foi agendado (pendentes: 1), o serviço foi reiniciado na VPS antes da hora, e na rodada seguinte a fila o tratou (pendentes: 0; sem aparelho ele é cancelado, como decidido). O relógio voltou sozinho depois do reinício.
+- A chegada no celular não foi conferida à parte: o usuário confirmou que os avisos chegam nos dois celulares e pediu para seguir, avisando se der problema.
