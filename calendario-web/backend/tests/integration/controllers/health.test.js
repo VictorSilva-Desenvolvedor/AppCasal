@@ -38,4 +38,13 @@ describe('GET /api/health (UC5)', () => {
     expect(res.body.clock.lastRunAt).toBe('2026-12-18T12:00:00.000Z');
     expect(res.body.clock.jobs.x.ok).toBe(true);
   });
+
+  it('mostra a hora da última rodada da fila e quantos avisos pendentes (UC14)', async () => {
+    const queue = require('../../../src/services/notify/queue');
+    await queue.runTick({ now: new Date('2026-12-18T12:01:00Z') });
+
+    const res = await request(app).get('/api/health');
+
+    expect(res.body.notifyQueue).toMatchObject({ lastTickAt: '2026-12-18T12:01:00.000Z', pending: 0 });
+  });
 });

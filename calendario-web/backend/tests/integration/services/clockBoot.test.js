@@ -54,3 +54,26 @@ describe('recuperação no boot (UC4)', () => {
     expect(JSON.stringify([await TaskItem.findOne().lean(), await Habit.findOne().lean()])).toBe(snapshot);
   });
 });
+
+describe('fila de avisos na subida (fila-de-avisos, missão 12)', () => {
+  it('planeja o dia e roda uma rodada: o aviso que venceu com o servidor fora sai', async () => {
+    const NotificationJob = require('../../../src/models/NotificationJob');
+    const queue = require('../../../src/services/notify/queue');
+    const notify = require('../../../src/services/notify/deliver');
+    const spy = jest.spyOn(notify, 'deliver').mockResolvedValue({ delivered: true, via: 'android', reason: null });
+    const planSpy = jest.spyOn(queue, 'planDayForAll');
+    try {
+      const user = await User.create({ name: 'Maria', password: 'senha123', team: 'principal' });
+      await queue.schedule({ team: 'principal', user: user._id, type: 'G.teste', key: 'boot', sendAt: new Date(Date.now() - 60 * 1000) });
+
+      await recoverMissedWork({ logger: { error: jest.fn() } });
+
+      expect(planSpy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect((await NotificationJob.findOne({ key: 'boot' })).status).toBe('sent');
+    } finally {
+      spy.mockRestore();
+      planSpy.mockRestore();
+    }
+  });
+});

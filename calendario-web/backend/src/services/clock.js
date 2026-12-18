@@ -11,8 +11,10 @@ function isClockEnabled(env = process.env) {
   return env.CLOCK_ENABLED === 'true';
 }
 
-// Os quatro despertadores de hoje, nos mesmos horários de antes.
+// Os quatro despertadores de antes, mais a fila de avisos: a rodada a cada
+// minuto e o planejamento do dia logo depois da virada das tarefas.
 function defaultJobs() {
+  const queue = require('./notify/queue');
   const { checkAndSendReminders } = require('./reminderService');
   const { checkAndSendHabitReminders } = require('./habitReminderService');
   const { evaluateHabitStreaks } = require('./habitStreakService');
@@ -22,6 +24,8 @@ function defaultJobs() {
     { name: 'lembretes-de-habito', cron: '* * * * *', run: checkAndSendHabitReminders },
     { name: 'sequencias-de-habito', cron: '5 0 * * *', run: evaluateHabitStreaks },
     { name: 'virada-das-tarefas', cron: '5 0 * * *', run: resetTaskItems },
+    { name: 'fila-de-avisos', cron: '* * * * *', run: () => queue.runTick() },
+    { name: 'planejar-o-dia', cron: '10 0 * * *', run: () => queue.planDayForAll() },
   ];
 }
 
@@ -91,13 +95,18 @@ function createClock({ jobs = defaultJobs(), schedule, logger = console, now = (
 }
 
 // Ao ligar: refaz o que pode ter sido perdido com o servidor desligado. As
-// duas funções guardam o último dia tratado, então repetir não muda nada.
+// duas primeiras guardam o último dia tratado e o planejamento usa chave
+// única, então repetir não muda nada. Por fim, uma rodada da fila: o que
+// venceu com o servidor fora e ainda vale sai agora.
 async function recoverMissedWork({ logger = console } = {}) {
   const { resetTaskItems } = require('./taskItemResetService');
   const { evaluateHabitStreaks } = require('./habitStreakService');
+  const queue = require('./notify/queue');
   const steps = [
     ['virada das tarefas', resetTaskItems],
     ['sequências de hábito', evaluateHabitStreaks],
+    ['planejamento do dia', () => queue.planDayForAll()],
+    ['rodada da fila', () => queue.runTick()],
   ];
   for (const [label, run] of steps) {
     try {

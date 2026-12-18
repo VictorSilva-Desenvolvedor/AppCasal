@@ -29,9 +29,16 @@ describe('despertadores (UC1)', () => {
     expect(TIMEZONE).toBe('America/Sao_Paulo');
   });
 
-  it('a lista padrão tem os mesmos quatro horários de antes', () => {
+  it('a lista padrão tem os quatro horários de antes, a rodada da fila a cada minuto e o planejamento depois da virada', () => {
     const { defaultJobs } = require('../../../src/services/clock');
-    expect(defaultJobs().map((j) => j.cron)).toEqual(['0 8 * * *', '* * * * *', '5 0 * * *', '5 0 * * *']);
+    expect(defaultJobs().map((j) => [j.name, j.cron])).toEqual([
+      ['lembretes-de-compromisso', '0 8 * * *'],
+      ['lembretes-de-habito', '* * * * *'],
+      ['sequencias-de-habito', '5 0 * * *'],
+      ['virada-das-tarefas', '5 0 * * *'],
+      ['fila-de-avisos', '* * * * *'],
+      ['planejar-o-dia', '10 0 * * *'],
+    ]);
   });
 });
 

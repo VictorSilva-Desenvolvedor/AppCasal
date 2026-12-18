@@ -34,6 +34,7 @@ const vehicleMaintenanceRoutes = require('./routes/vehicleMaintenanceRoutes');
 const vehiclePaymentRoutes = require('./routes/vehiclePaymentRoutes');
 const { isFcmReady } = require('./services/fcmService');
 const { currentClockStatus } = require('./services/clock');
+const { queueStatus } = require('./services/notify/queue');
 
 const app = express();
 
@@ -83,7 +84,19 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/vehicle-maintenances', vehicleMaintenanceRoutes);
 app.use('/api/vehicle-payments', vehiclePaymentRoutes);
 
-app.get('/api/health', (req, res) => res.json({ ok: true, fcm: isFcmReady(), clock: currentClockStatus() }));
+app.get('/api/health', async (req, res) => {
+  let notifyQueue = null;
+  // A rota de saúde não pode ficar presa se o banco não responder.
+  try {
+    notifyQueue = await Promise.race([
+      queueStatus(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000).unref()),
+    ]);
+  } catch (err) {
+    notifyQueue = { error: 'indisponível' };
+  }
+  res.json({ ok: true, fcm: isFcmReady(), clock: currentClockStatus(), notifyQueue });
+});
 
 app.use((err, req, res, next) => {
   console.error(err);
