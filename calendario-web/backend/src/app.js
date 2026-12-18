@@ -31,6 +31,7 @@ const weeklySummaryRoutes = require('./routes/weeklySummaryRoutes');
 const vehicleRoutes = require('./routes/vehicleRoutes');
 const vehicleMaintenanceRoutes = require('./routes/vehicleMaintenanceRoutes');
 const vehiclePaymentRoutes = require('./routes/vehiclePaymentRoutes');
+const botRoutes = require('./routes/botRoutes');
 const { isFcmReady } = require('./services/fcmService');
 const { currentClockStatus } = require('./services/clock');
 const { queueStatus } = require('./services/notify/queue');
@@ -81,6 +82,7 @@ app.use('/api/weekly-summary', weeklySummaryRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/vehicle-maintenances', vehicleMaintenanceRoutes);
 app.use('/api/vehicle-payments', vehiclePaymentRoutes);
+app.use('/api/bot', botRoutes);
 
 app.get('/api/health', async (req, res) => {
   let notifyQueue = null;
