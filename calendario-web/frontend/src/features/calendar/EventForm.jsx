@@ -8,7 +8,7 @@ import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { CATEGORIES } from '../../constants/categories.js';
 import { RecurrenceFields } from './RecurrenceFields.jsx';
 import { AttachmentsField } from './AttachmentsField.jsx';
-import { InviteSection } from './InviteSection.jsx';
+import { onlyForFromChoice, choiceFromOnlyFor } from '../inicio/inicioUtils.js';
 import {
   dateKeyToNoonISO,
   initialRecurrenceState,
@@ -23,7 +23,11 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
   const isEditing = Boolean(event);
   const { user } = useAuth();
   const { hidePastEventsByDefault } = useTheme();
-  const { users, invitations, refetchEvents, refetchInvitations } = useCalendarData();
+  const { users, refetchEvents } = useCalendarData();
+  const meId = String(user?._id ?? user?.id ?? '');
+  const partner = users.find((u) => String(u._id) !== meId) ?? null;
+  // "De quem é": dos dois (padrão), só meu ou só do par. Substituiu o convite.
+  const [whose, setWhose] = useState(() => choiceFromOnlyFor(event?.onlyFor, meId));
   const { showToast } = useToast();
 
   const [title, setTitle] = useState(event?.title || '');
@@ -79,6 +83,7 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
         color: color || null,
         reminderOffsets: parseReminderOffsets(reminderOffsets),
         hideWhenPast,
+        onlyFor: onlyForFromChoice(whose, meId, partner ? String(partner._id) : null),
       };
 
       if (isEditing) {
@@ -240,14 +245,27 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
       />
       </details>
 
-      {isEditing && (
-        <InviteSection
-          event={event}
-          users={users}
-          invitations={invitations}
-          currentUserId={user?._id}
-          onInvitationsChanged={refetchInvitations}
-        />
+      {partner && (
+        <div className="field">
+          <span className="field-label" id="event-whose-label">De quem é</span>
+          <div className="tarefa-toggle" role="group" aria-labelledby="event-whose-label">
+            {[
+              ['both', 'Dos dois'],
+              ['me', 'Só meu'],
+              ['partner', `Só de ${partner.name}`],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={`tarefa-toggle-btn${whose === value ? ' is-active' : ''}`}
+                aria-pressed={whose === value}
+                onClick={() => setWhose(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       <p className="error-text">{formError}</p>
