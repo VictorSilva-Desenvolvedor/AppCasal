@@ -323,10 +323,10 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [ ] Missão 14: Backend — rotas de financeiro, veículo, watchlist e compromisso passam pela porta única; o tipo provisório `E.direto` é apagado — verify: test (UC11)
 - [ ] Missão 15: Backend — aviso de humor do parceiro com a emoção e o motivo (sem a nota escrita), a frase concordando o gênero pelo nome via `texto-por-ia` e a frase neutra como reserva; troca quando a emoção muda e cancela quando o registro é apagado; registro da faixa "de madrugada" não gera aviso; aviso de sugestão de apoio — verify: test (UC12)
 - [ ] Missão 16: Backend — empurrão, "vocês dois fizeram", reação, tarefa posta na sua lista e tarefa apagada da sua lista, com cancelamento; o bloco fechado de `avisos-essenciais` fica como está — verify: test (UC12)
-- [ ] Missão 17: Backend — marco de sequência, recorde, desafio e recuperação — verify: test (UC13)
-- [ ] Missão 18: Backend — parcial de meta em quantidade e parcial da semana, só quando o número muda — verify: test (UC13)
-- [ ] Missão 19: Backend — tarefas semanal, mensal e única paradas — verify: test (UC14)
-- [ ] Missão 20: Backend — lazer: sugestão de filme, falta a sua nota, notas dos dois, visto sem nota e série parada — verify: test (UC15)
+- [x] Missão 17: Backend — marco de sequência, recorde, desafio e recuperação — verify: test (UC13)
+- [x] Missão 18: Backend — parcial de meta em quantidade e parcial da semana, só quando o número muda — verify: test (UC13)
+- [x] Missão 19: Backend — tarefas semanal, mensal e única paradas — verify: test (UC14)
+- [x] Missão 20: Backend — lazer: sugestão de filme, falta a sua nota, notas dos dois, visto sem nota e série parada — verify: test (UC15)
 - [ ] Missão 21: Backend — robô: pergunta pendente, pergunta vencendo, "confira", contador do dia e pergunta de humor por faixa — verify: test (UC16)
 - [ ] Missão 22: Backend — registro diário do placar por pessoa, gravado antes de as tarefas diárias serem zeradas — verify: test (UC17)
 - [ ] Missão 23: Backend — placar do meio-dia e prévia de amanhã, sem repetir linha já avisada — verify: test (UC18)
@@ -352,6 +352,12 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 
 - MissÃµes 11 e 12: `services/notify/partnerActivity.js` (`partnerDid`, `classify`, `withdraw`) e os tipos da famÃ­lia E em `sources/couple.js`. A tabela `KINDS` diz para onde vai cada fato; o que nÃ£o estÃ¡ nela fica sÃ³ no registro de atividades. O agrupado guarda a lista em `facts` e, na hora de enviar, tira os fatos cujo item nÃ£o existe mais (aÃ§Ã£o desfeita); `withdraw` tira na hora (pagamento desfeito). A mesma aÃ§Ã£o com o mesmo item entra uma vez (app e robÃ´). **Registro novo:** `NotifyDayPlan` (pessoa, dia, previsÃ£o, `ungroup`, o que foi ligado ou cortado, `belowFloor`), onde o planejador grava a decisÃ£o do dia; o agrupado lÃª dali se o dia estÃ¡ parado. NÃ£o estava em `costuras.md`; acrescentado lÃ¡.
 - Os rÃ³tulos e categorias das emoÃ§Ãµes foram copiados para `src/constants/emotions.js` (espelho do frontend, com os motivos).
+
+- Missões 17 a 20 (`sources/habits.js`, `sources/tasks.js`, `sources/leisure.js`):
+  - O marco de hábito "vezes por semana" no domingo de manhã não foi feito: o marco sai pelo check-in que completa o dia. Fica para a próxima passada.
+  - `C.unica-parada` (7, 14 e 30 dias) e `D.reembolso-parado` são de horário fixo (18h), não do rodízio lento do planejador.
+  - `B.parcial` não marca o ponto (12h, 17h ou extra) que fica a até 1h do lembrete do próprio hábito: o lembrete na hora já cobre, e os dois têm a mesma prioridade.
+  - `F.visto-sem-nota`: o item não guarda a data de "visto", então o aviso é agendado na rota que troca o status (`watchedNow`), para as 20h do dia seguinte. A criação de nota chama `announceItemChanged`, que replaneja `F.falta-nota` e `F.notas-dos-dois`.
 
 ## Como saber que ficou pronto
 

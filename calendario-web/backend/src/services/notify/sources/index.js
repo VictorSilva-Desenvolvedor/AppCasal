@@ -5,3 +5,6 @@ require('./vehicle');
 require('./goals');
 require('./month');
 require('./couple');
+require('./habits');
+require('./tasks');
+require('./leisure');
