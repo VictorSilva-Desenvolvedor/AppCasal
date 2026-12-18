@@ -12,7 +12,7 @@ const aiUsageSchema = new mongoose.Schema(
     provider: { type: String, required: true },
     model: { type: String, default: '' },
     calls: { type: Number, default: 0 },
-    errors: { type: Number, default: 0 },
+    failures: { type: Number, default: 0 },
     inputTokens: { type: Number, default: 0 },
     outputTokens: { type: Number, default: 0 },
   },

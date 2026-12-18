@@ -48,12 +48,12 @@ test('soma as chamadas no dia de São Paulo, por modelo', async () => {
 test('chamada que falhou também conta, como erro', async () => {
   await recordUsage({ team: 'principal', provider: 'gemini', attempts: [{ model: 'gemini-3.5-flash-lite', usage: null, error: 'timeout' }], now: LATE });
   const row = await AiUsage.findOne().lean();
-  expect(row).toMatchObject({ calls: 1, errors: 1, inputTokens: 0, outputTokens: 0, purpose: 'bot' });
+  expect(row).toMatchObject({ calls: 1, failures: 1, inputTokens: 0, outputTokens: 0, purpose: 'bot' });
 });
 
 test('sem tentativas registradas, conta uma chamada do modelo padrão', async () => {
   await recordUsage({ team: 'principal', provider: 'gemini', attempts: [], model: 'gemini-3.5-flash-lite', failed: true, now: LATE });
-  expect(await AiUsage.findOne().lean()).toMatchObject({ calls: 1, errors: 1 });
+  expect(await AiUsage.findOne().lean()).toMatchObject({ calls: 1, failures: 1 });
 });
 
 test('preço pela tabela: o primeiro modelo que casa vale', () => {

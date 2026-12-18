@@ -1,0 +1,129 @@
+// A tabela de execução do robô: para cada tipo de ação que ele já faz, a
+// conferência antes de gravar (`precheck`) e a função de services/actions/
+// que grava (`run`), com a frase de resposta. É o único lugar que conhece os
+// nomes das ações (acoes-do-robo). Tipo que não está aqui e é da Entrega 2 em
+// actionTypes.js recebe "ainda não faço isso por aqui"; a tarefa
+// acoes-restantes acrescenta as linhas que faltam.
+const Event = require('../../models/Event');
+const { createEvent } = require('../actions/createEvent');
+const { createTask } = require('../actions/createTask');
+const { completeTask } = require('../actions/completeTask');
+const { checkinHabit } = require('../actions/checkinHabit');
+const { occursOn } = require('../../utils/recurrence');
+const replies = require('./replies');
+
+function normalizeTitle(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// "Título parecido": igual sem acento e caixa, ou um contém o outro.
+function similarTitle(a, b) {
+  const x = normalizeTitle(a);
+  const y = normalizeTitle(b);
+  return Boolean(x && y) && (x === y || x.includes(y) || y.includes(x));
+}
+
+// Um compromisso do casal que já cai no mesmo dia, na mesma hora, com título
+// parecido (inclusive os que repetem).
+async function findSameEvent(team, { title, date, time }) {
+  const dayStart = new Date(`${date}T00:00:00Z`);
+  const candidates = await Event.find({
+    team,
+    time: time || '',
+    date: { $lte: dayStart },
+    $or: [
+      { date: dayStart },
+      { recurring: true },
+      { 'recurrenceRule.frequency': { $in: ['daily', 'weekly', 'monthly', 'yearly'] } },
+    ],
+  });
+  return candidates.find((e) => occursOn(e, date) && similarTitle(e.title, title)) || null;
+}
+
+// Hábitos que o robô não marca nesta entrega: o colaborativo precisa dizer
+// a etapa e o de vez alternada depende de quem está na vez.
+const HABITS_ONLY_ON_SCREEN = ['colaborativo', 'alternado'];
+
+const ACTION_TABLE = {
+  createEvent: {
+    async precheck(a, { team }) {
+      const same = await findSameEvent(team, a);
+      return same ? replies.refusal.alreadyExists({ title: same.title, date: a.date, time: same.time }) : null;
+    },
+    async run(actor, a, { requesterId, nameOf }) {
+      const recurrence = a.recurrence || 'none';
+      const { botAction } = await createEvent(actor, {
+        title: a.title,
+        date: a.date,
+        time: a.time || '',
+        recurrenceRule: { frequency: recurrence, daysOfWeek: recurrence === 'weekly' ? a.daysOfWeek || [] : [] },
+        category: a.category || null,
+        onlyFor: a.ids.onlyForUserId || null,
+      });
+      const onlyFor = a.ids.onlyForUserId;
+      const line = replies.done.createEvent({
+        title: a.title,
+        date: a.date,
+        time: a.time || '',
+        recurrence,
+        daysOfWeek: a.daysOfWeek,
+        onlyForSelf: Boolean(onlyFor) && onlyFor === requesterId,
+        onlyForName: onlyFor && onlyFor !== requesterId ? nameOf(onlyFor) : null,
+      });
+      return { botAction, line, note: recurrence === 'weekly' ? replies.weeklyNote : null };
+    },
+  },
+
+  createTask: {
+    async run(actor, a, { requesterId, nameOf }) {
+      const { botAction } = await createTask(actor, {
+        title: a.title,
+        kind: a.taskKind || 'unica',
+        belongsTo: a.ids.ownerUserId,
+        period: a.period,
+      });
+      const owner = a.ids.ownerUserId;
+      return { botAction, line: replies.done.createTask({ title: a.title, ownerName: owner !== requesterId ? nameOf(owner) : null }) };
+    },
+  },
+
+  completeTask: {
+    async run(actor, a) {
+      const { task, botAction } = await completeTask(actor, { taskId: a.ids.itemId, completed: true });
+      return { botAction, line: replies.done.completeTask({ title: task.title }) };
+    },
+  },
+
+  checkinHabit: {
+    async precheck(a) {
+      return HABITS_ONLY_ON_SCREEN.includes(a.ids.habitType) ? replies.refusal.habitScreen(a.ids.habitName) : null;
+    },
+    // Quem marca é a pessoa que fez (pode ser o par de quem mandou).
+    actorUserId: (a) => a.ids.personUserId,
+    async run(actor, a, { requesterId, nameOf, today }) {
+      const { habit, botAction } = await checkinHabit(actor, {
+        habit: a.ids.itemId,
+        day: a.day,
+        value: a.ids.quantityHabit ? a.quantity : undefined,
+      });
+      const person = a.ids.personUserId;
+      return {
+        botAction,
+        line: replies.done.checkinHabit({
+          name: habit.name,
+          personName: person !== requesterId ? nameOf(person) : null,
+          when: a.day === today ? 'hoje' : 'ontem',
+          quantity: a.ids.quantityHabit ? a.quantity : undefined,
+        }),
+      };
+    },
+  },
+};
+
+module.exports = { ACTION_TABLE, findSameEvent, similarTitle };

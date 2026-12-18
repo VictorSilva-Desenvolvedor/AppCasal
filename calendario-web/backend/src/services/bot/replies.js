@@ -89,6 +89,8 @@ const pending = {
   needsMore: (q) => `Preciso de mais um detalhe: ${q}`,
   expiredWithGuess: (doneLine) => `Ninguém respondeu, então anotei pelo meu palpite: ${doneLine} Confira.`,
   expiredWithoutGuess: (q) => `Ninguém respondeu a "${q}", então não anotei nada.`,
+  replacedWithGuess: (doneLine) => `Sobre a pergunta anterior, anotei pelo meu palpite: ${doneLine} Confira.`,
+  replacedWithoutGuess: (q) => `Deixei de lado a pergunta anterior ("${q}").`,
 };
 
 function undone(changes) {

@@ -27,6 +27,12 @@ const botActionSchema = new mongoose.Schema(
     // Marca "confira": o robô agiu com dúvida e pede que alguém confira.
     // Criada aqui; preenchida em cerebro-do-robo; contada em chat-inicio.
     needsReview: { type: Boolean, default: false },
+    // Quem confirmou "confira" (POST /api/bot/review/:actionId) e quando.
+    reviewedAt: { type: Date, default: null },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    // Quem respondeu "sim" à pergunta do robô, quando não foi quem pediu (o
+    // par, respondendo ligado à pergunta). cerebro-do-robo.
+    confirmedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { timestamps: true }
 );

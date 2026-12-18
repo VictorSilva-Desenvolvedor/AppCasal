@@ -148,6 +148,13 @@ describe('pergunta em aberto e desfazer', () => {
     );
   });
 
+  test('pergunta antiga trocada por uma nova', () => {
+    expect(replies.pending.replacedWithGuess('Marquei Barbeiro para sexta, 18/12, às 18h.')).toBe(
+      'Sobre a pergunta anterior, anotei pelo meu palpite: Marquei Barbeiro para sexta, 18/12, às 18h. Confira.'
+    );
+    expect(replies.pending.replacedWithoutGuess('Qual o dia?')).toBe('Deixei de lado a pergunta anterior ("Qual o dia?").');
+  });
+
   test('desfeito', () => {
     expect(replies.undone(['apaga o compromisso Dentista de 22/12', 'apaga a tarefa Pão'])).toBe(
       'Desfeito: apaga o compromisso Dentista de 22/12; apaga a tarefa Pão.'

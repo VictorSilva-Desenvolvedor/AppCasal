@@ -32,7 +32,7 @@ async function recordUsage({ team, purpose = 'bot', provider, attempts, model = 
       {
         $inc: {
           calls: 1,
-          errors: a.error ? 1 : 0,
+          failures: a.error ? 1 : 0,
           inputTokens: a.usage?.inputTokens || 0,
           outputTokens: a.usage?.outputTokens || 0,
         },
@@ -47,13 +47,13 @@ async function recordUsage({ team, purpose = 'bot', provider, attempts, model = 
 async function readUsage({ team, month }) {
   const rows = await AiUsage.find({ team, day: { $gte: `${month}-01`, $lte: `${month}-31` } }).lean();
   const byDay = new Map();
-  const total = { calls: 0, errors: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
+  const total = { calls: 0, failures: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
   for (const r of rows) {
-    const day = byDay.get(r.day) || { day: r.day, calls: 0, errors: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
+    const day = byDay.get(r.day) || { day: r.day, calls: 0, failures: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
     const cost = costUsd(r);
     for (const target of [day, total]) {
       target.calls += r.calls;
-      target.errors += r.errors || 0;
+      target.failures += r.failures || 0;
       target.inputTokens += r.inputTokens;
       target.outputTokens += r.outputTokens;
       target.costUsd += cost;
