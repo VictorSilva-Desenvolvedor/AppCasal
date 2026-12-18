@@ -1,12 +1,9 @@
 const Event = require('../models/Event');
-const { logActivity, formatDate } = require('../services/activityLogger');
 const { normalizeRule, getOccurrencesInRange, toUTCDateOnly } = require('../utils/recurrence');
-const { notifyPartner } = require('../services/notificationService');
 const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/createEvent');
 const { appActor } = require('../services/actions/actor');
 const { updateEvent } = require('../services/actions/updateEvent');
-const { itemLink } = require('../services/notify/itemLink');
-const { announceItemChanged } = require('../services/actions/announce');
+const { deleteEvent } = require('../services/actions/deleteEvent');
 
 async function list(req, res) {
   const events = await Event.find({ team: req.userTeam }).populate('creator', 'name').sort({ date: 1 });
@@ -79,31 +76,8 @@ async function update(req, res) {
 }
 
 async function remove(req, res) {
-  const event = await Event.findOneAndDelete({ _id: req.params.id, team: req.userTeam });
-
-  if (!event) {
-    return res.status(404).json({ message: 'Evento não encontrado' });
-  }
-
-  await logActivity({
-    actor: req.userId,
-    action: 'deleted',
-    itemTitle: event.title,
-    details: `Excluiu o evento de ${formatDate(event.date)}`,
-    team: req.userTeam,
-  });
-
-  await announceItemChanged(appActor(req), { itemType: 'Event', itemId: event._id, change: 'deleted' });
-
+  await deleteEvent(appActor(req), { eventId: req.params.id });
   res.status(204).send();
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Evento excluído',
-    body: `📅 O evento "${event.title}" foi excluído.`,
-    link: '/app/calendario',
-    category: 'event',
-  }).catch((err) => console.error('Falha ao notificar exclusão de evento:', err.message));
 }
 
 module.exports = { list, create, update, remove, upcomingReminders };

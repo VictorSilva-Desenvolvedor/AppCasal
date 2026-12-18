@@ -165,7 +165,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [x] Missão 12: Backend — desfazer "salvar filme" — verify: test (UC10)
 - [x] Missão 13: Extração — levar "corrigir compromisso" para `services/actions/` como mudança parcial; a rota segue substituindo tudo — verify: test (UC4, UC11)
 - [x] Missão 14: Backend — desfazer a correção de compromisso — verify: test (UC12)
-- [ ] Missão 15: Extração — levar "apagar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC4)
+- [x] Missão 15: Extração — levar "apagar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC4)
 - [ ] Missão 16: Backend — desfazer o apagar, recriando o compromisso como era — verify: test (UC13)
 - [ ] Missão 17: Backend — recusas do desfazer nas cinco ações — verify: test (UC14)
 - [ ] Missão 18: Backend — os cinco tipos passam a executar no robô, com parcelas e categorias no contexto — verify: test (UC15)
