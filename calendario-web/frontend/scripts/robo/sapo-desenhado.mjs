@@ -51,7 +51,7 @@ const P = {
 // as partes laranja com espiral são as COXAS das patas de trás, dobradas ao lado do corpo;
 // os pés verdes grandes são pés de sapo (dedos longos com pontas redondas e membrana);
 // as patinhas pequenas do meio são as patas da frente, com a bolinha laranja no pulso.
-function sapo({ estilo = '', robo = 0, modelo = 'A', expressao = 'sorriso', traco = 4, contorno = P.contorno, sombra = true, led = P.led, ledW = 5 }) {
+function sapo({ estilo = '', robo = 0, pernasMetal = false, modelo = 'A', expressao = 'sorriso', traco = 4, contorno = P.contorno, sombra = true, led = P.led, ledW = 5 }) {
   const k = contorno;
   const s = traco;
   const tela = SCREENS[expressao](led, ledW);
@@ -130,7 +130,7 @@ function sapo({ estilo = '', robo = 0, modelo = 'A', expressao = 'sorriso', trac
       <path d="M44 120 L60 120 M200 120 L216 120" stroke="${P.corpoSombra}" stroke-width="${s * 0.7}" stroke-linecap="round"/>
       <path d="M48 112 C46 126 46 140 50 152 M212 112 C214 126 214 140 210 152" fill="none" stroke="${P.corpoSombra}" stroke-width="${s * 0.7}"/>
       ${rebite(56, 116, 2.4)}${rebite(204, 116, 2.4)}` : ''}`;
-  const juntas = robo >= 1 ? `
+  const juntas = robo >= 1 || pernasMetal ? `
     ${[ [52, 186], [208, 186] ].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="5" fill="#8C99A3" ${st(0.5)}/>`).join('')}` : '';
   const olhoAro = (cx, flip) => robo >= 1 ? `
     <g transform="translate(${cx} 74) scale(${flip ? -1 : 1} 1)">
@@ -146,6 +146,9 @@ function sapo({ estilo = '', robo = 0, modelo = 'A', expressao = 'sorriso', trac
       <path d="M54 92 C46 110 44 126 46 140 M206 92 C214 110 216 126 214 140" fill="none" stroke="${P.corpoSombra}" stroke-width="${s * 0.8}"/>
       ${rebite(138, 70, 2.6)}${rebite(122, 70, 2.6)}${rebite(52, 140, 2.6)}${rebite(208, 140, 2.6)}${rebite(122, 170, 2.6)}${rebite(138, 170, 2.6)}
       <ellipse cx="130" cy="114" rx="65" ry="39" fill="none" stroke="${M}" stroke-width="${s * 1.2}"/>`,
+    // Final (escolha do dono): só os parafusos redondos dos lados, do estilo Capacete.
+    parafusos: `
+      ${[48, 212].map((x) => `<circle cx="${x}" cy="118" r="11" fill="${Mc}" ${st(0.7)}/><circle cx="${x}" cy="118" r="5" fill="${M}"/><path d="M${x - 6} 118 h12 M${x} 112 v12" stroke="${k}" stroke-width="1.2" opacity=".5"/>`).join('')}`,
     // Capacete: telinha vira visor de vidro com reflexo, moldura de metal e sensores redondos dos lados.
     capacete: `
       <ellipse cx="130" cy="114" rx="68" ry="42" fill="none" stroke="${M}" stroke-width="${s * 2.2}"/>
@@ -198,13 +201,7 @@ function sapo({ estilo = '', robo = 0, modelo = 'A', expressao = 'sorriso', trac
 }
 
 const VERSOES = [
-  { id: 'r1-chapas', nome: '1. Chapas', nota: 'corpo dividido em placas de metal com parafusos aparentes', opts: { modelo: 'C', estilo: 'chapas' } },
-  { id: 'r2-capacete', nome: '2. Capacete', nota: 'telinha vira visor de vidro com moldura e sensores redondos dos lados', opts: { modelo: 'C', estilo: 'capacete' } },
-  { id: 'r3-engrenagem', nome: '3. Engrenagens', nota: 'engrenagens nas coxas e pistões nos pés', opts: { modelo: 'C', estilo: 'engrenagem' } },
-  { id: 'r4-camera', nome: '4. Câmera', nota: 'olhos de vidro com lentes de câmera e diafragma', opts: { modelo: 'C', estilo: 'camera' } },
-  { id: 'r5-lata', nome: '5. Brinquedo de lata', nota: 'faixa vermelha com rebites e chave de dar corda nas costas', opts: { modelo: 'C', estilo: 'lata' } },
-  { id: 'r6-neon', nome: '6. Neon', nota: 'emendas de circuito acesas em verde', opts: { modelo: 'C', estilo: 'neon' } },
-  { id: 'r7-medio', nome: '7. Médio (anterior)', nota: 'aro, rebites, antena com luz e painel de luzes', opts: { modelo: 'C', robo: 2 } },
+  { id: 'sapo-final', nome: 'Sapo final', nota: 'modelo C + parafusos redondos dos lados (estilo 2) + juntas de metal nas pernas (estilo 7)', opts: { modelo: 'C', estilo: 'parafusos', pernasMetal: true } },
 ];
 const EXPR = ['sorriso', 'pensando', 'feito', 'pergunta', 'lingua', 'linha', 'ondulada', 'erro'];
 
