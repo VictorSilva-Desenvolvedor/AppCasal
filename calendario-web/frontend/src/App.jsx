@@ -12,7 +12,6 @@ import { CalendarPage } from './features/calendar/CalendarPage.jsx';
 import { GalleryPage } from './features/gallery/GalleryPage.jsx';
 import { ActivityPage } from './features/activity/ActivityPage.jsx';
 import { UpdatesPage } from './features/updates/UpdatesPage.jsx';
-import { InvitesPage } from './features/invites/InvitesPage.jsx';
 import { SettingsPage } from './features/settings/SettingsPage.jsx';
 import { FinanceiroPage } from './features/financeiro/FinanceiroPage.jsx';
 import { EmocoesPage } from './features/emocoes/EmocoesPage.jsx';
@@ -58,7 +57,6 @@ export default function App() {
                 <Route path="/app/galeria" element={<GalleryPage />} />
                 <Route path="/app/atividades" element={<ActivityPage />} />
                 <Route path="/app/atualizacoes" element={<UpdatesPage />} />
-                <Route path="/app/convites" element={<InvitesPage />} />
                 <Route path="/app/configuracoes" element={<SettingsPage />} />
               </Route>
             </Route>

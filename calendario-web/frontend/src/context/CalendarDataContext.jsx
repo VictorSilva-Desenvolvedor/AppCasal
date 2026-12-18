@@ -11,7 +11,6 @@ const DEFAULT_FILTERS = { search: '', creatorId: '', category: '', onlyWithAttac
 export function CalendarDataProvider({ children }) {
   const [events, setEvents] = useState([]);
   const [users, setUsers] = useState([]);
-  const [invitations, setInvitations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
@@ -27,21 +26,14 @@ export function CalendarDataProvider({ children }) {
     return data;
   }, []);
 
-  const refetchInvitations = useCallback(async () => {
-    const data = await api.getInvitations();
-    setInvitations(data);
-    return data;
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
 
-    Promise.all([api.getEvents(), api.getUsers(), api.getInvitations()])
-      .then(([eventsData, usersData, invitationsData]) => {
+    Promise.all([api.getEvents(), api.getUsers()])
+      .then(([eventsData, usersData]) => {
         if (cancelled) return;
         setEvents(eventsData);
         setUsers(usersData);
-        setInvitations(invitationsData);
       })
       // Sem catch a falha virava rejeição não tratada; a tela carrega vazia e
       // cada seção já mostra o próprio estado de erro ao recarregar.
@@ -58,13 +50,11 @@ export function CalendarDataProvider({ children }) {
   const value = {
     events,
     users,
-    invitations,
     loading,
     filters,
     setFilters,
     refetchEvents,
     refetchUsers,
-    refetchInvitations,
   };
 
   return <CalendarDataContext.Provider value={value}>{children}</CalendarDataContext.Provider>;

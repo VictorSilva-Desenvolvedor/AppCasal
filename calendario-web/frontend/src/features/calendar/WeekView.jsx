@@ -17,7 +17,6 @@ import {
   hasImportantDate,
   isEventRecurring,
   pillColorFor,
-  sharedEventIdSet,
   toDateKey,
 } from './calendarUtils.js';
 
@@ -26,7 +25,7 @@ function startOfWeek(date) {
 }
 
 export function WeekView({ viewDate, filters, onSelectDay }) {
-  const { events, users, invitations, refetchEvents } = useCalendarData();
+  const { events, users, refetchEvents } = useCalendarData();
   const { showToast } = useToast();
   const { isPending, run } = usePendingIds();
 
@@ -41,7 +40,6 @@ export function WeekView({ viewDate, filters, onSelectDay }) {
   );
   const visibleEvents = useMemo(() => filteredEvents(events, filters), [events, filters]);
   const occMap = useMemo(() => buildOccurrenceMap(visibleEvents, days[0], days[6]), [visibleEvents, days]);
-  const sharedIds = sharedEventIdSet(invitations);
   const todayKey = toDateKey(new Date());
 
   async function rescheduleEvent(eventId, dateKey) {
@@ -118,7 +116,6 @@ export function WeekView({ viewDate, filters, onSelectDay }) {
                   style={{ '--event': pillColorFor(event, users) }}
                   {...dnd.dragProps({ id: event._id, event })}
                 >
-                  {sharedIds.has(event._id) && <Icon name="heart" className="icon-inline shared-badge-icon" />}
                   {isEventRecurring(event) && <Icon name="repeat" className="icon-inline" />}
                   {event.time ? `${event.time} ` : ''}
                   {event.title}

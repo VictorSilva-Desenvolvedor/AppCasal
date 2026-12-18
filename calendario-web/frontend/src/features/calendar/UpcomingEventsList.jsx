@@ -6,7 +6,6 @@ import {
   isEventRecurring,
   nextOccurrenceDate,
   pillColorFor,
-  sharedEventIdSet,
   specialCategoryIconSrc,
   toDateKey,
 } from './calendarUtils.js';
@@ -14,11 +13,10 @@ import {
 const UPCOMING_LIMIT = 8;
 
 export function UpcomingEventsList() {
-  const { events, users, invitations, filters } = useCalendarData();
+  const { events, users, filters } = useCalendarData();
   const navigate = useNavigate();
 
   const todayKey = toDateKey(new Date());
-  const sharedIds = sharedEventIdSet(invitations);
 
   const upcoming = filteredEvents(events, filters)
     .map((event) => ({ event, occurrence: nextOccurrenceDate(event) }))
@@ -50,7 +48,6 @@ export function UpcomingEventsList() {
             <span>
               <span className="person-dot" style={{ background: dotColor }} />
               {specialIconSrc && <img className="special-category-icon icon-inline" src={specialIconSrc} alt="" />}
-              {sharedIds.has(event._id) && <Icon name="heart" className="icon-inline shared-badge-icon" />}
               {isEventRecurring(event) && <Icon name="repeat" className="icon-inline" />}
               {event.title}
               {event.time && <span className="event-time tabular"> · {event.time}</span>}

@@ -20,12 +20,11 @@ import {
   hasImportantDate,
   isEventRecurring,
   pillColorFor,
-  sharedEventIdSet,
   toDateKey,
 } from './calendarUtils.js';
 
 export function MonthView({ viewDate, filters, onSelectDay }) {
-  const { events, users, invitations, refetchEvents } = useCalendarData();
+  const { events, users, refetchEvents } = useCalendarData();
   const { showToast } = useToast();
   const { isPending, run } = usePendingIds();
 
@@ -40,7 +39,6 @@ export function MonthView({ viewDate, filters, onSelectDay }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [visibleEvents, viewDate],
   );
-  const sharedIds = sharedEventIdSet(invitations);
   const todayKey = toDateKey(new Date());
 
   async function rescheduleEvent(eventId, dateKey) {
@@ -136,7 +134,6 @@ export function MonthView({ viewDate, filters, onSelectDay }) {
                     style={{ '--event': pillColorFor(event, users) }}
                     {...dnd.dragProps({ id: event._id, event })}
                   >
-                    {sharedIds.has(event._id) && <Icon name="heart" className="icon-inline shared-badge-icon" />}
                     {isEventRecurring(event) && <Icon name="repeat" className="icon-inline" />}
                     {event.title}
                   </span>

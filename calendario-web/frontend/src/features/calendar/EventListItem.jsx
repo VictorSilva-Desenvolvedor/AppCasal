@@ -8,15 +8,13 @@ import {
   fileUrl,
   isEventRecurring,
   personColorFor,
-  sharedEventIdSet,
   specialCategoryIconSrc,
 } from './calendarUtils.js';
 
 // Item de evento reutilizado pela lista do modal do dia, pela visão de dia e
 // pela agenda — mesma marcação que eventListItemHtml() gerava no legado.
 export function EventListItem({ event, onEdit }) {
-  const { users, invitations } = useCalendarData();
-  const sharedIds = sharedEventIdSet(invitations);
+  const { users } = useCalendarData();
   const dotColor = event.creator ? personColorFor(users, event.creator._id) : 'var(--color-text-muted)';
   const category = event.category && CATEGORIES[event.category];
   const specialIconSrc = specialCategoryIconSrc(event);
@@ -27,7 +25,6 @@ export function EventListItem({ event, onEdit }) {
         <div>
           <strong>
             {specialIconSrc && <img className="special-category-icon icon-inline" src={specialIconSrc} alt="" />}
-            {sharedIds.has(event._id) && <Icon name="heart" className="icon-inline shared-badge-icon" />}
             {isEventRecurring(event) && <Icon name="repeat" className="icon-inline" />}
             {event.time && <span className="event-time tabular">{event.time}</span>}
             {event.title}

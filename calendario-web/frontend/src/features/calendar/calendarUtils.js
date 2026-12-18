@@ -178,15 +178,6 @@ export function hasImportantDate(dayEvents) {
   return dayEvents.some((event) => event.category === 'aniversario');
 }
 
-export function sharedEventIdSet(invitations) {
-  return new Set(
-    invitations
-      .filter((inv) => inv.status === 'accepted')
-      .map((inv) => inv.event?._id)
-      .filter(Boolean),
-  );
-}
-
 export function attachmentIconName(mimetype) {
   if (IMAGE_MIME.test(mimetype)) return null;
   if (mimetype === 'application/pdf') return 'file';

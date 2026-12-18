@@ -451,27 +451,6 @@
   @apply bg-success-bg;
 }
 
-/* Convites reaproveitam o card do kanban, mas não são arrastáveis: o estado vem
-   da resposta ao convite, não da coluna. */
-.invite-card {
-  @apply cursor-default;
-}
-
-/* Sem o "levantar" do card arrastável: aqui só os botões são clicáveis. */
-.invite-card:hover {
-  @apply border-border shadow-sm translate-y-0 scale-100;
-}
-
-.invite-card[data-status='accepted'] {
-  --marker: var(--color-success);
-  @apply bg-success-bg;
-}
-
-.invite-card[data-status='declined'] {
-  --marker: var(--color-danger);
-  @apply bg-danger-bg;
-}
-
 .update-card.dragging {
   @apply opacity-50 cursor-grabbing;
 }

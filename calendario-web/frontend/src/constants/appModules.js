@@ -12,7 +12,6 @@ export const APP_MODULES = [
   { to: '/app/veiculos', icon: 'moto', label: 'Veículos' },
   { to: '/app/galeria', icon: 'image', label: 'Galeria' },
   { to: '/app/atividades', icon: 'clock', label: 'Atividades' },
-  { to: '/app/convites', icon: 'user-plus', label: 'Convites' },
   { to: '/app/atualizacoes', icon: 'tool', label: 'Atualizações' },
   { to: '/app/configuracoes', icon: 'settings', label: 'Configurações' },
 ];

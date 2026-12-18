@@ -17,7 +17,6 @@ function CheckboxField({ id, label, checked, onChange }) {
 export function PreferencesForm() {
   const {
     remindersMuted,
-    notifyOnInvite,
     habitRemindersMuted,
     notifyOnHabitNudge,
     notifyOnPartnerActivity,
@@ -29,7 +28,6 @@ export function PreferencesForm() {
   const { showToast } = useToast();
 
   const [muted, setMuted] = useState(remindersMuted);
-  const [notifyInvite, setNotifyInvite] = useState(notifyOnInvite);
   const [habitMuted, setHabitMuted] = useState(habitRemindersMuted);
   const [notifyHabitNudge, setNotifyHabitNudge] = useState(notifyOnHabitNudge);
   const [notifyPartnerActivity, setNotifyPartnerActivity] = useState(notifyOnPartnerActivity);
@@ -40,7 +38,6 @@ export function PreferencesForm() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => setMuted(remindersMuted), [remindersMuted]);
-  useEffect(() => setNotifyInvite(notifyOnInvite), [notifyOnInvite]);
   useEffect(() => setHabitMuted(habitRemindersMuted), [habitRemindersMuted]);
   useEffect(() => setNotifyHabitNudge(notifyOnHabitNudge), [notifyOnHabitNudge]);
   useEffect(() => setNotifyPartnerActivity(notifyOnPartnerActivity), [notifyOnPartnerActivity]);
@@ -55,7 +52,6 @@ export function PreferencesForm() {
     try {
       await updatePreferences({
         remindersMuted: muted,
-        notifyOnInvite: notifyInvite,
         habitRemindersMuted: habitMuted,
         notifyOnHabitNudge: notifyHabitNudge,
         notifyOnPartnerActivity: notifyPartnerActivity,
@@ -81,13 +77,6 @@ export function PreferencesForm() {
           label="Silenciar lembretes de evento"
           checked={muted}
           onChange={(event) => setMuted(event.target.checked)}
-        />
-
-        <CheckboxField
-          id="pref-notify-invite"
-          label="Notificar quando eu for convidado para um evento"
-          checked={notifyInvite}
-          onChange={(event) => setNotifyInvite(event.target.checked)}
         />
 
         <CheckboxField

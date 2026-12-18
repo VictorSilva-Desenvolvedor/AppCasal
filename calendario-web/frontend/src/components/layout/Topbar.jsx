@@ -13,7 +13,7 @@ export function Topbar({ onToggleSidebar, showFilterBar, showSidebarToggle = tru
   const { events, users, filters, setFilters } = useCalendarData();
   const navigate = useNavigate();
   const location = useLocation();
-  // A busca de eventos só faz sentido no calendário, não em Configurações/Convites/Atividades.
+  // A busca de eventos só faz sentido no calendário, não em Configurações/Atividades.
   const isCalendarSection = location.pathname.startsWith('/app/calendario');
 
   const [query, setQuery] = useState('');

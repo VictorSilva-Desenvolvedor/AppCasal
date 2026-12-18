@@ -473,28 +473,8 @@
   @apply inline-block w-2 h-2 rounded-full mr-[0.35rem] flex-shrink-0;
 }
 
-.shared-badge-icon {
-  color: var(--color-accent);
-}
-
 .category-chip {
   @apply inline-flex items-center rounded-full text-on-primary text-xs px-2 py-[1px] ml-[0.4rem];
-}
-
-.event-invite-row {
-  @apply flex gap-2;
-}
-
-.event-invite-row select {
-  flex: 1;
-}
-
-.event-invite-list {
-  @apply flex flex-col gap-[0.4rem] mt-[0.6rem];
-}
-
-.event-invite-item {
-  @apply flex items-center justify-between text-sm px-[0.6rem] py-[0.4rem] rounded-sm bg-bg;
 }
 
 .calendar-day-events {

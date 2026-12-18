@@ -12,7 +12,6 @@ export function ThemeProvider({ children }) {
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(false);
   const [notificationChannel, setNotificationChannelState] = useState('both');
   const [remindersMuted, setRemindersMutedState] = useState(false);
-  const [notifyOnInvite, setNotifyOnInviteState] = useState(true);
   const [habitRemindersMuted, setHabitRemindersMutedState] = useState(false);
   const [notifyOnHabitNudge, setNotifyOnHabitNudgeState] = useState(true);
   const [notifyOnPartnerActivity, setNotifyOnPartnerActivityState] = useState(true);
@@ -43,7 +42,6 @@ export function ThemeProvider({ children }) {
         setSidebarCollapsedState(settings.sidebarCollapsed || false);
         setNotificationChannelState(settings.notificationChannel || 'both');
         setRemindersMutedState(settings.remindersMuted || false);
-        setNotifyOnInviteState(settings.notifyOnInvite !== false);
         setHabitRemindersMutedState(settings.habitRemindersMuted || false);
         setNotifyOnHabitNudgeState(settings.notifyOnHabitNudge !== false);
         setNotifyOnPartnerActivityState(settings.notifyOnPartnerActivity !== false);
@@ -98,7 +96,6 @@ export function ThemeProvider({ children }) {
     const settings = await api.updateSettings(partial);
     if (partial.notificationChannel !== undefined) setNotificationChannelState(settings.notificationChannel);
     if (partial.remindersMuted !== undefined) setRemindersMutedState(settings.remindersMuted);
-    if (partial.notifyOnInvite !== undefined) setNotifyOnInviteState(settings.notifyOnInvite);
     if (partial.habitRemindersMuted !== undefined) setHabitRemindersMutedState(settings.habitRemindersMuted);
     if (partial.notifyOnHabitNudge !== undefined) setNotifyOnHabitNudgeState(settings.notifyOnHabitNudge);
     if (partial.notifyOnPartnerActivity !== undefined) setNotifyOnPartnerActivityState(settings.notifyOnPartnerActivity);
@@ -121,7 +118,6 @@ export function ThemeProvider({ children }) {
     setSidebarCollapsed,
     notificationChannel,
     remindersMuted,
-    notifyOnInvite,
     habitRemindersMuted,
     notifyOnHabitNudge,
     notifyOnPartnerActivity,

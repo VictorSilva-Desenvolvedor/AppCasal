@@ -1,7 +1,6 @@
 const CALENDAR_SECTION_PREFIXES = [
   '/app/calendario',
   '/app/atividades',
-  '/app/convites',
   '/app/configuracoes',
 ];
 

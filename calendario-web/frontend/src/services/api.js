@@ -166,22 +166,6 @@ function addUpdateRequestNote(id, text) {
   return request(`/update-requests/${id}/notes`, { method: 'POST', body: { text } });
 }
 
-function getInvitations() {
-  return request('/invitations');
-}
-
-function createInvitation(payload) {
-  return request('/invitations', { method: 'POST', body: payload });
-}
-
-function respondInvitation(id, status) {
-  return request(`/invitations/${id}`, { method: 'PUT', body: { status } });
-}
-
-function cancelInvitation(id) {
-  return request(`/invitations/${id}`, { method: 'DELETE' });
-}
-
 function getFinanceCategories() {
   return request('/finance-categories');
 }
@@ -680,10 +664,6 @@ export const api = {
   updateUpdateRequest,
   deleteUpdateRequest,
   addUpdateRequestNote,
-  getInvitations,
-  createInvitation,
-  respondInvitation,
-  cancelInvitation,
   getVapidPublicKey,
   subscribePush,
   unsubscribePush,
