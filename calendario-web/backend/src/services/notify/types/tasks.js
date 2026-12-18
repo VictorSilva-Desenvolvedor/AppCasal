@@ -1,0 +1,81 @@
+// Família C: tarefas (avisos-essenciais). Só tarefas diárias com período
+// (manhã, tarde, noite); um aviso por pessoa, por período, por dia, para a
+// dona da lista.
+//
+// - C.abre-periodo: quando o período abre, se há pendente
+// - C.fecha-periodo: perto do fim do período, se sobrou pendente
+const TaskItem = require('../../../models/TaskItem');
+const { PRIORITY, defineType } = require('../catalog');
+const { ensureTaskItemsReset } = require('../../taskItemResetService');
+const { zonedDateTime } = require('../../../utils/dayKey');
+const { PERIODS, PERIOD_KEYS } = require('../timetable');
+const { plural, joinList, inLabel } = require('../wording');
+
+const MIN = 60 * 1000;
+
+// Pendentes da lista da pessoa num período, na ordem da tela. Antes de contar,
+// garante a virada do dia: um servidor que passou a meia-noite fora do ar
+// diria "0 tarefas" (ou contaria as de ontem).
+async function pendingTasks({ team, userId, period }) {
+  await ensureTaskItemsReset().catch((err) => console.error('[avisos] virada das tarefas falhou:', err.message));
+  return TaskItem.find({ team, belongsTo: userId, kind: 'diaria', period, completed: false }).sort({ order: 1, createdAt: 1 });
+}
+
+const loadPending = async (job) => ({
+  tasks: await pendingTasks({ team: job.team, userId: job.user, period: job.basis.period }),
+});
+
+function periodType({ code, soundGroup, at, until, text, validityMs }) {
+  defineType({
+    code,
+    family: 'C',
+    soundGroup,
+    priority: PRIORITY.routine,
+    validityMs,
+    // Tarefa criada depois da hora não gera o aviso atrasado.
+    planGraceMs: 5 * MIN,
+    load: loadPending,
+    isDone: (data) => data.tasks.length === 0,
+    build: (job, data, now) => ({ ...text(PERIODS[job.basis.period], data.tasks, job, now), link: '/app/tarefas' }),
+    planDay: async ({ user, dayKey }) => {
+      const entries = [];
+      for (const period of PERIOD_KEYS) {
+        const tasks = await pendingTasks({ team: user.team, userId: user._id, period });
+        if (tasks.length === 0) continue;
+        entries.push({
+          key: [code, user._id, dayKey, period].join(':'),
+          basis: { period },
+          sendAt: zonedDateTime(dayKey, PERIODS[period][at]),
+          expiresAt: until ? zonedDateTime(dayKey, PERIODS[period][until]) : undefined,
+          tag: `C:${period}:${dayKey}`,
+          link: '/app/tarefas',
+        });
+      }
+      return entries;
+    },
+  });
+}
+
+const titles = (tasks) => `${joinList(tasks.map((t) => t.title))}.`;
+
+periodType({
+  code: 'C.abre-periodo',
+  soundGroup: 'sistema',
+  at: 'opens',
+  validityMs: 2 * 60 * MIN,
+  text: (period, tasks) => ({ title: `${period.label}: ${plural(tasks.length, 'tarefa', 'tarefas')}`, body: titles(tasks) }),
+});
+
+periodType({
+  code: 'C.fecha-periodo',
+  soundGroup: 'atencao',
+  at: 'closes',
+  until: 'end',
+  validityMs: 90 * MIN,
+  text: (period, tasks, job, now) => {
+    const left = Math.round((zonedDateTime(job.day, period.end).getTime() - now.getTime()) / MIN);
+    return { title: `${period.label} termina em ${inLabel(left)}: faltam ${tasks.length}`, body: titles(tasks) };
+  },
+});
+
+module.exports = { pendingTasks };

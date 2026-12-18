@@ -2,3 +2,4 @@
 // catalog (avisos-essenciais; catalogo-completo acrescenta os seus).
 require('./events');
 require('./habits');
+require('./tasks');
