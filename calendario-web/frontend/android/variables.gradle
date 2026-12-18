@@ -13,4 +13,8 @@ ext {
     androidxJunitVersion = '1.3.0'
     androidxEspressoCoreVersion = '3.7.0'
     cordovaAndroidVersion = '14.0.1'
+    // Avisos com botões (botoes-no-aviso): o app herda a peça do plugin de
+    // avisos (precisa do Firebase para compilar) e usa o agendador de trabalhos.
+    firebaseMessagingVersion = '25.0.1'
+    androidxWorkVersion = '2.10.1'
 }

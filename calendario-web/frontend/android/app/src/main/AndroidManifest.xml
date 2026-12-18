@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -34,9 +35,26 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
 
+        <!-- Avisos com botões (botoes-no-aviso): a peça nova recebe as mensagens
+             do Firebase no lugar da peça do plugin, que é retirada aqui. -->
+        <service
+            android:name="com.capacitorjs.plugins.pushnotifications.MessagingService"
+            tools:node="remove" />
+        <service
+            android:name=".NoticeMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".NoticeActionReceiver"
+            android:exported="false" />
+
+        <!-- Ícone pequeno do aviso: a silhueta do sapo-robô (scripts/robo/icone-aviso.py). -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_stat_heart" />
+            android:resource="@drawable/ic_stat_sapo" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/ic_notification_color" />
