@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../ui/index.js';
 import { api } from '../../services/api.js';
+import { appendFeedPage, feedTimeLabel } from '../../lib/notificationFeed.js';
 
 function reminderLabel(diffDays) {
   if (diffDays === 0) return 'é hoje';
@@ -11,7 +12,10 @@ function reminderLabel(diffDays) {
 export function NotificationBell() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  // Lista do sino: avisos da fila e histórico antigo, 30 por vez.
   const [notifications, setNotifications] = useState([]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [feedState, setFeedState] = useState('idle'); // idle | loading | more | error
   const [unreadCount, setUnreadCount] = useState(0);
   const [reminders, setReminders] = useState([]);
   const containerRef = useRef(null);
@@ -61,21 +65,44 @@ export function NotificationBell() {
   async function handleToggleOpen() {
     const next = !open;
     setOpen(next);
-    if (next) {
-      try {
-        const data = await api.getNotifications(20);
-        setNotifications(data);
-      } catch {
-        setNotifications([]);
+    if (!next) return;
+    setFeedState('loading');
+    try {
+      const page = await api.getNotificationFeed();
+      setNotifications(page.items);
+      setNextCursor(page.hasMore ? page.nextCursor : null);
+      setFeedState('idle');
+      // Abrir o sino marca os avisos da fila como vistos; o histórico antigo
+      // continua sendo marcado ao tocar ou em "marcar todas como lidas".
+      const unseenQueue = page.items.filter((n) => n.source === 'queue' && !n.read).length;
+      if (unseenQueue > 0) {
+        await api.markNotificationFeedSeen();
+        const data = await api.getUnreadNotificationCount();
+        setUnreadCount(data.count);
       }
+    } catch {
+      setFeedState('error');
+    }
+  }
+
+  async function handleLoadMore() {
+    if (!nextCursor) return;
+    setFeedState('more');
+    try {
+      const page = await api.getNotificationFeed(nextCursor);
+      setNotifications((prev) => appendFeedPage(prev, page.items));
+      setNextCursor(page.hasMore ? page.nextCursor : null);
+      setFeedState('idle');
+    } catch {
+      setFeedState('error');
     }
   }
 
   async function handleNotificationClick(notification) {
     setOpen(false);
-    if (!notification.read) {
+    if (notification.source === 'history' && !notification.read) {
       setUnreadCount((count) => Math.max(0, count - 1));
-      api.markNotificationRead(notification._id).catch(() => {});
+      api.markNotificationRead(notification.id).catch(() => {});
     }
     if (notification.link) navigate(notification.link);
   }
@@ -107,7 +134,19 @@ export function NotificationBell() {
 
       {open && (
         <div className="global-search-results notification-bell-panel">
-          {notifications.length === 0 && reminders.length === 0 && (
+          {feedState === 'loading' && notifications.length === 0 && (
+            <p className="global-search-empty" role="status">
+              Carregando…
+            </p>
+          )}
+
+          {feedState === 'error' && (
+            <p className="global-search-empty" role="alert">
+              Não foi possível carregar os avisos.
+            </p>
+          )}
+
+          {feedState !== 'loading' && feedState !== 'error' && notifications.length === 0 && reminders.length === 0 && (
             <p className="global-search-empty">Nenhuma notificação</p>
           )}
 
@@ -119,14 +158,31 @@ export function NotificationBell() {
 
           {notifications.map((notification) => (
             <button
-              key={notification._id}
+              key={`${notification.source}-${notification.id}`}
               type="button"
-              className={`global-search-result${notification.read ? '' : ' is-unread'}`}
+              className={`global-search-result notification-feed-item${notification.read ? '' : ' is-unread'}`}
               onClick={() => handleNotificationClick(notification)}
             >
-              <span>{notification.body}</span>
+              <span className="notification-feed-text">
+                {notification.source === 'queue' && notification.title && (
+                  <span className="notification-feed-title">{notification.title}</span>
+                )}
+                <span>{notification.body}</span>
+              </span>
+              <span className="global-search-result-date">{feedTimeLabel(notification.at)}</span>
             </button>
           ))}
+
+          {nextCursor && (
+            <button
+              type="button"
+              className="global-search-result notification-bell-mark-all notification-feed-more"
+              onClick={handleLoadMore}
+              disabled={feedState === 'more'}
+            >
+              <span>{feedState === 'more' ? 'Carregando…' : 'Listar mais'}</span>
+            </button>
+          )}
 
           {reminders.map((reminder) => (
             <div key={`${reminder.eventId}-${reminder.occurrenceDate}`} className="global-search-result">

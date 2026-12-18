@@ -282,6 +282,27 @@
   border-color: var(--color-border);
 }
 
+/* Lista do sino: título do aviso da fila em cima, texto embaixo, hora à direita. */
+.notification-feed-item {
+  @apply items-start;
+}
+
+.notification-feed-text {
+  @apply flex flex-col gap-0.5 min-w-0;
+}
+
+.notification-feed-title {
+  @apply text-xs text-text-muted;
+}
+
+.notification-feed-more {
+  @apply border-b-0 border-t;
+}
+
+.notification-feed-more:disabled {
+  @apply cursor-default opacity-60;
+}
+
 /* ---------- Calendário ---------- */
 
 /* Agrupado à esquerda (e não justify-between): em telas largas os botões

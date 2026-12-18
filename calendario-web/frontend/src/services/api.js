@@ -409,6 +409,20 @@ function testPush() {
   return request('/push/test', { method: 'POST' });
 }
 
+function testQueuedPush() {
+  return request('/push/test-queued', { method: 'POST' });
+}
+
+// Lista do sino: 30 por vez; `before` é o nextCursor da página anterior.
+function getNotificationFeed(before) {
+  const query = before ? `?${new URLSearchParams({ before }).toString()}` : '';
+  return request(`/notifications/feed${query}`);
+}
+
+function markNotificationFeedSeen() {
+  return request('/notifications/feed/seen', { method: 'PATCH' });
+}
+
 function getNotifications(limit) {
   const query = limit ? `?${new URLSearchParams({ limit }).toString()}` : '';
   return request(`/notifications${query}`);
@@ -636,7 +650,10 @@ export const api = {
   registerDeviceToken,
   unregisterDeviceToken,
   testPush,
+  testQueuedPush,
   getNotifications,
+  getNotificationFeed,
+  markNotificationFeedSeen,
   getUnreadNotificationCount,
   markNotificationRead,
   markAllNotificationsRead,
