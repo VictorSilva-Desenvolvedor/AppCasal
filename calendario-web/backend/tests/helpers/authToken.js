@@ -1,7 +1,8 @@
-const jwt = require('jsonwebtoken');
+const { issueToken } = require('../../src/services/sessionToken');
 
+// Os testes usam o mesmo emissor do app, para valer a mesma validade.
 function tokenFor(user) {
-  return jwt.sign({ id: user._id, team: user.team }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  return issueToken(user);
 }
 
 module.exports = { tokenFor };

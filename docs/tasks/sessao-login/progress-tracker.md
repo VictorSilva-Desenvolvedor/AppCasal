@@ -1,6 +1,6 @@
 # Tarefa: Sessão que renova sozinha e volta para "entrar" quando é recusada
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 Palavras usadas neste plano:
 
@@ -183,7 +183,7 @@ Comandos: `npm test` em `calendario-web/backend` (jest); `npm test` e `npm run b
 
 ## Missões
 
-- [ ] Missão 1: backend — extração: um lugar só para emitir o passe, usado pelo login, pelo cadastro, pelo "entrar no espaço do parceiro" e pelo ajudante dos testes, sem mudar a validade — verify: test (UC0)
+- [x] Missão 1: backend — extração: um lugar só para emitir o passe, usado pelo login, pelo cadastro, pelo "entrar no espaço do parceiro" e pelo ajudante dos testes, sem mudar a validade — verify: test (UC0)
 - [ ] Missão 2: backend — a validade do passe passa a sair de um ponto só (90 dias, decisão do usuário), ajustável por variável de ambiente para testes — verify: test (UC1)
 - [ ] Missão 3: backend — toda recusa do porteiro leva o código fixo de sessão encerrada; senha errada no login continua sem ele — verify: test (UC2, UC3)
 - [ ] Missão 4: backend — rota de renovação: quem apresenta um passe ainda válido recebe um passe novo e os próprios dados atualizados — verify: test (UC4, UC5)

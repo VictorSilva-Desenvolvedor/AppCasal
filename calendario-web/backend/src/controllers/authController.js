@@ -1,14 +1,10 @@
-const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const FinanceCategory = require('../models/FinanceCategory');
 const { DEFAULT_FINANCE_CATEGORIES } = require('../constants/defaultFinanceCategories');
 const CoupleCode = require('../models/CoupleCode');
 const { joinWithCode, normalizeCode } = require('../services/coupleService');
-
-function generateToken(user) {
-  return jwt.sign({ id: user._id, team: user.team }, process.env.JWT_SECRET, { expiresIn: '7d' });
-}
+const { issueToken } = require('../services/sessionToken');
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -53,7 +49,7 @@ async function register(req, res) {
   // código falhar aqui, a conta já existe sozinha e a pessoa pode tentar de
   // novo depois (o código foi validado antes de criar a conta).
   const finalUser = coupleCode ? await joinWithCode(user, coupleCode) : user;
-  const token = generateToken(finalUser);
+  const token = issueToken(finalUser);
 
   res.status(201).json({ token, user: finalUser });
 }
@@ -75,7 +71,7 @@ async function login(req, res) {
     return res.status(401).json({ message: 'Credenciais inválidas' });
   }
 
-  const token = generateToken(user);
+  const token = issueToken(user);
   res.json({ token, user });
 }
 
