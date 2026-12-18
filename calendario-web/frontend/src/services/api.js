@@ -365,6 +365,25 @@ function deleteHabitCheckin(id) {
   return request(`/habit-checkins/${id}`, { method: 'DELETE' });
 }
 
+// Rotina (habito-tarefa): compromisso, hábito e tarefa ligados.
+function getRoutines() {
+  return request('/routines');
+}
+
+function deleteRoutine(id) {
+  return request(`/routines/${id}`, { method: 'DELETE' });
+}
+
+// Pula a semana do dia (sem dia: a semana corrente).
+function skipRoutineWeek(id, day) {
+  return request(`/routines/${id}/skip`, { method: 'POST', body: day ? { day } : {} });
+}
+
+// `week`: a segunda-feira da semana pulada.
+function unskipRoutineWeek(id, week) {
+  return request(`/routines/${id}/unskip`, { method: 'POST', body: { week } });
+}
+
 function freezeHabit(id, day) {
   return request(`/habits/${id}/freeze`, { method: 'POST', body: { day } });
 }
@@ -754,6 +773,10 @@ export const api = {
   deleteTaskItem,
   getWeeklySummary,
   getToday,
+  getRoutines,
+  deleteRoutine,
+  skipRoutineWeek,
+  unskipRoutineWeek,
   sendBotMessage,
   getBotConversation,
   undoBotMessage,

@@ -185,9 +185,15 @@ export function TarefasPage() {
 
   async function handleConfirmDelete() {
     const id = deleteTarget._id;
+    const routineId = deleteTarget.routine;
     setDeleteTarget(null);
     try {
-      await run(id, () => api.deleteTaskItem(id));
+      if (routineId) {
+        await run(id, () => api.deleteRoutine(routineId));
+        showToast('Rotina apagada. O hábito ficou nos arquivados.', 'info');
+      } else {
+        await run(id, () => api.deleteTaskItem(id));
+      }
       setItems((prev) => prev.filter((item) => item._id !== id));
     } catch (err) {
       showToast(err.message, 'error');
@@ -381,9 +387,15 @@ export function TarefasPage() {
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Excluir tarefa"
-        message={deleteTarget ? `"${deleteTarget.title}" será removida da lista. Não dá pra desfazer.` : ''}
-        confirmLabel="Excluir"
+        title={deleteTarget?.routine ? 'Apagar rotina' : 'Excluir tarefa'}
+        message={
+          deleteTarget?.routine
+            ? `Apagar a rotina "${deleteTarget.title}"? O compromisso e a tarefa somem; o hábito vai para os arquivados com as marcações.`
+            : deleteTarget
+              ? `"${deleteTarget.title}" será removida da lista. Não dá pra desfazer.`
+              : ''
+        }
+        confirmLabel={deleteTarget?.routine ? 'Apagar rotina' : 'Excluir'}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
       />

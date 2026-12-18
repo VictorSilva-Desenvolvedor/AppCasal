@@ -26,6 +26,10 @@ export function TarefaItemRow({
 
   const currentPeriod = item.period ?? DEFAULT_PERIOD;
   const isDaily = item.kind === 'diaria';
+  // Tarefa de rotina (habito-tarefa): o nome muda pela rotina, e excluir
+  // apaga a rotina inteira (compromisso e tarefa; o hábito vai para os
+  // arquivados com as marcações).
+  const isRoutine = Boolean(item.routine);
 
   function startEditing() {
     setDraft(item.title);
@@ -155,6 +159,11 @@ export function TarefaItemRow({
       ) : (
         <div className="tarefa-item-body" onClick={handleBodyClick}>
           <span className="tarefa-item-title">{item.title}</span>
+          {isRoutine && (
+            <span className="tarefa-item-meta">
+              rotina{item.routineWeek ? ` · ${item.routineWeek.done}/${item.routineWeek.expected} esta semana` : ''}
+            </span>
+          )}
           {addedByPartner && (
             <span className="tarefa-item-meta">adicionado por {item.createdBy?.name}</span>
           )}
@@ -163,10 +172,17 @@ export function TarefaItemRow({
 
       {canManage && !editing && (
         <>
-          <IconButton onClick={startEditing} title="Editar" aria-label={`Editar ${item.title}`} disabled={pending}>
-            <Icon name="edit" />
-          </IconButton>
-          <IconButton onClick={onDelete} title="Excluir" aria-label={`Excluir ${item.title}`} loading={pending}>
+          {!isRoutine && (
+            <IconButton onClick={startEditing} title="Editar" aria-label={`Editar ${item.title}`} disabled={pending}>
+              <Icon name="edit" />
+            </IconButton>
+          )}
+          <IconButton
+            onClick={onDelete}
+            title={isRoutine ? 'Apagar rotina' : 'Excluir'}
+            aria-label={isRoutine ? `Apagar rotina ${item.title}` : `Excluir ${item.title}`}
+            loading={pending}
+          >
             <Icon name="trash" />
           </IconButton>
         </>

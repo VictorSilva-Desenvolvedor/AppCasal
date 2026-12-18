@@ -1,5 +1,8 @@
-import { Button, Icon } from '../../components/ui/index.js';
+import { useState } from 'react';
+import { Button, ConfirmDialog, Icon } from '../../components/ui/index.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
+import { useToast } from '../../hooks/useToast.js';
+import { api } from '../../services/api.js';
 import { CATEGORIES } from '../../constants/categories.js';
 import { readableTextOn } from '../../lib/contrast.js';
 import {
@@ -14,7 +17,27 @@ import {
 // Item de evento reutilizado pela lista do modal do dia, pela visão de dia e
 // pela agenda — mesma marcação que eventListItemHtml() gerava no legado.
 export function EventListItem({ event, onEdit }) {
-  const { users } = useCalendarData();
+  const { users, refetchEvents } = useCalendarData();
+  const { showToast } = useToast();
+  // Compromisso de rotina (habito-tarefa): nome, dia e hora mudam pela
+  // rotina; aqui dá para apagar a rotina inteira.
+  const routineId = event.routine?._id ?? event.routine;
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDeleteRoutine() {
+    setDeleting(true);
+    try {
+      await api.deleteRoutine(routineId);
+      setConfirmOpen(false);
+      showToast('Rotina apagada. O hábito ficou nos arquivados.', 'info');
+      await refetchEvents();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
+    }
+  }
   const dotColor = event.creator ? personColorFor(users, event.creator._id) : 'var(--color-text-muted)';
   const category = event.category && CATEGORIES[event.category];
   const specialIconSrc = specialCategoryIconSrc(event);
@@ -37,16 +60,35 @@ export function EventListItem({ event, onEdit }) {
               {category.label}
             </span>
           )}
+          {routineId && <span className="badge">rotina</span>}
           <br />
           <span className="badge">
             <span className="person-dot" style={{ background: dotColor }} />
             por {event.creator?.name || 'desconhecido'}
           </span>
         </div>
-        <Button variant="secondary" onClick={() => onEdit(event)}>
-          Editar
-        </Button>
+        <div>
+          <Button variant="secondary" onClick={() => onEdit(event)}>
+            Editar
+          </Button>
+          {routineId && (
+            <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+              Apagar rotina
+            </Button>
+          )}
+        </div>
       </div>
+      {routineId && (
+        <ConfirmDialog
+          open={confirmOpen}
+          title="Apagar rotina"
+          message={`Apagar a rotina "${event.title}"? O compromisso e a tarefa somem; o hábito vai para os arquivados com as marcações.`}
+          confirmLabel="Apagar rotina"
+          loading={deleting}
+          onCancel={() => setConfirmOpen(false)}
+          onConfirm={handleDeleteRoutine}
+        />
+      )}
       {event.attachments && event.attachments.length > 0 && (
         <div className="attachments-preview">
           {event.attachments.map((att) => (
