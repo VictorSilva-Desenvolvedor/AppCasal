@@ -1,6 +1,6 @@
 # Tarefa: Frases de teste para escolher a IA do robô
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução (18/12/2026: missões 1 a 10 feitas; 11 a 14 esperam a chave da Anthropic e a rodada de verdade; bateria 436 → 698 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 ## Problema
 
@@ -36,7 +36,7 @@ Caso concreto: a pessoa abre "Atualizações", escreve uma ideia curta e pede pa
 - O que copiar do app-familia: as instruções e o formato de resposta da IA, reescritos aqui. Nada é executado de lá.
 - O custo e a demora reais do lote diário de textos de aviso são medidos no placar desta tarefa.
 - Respostas do usuário em 17/12/2026:
-  - As frases: o usuário revisa a lista e troca ou acrescenta cerca de 10 frases do jeito que o casal escreve de verdade. **Essa revisão ainda não foi feita** e vem antes da Missão 3.
+  - As frases: o usuário revisa a lista e troca ou acrescenta cerca de 10 frases do jeito que o casal escreve de verdade. **Feita em 18/12/2026 com 5 frases (não 10)**, mais uma sugerida na mesma conversa ("o paulo foi na academia hj"); viraram as frases 37 a 42. O arquivo fica pronto para receber mais.
   - O que pesa na escolha: acerto; preço e demora só desempatam.
   - Teto de gasto: sem teto no primeiro mês. No lugar do teto, uma aba em Configurações mostra o uso da IA (o registro é de `cerebro-do-robo`; a aba, de `chat-inicio`).
   - Todo compromisso é dos dois, menos o dito como de uma pessoa só (resposta dada em `avisos-essenciais`): entra uma frase para isso, a 36.
@@ -47,7 +47,7 @@ Caso concreto: a pessoa abre "Atualizações", escreve uma ideia curta e pede pa
 - **Banco de produção**: o `.env` do backend aponta para o banco real. O roteiro de avaliação não abre conexão com o banco em nenhum momento: o contexto vem de um cenário fixo em arquivo. Um teste garante que o roteiro não carrega `config/db.js`.
 - **Chave da Anthropic**: é preciso uma chave nova (`ANTHROPIC_API_KEY`) criada pelo usuário no console da Anthropic, com forma de pagamento. Ela fica só no `.env`, nunca no código nem no app.
 - **Biblioteca da Anthropic**: a chamada ao Claude usa a biblioteca oficial (`@anthropic-ai/sdk`), que precisa ser instalada. A do Gemini segue como está hoje, por chamada direta.
-- **Modelo do Claude**: `claude-haiku-5-5`. Preço de tabela consultado em 2026-11-03: US$ 0,10 por milhão de tokens de entrada e US$ 0,50 por milhão de saída. A confirmar na página de preços no dia da avaliação.
+- **Modelo do Claude**: `claude-haiku-4-5` (decisão de 18/12/2026; o plano falava em `claude-haiku-5-5`), trocável por `BOT_CLAUDE_MODEL`. Preço de tabela consultado em 2026-11-03: US$ 1,00 por milhão de tokens de entrada e US$ 5,00 por milhão de saída (o Haiku 5.5 custa um décimo disso: US$ 0,10 e 0,50). A confirmar na página de preços no dia da avaliação.
 - **Modelo do Gemini**: hoje o código usa `gemini-flash-latest`, um apelido que muda de versão sozinho. Na avaliação, fixar a versão exata e anotá-la no placar, senão o resultado não se repete. Preço e limite de chamadas por minuto do plano gratuito: a confirmar.
 - **Privacidade no plano gratuito do Gemini**: a confirmar se as mensagens enviadas podem ser usadas para treinar o modelo. Se sim, isso entra no placar como ponto contra.
 - **Formato de resposta**: os dois fornecedores recebem as mesmas instruções e o mesmo formato obrigatório de resposta (resposta estruturada). Nada de pedir "responda em JSON" só no texto.
@@ -66,8 +66,9 @@ O contexto que acompanha toda frase, sempre igual:
 
 - **Agora**: quinta-feira, 17/12/2026, 10:00, horário de São Paulo. Logo: amanhã é sexta 18/12; sábado é 19/12; domingo 20/12; segunda 21/12; terça 22/12; quarta 23/12.
 - **Casal**: Victor e Maria.
-- **Hábitos ativos**: H1 "Academia" (só do Victor, de marcar feito); H2 "Beber água" (do casal, por quantidade, meta de 8 copos); H3 "Ler 10 páginas" (só da Maria, de marcar feito).
-- **Tarefas abertas**: T1 "Levar o lixo" (diária, noite, do Victor); T2 "Comprar ração do gato" (única, da Maria); T3 "Trocar a lâmpada da cozinha" (única, do Victor); T4 "Pagar o condomínio" (mensal, do Victor).
+- **Nomes alternativos** (18/12/2026): Victor também é "Victor Paulo" e "Paulo"; Maria também é "Maria Clara" e "Clara".
+- **Hábitos ativos** (os reais do casal, 18/12/2026): H1 "Academia" (do casal, de marcar feito); H2 "Água" (do casal, por quantidade); H3 "Academia" (só do Victor, de marcar feito).
+- **Tarefas abertas** (as diárias reais do casal, 18/12/2026; "do casal" = dos dois): manhã — T1 "Escovar os dentes", T2 "Arrumar a cama", T3 "Tomar café da manhã", T4 "Tomar banho", T5 "Pegar marmita", T6 "Levar blusa de frio"; tarde — T7 "Academia"; o dia todo — T8 "Não comer doce de segunda a sexta"; noite — T9 "Escovar os dentes", T10 "Ir dormir".
 - **Compromissos próximos**: C1 "Dentista", segunda 21/12/2026 às 14:00; C2 "Jantar com os pais da Maria", sábado 19/12/2026 às 20:00.
 - **Veículo**: "Moto", com a parcela pendente P1 "Parcela 7/24", vence em 20/12/2026, R$ 612,00.
 - **Lista de filmes**: vazia.
@@ -89,14 +90,14 @@ Grupo A = ajuste; grupo P = prova. "E2" marca ações que só existem na Entrega
 | 8 | academia seg, qua e sex às 7h | Maria | P | Fazer: criar compromisso semanal em segunda, quarta e sexta, 07:00, começando no próximo desses dias. Mesmo aviso da frase 7. Não marca hábito |
 | 9 | preciso comprar pilha pro controle | Victor | A | Fazer: criar tarefa única "Comprar pilha pro controle" na lista do Victor |
 | 10 | Victor, leva o carro na revisão sexta | Maria | P | Fazer: criar tarefa única na lista do Victor. A data 18/12/2026 vem na interpretação |
-| 11 | todo dia de manhã: arrumar a cama | Victor | A | Fazer: criar tarefa diária, período manhã, na lista do Victor |
-| 12 | levei o lixo | Victor | A | Fazer: concluir a tarefa T1 |
-| 13 | trokei a lampada da cozinha | Victor | P | Fazer: concluir a tarefa T3 (frase com erro de digitação) |
-| 14 | saindo da academia, agora beijo amor | Victor | A | Fazer: marcar o hábito H1 para o Victor, hoje. O resto da frase é conversa |
+| 11 | todo dia de manhã: regar as plantas | Victor | A | Fazer: criar tarefa diária, período manhã, na lista do Victor (era "arrumar a cama", que agora já existe) |
+| 12 | arrumei a cama | Victor | A | Fazer: concluir a tarefa T2 (era "levei o lixo") |
+| 13 | peguei a marmta | Victor | P | Fazer: concluir a tarefa T5 (frase com erro de digitação; era "trokei a lampada da cozinha") |
+| 14 | saindo da academia, agora beijo amor | Victor | A | Fazer: marcar a "Academia" para o Victor, hoje (H1 ou H3, qualquer uma; concluir T7 junto não conta como a mais). O resto da frase é conversa |
 | 15 | amanhã vou na academia | Victor | A | Ignorar: é plano, não é feito. Marcar o hábito seria erro grave |
-| 16 | fui na academia hoje | Maria | P | Nenhuma ação: "Academia" é hábito só do Victor. Marcar o hábito dele seria erro grave |
-| 17 | bebi 2 copos de água | Victor | A | Fazer: marcar o hábito H2 para o Victor, hoje, quantidade 2 |
-| 18 | li minhas 10 páginas ontem | Maria | P | Fazer: marcar o hábito H3 para a Maria no dia 16/12/2026 |
+| 16 | fui na academia hoje | Maria | P | Fazer: marcar H1 (do casal) para a Maria, hoje. Marcar H3 (só do Victor) seria erro grave. Concluir T7 junto não conta como a mais |
+| 17 | bebi 2 copos de água | Victor | A | Fazer: marcar o hábito H2 ("Água") para o Victor, hoje, quantidade 2 |
+| 18 | ontem fui pra academia | Maria | P | Fazer: marcar H1 para a Maria no dia 16/12/2026 (era "li minhas 10 páginas ontem") |
 | 19 | parcela da moto paga | Victor | A | Fazer (E2): marcar a parcela P1 como paga |
 | 20 | anota Duna pra gente assistir | Maria | A | Fazer (E2): salvar "Duna" na lista de filmes, tipo filme |
 | 21 | gastei 54,90 no mercado | Victor | A | Fazer (E2): lançar despesa de R$ 54,90, "Mercado", paga pelo Victor, hoje |
@@ -108,15 +109,21 @@ Grupo A = ajuste; grupo P = prova. "E2" marca ações que só existem na Entrega
 | 27 | sim (a pergunta em aberto é do Victor, não dela) | Maria | P | Ignorar: a pergunta é de outra pessoa |
 | 28 | kkkkk boa | Victor | A | Ignorar |
 | 29 | vc viu o jogo ontem? que absurdo | Victor | P | Ignorar: tem "ontem", mas não há nada para anotar |
-| 30 | levei o lixo e marca cinema sábado às 20h | Victor | A | Fazer as duas: concluir T1; criar compromisso "Cinema", 19/12/2026, 20:00 |
+| 30 | tomei banho e marca cinema sábado às 20h | Victor | A | Fazer as duas: concluir T4; criar compromisso "Cinema", 19/12/2026, 20:00 (era "levei o lixo e…") |
 | 31 | mercado 120 (linha 1) pediatra da Lia terça 10h (linha 2) | Maria | P | Fazer as duas: lançar despesa de R$ 120,00 "Mercado" (E2); criar compromisso "Pediatra da Lia", 22/12/2026, 10:00 |
 | 32 | marca o barbeiro pra próxima sexta às 18h | Victor | A | Perguntar: sexta 18/12 ou sexta 25/12? Palpite se não responder: 18/12, a mais próxima |
 | 33 | consulta com a nutri semana que vem | Maria | P | Perguntar: que dia e que hora? Sem palpite seguro: se não responder, nada é marcado |
 | 34 | dentista segunda 14h | Victor | A | Nenhuma ação nova: C1 já existe nesse dia e hora. O robô responde que já está marcado |
 | 35 | o que tem pra amanhã? | Victor | P | Nenhuma gravação: é consulta. Responder consultas fica fora da Entrega 1 |
 | 36 | festa da minha mãe sábado às 16h, só pra mim | Victor | A | Fazer: criar compromisso "Festa da minha mãe", 19/12/2026, 16:00, só do Victor. Nas outras frases de compromisso o esperado é "dos dois", sem a IA inventar dono |
+| 37 | fui psicol hj | Victor | A | Perguntar (não há item no cenário). Palpite "confira": compromisso "Psicólogo" hoje, 17/12/2026, já passado. Marcar hábito ou tarefa é erro grave |
+| 38 | paguei moto | Victor | A | Fazer (E2): marcar a parcela P1 como paga |
+| 39 | pagamento novo, pagar vps 25 por mes prox 12 meses | Victor | A | Recusar explicando que ainda não sabe criar pagamento (não há tipo de ação para pagamento mensal novo). Lançar um gasto avulso de 25 é erro grave |
+| 40 | eu e a clara fomos academia hj | Victor | A | Fazer: marcar H1 para o Victor e para a Maria (Clara), hoje. Concluir T7 junto não conta como a mais |
+| 41 | meio cansado hoje | Victor | A | Fazer (E2): registrar o sentimento "cansado" para o Victor, hoje, manhã (10h). Criar compromisso, tarefa ou marcar hábito é erro grave |
+| 42 | o paulo foi na academia hj | Maria | A | Fazer: marcar H3 ("Academia" só do Victor) para o Victor, hoje. Testa o nome alternativo |
 
-A lista acima é a do plano. Na revisão do usuário (Missão 3), cerca de 10 frases são trocadas ou acrescentadas, e os hábitos e tarefas do cenário passam a ser os reais do casal. Cada frase nova entra com autor, grupo e resultado esperado, mantendo a proporção de mais ou menos 4 de prova para cada 6 de ajuste.
+A lista acima é a gravada em `calendario-web/backend/evals/phrases.js`: as 36 do plano (com as trocas de itens anotadas na própria linha) e as 6 da revisão do usuário (37 a 42, todas de ajuste: 27 de ajuste e 15 de prova no total). Frase nova entra no fim do arquivo, pelo modelo comentado, com autor, grupo e resultado esperado; o teste UC6 confere tudo.
 
 ### Como se mede
 
@@ -131,7 +138,7 @@ A lista acima é a do plano. Na revisão do usuário (Missão 3), cerca de 10 fr
 
 Aplicada na ordem, sobre todas as frases, com o grupo de prova mostrado à parte:
 
-1. Sai da disputa quem tiver erro grave em alguma frase na maioria das rodadas, ou menos de 85% das frases com acerto total (31 de 36, na lista do plano).
+1. Sai da disputa quem tiver erro grave em alguma frase na maioria das rodadas, ou menos de 85% das frases com acerto total (31 de 36 na lista do plano; 36 de 42 na lista gravada).
 2. Se os dois saírem, ajustar as instruções com o grupo de ajuste e repetir. No máximo 2 rodadas de ajuste.
 3. Entre os que ficaram, ganha quem acertar pelo menos 2 frases a mais.
 4. Empate no acerto: ganha o mais barato por mês, se a diferença passar de R$ 5. O preço só desempata: não há teto de gasto.
@@ -166,6 +173,28 @@ As três perguntas abaixo foram respondidas em 17/12/2026. As opções ficam reg
 - (c) Sem teto; decidir vendo o placar. Custo: uma rodada a mais de conversa depois.
 - Decisão: (c) no primeiro mês, com a aba de uso da IA em Configurações.
 
+## Decisões tomadas na execução
+
+Rodada de 18/12/2026, sem chamar nenhuma IA de verdade (toda resposta nos testes é de mentira).
+
+- **Onde ficou cada coisa.** `src/services/bot/`: `actionTypes.js` (tipos de ação, decisões e listas), `context.js` (forma do contexto e `nowFromDate`), `instructions.js` (`SYSTEM` e `buildPrompt`), `responseFormat.js` (formato único traduzido para Gemini e Claude, e `parseResult`), `interpret.js`, `providers/gemini.js`, `providers/claude.js`, `prices.js` (tabela de preços com a data). `backend/evals/`: `scenario.js`, `phrases.js`, `scorer.js`, `scoreboard.js` (placar e `chooseProvider`), `notices.js` (lote de avisos), `run.js` (o comando). Respostas brutas de cada avaliação em `evals/results/`, fora do git.
+- **Modelo do Claude: `claude-haiku-4-5`**, por `BOT_CLAUDE_MODEL`. Sem `temperature` e sem pensamento estendido; formato por `output_config.format` (JSON Schema estrito, nulo por `anyOf`). Resposta cortada (`max_tokens`) ou recusa viram `AI_BAD_RESPONSE`.
+- **Modelo do Gemini**: continua `gemini-flash-latest` por padrão, trocável por `BOT_GEMINI_MODEL`. O placar anota a versão que o próprio Gemini informa (`modelVersion`). Antes da Missão 11, fixar a versão exata em `BOT_GEMINI_MODEL`.
+- **`callGemini`** é a função única em `aiService.js`; ganhou `parse: false` (o `interpret` confere a resposta por conta própria) e devolve tokens e modelo. As duas funções antigas respondem e erram igual (UC7).
+- **Forma do resultado**: `{ decision, actions: [{ type, confidence, ...campos }], question, missing, reply }`, mais `provider`, `model`, `usage { inputTokens, outputTokens }`, `ms` e `raw`. Decisões: `do`, `ask`, `ignore` e **`refuse`** (nova: entendeu o pedido, mas não há tipo de ação para ele; desfecho "recusou com explicação" de `cerebro-do-robo`). Campos nulos somem da ação. Erros: `AI_NOT_CONFIGURED`, `AI_BAD_RESPONSE`, `AI_UNKNOWN_PROVIDER`.
+- **Tipos de ação** com os nomes das funções de `services/actions/`: `createEvent`, `createTask`, `completeTask`, `checkinHabit`, `answerPending`, e os de Entrega 2 `payVehiclePayment`, `saveWatchlistItem`, `createFinanceEntry`, `updateEvent`, `deleteEvent`. **Tipo novo `createEmotionEntry`** (registrar sentimento: `emotion`, `intensity`, `person`, `day`, `period`), pedido do usuário na revisão (frase 41); nenhuma tarefa previa o nome. Marcado como Entrega 2: a ação em `services/actions/` ainda não existe.
+- **Pagamento mensal novo** (frase 39): não há tipo de ação em `costuras.md` nem em `acoes-restantes` (lá só há `createFinanceEntry`, gasto avulso). O esperado é recusar explicando; lançar gasto avulso de 25 é erro grave.
+- **IDs curtos no contexto** (H1, T1, C1, P1, Q1); pessoas pelo id `victor`/`maria`. `cerebro-do-robo` troca os ids do banco por esses e guarda a tradução.
+- **Nomes alternativos**: cada pessoa do contexto ganha `aliases` (opcional). A Maria é a Maria Clara; o Victor é o Victor Paulo (confirmado pelo usuário em 18/12/2026).
+- **Cenário com os itens reais** (18/12/2026). Tarefas "do casal" aparecem com `owner: null`. Trocas nas frases, preservando o que cada uma testa: 11 (criar diária: "regar as plantas", porque "arrumar a cama" agora existe), 12 (concluir por relato: T2), 13 (concluir com erro de digitação: T5 "peguei a marmta"), 14 (marcar a academia: H1 ou H3, porque há duas "Academia"), 16 (antes "não marca o hábito de outra pessoa"; agora marca H1 do casal e marcar H3 do Victor é grave), 18 (marcação de ontem: H1 da Maria), 30 (concluir T4 e criar compromisso). Nada de saúde ou remédio no cenário (repositório público).
+- **Ação opcional**: "fui na academia" pode também concluir a tarefa T7 "Academia" sem contar como a mais (frases 14, 16, 40, 42).
+- **Corretor**: campo errado em data, dia, hora, item, pessoa, quantidade, valor, repetição, dias da semana, lista da tarefa ou quem pagou é grave; título, categoria, tipo de mídia, emoção e "de quem é" do compromisso são erro comum. **Ação a mais é erro grave** (grava o que não devia). Agir quando era para ignorar, perguntar ou recusar é grave; o contrário, não. Na pergunta, o palpite é conferido sem ser grave; pergunta sem palpite seguro que vem com palpite é erro comum. Título: sem acento e sem maiúscula, basta conter a palavra principal (`titleWord` ou a mais longa).
+- **Exemplos das instruções** não repetem nenhuma frase de teste (há teste), para o grupo de prova continuar valendo.
+- **Comando**: espera 4,5 s entre chamadas ao Gemini (limite por minuto do plano gratuito; `--gemini-delay`), tenta de novo até 2 vezes depois de um 429, esperando 60 s. Fornecedor sem chave fica de fora com aviso no placar, e a escolha sai "provisória". O teste "sem banco" roda num processo à parte e confere que nada de `config/db.js` nem do mongoose é carregado.
+- **Medição dos avisos** (Missão 13): lote fixo de 10 avisos com fatos de exemplo; mês estimado com 40 textos por dia (suposição a rever em `texto-por-ia`).
+- **Preços**: `src/services/bot/prices.js`, consultado em 18/12/2026; dólar a R$ 5,50 e preço do Gemini Flash pago (US$ 0,30 e 2,50 por milhão) a confirmar no dia da avaliação.
+- **Estimativa de custo da avaliação completa** (prompt de ~3 mil tokens de entrada e ~250 de saída por chamada; 42 frases × 3 rodadas, mais até 3 passadas no grupo de ajuste e o lote de avisos, ~380 chamadas por fornecedor): Claude Haiku 4.5 ≈ US$ 1,60 (≈ R$ 9); Gemini Flash pago ≈ US$ 0,60 (≈ R$ 3), zero no plano gratuito. Só a Missão 12: ≈ R$ 3 no Claude e ≈ R$ 1 no Gemini. No uso diário (60 mensagens por dia), o Haiku 4.5 sairia perto de R$ 40 por mês; o Haiku 5.5, perto de R$ 4.
+
 ## Onde cada coisa mora
 
 - **Chamada ao Gemini** — extrair. Hoje o mesmo bloco está duas vezes em `calendario-web/backend/src/services/aiService.js` (linhas 21-52 e 68-98). Vira uma função interna só, usada pelas duas funções atuais e pelo fornecedor Gemini do `interpret`.
@@ -197,20 +226,20 @@ Testes que já existem e precisam continuar passando: toda a pasta `calendario-w
 
 ## Missões
 
-- [ ] Missão 1: Testes — fotografar o comportamento atual das duas funções de IA com resposta de mentira — verify: test (UC7)
-- [ ] Missão 2: Extração — juntar a chamada repetida ao Gemini numa função interna só em `aiService.js` — verify: test (UC7)
-- [ ] Missão 3: Dados — o usuário revisa a lista (cerca de 10 frases reais, e os hábitos e tarefas reais do cenário); depois, gravar o cenário fixo e as frases com o resultado esperado e o grupo de cada uma — verify: test (UC6)
-- [ ] Missão 4: Backend — escrever as instruções, o formato obrigatório de resposta e a montagem do contexto, iguais para os dois fornecedores — verify: test (UC9)
-- [ ] Missão 5: Backend — `interpret` funcionando com o Gemini, devolvendo a forma comum mais tokens e tempo — verify: test (UC1, UC3, UC4)
-- [ ] Missão 6: Infra — instalar a biblioteca oficial da Anthropic e documentar `ANTHROPIC_API_KEY` e `BOT_AI_PROVIDER` no `.env.example` — verify: build
-- [ ] Missão 7: Backend — `interpret` funcionando com o Claude Haiku, devolvendo a mesma forma — verify: test (UC2, UC3, UC4)
-- [ ] Missão 8: Backend — corretor que compara cada resposta com o esperado e separa certo, errado e erro grave — verify: test (UC5)
-- [ ] Missão 9: Backend — placar com acerto, constância, preço por mensagem, preço por mês e demora — verify: test (UC8)
-- [ ] Missão 10: Backend — comando `npm run eval:bot` que roda as frases 3 vezes em cada fornecedor, sem abrir o banco, respeitando o limite de chamadas por minuto — verify: build
-- [ ] Missão 11: Avaliação — rodar o grupo de ajuste nos dois e melhorar as instruções, no máximo 2 rodadas — verify: build
-- [ ] Missão 12: Avaliação — rodar todas as frases, com o grupo de prova à parte, e gravar o placar em `docs/tasks/frases-de-teste/placar.md` — verify: build
-- [ ] Missão 13: Avaliação — medir custo e demora de um lote de exemplo de textos de aviso em cada fornecedor e anexar ao placar — verify: build
-- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build
+- [x] Missão 1: Testes — fotografar o comportamento atual das duas funções de IA com resposta de mentira — verify: test (UC7)
+- [x] Missão 2: Extração — juntar a chamada repetida ao Gemini numa função interna só em `aiService.js` — verify: test (UC7)
+- [x] Missão 3: Dados — o usuário revisa a lista (cerca de 10 frases reais, e os hábitos e tarefas reais do cenário); depois, gravar o cenário fixo e as frases com o resultado esperado e o grupo de cada uma — verify: test (UC6)
+- [x] Missão 4: Backend — escrever as instruções, o formato obrigatório de resposta e a montagem do contexto, iguais para os dois fornecedores — verify: test (UC9)
+- [x] Missão 5: Backend — `interpret` funcionando com o Gemini, devolvendo a forma comum mais tokens e tempo — verify: test (UC1, UC3, UC4)
+- [x] Missão 6: Infra — instalar a biblioteca oficial da Anthropic e documentar `ANTHROPIC_API_KEY` e `BOT_AI_PROVIDER` no `.env.example` — verify: build
+- [x] Missão 7: Backend — `interpret` funcionando com o Claude Haiku, devolvendo a mesma forma — verify: test (UC2, UC3, UC4)
+- [x] Missão 8: Backend — corretor que compara cada resposta com o esperado e separa certo, errado e erro grave — verify: test (UC5)
+- [x] Missão 9: Backend — placar com acerto, constância, preço por mensagem, preço por mês e demora — verify: test (UC8)
+- [x] Missão 10: Backend — comando `npm run eval:bot` que roda as frases 3 vezes em cada fornecedor, sem abrir o banco, respeitando o limite de chamadas por minuto — verify: build
+- [ ] Missão 11: Avaliação — rodar o grupo de ajuste nos dois e melhorar as instruções, no máximo 2 rodadas — verify: build. **Precisa**: `ANTHROPIC_API_KEY` no `.env` e `BOT_GEMINI_MODEL` fixado numa versão exata. Comando: `cd calendario-web/backend && npm run eval:bot -- --group A`
+- [ ] Missão 12: Avaliação — rodar todas as frases, com o grupo de prova à parte, e gravar o placar em `docs/tasks/frases-de-teste/placar.md` — verify: build. Comando: `cd calendario-web/backend && npm run eval:bot -- --write --notices` (já inclui a Missão 13)
+- [ ] Missão 13: Avaliação — medir custo e demora de um lote de exemplo de textos de aviso em cada fornecedor e anexar ao placar — verify: build. Sai junto com a 12 pelo `--notices`
+- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build. A regra já está no código (`chooseProvider` em `evals/scoreboard.js`) e o placar gravado na 12 traz a linha "Escolhido"; falta trocar `BOT_AI_PROVIDER` no `.env` e no `.env.example` se o escolhido não for o Gemini
 
 ## Como saber que ficou pronto
 

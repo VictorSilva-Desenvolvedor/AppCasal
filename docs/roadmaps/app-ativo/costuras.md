@@ -276,3 +276,18 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `TaskItem.completedBy` | Quem concluiu (interno) | `models/TaskItem.js` |
 | `Event.DEFAULT_REMINDER_OFFSETS` | `[10, 5, 3, 1]`; `convertReminderOffsets()` e `npm run migrate:offsets` (conversão única de `[5, 3, 1]`) | `models/Event.js`, `services/reminderOffsets.js`, `src/migrateReminderOffsets.js` |
 | Saíram | `reminderService`, `habitReminderService`, `ReminderLog`, `HabitReminderLog`, `POST /api/reminders/run-now`, os despertadores `lembretes-de-compromisso` e `lembretes-de-habito`, `api/cron/event-reminders.js` e `api/cron/habit-reminders.js`, o aviso "Dia completo" | — |
+
+## Robô, como ficou no código (frases-de-teste, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `interpret({ message, context, provider?, timeoutMs? })` | A chamada à IA, igual para qualquer fornecedor. Devolve `{ decision, actions, question, missing, reply, provider, model, usage: { inputTokens, outputTokens }, ms, raw }`. Erros: `AI_NOT_CONFIGURED`, `AI_BAD_RESPONSE`, `AI_UNKNOWN_PROVIDER` (com `provider`, `ms`, e `raw`/`usage` quando houver) | `backend/src/services/bot/interpret.js` |
+| Forma do contexto | `{ now: 'AAAA-MM-DDTHH:MM' (São Paulo), sender, couple: [{ id, name, aliases? }], habits: [{ id, name, owner, mode }], tasks: [{ id, title, kind, period, owner }], events: [{ id, title, date, time }], vehicles: [{ id, name, payments: [{ id, label, dueDate, amount }] }], watchlist, pending: null \| { id, from, question, draft } }`. IDs curtos (H1, T1, C1, P1, Q1); `owner: null` = do casal. **`aliases`**: nomes alternativos de cada pessoa ("Maria Clara", "Clara"; "Victor Paulo", "Paulo"); `cerebro-do-robo` monta o mesmo campo a partir do banco | `services/bot/context.js` (`nowFromDate`) |
+| Decisões | `do`, `ask`, `ignore`, `refuse` (entendeu, mas não há tipo de ação: "recusou com explicação") | `services/bot/actionTypes.js` |
+| Tipos de ação | `createEvent`, `createTask`, `completeTask`, `checkinHabit`, `answerPending`; Entrega 2: `payVehiclePayment`, `saveWatchlistItem`, `createFinanceEntry`, `updateEvent`, `deleteEvent`, **`createEmotionEntry`** (novo: registrar sentimento; a ação em `services/actions/` ainda não tem dona) | `services/bot/actionTypes.js` |
+| Campos da ação | `type`, `confidence` (`high`/`medium`/`low`) e, conforme o tipo: `title`, `date`, `time`, `recurrence`, `daysOfWeek`, `category`, `onlyFor`, `taskKind`, `period`, `owner`, `itemId`, `person`, `day`, `quantity`, `amount`, `description`, `paidBy`, `mediaType`, `emotion`, `intensity` | `services/bot/responseFormat.js` |
+| `SYSTEM`, `buildPrompt(message, context)` | As instruções (parte fixa) e a parte com o contexto e a mensagem | `services/bot/instructions.js` |
+| `callGemini({ system, user, schema, model?, signal?, parse? })` | A chamada única ao Gemini; devolve `{ json, text, usage, model }` | `services/aiService.js` |
+| Tabela de preços | `checkedAt`, `usdToBrl`, `models: [{ match, inputPerMTok, outputPerMTok }]`; a aba "Uso da IA" usa a mesma | `services/bot/prices.js` |
+| `BOT_AI_PROVIDER`, `ANTHROPIC_API_KEY`, `BOT_CLAUDE_MODEL` (padrão `claude-haiku-4-5`), `BOT_GEMINI_MODEL` | Variáveis novas; `servidor-na-vps` leva para a VPS | `.env.example` |
+| `npm run eval:bot`, `evals/` | Cenário, frases (`phrases.js`, com modelo para frase nova), corretor (`scoreRun`), placar (`summarizeProvider`, `chooseProvider`, `renderScoreboard`), lote de avisos (`measureNotices`) | `backend/evals/` |
