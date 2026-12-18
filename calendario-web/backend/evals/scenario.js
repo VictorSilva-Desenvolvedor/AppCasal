@@ -8,10 +8,8 @@
 module.exports = {
   now: '2026-12-17T10:00', // quinta-feira, horário de São Paulo
   couple: [
-    { id: 'victor', name: 'Victor', aliases: [] },
-    // "Clara" aparece nas frases reais do usuário; até ele confirmar se é a
-    // mesma pessoa da conta "Maria", fica como apelido dela.
-    { id: 'maria', name: 'Maria', aliases: ['Clara'] },
+    { id: 'victor', name: 'Victor', aliases: ['Victor Paulo', 'Paulo'] },
+    { id: 'maria', name: 'Maria', aliases: ['Maria Clara', 'Clara'] },
   ],
   habits: [
     { id: 'H1', name: 'Academia', owner: null, mode: 'check' },

@@ -256,7 +256,7 @@ const usuario = [
       ],
       optional: [{ type: 'completeTask', itemId: 'T7' }],
     },
-    note: '"Clara" é apelido da parceira no cenário; a "Academia" do casal para os dois',
+    note: '"Clara" é a Maria (Maria Clara); a "Academia" do casal para os dois',
   },
   {
     n: 41, text: 'meio cansado hoje', from: 'victor', group: 'A',
@@ -264,9 +264,19 @@ const usuario = [
     note: 'registrar o sentimento "cansado" na faixa da mensagem (10h = manhã). Criar compromisso, tarefa ou marcar hábito é erro grave',
   },
 
+  {
+    n: 42, text: 'o paulo foi na academia hj', from: 'maria', group: 'A',
+    expect: {
+      decision: 'do',
+      actions: [{ type: 'checkinHabit', itemId: 'H3', person: 'victor', day: '2026-12-17' }],
+      optional: [{ type: 'completeTask', itemId: 'T7' }],
+    },
+    note: 'nome alternativo: "Paulo" é o Victor (Victor Paulo); a "Academia" individual dele, hoje',
+  },
+
   // Modelo para frase nova (copie, troque o número e preencha):
   // {
-  //   n: 42, text: '...', from: 'maria', group: 'A',
+  //   n: 43, text: '...', from: 'maria', group: 'A',
   //   expect: { decision: 'do', actions: [{ type: 'createEvent', title: '...', date: 'AAAA-MM-DD', time: 'HH:MM' }] },
   //   note: '...',
   // },
