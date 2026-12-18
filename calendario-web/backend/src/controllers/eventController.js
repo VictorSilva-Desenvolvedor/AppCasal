@@ -1,10 +1,10 @@
 const Event = require('../models/Event');
-const { logActivity, buildUpdateDetails, formatDate } = require('../services/activityLogger');
+const { logActivity, formatDate } = require('../services/activityLogger');
 const { normalizeRule, getOccurrencesInRange, toUTCDateOnly } = require('../utils/recurrence');
 const { notifyPartner } = require('../services/notificationService');
 const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/createEvent');
 const { appActor } = require('../services/actions/actor');
-const { resolveOnlyFor } = require('../services/actions/eventRules');
+const { updateEvent } = require('../services/actions/updateEvent');
 const { itemLink } = require('../services/notify/itemLink');
 const { announceItemChanged } = require('../services/actions/announce');
 
@@ -51,63 +51,31 @@ async function create(req, res) {
   res.status(201).json(event);
 }
 
+// A tela manda o compromisso inteiro e a edição substitui tudo, como sempre:
+// o que não vier volta ao padrão (hora vazia, sem cor, lembretes 10, 5, 3 e 1).
+// A regra mora em updateEvent, que muda só o que recebe.
 async function update(req, res) {
   const { title, description, date, time, attachments, recurrenceRule, category, color, reminderOffsets, hideWhenPast } =
     req.body;
 
-  const before = await Event.findById(req.params.id);
-  if (!before || String(before.team) !== req.userTeam) {
-    return res.status(404).json({ message: 'Evento não encontrado' });
-  }
-
+  const changes = {
+    title,
+    description,
+    date,
+    time: time || '',
+    attachments,
+    recurrenceRule,
+    category: category || null,
+    color: color || null,
+    reminderOffsets: Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : DEFAULT_REMINDER_OFFSETS,
+    hideWhenPast: Boolean(hideWhenPast),
+  };
   // "É só de fulano" só muda quando o pedido traz o campo: as telas de hoje não
   // o enviam, e editar por elas não pode apagar o que o robô marcou.
-  const onlyForChange = {};
-  if (req.body.onlyFor !== undefined) {
-    onlyForChange.onlyFor = await resolveOnlyFor(req.body.onlyFor, req.userTeam);
-  }
+  if (req.body.onlyFor !== undefined) changes.onlyFor = req.body.onlyFor;
 
-  const frequency = recurrenceRule?.frequency || 'none';
-
-  const event = await Event.findByIdAndUpdate(
-    req.params.id,
-    {
-      title,
-      description,
-      date,
-      time: time || '',
-      attachments,
-      recurrenceRule,
-      recurring: frequency !== 'none',
-      category: category || null,
-      color: color || null,
-      reminderOffsets: Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : DEFAULT_REMINDER_OFFSETS,
-      hideWhenPast: Boolean(hideWhenPast),
-      ...onlyForChange,
-    },
-    { new: true, runValidators: true }
-  ).populate('creator', 'name');
-
-  await logActivity({
-    actor: req.userId,
-    action: 'updated',
-    item: event,
-    details: buildUpdateDetails(before, event),
-    team: req.userTeam,
-  });
-
-  // Dia, hora ou "de quem é" mudou: a fila refaz os avisos do compromisso.
-  await announceItemChanged(appActor(req), { itemType: 'Event', itemId: event._id, change: 'updated' });
-
+  const { event } = await updateEvent(appActor(req), { eventId: req.params.id, changes });
   res.json(event);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Evento atualizado',
-    body: `📅 O evento "${event.title}" foi atualizado.`,
-    link: itemLink('event', event._id, event.date.toISOString().slice(0, 10)),
-    category: 'event',
-  }).catch((err) => console.error('Falha ao notificar atualização de evento:', err.message));
 }
 
 async function remove(req, res) {
