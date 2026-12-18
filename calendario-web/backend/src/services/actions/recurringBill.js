@@ -5,11 +5,10 @@
 // ("paguei a vps") é payFinanceEntry, na mais antiga em aberto da série.
 const FinanceEntry = require('../../models/FinanceEntry');
 const { logActivity } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 const { isMonthClosed, assertMonthOpen, syncLinkedGoal, MONTH_CLOSED, brl } = require('./financeRules');
 const { addDaysToKey } = require('../../utils/dayKey');
 
@@ -72,15 +71,7 @@ async function createRecurringBill(actor, { description, amount, firstDay, month
     team: actor.team,
   });
 
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Nova conta a pagar',
-      body: `💰 "${description}": ${brl(value)} por mês, ${count} ${count === 1 ? 'mês' : 'meses'}.`,
-      link: '/app/financeiro',
-      category: 'finance',
-    }).catch((err) => console.error('Falha ao notificar conta nova:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'bill-created', name: description, itemType: 'FinanceEntry', itemId: root._id, link: '/app/financeiro' });
 
   // No BotAction, `before` guarda a série inteira: é o que o desfazer apaga.
   const botAction = await recordBotAction(actor, {
@@ -129,15 +120,7 @@ async function payFinanceEntry(actor, { entryId, now = new Date() } = {}) {
     team: actor.team,
   });
 
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Lançamento pago',
-      body: `💰 "${entry.description}" foi marcado como pago.`,
-      link: '/app/financeiro',
-      category: 'finance',
-    }).catch((err) => console.error('Falha ao notificar pagamento de lançamento:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'bill-paid', name: entry.description, itemType: 'FinanceEntry', itemId: entry._id, link: '/app/financeiro' });
 
   const fresh = await FinanceEntry.findById(entry._id);
   const botAction = await recordBotAction(actor, { kind: 'payFinanceEntry', itemType: 'FinanceEntry', item: fresh, before });

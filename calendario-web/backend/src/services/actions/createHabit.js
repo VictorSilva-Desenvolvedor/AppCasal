@@ -1,11 +1,10 @@
 const Habit = require('../../models/Habit');
 const { logActivity } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { resolveOnlyFor } = require('./eventRules');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 
 // Criar hábito sem hora (habito-tarefa, "beber água todo dia"): só o hábito,
 // sem compromisso nem tarefa. De uma pessoa (individual) ou dos dois
@@ -27,15 +26,7 @@ async function createHabit(actor, { name, owner, daysOfWeek } = {}) {
   });
 
   await logActivity({ actor: actor.userId, action: 'created', module: 'habito', item: habit, itemTitle: habit.name, team: actor.team });
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Novo hábito',
-      body: `🎯 Novo hábito criado: "${habit.name}".`,
-      link: '/app/habitos',
-      category: 'habit',
-    }).catch((err) => console.error('Falha ao notificar novo hábito:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'habit-created', name: habit.name, itemType: 'Habit', itemId: habit._id, link: '/app/habitos' });
   const botAction = await recordBotAction(actor, { kind: 'createHabit', itemType: 'Habit', item: habit });
   await announceItemChanged(actor, { itemType: 'Habit', itemId: habit._id, change: 'created' });
   return { habit, botAction };

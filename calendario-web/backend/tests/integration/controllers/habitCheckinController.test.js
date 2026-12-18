@@ -5,7 +5,7 @@ const Habit = require('../../../src/models/Habit');
 const HabitCheckin = require('../../../src/models/HabitCheckin');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
-const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
 const { todayKeyInTimezone, addDaysToKey } = require('../../../src/utils/dayKey');
 const { convertAlternado } = require('../../../src/services/habitAlternadoMigration');
 
@@ -294,10 +294,9 @@ describe('empurrãozinho ao par', () => {
 
     await checkin(meAuth, { habit: habit._id.toString(), day: today });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'habit-nudge' });
-    expect(notice.title).toBe('Empurrãozinho');
-    expect(notice.body).toBe('💪 Victor já fez "Academia" hoje. Sua vez!');
-    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
+    const { job } = await waitForPartnerFact({ recipient: partner._id, kind: 'habit-nudge' });
+    expect(job.type).toBe('E.empurrao');
+    expect(await countPartnerFactsAfterWait({ recipient: me._id })).toBe(0);
   });
 
   test('não sai quando o par já marcou', async () => {
@@ -306,7 +305,9 @@ describe('empurrãozinho ao par', () => {
 
     await checkin(meAuth, { habit: habit._id.toString(), day: today });
 
-    expect(await countNotificationsAfterWait({ recipient: partner._id, category: 'habit-nudge' })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id, kind: 'habit-nudge' })).toBe(0);
+    // No lugar do empurrão, "vocês dois fizeram" para quem fez primeiro.
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id, kind: 'habit-both' })).toBe(1);
   });
 
   test('no colaborativo, sai dizendo quantas etapas faltam', async () => {
@@ -314,21 +315,22 @@ describe('empurrãozinho ao par', () => {
 
     await checkin(meAuth, { habit: habit._id.toString(), day: today, subtask: habit.subtasks[0]._id.toString() });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'habit-nudge' });
-    expect(notice.body).toBe('💪 Victor concluiu uma etapa de "Academia". Faltam 1!');
+    const { job } = await waitForPartnerFact({ recipient: partner._id, kind: 'habit-nudge' });
+    expect(job.type).toBe('E.empurrao');
   });
 
-  test('hábito individual não manda empurrão', async () => {
+  test('hábito individual não manda empurrão: entra no agrupado', async () => {
     const habit = await habitFor({ type: 'individual', owner: me._id });
 
     await checkin(meAuth, { habit: habit._id.toString(), day: today });
 
-    expect(await countNotificationsAfterWait({ recipient: partner._id })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id, kind: 'habit-nudge' })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id, kind: 'habit-checkin' })).toBe(1);
   });
 });
 
 describe('DELETE /api/habit-checkins/:id', () => {
-  test('apagar a própria marcação funciona e avisa o par', async () => {
+  test('apagar a própria marcação funciona e fica só no registro', async () => {
     const habit = await habitFor();
     const mine = await HabitCheckin.create({ habit: habit._id, user: me._id, day: today, team: 'principal' });
 
@@ -336,8 +338,7 @@ describe('DELETE /api/habit-checkins/:id', () => {
 
     expect(res.status).toBe(204);
     expect(await HabitCheckin.findById(mine._id)).toBeNull();
-    const notice = await waitForNotification({ recipient: partner._id, category: 'habit' });
-    expect(notice.title).toBe('Check-in removido');
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id })).toBe(0);
   });
 
   test('apagar a marcação do outro é recusado', async () => {

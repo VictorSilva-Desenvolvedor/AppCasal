@@ -1,6 +1,6 @@
 const HabitCheckin = require('../../models/HabitCheckin');
 const Habit = require('../../models/Habit');
-const { notifyPartnerNudge, notifyCollaborativeNudge } = require('../habitNudgeService');
+const { notifyPartnerNudge, notifyCollaborativeNudge, notifyIndividualCheckin } = require('../habitNudgeService');
 const { dayKeyFromDate, addDaysToKey, mondayStartKey } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
@@ -94,11 +94,12 @@ async function checkinHabit(actor, input = {}, { now = new Date() } = {}) {
 
   const populated = await checkin.populate(CHECKIN_POPULATE);
 
-  if (['casal', 'espelhado'].includes(habit.type)) {
-    notifyPartnerNudge(checkin, habit).catch((err) => console.error('Falha ao notificar parceiro:', err.message));
-  } else if (habit.type === 'colaborativo') {
-    notifyCollaborativeNudge(checkin, habit).catch((err) => console.error('Falha ao notificar parceiro:', err.message));
-  }
+  // O aviso ao par, pela porta única (habitNudgeService). Rotina entra uma
+  // vez só no agrupado: quem avisa é a criação da rotina, não cada marcação.
+  const warn = (err) => console.error('Falha ao avisar o parceiro:', err.message);
+  if (['casal', 'espelhado'].includes(habit.type)) await notifyPartnerNudge(checkin, habit).catch(warn);
+  else if (habit.type === 'colaborativo') await notifyCollaborativeNudge(checkin, habit).catch(warn);
+  else if (!habit.routine) await notifyIndividualCheckin(checkin, habit).catch(warn);
 
   return { checkin: populated, habit, botAction };
 }

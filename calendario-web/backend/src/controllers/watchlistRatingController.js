@@ -1,6 +1,8 @@
 const WatchlistRating = require('../models/WatchlistRating');
 const WatchlistItem = require('../models/WatchlistItem');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
+const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
 
 const POPULATE = { path: 'user', select: 'name' };
 
@@ -42,13 +44,9 @@ async function create(req, res) {
   const populated = await rating.populate(POPULATE);
   res.status(201).json(populated);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Nova avaliação',
-    body: `⭐ "${item.title}" recebeu uma avaliação de ${hearts} coração(ões).`,
-    link: '/app/watchlist',
-    category: 'watchlist',
-  }).catch((err) => console.error('Falha ao notificar avaliação:', err.message));
+  // A fila planeja "falta a sua nota" e "notas dos dois".
+  await announceItemChanged(appActor(req), { itemType: 'WatchlistRating', itemId: rating._id, change: 'created' });
+  await partnerDid({ actorId: req.userId, kind: 'watchlist-rated', name: item.title, itemType: 'WatchlistRating', itemId: rating._id, link: '/app/watchlist' });
 }
 
 async function update(req, res) {
@@ -67,18 +65,6 @@ async function update(req, res) {
   await rating.populate(POPULATE);
 
   res.json(rating);
-
-  WatchlistItem.findById(rating.item, 'title')
-    .then((item) =>
-      notifyPartner({
-        actorId: req.userId,
-        title: 'Avaliação atualizada',
-        body: `⭐ A avaliação de "${item?.title || ''}" foi atualizada.`,
-        link: '/app/watchlist',
-        category: 'watchlist',
-      })
-    )
-    .catch((err) => console.error('Falha ao notificar atualização de avaliação:', err.message));
 }
 
 async function remove(req, res) {
@@ -92,18 +78,6 @@ async function remove(req, res) {
 
   await WatchlistRating.findByIdAndDelete(rating._id);
   res.status(204).send();
-
-  WatchlistItem.findById(rating.item, 'title')
-    .then((item) =>
-      notifyPartner({
-        actorId: req.userId,
-        title: 'Avaliação removida',
-        body: `⭐ A avaliação de "${item?.title || ''}" foi removida.`,
-        link: '/app/watchlist',
-        category: 'watchlist',
-      })
-    )
-    .catch((err) => console.error('Falha ao notificar remoção de avaliação:', err.message));
 }
 
 module.exports = { list, create, update, remove };

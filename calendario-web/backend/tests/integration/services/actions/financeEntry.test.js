@@ -5,7 +5,7 @@ const FinanceMonth = require('../../../../src/models/FinanceMonth');
 const BotAction = require('../../../../src/models/BotAction');
 const Reimbursement = require('../../../../src/models/Reimbursement');
 const db = require('../../../helpers/db');
-const { countNotificationsAfterWait } = require('../../../helpers/waitFor');
+const { countPartnerFactsAfterWait } = require('../../../helpers/waitFor');
 const { makeActor } = require('../../../../src/services/actions/actor');
 const { createFinanceEntry, expenseFromChat } = require('../../../../src/services/actions/createFinanceEntry');
 
@@ -70,8 +70,8 @@ describe('gasto vindo do robô (UC6)', () => {
     expect(await FinanceEntry.countDocuments()).toBe(0);
   });
 
-  test('pelo robô o par não recebe o aviso direto', async () => {
+  test('pelo robô entra uma vez no agrupado do par', async () => {
     await createFinanceEntry(bot, expenseFromChat({ description: 'Mercado', amount: 10 }));
-    expect(await countNotificationsAfterWait({ recipient: partner._id })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id })).toBe(1);
   });
 });

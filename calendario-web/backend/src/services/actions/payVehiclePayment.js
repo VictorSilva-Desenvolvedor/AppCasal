@@ -1,10 +1,9 @@
 const VehiclePayment = require('../../models/VehiclePayment');
 const { logActivity } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 const { settleInFinance } = require('./vehicleFinance');
 
 async function findPaymentInTeam(paymentId, team) {
@@ -50,15 +49,7 @@ async function payVehiclePayment(actor, { paymentId, now = new Date() } = {}) {
     team: actor.team,
   });
 
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Pagamento de veículo quitado',
-      body: `✅ "${item.description}" foi marcado como pago.`,
-      link: '/app/veiculos',
-      category: 'veiculos',
-    }).catch((err) => console.error('Falha ao notificar pagamento quitado:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'bill-paid', name: item.description, itemType: 'VehiclePayment', itemId: item._id, link: '/app/veiculos' });
 
   const botAction = await recordBotAction(actor, { kind: 'payVehiclePayment', itemType: 'VehiclePayment', item, before });
   await announceItemChanged(actor, { itemType: 'VehiclePayment', itemId: item._id, change: 'updated' });

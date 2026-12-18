@@ -1,6 +1,6 @@
 const TaskItem = require('../models/TaskItem');
 const User = require('../models/User');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 const { ensureTaskItemsReset } = require('../services/taskItemResetService');
 const { KINDS, normalizePeriod, TASK_POPULATE: POPULATE } = require('../services/actions/taskRules');
@@ -193,14 +193,7 @@ async function remove(req, res) {
 
   // Simétrico ao create: só avisa quando a remoção mexeu na lista do outro.
   if (!wasOwnList) {
-    notifyPartner({
-      actorId: req.userId,
-      recipientId: item.belongsTo,
-      title: 'Tarefa removida',
-      body: `🗑️ A tarefa "${item.title}" foi removida da sua lista.`,
-      link: '/app/tarefas',
-      category: 'tarefa',
-    }).catch((err) => console.error('Falha ao notificar remoção de tarefa:', err.message));
+    await partnerDid({ actorId: req.userId, recipientId: item.belongsTo, kind: 'task-removed', name: item.title, key: `${item._id}`, link: '/app/tarefas' });
   }
 }
 

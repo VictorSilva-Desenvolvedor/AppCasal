@@ -3,7 +3,7 @@ const User = require('../../../../src/models/User');
 const Event = require('../../../../src/models/Event');
 const BotAction = require('../../../../src/models/BotAction');
 const db = require('../../../helpers/db');
-const { countNotificationsAfterWait } = require('../../../helpers/waitFor');
+const { countPartnerFactsAfterWait } = require('../../../helpers/waitFor');
 const { makeActor } = require('../../../../src/services/actions/actor');
 const { updateEvent } = require('../../../../src/services/actions/updateEvent');
 
@@ -90,9 +90,9 @@ describe('corrigir compromisso pela ação (UC11)', () => {
     });
   });
 
-  test('pelo robô o par não recebe o aviso direto', async () => {
+  test('pelo robô entra uma vez no agrupado do par', async () => {
     const event = await fullEvent();
     await updateEvent(bot, { eventId: event._id, changes: { time: '16:00' } });
-    expect(await countNotificationsAfterWait({ recipient: partner._id })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id })).toBe(1);
   });
 });

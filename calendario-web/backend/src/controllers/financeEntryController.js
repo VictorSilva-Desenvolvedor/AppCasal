@@ -8,7 +8,7 @@ const {
   unsyncLinkedGoal,
   syncReimbursement: syncReimbursementFor,
 } = require('../services/actions/financeRules');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid, withdraw } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 const { ensureMonthUpTo } = require('./financeMonthController');
 const { announceItemChanged } = require('../services/actions/announce');
@@ -117,14 +117,6 @@ async function update(req, res) {
 
   await changed(req, entry, 'updated');
   res.json(entry);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Lançamento financeiro atualizado',
-    body: `💰 O lançamento "${entry.description}" foi atualizado.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar atualização de lançamento:', err.message));
 }
 
 // Atalho da lista de lançamentos: marca/desmarca "pago" sem abrir o formulário
@@ -160,13 +152,8 @@ async function setPaid(req, res) {
   const populated = await entry.populate(ENTRY_POPULATE);
   res.json(populated);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: paid ? 'Lançamento pago' : 'Pagamento desfeito',
-    body: `💰 "${entry.description}" foi marcado como ${paid ? 'pago' : 'não pago'}.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar pagamento de lançamento:', err.message));
+  if (paid) await partnerDid({ actorId: req.userId, kind: 'bill-paid', name: entry.description, itemType: 'FinanceEntry', itemId: entry._id, link: '/app/financeiro' });
+  else await withdraw({ itemType: 'FinanceEntry', itemId: entry._id, kind: 'bill-paid' });
 }
 
 // Usado pelo arraste estilo kanban: altera só natureza/categoria/planejamento
@@ -221,14 +208,6 @@ async function remove(req, res) {
 
   await changed(req, entry, 'deleted');
   res.status(204).send();
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Lançamento financeiro removido',
-    body: `💰 O lançamento "${entry.description}" foi removido.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar remoção de lançamento:', err.message));
 }
 
 async function computeMonthTotals(month, year, paidBy, team) {

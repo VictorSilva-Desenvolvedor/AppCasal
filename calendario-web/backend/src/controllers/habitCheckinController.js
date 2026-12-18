@@ -1,6 +1,6 @@
 const HabitCheckin = require('../models/HabitCheckin');
 const Habit = require('../models/Habit');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { checkinHabit, CHECKIN_POPULATE: POPULATE } = require('../services/actions/checkinHabit');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
@@ -37,18 +37,6 @@ async function remove(req, res) {
   // Desfazer a marcação: o aviso do hábito pode voltar a valer hoje.
   await announceItemChanged(appActor(req), { itemType: 'HabitCheckin', itemId: checkin._id, change: 'deleted' });
   res.status(204).send();
-
-  Habit.findById(checkin.habit, 'name')
-    .then((habit) =>
-      notifyPartner({
-        actorId: req.userId,
-        title: 'Check-in removido',
-        body: `🎯 Um check-in do hábito "${habit?.name || ''}" foi removido.`,
-        link: '/app/habitos',
-        category: 'habit',
-      })
-    )
-    .catch((err) => console.error('Falha ao notificar remoção de check-in:', err.message));
 }
 
 async function setReaction(req, res) {
@@ -70,14 +58,7 @@ async function setReaction(req, res) {
   const populated = await checkin.populate(POPULATE);
   res.json(populated);
 
-  notifyPartner({
-    actorId: req.userId,
-    recipientId: checkinUserId,
-    title: 'Nova reação',
-    body: `${emoji} Seu parceiro reagiu ao seu check-in.`,
-    link: '/app/habitos',
-    category: 'habit',
-  }).catch((err) => console.error('Falha ao notificar reação:', err.message));
+  await partnerDid({ actorId: req.userId, recipientId: checkinUserId, kind: 'reaction', itemType: 'HabitCheckin', itemId: checkin._id, key: `${checkin._id}:${req.userId}:${emoji}`, tag: `E.reacao:${checkin._id}:${req.userId}`, basis: { reactor: String(req.userId), emoji }, link: `/app/habitos?item=${checkin.habit}` });
 }
 
 async function removeReaction(req, res) {
@@ -89,15 +70,6 @@ async function removeReaction(req, res) {
   await checkin.save();
   const populated = await checkin.populate(POPULATE);
   res.json(populated);
-
-  notifyPartner({
-    actorId: req.userId,
-    recipientId: checkinUserId,
-    title: 'Reação removida',
-    body: 'Seu parceiro removeu a reação de um check-in.',
-    link: '/app/habitos',
-    category: 'habit',
-  }).catch((err) => console.error('Falha ao notificar remoção de reação:', err.message));
 }
 
 module.exports = { list, create, remove, setReaction, removeReaction };

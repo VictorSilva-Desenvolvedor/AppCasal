@@ -192,7 +192,11 @@ async function addImmediate(recipient, fact, now) {
 // A entrada: `fact` = { actorId, kind, name?, itemType?, itemId?, link?,
 // recipientId?, onlyFor?, ... }. Nunca lança: aviso não derruba ação.
 // Devolve a decisão ('grouped' | 'immediate' | 'log' | 'none').
-async function partnerDid(fact, { now = new Date() } = {}) {
+const idOf = (v) => (v && v._id ? v._id : v);
+
+async function partnerDid(input, { now = new Date() } = {}) {
+  // Quem agiu pode chegar como registro populado (check-in, por exemplo).
+  const fact = { ...input, actorId: idOf(input.actorId), recipientId: idOf(input.recipientId), onlyFor: idOf(input.onlyFor) };
   const route = classify(fact);
   if (route === 'log' || route === 'none') return route;
   try {

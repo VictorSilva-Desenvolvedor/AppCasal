@@ -1,6 +1,6 @@
 const VehicleMaintenance = require('../models/VehicleMaintenance');
 const Vehicle = require('../models/Vehicle');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
@@ -60,14 +60,6 @@ async function create(req, res) {
 
   await changed(req, item._id, 'created');
   res.status(201).json(item);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Nova manutenção agendada',
-    body: `🔧 "${item.title}" foi adicionada em ${owningVehicle.name}.`,
-    link: '/app/veiculos',
-    category: 'veiculos',
-  }).catch((err) => console.error('Falha ao notificar manutenção:', err.message));
 }
 
 async function update(req, res) {
@@ -168,13 +160,7 @@ async function complete(req, res) {
   await changed(req, item._id, 'updated');
   res.json(item);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Manutenção concluída',
-    body: `✅ "${item.title}" foi marcada como concluída.`,
-    link: '/app/veiculos',
-    category: 'veiculos',
-  }).catch((err) => console.error('Falha ao notificar manutenção concluída:', err.message));
+  await partnerDid({ actorId: req.userId, kind: 'maintenance-done', name: item.title, itemType: 'VehicleMaintenance', itemId: item._id, link: '/app/veiculos' });
 }
 
 async function applyPreset(req, res) {

@@ -3,12 +3,11 @@ const Event = require('../../models/Event');
 const Habit = require('../../models/Habit');
 const TaskItem = require('../../models/TaskItem');
 const { logActivity } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { resolveOnlyFor } = require('./eventRules');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 const { dayKeyFromDate, mondayStartKey, addDaysToKey } = require('../../utils/dayKey');
 const { occurrenceDays } = require('../../utils/recurrence');
 
@@ -163,16 +162,7 @@ async function createRoutine(actor, input = {}, { now = new Date() } = {}) {
     team: actor.team,
   });
 
-  // Um aviso ao par, não três. Pelo robô quem avisa é a fila (costuras.md).
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Nova rotina',
-      body: `🔁 Nova rotina: "${routine.name}" (${daysLabel(routine.daysOfWeek)} às ${routine.time}).`,
-      link: '/app/habitos',
-      category: 'habit',
-    }).catch((err) => console.error('Falha ao notificar nova rotina:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'routine-created', name: routine.name, itemType: 'Routine', itemId: routine._id, link: '/app/habitos' });
 
   const botAction = await recordBotAction(actor, {
     kind: 'createRoutine',
@@ -213,16 +203,6 @@ async function deleteRoutine(actor, { routineId } = {}) {
     details: 'Apagou a rotina; o hábito ficou arquivado com o histórico',
     team: actor.team,
   });
-
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Rotina apagada',
-      body: `🔁 A rotina "${routine.name}" foi apagada. O histórico ficou nos hábitos arquivados.`,
-      link: '/app/habitos',
-      category: 'habit',
-    }).catch((err) => console.error('Falha ao notificar rotina apagada:', err.message));
-  }
 
   await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'deleted' });
   return { routine };
@@ -378,15 +358,6 @@ async function updateRoutine(actor, { routineId, changes = {} } = {}, { now = ne
     details: `Mudou a rotina: ${daysLabel(routine.daysOfWeek)} às ${routine.time}`,
     team: actor.team,
   });
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Rotina alterada',
-      body: `🔁 A rotina "${routine.name}" agora é ${daysLabel(routine.daysOfWeek)} às ${routine.time}.`,
-      link: '/app/habitos',
-      category: 'habit',
-    }).catch((err) => console.error('Falha ao notificar rotina alterada:', err.message));
-  }
   await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'updated' });
   return { routine };
 }

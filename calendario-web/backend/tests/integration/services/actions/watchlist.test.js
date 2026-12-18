@@ -4,7 +4,7 @@ const WatchlistItem = require('../../../../src/models/WatchlistItem');
 const BotAction = require('../../../../src/models/BotAction');
 const db = require('../../../helpers/db');
 const posterSearch = require('../../../../src/services/posterSearch');
-const { countNotificationsAfterWait } = require('../../../helpers/waitFor');
+const { countPartnerFactsAfterWait } = require('../../../helpers/waitFor');
 const { makeActor } = require('../../../../src/services/actions/actor');
 const { saveWatchlistItem } = require('../../../../src/services/actions/saveWatchlistItem');
 
@@ -91,9 +91,9 @@ describe('salvar filme pelo robô (UC9)', () => {
     expect((await WatchlistItem.findById(item._id)).posterUrl).toBe('');
   });
 
-  test('pelo robô o par não recebe o aviso direto', async () => {
+  test('pelo robô entra uma vez no agrupado do par', async () => {
     jest.spyOn(posterSearch, 'searchPoster').mockResolvedValue([]);
     await saveWatchlistItem(bot, { title: 'Duna', type: 'filme' }, BOT_OPTIONS);
-    expect(await countNotificationsAfterWait({ recipient: partner._id })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id })).toBe(1);
   });
 });

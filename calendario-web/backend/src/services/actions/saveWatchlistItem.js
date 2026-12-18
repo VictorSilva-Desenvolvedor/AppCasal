@@ -1,11 +1,10 @@
 const WatchlistItem = require('../../models/WatchlistItem');
 const posterSearch = require('../posterSearch');
 const { logActivity } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 
 const POPULATE = { path: 'creator', select: 'name' };
 const TYPES = ['filme', 'serie', 'jogo'];
@@ -100,15 +99,7 @@ async function saveWatchlistItem(actor, input = {}, { skipSameTitle = false, loo
     team: actor.team,
   });
 
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Novo item na watchlist',
-      body: `📺 "${item.title}" foi adicionado à watchlist.`,
-      link: '/app/watchlist',
-      category: 'watchlist',
-    }).catch((err) => console.error('Falha ao notificar item da watchlist:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'watchlist-added', name: item.title, itemType: 'WatchlistItem', itemId: item._id, link: '/app/watchlist' });
 
   const botAction = await recordBotAction(actor, { kind: 'saveWatchlistItem', itemType: 'WatchlistItem', item });
   await announceItemChanged(actor, { itemType: 'WatchlistItem', itemId: item._id, change: 'created' });

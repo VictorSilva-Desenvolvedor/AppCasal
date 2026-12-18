@@ -7,7 +7,7 @@ const TaskItem = require('../../../../src/models/TaskItem');
 const BotAction = require('../../../../src/models/BotAction');
 const db = require('../../../helpers/db');
 const queue = require('../../../../src/services/notify/queue');
-const { waitForNotification, countNotificationsAfterWait } = require('../../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../../helpers/waitFor');
 const { makeActor } = require('../../../../src/services/actions/actor');
 const { createRoutine, deleteRoutine } = require('../../../../src/services/actions/routine');
 const HabitCheckin = require('../../../../src/models/HabitCheckin');
@@ -122,20 +122,20 @@ describe('um aviso só (UC6)', () => {
   test('pelo app, o par recebe "Nova rotina" uma vez e a fila é avisada uma vez', async () => {
     const { routine } = await createRoutine(app, PSI, { now: NOW });
 
-    await waitForNotification({ recipient: partner._id, title: 'Nova rotina' });
-    expect(await countNotificationsAfterWait({ recipient: partner._id })).toBe(1);
+    await waitForPartnerFact({ recipient: partner._id, kind: 'routine-created' });
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id })).toBe(1);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0][0]).toMatchObject({ itemType: 'Routine', change: 'created', source: 'app' });
     expect(String(spy.mock.calls[0][0].itemId)).toBe(String(routine._id));
     expect(await BotAction.countDocuments()).toBe(0);
   });
 
-  test('pelo robô, grava o BotAction da rotina e nenhum aviso direto', async () => {
+  test('pelo robô, grava o BotAction da rotina e entra uma vez no agrupado', async () => {
     const { routine, botAction } = await createRoutine(bot, PSI, { now: NOW });
 
     expect(botAction).toMatchObject({ kind: 'createRoutine', itemType: 'Routine' });
     expect(String(botAction.itemId)).toBe(String(routine._id));
-    expect(await countNotificationsAfterWait({ recipient: partner._id })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id })).toBe(1);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 });

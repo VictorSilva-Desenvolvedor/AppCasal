@@ -1,11 +1,10 @@
 const Event = require('../../models/Event');
 const { logActivity, buildUpdateDetails } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { resolveOnlyFor } = require('./eventRules');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 const { itemLink } = require('../notify/itemLink');
 const { guardEventChanges } = require('./routineLock');
 
@@ -74,15 +73,7 @@ async function updateEvent(actor, { eventId, changes: requested = {} } = {}) {
   // Dia, hora ou "de quem é" mudou: a fila refaz os avisos do compromisso.
   await announceItemChanged(actor, { itemType: 'Event', itemId: event._id, change: 'updated' });
 
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Evento atualizado',
-      body: `📅 O evento "${event.title}" foi atualizado.`,
-      link: itemLink('event', event._id, event.date.toISOString().slice(0, 10)),
-      category: 'event',
-    }).catch((err) => console.error('Falha ao notificar atualização de evento:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'event-updated', name: event.title, itemType: 'Event', itemId: event._id, onlyFor: event.onlyFor, link: '/app/calendario' });
 
   const fresh = await Event.findById(event._id);
   const botAction = await recordBotAction(actor, { kind: 'updateEvent', itemType: 'Event', item: fresh, before });

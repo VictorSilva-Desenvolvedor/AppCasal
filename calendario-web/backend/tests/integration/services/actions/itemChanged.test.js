@@ -9,7 +9,7 @@ const TaskItem = require('../../../../src/models/TaskItem');
 const db = require('../../../helpers/db');
 const queue = require('../../../../src/services/notify/queue');
 const { tokenFor } = require('../../../helpers/authToken');
-const { waitForNotification, countNotificationsAfterWait } = require('../../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../../helpers/waitFor');
 const { makeActor } = require('../../../../src/services/actions/actor');
 const { createEvent } = require('../../../../src/services/actions/createEvent');
 const { createTask } = require('../../../../src/services/actions/createTask');
@@ -50,17 +50,16 @@ function announced() {
 }
 
 describe('avisos de ações do robô', () => {
-  test('criar compromisso pelo robô não grava o aviso "Novo evento"', async () => {
+  test('criar compromisso pelo robô entra uma vez no agrupado do par', async () => {
     await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
 
-    expect(await countNotificationsAfterWait({ category: 'event' })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ recipient: partner._id, kind: 'event-created' })).toBe(1);
   });
 
-  test('criar compromisso pelo app continua avisando "Novo evento"', async () => {
+  test('criar compromisso pelo app entra no agrupado do par', async () => {
     await createEvent(app, { title: 'Dentista', date: '2026-12-22' });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'event' });
-    expect(notice.title).toBe('Novo evento');
+    await waitForPartnerFact({ recipient: partner._id, kind: 'event-created' });
   });
 
   test('marcar hábito pelo robô manda o empurrãozinho ao par, igual ao app', async () => {
@@ -68,15 +67,15 @@ describe('avisos de ações do robô', () => {
 
     await checkinHabit(bot, { habit: habit._id.toString(), day: todayKeyInTimezone() });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'habit-nudge' });
-    expect(notice.body).toBe('💪 Victor já fez "Academia" hoje. Sua vez!');
+    const { job } = await waitForPartnerFact({ recipient: partner._id, kind: 'habit-nudge' });
+    expect(job.type).toBe('E.empurrao');
   });
 
   test('criar tarefa na lista do par pelo robô avisa "Nova tarefa" na hora', async () => {
     await createTask(bot, { title: 'Levar o carro', kind: 'unica', belongsTo: partner._id.toString() });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'tarefa' });
-    expect(notice.title).toBe('Nova tarefa');
+    const { job } = await waitForPartnerFact({ recipient: partner._id, kind: 'task-for-you' });
+    expect(job.type).toBe('E.tarefa-para-voce');
   });
 });
 

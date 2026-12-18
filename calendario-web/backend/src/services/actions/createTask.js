@@ -1,6 +1,6 @@
 const TaskItem = require('../../models/TaskItem');
 const User = require('../../models/User');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { logActivity } = require('../activityLogger');
 const { todayKeyInTimezone } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
@@ -62,14 +62,7 @@ async function createTask(actor, input = {}) {
   // Só notifica se o item foi adicionado à lista do OUTRO usuário — não faz
   // sentido notificar alguém que acabou de adicionar na própria lista.
   if (String(owner._id) !== actor.userId) {
-    notifyPartner({
-      actorId: actor.userId,
-      recipientId: owner._id,
-      title: 'Nova tarefa',
-      body: `✅ Uma tarefa foi adicionada à sua lista: "${item.title}".`,
-      link: itemLink('task', item._id),
-      category: 'tarefa',
-    }).catch((err) => console.error('Falha ao notificar nova tarefa:', err.message));
+    await partnerDid({ actorId: actor.userId, recipientId: owner._id, kind: 'task-for-you', name: item.title, period: item.period, itemType: 'TaskItem', itemId: item._id, link: itemLink('task', item._id) });
   }
 
   const botAction = await recordBotAction(actor, { kind: 'createTask', itemType: 'TaskItem', item });

@@ -16,7 +16,8 @@ async function list(req, res) {
 
 // Não lidos: o histórico antigo sem "lido" mais os avisos da fila ainda não vistos.
 // Ids do histórico antigo que já aparecem pela linha da fila (aviso ao parceiro
-// que saiu como E.direto): contados e listados uma vez só, pela fila.
+// que saiu pelo tipo provisório E.direto, até catalogo-completo): contados e
+// listados uma vez só, pela fila.
 function linkedToSent(userId) {
   return NotificationJob.distinct('notification', { user: userId, status: { $in: SENT }, notification: { $ne: null } });
 }

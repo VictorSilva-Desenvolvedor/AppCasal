@@ -3,11 +3,10 @@ const FinanceEntry = require('../../models/FinanceEntry');
 require('../../models/FinanceCategory');
 require('../../models/FinanceGoal');
 const { logActivity } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 const { assertMonthOpen, syncLinkedGoal, syncReimbursement } = require('./financeRules');
 const { dayKeyFromDate } = require('../../utils/dayKey');
 
@@ -88,15 +87,7 @@ async function createFinanceEntry(actor, input = {}, { now = new Date() } = {}) 
     team: actor.team,
   });
 
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: type === 'receita' ? 'Nova receita' : 'Nova despesa',
-      body: `💰 ${type === 'receita' ? 'Receita' : 'Despesa'} lançada: "${description}" (R$ ${Number(amount).toFixed(2)}).`,
-      link: '/app/financeiro',
-      category: 'finance',
-    }).catch((err) => console.error('Falha ao notificar lançamento financeiro:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: type === 'receita' ? 'income' : 'expense', name: description, itemType: 'FinanceEntry', itemId: entry._id, link: '/app/financeiro' });
 
   const fresh = await FinanceEntry.findById(entry._id);
   const botAction = await recordBotAction(actor, { kind: 'createFinanceEntry', itemType: 'FinanceEntry', item: fresh });

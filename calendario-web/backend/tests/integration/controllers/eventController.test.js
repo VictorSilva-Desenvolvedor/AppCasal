@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const ActivityLog = require('../../../src/models/ActivityLog');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
-const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
 
 let me;
 let partner;
@@ -193,34 +193,31 @@ describe('DELETE /api/events/:id', () => {
 });
 
 describe('aviso ao par nas rotas de compromisso', () => {
-  test('criar avisa o par com "Novo evento" e não avisa quem criou', async () => {
+  test('criar entra no agrupado do par e não avisa quem criou', async () => {
     await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'event' });
-    expect(notice.title).toBe('Novo evento');
-    expect(notice.body).toContain('"Dentista"');
-    expect(String(notice.actor)).toBe(String(me._id));
-    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
+    const { fact } = await waitForPartnerFact({ recipient: partner._id, kind: 'event-created' });
+    expect(fact.name).toBe('Dentista');
+    expect(fact.actor).toBe(String(me._id));
+    expect(await countPartnerFactsAfterWait({ recipient: me._id })).toBe(0);
   });
 
-  test('editar avisa o par com "Evento atualizado" e não avisa quem editou', async () => {
+  test('editar entra no agrupado do par e não avisa quem editou', async () => {
     const event = await eventFor(me);
 
     await request(app).put(`/api/events/${event._id}`).set(meAuth).send({ title: 'Dentista', date: '2026-12-23' });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'event' });
-    expect(notice.title).toBe('Evento atualizado');
-    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
+    await waitForPartnerFact({ recipient: partner._id, kind: 'event-updated' });
+    expect(await countPartnerFactsAfterWait({ recipient: me._id })).toBe(0);
   });
 
-  test('apagar avisa o par com "Evento excluído" e não avisa quem apagou', async () => {
+  test('apagar entra no agrupado do par e não avisa quem apagou', async () => {
     const event = await eventFor(me);
 
     await request(app).delete(`/api/events/${event._id}`).set(meAuth);
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'event' });
-    expect(notice.title).toBe('Evento excluído');
-    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
+    await waitForPartnerFact({ recipient: partner._id, kind: 'event-deleted' });
+    expect(await countPartnerFactsAfterWait({ recipient: me._id })).toBe(0);
   });
 });
 

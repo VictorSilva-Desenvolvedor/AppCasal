@@ -7,7 +7,7 @@ const WatchlistItem = require('../../../src/models/WatchlistItem');
 const ActivityLog = require('../../../src/models/ActivityLog');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
-const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
 
 let victor;
 let maria;
@@ -104,11 +104,11 @@ describe('POST /api/watchlist-items (UC3)', () => {
     expect(await ActivityLog.findOne({ module: 'watchlist', eventTitle: 'Duna' })).not.toBeNull();
   });
 
-  test('o par recebe o aviso "Novo item na watchlist"; quem criou não', async () => {
+  test('o item novo entra no agrupado do par; quem criou não recebe', async () => {
     await post({ title: 'Duna', type: 'filme' });
 
-    const n = await waitForNotification({ recipient: maria._id, title: 'Novo item na watchlist' });
-    expect(n.body).toBe('📺 "Duna" foi adicionado à watchlist.');
-    expect(await countNotificationsAfterWait({ recipient: victor._id })).toBe(0);
+    const { fact } = await waitForPartnerFact({ recipient: maria._id, kind: 'watchlist-added' });
+    expect(fact.name).toBe('Duna');
+    expect(await countPartnerFactsAfterWait({ recipient: victor._id })).toBe(0);
   });
 });

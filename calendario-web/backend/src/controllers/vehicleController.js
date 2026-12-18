@@ -1,7 +1,6 @@
 const Vehicle = require('../models/Vehicle');
 const VehicleMaintenance = require('../models/VehicleMaintenance');
 const VehiclePayment = require('../models/VehiclePayment');
-const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
@@ -47,14 +46,6 @@ async function create(req, res) {
   });
 
   res.status(201).json(vehicle);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo veículo cadastrado',
-    body: `🏍️ "${vehicle.name}" foi adicionado aos veículos.`,
-    link: '/app/veiculos',
-    category: 'veiculos',
-  }).catch((err) => console.error('Falha ao notificar novo veículo:', err.message));
 }
 
 const ODOMETER_HISTORY_LIMIT = 15;

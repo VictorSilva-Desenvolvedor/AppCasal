@@ -5,7 +5,7 @@ const TaskItem = require('../../../src/models/TaskItem');
 const NotificationJob = require('../../../src/models/NotificationJob');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
-const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
 const { completeTask } = require('../../../src/services/actions/completeTask');
 const { makeActor } = require('../../../src/services/actions/actor');
 
@@ -47,15 +47,15 @@ function toggle(item) {
 }
 
 describe('aviso ao criar tarefa', () => {
-  test('criar na lista do par avisa o par com "Nova tarefa"', async () => {
+  test('criar na lista do par avisa o par na hora (E.tarefa-para-voce)', async () => {
     await request(app)
       .post('/api/task-items')
       .set(meAuth)
       .send({ title: 'Levar o carro', kind: 'unica', belongsTo: partner._id.toString() });
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'tarefa' });
-    expect(notice.title).toBe('Nova tarefa');
-    expect(notice.body).toBe('✅ Uma tarefa foi adicionada à sua lista: "Levar o carro".');
+    const { job, fact } = await waitForPartnerFact({ recipient: partner._id, kind: 'task-for-you' });
+    expect(job.type).toBe('E.tarefa-para-voce');
+    expect(fact.name).toBe('Levar o carro');
   });
 
   test('criar na própria lista não avisa ninguém', async () => {
@@ -64,7 +64,7 @@ describe('aviso ao criar tarefa', () => {
       .set(meAuth)
       .send({ title: 'Ler', kind: 'unica', belongsTo: me._id.toString() });
 
-    expect(await countNotificationsAfterWait({})).toBe(0);
+    expect(await countPartnerFactsAfterWait({})).toBe(0);
   });
 });
 
@@ -76,7 +76,7 @@ describe('aviso ao concluir tarefa', () => {
     const res = await toggle(item);
 
     expect(res.body.completed).toBe(true);
-    expect(await countNotificationsAfterWait({})).toBe(0);
+    expect(await countPartnerFactsAfterWait({})).toBe(0);
   });
 
   test('concluir pelo robô uma tarefa da lista do par também não avisa', async () => {
@@ -87,7 +87,7 @@ describe('aviso ao concluir tarefa', () => {
       completed: true,
     });
 
-    expect(await countNotificationsAfterWait({})).toBe(0);
+    expect(await countPartnerFactsAfterWait({})).toBe(0);
   });
 
   test('concluir uma da própria lista, com outras diárias pendentes, não avisa', async () => {
@@ -96,7 +96,7 @@ describe('aviso ao concluir tarefa', () => {
 
     await toggle(item);
 
-    expect(await countNotificationsAfterWait({})).toBe(0);
+    expect(await countPartnerFactsAfterWait({})).toBe(0);
   });
 
   // avisos-essenciais: o "Dia completo" saiu; o par fica sabendo pelo bloco
@@ -108,7 +108,7 @@ describe('aviso ao concluir tarefa', () => {
     await toggle(first);
     await toggle(last);
 
-    expect(await countNotificationsAfterWait({ category: 'tarefa-dia' })).toBe(0);
+    expect(await countPartnerFactsAfterWait({ category: 'tarefa-dia' })).toBe(0);
     const jobs = await NotificationJob.find({ type: 'E.bloco-fechado' });
     expect(jobs.map((j) => String(j.user))).toEqual([String(partner._id)]);
   });
@@ -118,6 +118,6 @@ describe('aviso ao concluir tarefa', () => {
 
     await toggle(item);
 
-    expect(await countNotificationsAfterWait({})).toBe(0);
+    expect(await countPartnerFactsAfterWait({})).toBe(0);
   });
 });

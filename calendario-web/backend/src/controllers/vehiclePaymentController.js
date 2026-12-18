@@ -1,6 +1,5 @@
 const VehiclePayment = require('../models/VehiclePayment');
 const Vehicle = require('../models/Vehicle');
-const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { payVehiclePayment } = require('../services/actions/payVehiclePayment');
 const { appActor } = require('../services/actions/actor');
@@ -55,14 +54,6 @@ async function create(req, res) {
 
   await changed(req, item, 'created');
   res.status(201).json(item);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo pagamento de veículo',
-    body: `💳 "${item.description}" foi adicionado em ${owningVehicle.name}.`,
-    link: '/app/veiculos',
-    category: 'veiculos',
-  }).catch((err) => console.error('Falha ao notificar pagamento de veículo:', err.message));
 }
 
 async function update(req, res) {

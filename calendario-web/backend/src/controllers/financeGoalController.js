@@ -1,5 +1,5 @@
 const FinanceGoal = require('../models/FinanceGoal');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 const { deriveInstallmentAmount } = require('../services/financeGoalUtils');
 const { appActor } = require('../services/actions/actor');
@@ -51,13 +51,7 @@ async function create(req, res) {
   await changed(req, goal, 'created');
   res.status(201).json(goal);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo objetivo financeiro',
-    body: `🎯 Novo objetivo criado: "${goal.name}".`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar objetivo financeiro:', err.message));
+  await partnerDid({ actorId: req.userId, kind: 'goal-created', name: goal.name, itemType: 'FinanceGoal', itemId: goal._id, link: '/app/financeiro' });
 }
 
 async function update(req, res) {
@@ -111,14 +105,6 @@ async function update(req, res) {
 
   await changed(req, goal, 'updated');
   res.json(goal);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Objetivo financeiro atualizado',
-    body: `🎯 O objetivo "${goal.name}" foi atualizado.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar atualização de objetivo:', err.message));
 }
 
 async function remove(req, res) {
@@ -138,14 +124,6 @@ async function remove(req, res) {
   });
 
   res.status(204).send();
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Objetivo financeiro removido',
-    body: `🎯 O objetivo "${goal.name}" foi removido.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar remoção de objetivo:', err.message));
 }
 
 module.exports = { list, create, update, remove };

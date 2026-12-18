@@ -1,5 +1,5 @@
 const FinanceMonth = require('../models/FinanceMonth');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { generateForNewMonth } = require('../services/recurringFixedExpenses');
 
 // Máximo de meses sem registro que são preenchidos de uma vez (evita laço
@@ -95,14 +95,6 @@ async function create(req, res) {
 
   const record = await FinanceMonth.create({ month, year, team: req.userTeam });
   res.status(201).json(record);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo mês financeiro',
-    body: `💰 O mês ${record.month}/${record.year} foi criado.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar criação de mês:', err.message));
 }
 
 async function close(req, res) {
@@ -118,13 +110,7 @@ async function close(req, res) {
 
   res.json(record);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Mês financeiro fechado',
-    body: `💰 O mês ${record.month}/${record.year} foi fechado.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar fechamento de mês:', err.message));
+  await partnerDid({ actorId: req.userId, kind: 'month-closed', name: `${record.month}/${record.year}`, link: '/app/financeiro' });
 }
 
 async function reopen(req, res) {
@@ -140,13 +126,7 @@ async function reopen(req, res) {
 
   res.json(record);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Mês financeiro reaberto',
-    body: `💰 O mês ${record.month}/${record.year} foi reaberto.`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar reabertura de mês:', err.message));
+  await partnerDid({ actorId: req.userId, kind: 'month-reopened', name: `${record.month}/${record.year}`, link: '/app/financeiro' });
 }
 
 module.exports = { list, create, close, reopen, ensureCurrentMonth, ensureMonthUpTo };

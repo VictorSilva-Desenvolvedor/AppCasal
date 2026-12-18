@@ -1,5 +1,4 @@
 const Reimbursement = require('../models/Reimbursement');
-const { notifyPartner } = require('../services/notificationService');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
 
@@ -60,14 +59,6 @@ async function remove(req, res) {
   }
 
   res.status(204).send();
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Reembolso removido',
-    body: `💰 O reembolso "${reimbursement.description}" foi removido.`,
-    link: '/app/financeiro',
-    category: 'reimbursement',
-  }).catch((err) => console.error('Falha ao notificar remoção de reembolso:', err.message));
 }
 
 module.exports = { list, create, settle, remove };

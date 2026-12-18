@@ -1,9 +1,9 @@
 const EmotionEntry = require('../models/EmotionEntry');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 
 // Título genérico: este controller nunca expõe a emoção/nota em texto compartilhado
-// (mesmo padrão já usado nas notificações de notifyPartner abaixo).
+// (o aviso ao par diz a emoção e o motivo, montado pelo tipo E.humor).
 const GENERIC_ITEM_TITLE = 'um registro de emoção';
 
 const ENTRY_POPULATE = { path: 'user', select: 'name' };
@@ -50,13 +50,9 @@ async function create(req, res) {
 
   res.status(201).json(populated);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Nova emoção registrada',
-    body: `💗 Seu parceiro registrou como está se sentindo hoje.`,
-    link: '/app/emocoes',
-    category: 'emotion',
-  }).catch((err) => console.error('Falha ao notificar emoção:', err.message));
+  if (entry.period !== 'madrugada') {
+    await partnerDid({ actorId: req.userId, kind: 'emotion', itemType: 'EmotionEntry', itemId: entry._id, key: `${entry._id}:${entry.emotion}`, tag: `E.humor:${entry._id}`, basis: { emotion: entry.emotion }, link: `/app/emocoes?item=${entry._id}` });
+  }
 }
 
 async function update(req, res) {
@@ -109,15 +105,13 @@ async function update(req, res) {
 
   res.json(updated);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: isHelpTextOnly ? 'Sugestão de apoio' : 'Registro de emoção atualizado',
-    body: isHelpTextOnly
-      ? '💗 Seu parceiro deixou uma sugestão do que pode ajudar.'
-      : '💗 Um registro de emoção foi atualizado.',
-    link: '/app/emocoes',
-    category: 'emotion',
-  }).catch((err) => console.error('Falha ao notificar atualização de emoção:', err.message));
+  if (isHelpTextOnly && updated.helpText) {
+    await partnerDid({ actorId: req.userId, recipientId: updated.user._id || updated.user, kind: 'help-text', itemType: 'EmotionEntry', itemId: updated._id, key: `${updated._id}:${new Date(updated.helpTextAt || Date.now()).getTime()}`, tag: `E.apoio:${updated._id}`, link: `/app/emocoes?item=${updated._id}` });
+  } else if (!isHelpTextOnly && updated.period !== 'madrugada') {
+    // Emoção trocada: sai um aviso novo no lugar, com a mesma etiqueta; o
+    // resto da edição só fica no registro.
+    await partnerDid({ actorId: req.userId, kind: 'emotion', itemType: 'EmotionEntry', itemId: updated._id, key: `${updated._id}:${updated.emotion}`, tag: `E.humor:${updated._id}`, basis: { emotion: updated.emotion }, link: `/app/emocoes?item=${updated._id}` });
+  }
 }
 
 async function remove(req, res) {
@@ -140,14 +134,6 @@ async function remove(req, res) {
   });
 
   res.status(204).send();
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Registro de emoção removido',
-    body: '💗 Um registro de emoção foi removido.',
-    link: '/app/emocoes',
-    category: 'emotion',
-  }).catch((err) => console.error('Falha ao notificar remoção de emoção:', err.message));
 }
 
 module.exports = { list, create, update, remove };

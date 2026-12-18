@@ -1,7 +1,7 @@
 const WatchlistItem = require('../models/WatchlistItem');
 const WatchlistRating = require('../models/WatchlistRating');
 const { searchPoster, getDetails } = require('../services/posterSearch');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 const { saveWatchlistItem } = require('../services/actions/saveWatchlistItem');
 const { appActor } = require('../services/actions/actor');
@@ -60,15 +60,11 @@ async function update(req, res) {
 
   res.json(item);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: justWatched ? 'Item assistido' : 'Watchlist atualizada',
-    body: justWatched
-      ? `✅ "${item.title}" foi marcado como visto/jogado.`
-      : `📺 O item "${item.title}" da watchlist foi atualizado.`,
-    link: '/app/watchlist',
-    category: 'watchlist',
-  }).catch((err) => console.error('Falha ao notificar atualização da watchlist:', err.message));
+  if (justWatched) {
+    await partnerDid({ actorId: req.userId, kind: 'watchlist-watched', name: item.title, itemType: 'WatchlistItem', itemId: item._id, link: '/app/watchlist' });
+    // "Vocês viram X / qual a sua nota?" no dia seguinte, se ninguém avaliar.
+    await require('../services/notify/sources/leisure').watchedNow(item).catch((err) => console.error('Falha ao agendar o aviso de nota:', err.message));
+  }
 }
 
 async function posterSearchHandler(req, res) {
@@ -109,14 +105,6 @@ async function remove(req, res) {
   });
 
   res.status(204).send();
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Item removido da watchlist',
-    body: `📺 "${item.title}" foi removido da watchlist.`,
-    link: '/app/watchlist',
-    category: 'watchlist',
-  }).catch((err) => console.error('Falha ao notificar remoção da watchlist:', err.message));
 }
 
 module.exports = { list, create, update, remove, posterSearchHandler, posterDetailsHandler };

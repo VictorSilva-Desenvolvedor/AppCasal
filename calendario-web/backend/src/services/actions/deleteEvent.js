@@ -1,10 +1,9 @@
 const Event = require('../../models/Event');
 const { logActivity, formatDate } = require('../activityLogger');
-const { notifyPartner } = require('../notificationService');
+const { partnerDid } = require('../notify/partnerActivity');
 const { actionError } = require('./errors');
 const { recordBotAction, snapshot } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
-const { isBot } = require('./actor');
 const { activeRoutineOf, lockedError } = require('./routineLock');
 
 // Apagar compromisso. Mesmas regras da rota DELETE /api/events/:id: só do
@@ -30,15 +29,7 @@ async function deleteEvent(actor, { eventId } = {}) {
 
   await announceItemChanged(actor, { itemType: 'Event', itemId: event._id, change: 'deleted' });
 
-  if (!isBot(actor)) {
-    notifyPartner({
-      actorId: actor.userId,
-      title: 'Evento excluído',
-      body: `📅 O evento "${event.title}" foi excluído.`,
-      link: '/app/calendario',
-      category: 'event',
-    }).catch((err) => console.error('Falha ao notificar exclusão de evento:', err.message));
-  }
+  await partnerDid({ actorId: actor.userId, kind: 'event-deleted', name: event.title, itemType: 'Event', itemId: event._id, onlyFor: event.onlyFor, link: '/app/calendario' });
 
   const botAction = await recordBotAction(actor, { kind: 'deleteEvent', itemType: 'Event', item: event, before: snapshot(event) });
   return { event, botAction };

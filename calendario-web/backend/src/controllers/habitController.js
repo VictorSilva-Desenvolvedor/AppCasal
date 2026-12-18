@@ -1,7 +1,7 @@
 const Habit = require('../models/Habit');
 const HabitCheckin = require('../models/HabitCheckin');
 const { todayKeyInTimezone } = require('../utils/dayKey');
-const { notifyPartner } = require('../services/notificationService');
+const { partnerDid } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
@@ -188,13 +188,7 @@ async function create(req, res) {
 
   res.status(201).json(populated);
 
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo hábito',
-    body: `🎯 Novo hábito criado: "${habit.name}".`,
-    link: '/app/habitos',
-    category: 'habit',
-  }).catch((err) => console.error('Falha ao notificar novo hábito:', err.message));
+  await partnerDid({ actorId: req.userId, kind: 'habit-created', name: habit.name, itemType: 'Habit', itemId: habit._id, link: '/app/habitos' });
 }
 
 async function update(req, res) {
@@ -314,14 +308,6 @@ async function update(req, res) {
   await habitChanged(req, habit, 'updated');
 
   res.json(habit);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Hábito atualizado',
-    body: `🎯 O hábito "${habit.name}" foi atualizado.`,
-    link: '/app/habitos',
-    category: 'habit',
-  }).catch((err) => console.error('Falha ao notificar atualização de hábito:', err.message));
 }
 
 async function archive(req, res) {
@@ -352,14 +338,6 @@ async function archive(req, res) {
   await habitChanged(req, habit, 'updated');
 
   res.json(habit);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Hábito arquivado',
-    body: `🎯 O hábito "${habit.name}" foi arquivado.`,
-    link: '/app/habitos',
-    category: 'habit',
-  }).catch((err) => console.error('Falha ao notificar arquivamento de hábito:', err.message));
 }
 
 async function remove(req, res) {
@@ -393,14 +371,6 @@ async function remove(req, res) {
   await habitChanged(req, habit, 'deleted');
 
   res.status(204).send();
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Hábito excluído',
-    body: `🗑️ O hábito "${habit.name}" foi excluído permanentemente.`,
-    link: '/app/habitos',
-    category: 'habit',
-  }).catch((err) => console.error('Falha ao notificar exclusão de hábito:', err.message));
 }
 
 async function freeze(req, res) {
@@ -438,14 +408,6 @@ async function freeze(req, res) {
   await habitChanged(req, habit, 'updated');
   await habit.populate(POPULATE);
   res.status(201).json(habit);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Congelador usado',
-    body: `🧊 Um congelador foi usado no hábito "${habit.name}" (${day}).`,
-    link: '/app/habitos',
-    category: 'habit',
-  }).catch((err) => console.error('Falha ao notificar congelador de hábito:', err.message));
 }
 
 module.exports = { list, create, update, archive, remove, freeze };

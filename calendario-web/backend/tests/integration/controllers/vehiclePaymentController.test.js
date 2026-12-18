@@ -8,7 +8,7 @@ const VehiclePayment = require('../../../src/models/VehiclePayment');
 const ActivityLog = require('../../../src/models/ActivityLog');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
-const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
 
 let me;
 let partner;
@@ -86,13 +86,13 @@ describe('POST /api/vehicle-payments/:id/pay (UC1)', () => {
     expect((await VehiclePayment.findById(p._id)).status).toBe('pendente');
   });
 
-  test('o par recebe o aviso "Pagamento de veículo quitado"; quem pagou não', async () => {
+  test('pagar entra no agrupado do par; quem pagou não recebe', async () => {
     const p = await payment();
     await request(app).post(`/api/vehicle-payments/${p._id}/pay`).set(meAuth);
 
-    const n = await waitForNotification({ recipient: partner._id, title: 'Pagamento de veículo quitado' });
-    expect(n.body).toContain('Parcela 3/12');
-    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
+    const { fact } = await waitForPartnerFact({ recipient: partner._id, kind: 'bill-paid' });
+    expect(fact.name).toBe('Parcela 3/12');
+    expect(await countPartnerFactsAfterWait({ recipient: me._id })).toBe(0);
   });
 
   test('pagar duas vezes não quebra: segue paga', async () => {

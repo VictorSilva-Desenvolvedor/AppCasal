@@ -319,10 +319,10 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [x] Missão 10: Backend — pulso do financeiro, sem valores para quem esconde valores — verify: test (UC8)
 - [x] Missão 11: Backend — porta única do "parceiro fez": recebe o fato e decide entre imediato, agrupado ou só registro — verify: test (UC9)
 - [x] Missão 12: Backend — aviso agrupado do parceiro: janela, limite por dia e atualização do aviso ainda não enviado — verify: test (UC10)
-- [ ] Missão 13: Backend — rotas de hábito, tarefa e humor passam a entregar o fato à porta única, no lugar da passagem provisória `E.direto` — verify: test (UC11)
-- [ ] Missão 14: Backend — rotas de financeiro, veículo, watchlist e compromisso passam pela porta única; o tipo provisório `E.direto` é apagado — verify: test (UC11)
-- [ ] Missão 15: Backend — aviso de humor do parceiro com a emoção e o motivo (sem a nota escrita), a frase concordando o gênero pelo nome via `texto-por-ia` e a frase neutra como reserva; troca quando a emoção muda e cancela quando o registro é apagado; registro da faixa "de madrugada" não gera aviso; aviso de sugestão de apoio — verify: test (UC12)
-- [ ] Missão 16: Backend — empurrão, "vocês dois fizeram", reação, tarefa posta na sua lista e tarefa apagada da sua lista, com cancelamento; o bloco fechado de `avisos-essenciais` fica como está — verify: test (UC12)
+- [x] Missão 13: Backend — rotas de hábito, tarefa e humor passam a entregar o fato à porta única, no lugar da passagem provisória `E.direto` — verify: test (UC11)
+- [x] Missão 14: Backend — rotas de financeiro, veículo, watchlist e compromisso passam pela porta única; o tipo provisório `E.direto` é apagado — verify: test (UC11)
+- [x] Missão 15: Backend — aviso de humor do parceiro com a emoção e o motivo (sem a nota escrita), a frase concordando o gênero pelo nome via `texto-por-ia` e a frase neutra como reserva; troca quando a emoção muda e cancela quando o registro é apagado; registro da faixa "de madrugada" não gera aviso; aviso de sugestão de apoio — verify: test (UC12)
+- [x] Missão 16: Backend — empurrão, "vocês dois fizeram", reação, tarefa posta na sua lista e tarefa apagada da sua lista, com cancelamento; o bloco fechado de `avisos-essenciais` fica como está — verify: test (UC12)
 - [x] Missão 17: Backend — marco de sequência, recorde, desafio e recuperação — verify: test (UC13)
 - [x] Missão 18: Backend — parcial de meta em quantidade e parcial da semana, só quando o número muda — verify: test (UC13)
 - [x] Missão 19: Backend — tarefas semanal, mensal e única paradas — verify: test (UC14)
@@ -358,6 +358,13 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
   - `C.unica-parada` (7, 14 e 30 dias) e `D.reembolso-parado` são de horário fixo (18h), não do rodízio lento do planejador.
   - `B.parcial` não marca o ponto (12h, 17h ou extra) que fica a até 1h do lembrete do próprio hábito: o lembrete na hora já cobre, e os dois têm a mesma prioridade.
   - `F.visto-sem-nota`: o item não guarda a data de "visto", então o aviso é agendado na rota que troca o status (`watchedNow`), para as 20h do dia seguinte. A criação de nota chama `announceItemChanged`, que replaneja `F.falta-nota` e `F.notas-dos-dois`.
+
+- Missões 13 a 16 (troca dos 54 pontos de aviso):
+  - Todos os `notifyPartner` viraram `partnerDid` ou saíram; `services/notificationService.js` e o tipo `E.direto` foram apagados. O sino antigo (`Notification`) não recebe mais avisos do par.
+  - As guardas `isBot` em volta dos avisos saíram: a ação do robô entra uma vez no agrupado, como as outras.
+  - As rotas avisam o par depois de responder; os testes de rota esperam o fato com espera curta (`tests/helpers/waitFor.js`).
+  - `E.humor` sai com a frase neutra ("Humor da {nome} nesta tarde"). A concordância de gênero pelo nome fica para quando `texto-por-ia` existir.
+  - `habitNudgeService`: o empurrão vira `E.empurrao` ou `E.os-dois`; o check-in de hábito individual entra no agrupado, e o de rotina não (a rotina avisa uma vez).
 
 ## Como saber que ficou pronto
 

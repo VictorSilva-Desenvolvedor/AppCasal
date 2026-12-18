@@ -10,7 +10,7 @@ const Reimbursement = require('../../../src/models/Reimbursement');
 const ActivityLog = require('../../../src/models/ActivityLog');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
-const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
+const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
 
 let victor;
 let maria;
@@ -132,16 +132,16 @@ describe('POST /api/finance-entries (UC2)', () => {
     expect(log.details).toBe('Lançou uma despesa de R$ 54.90');
   });
 
-  test('o par recebe o aviso "Nova despesa"; quem lançou não', async () => {
+  test('a despesa entra no agrupado do par; quem lançou não recebe', async () => {
     await post(BASE);
 
-    const n = await waitForNotification({ recipient: maria._id, title: 'Nova despesa' });
-    expect(n.body).toBe('💰 Despesa lançada: "Mercado" (R$ 54.90).');
-    expect(await countNotificationsAfterWait({ recipient: victor._id })).toBe(0);
+    const { fact } = await waitForPartnerFact({ recipient: maria._id, kind: 'expense' });
+    expect(fact.name).toBe('Mercado');
+    expect(await countPartnerFactsAfterWait({ recipient: victor._id })).toBe(0);
   });
 
-  test('receita avisa "Nova receita"', async () => {
+  test('receita entra no agrupado como receita', async () => {
     await post({ ...BASE, type: 'receita', description: 'Salário' });
-    await waitForNotification({ recipient: maria._id, title: 'Nova receita' });
+    await waitForPartnerFact({ recipient: maria._id, kind: 'income' });
   });
 });
