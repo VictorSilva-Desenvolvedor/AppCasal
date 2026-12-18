@@ -41,7 +41,16 @@ async function sendPushNotification(userId, payload) {
           endpoint: subscription.endpoint,
           keys: { p256dh: subscription.keys.p256dh, auth: subscription.keys.auth },
         },
-        JSON.stringify(payload),
+        JSON.stringify({
+          id: payload.id || '',
+          type: payload.type || '',
+          title: payload.title,
+          body: payload.body,
+          link: payload.link || '',
+          tag: payload.tag || '',
+          soundGroup: payload.soundGroup || '',
+          silent: Boolean(payload.silent),
+        }),
         payload.expiresAt ? { TTL: ttlSeconds(payload.expiresAt) } : {}
       );
       sentAny = true;

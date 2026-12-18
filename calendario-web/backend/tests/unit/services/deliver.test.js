@@ -156,3 +156,73 @@ describe('deliver — validade', () => {
     expect(message.android.ttl).toBeUndefined();
   });
 });
+
+describe('deliver — campos do aviso', () => {
+  const full = {
+    id: new mongoose.Types.ObjectId(),
+    type: 'habit-nudge',
+    title: 'Empurrãozinho',
+    body: 'Sua vez!',
+    link: '/app/habitos?item=abc',
+    tag: 'habit-nudge:abc',
+    soundGroup: 'casal',
+  };
+
+  test('UC5: no Android vão identificador, etiqueta, endereço, grupo, e o canal é o grupo', async () => {
+    await givePhone();
+
+    await deliver(userId, full);
+
+    const [message] = mockFcmSend.mock.calls[0];
+    expect(message.notification).toEqual({ title: 'Empurrãozinho', body: 'Sua vez!' });
+    expect(message.data).toEqual({
+      id: String(full.id),
+      type: 'habit-nudge',
+      link: '/app/habitos?item=abc',
+      tag: 'habit-nudge:abc',
+      soundGroup: 'casal',
+    });
+    expect(message.android.notification.channelId).toBe('casal');
+    expect(message.android.notification.tag).toBe('habit-nudge:abc');
+    expect(message.android.notification.defaultSound).toBe(true);
+  });
+
+  test('UC5: no navegador vão os mesmos campos e o grupo sem som vira "silencioso"', async () => {
+    await giveBrowser();
+
+    await deliver(userId, { ...full, soundGroup: 'conversa' });
+
+    const [, body] = webpush.sendNotification.mock.calls[0];
+    expect(JSON.parse(body)).toEqual({
+      id: String(full.id),
+      type: 'habit-nudge',
+      title: 'Empurrãozinho',
+      body: 'Sua vez!',
+      link: '/app/habitos?item=abc',
+      tag: 'habit-nudge:abc',
+      soundGroup: 'conversa',
+      silent: true,
+    });
+  });
+
+  test('grupo silencioso no Android: canal do grupo e sem som padrão', async () => {
+    await givePhone();
+
+    await deliver(userId, { ...full, soundGroup: 'sistema' });
+
+    const [message] = mockFcmSend.mock.calls[0];
+    expect(message.android.notification.channelId).toBe('sistema');
+    expect(message.android.notification.defaultSound).toBe(false);
+  });
+
+  test('sem grupo (ou grupo desconhecido) sai em "atencao", com som, como antes', async () => {
+    await givePhone();
+
+    await deliver(userId, { title: 'Oi', body: 'x', soundGroup: 'inventado' });
+
+    const [message] = mockFcmSend.mock.calls[0];
+    expect(message.android.notification.channelId).toBe('atencao');
+    expect(message.android.notification.defaultSound).toBe(true);
+    expect(message.android.notification.tag).toBeUndefined();
+  });
+});

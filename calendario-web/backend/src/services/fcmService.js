@@ -2,9 +2,10 @@ const { initializeApp, cert } = require('firebase-admin/app');
 const { getMessaging } = require('firebase-admin/messaging');
 const DeviceToken = require('../models/DeviceToken');
 
-// Precisa bater com o canal criado no app (useFcmRegistration.js) — sem
-// isso o Android usa o canal "Miscellaneous" padrão do FCM, com
-// importância baixa (sem heads-up/som).
+// Canal antigo, usado só quando o aviso não traz grupo de som. Os canais por
+// grupo (atencao, casal, conversa, sistema) são criados pelo app
+// (frontend/src/lib/notifyChannels.js); canal que o celular ainda não criou
+// cai no canal genérico do Firebase.
 const ANDROID_CHANNEL_ID = 'appcasal_default';
 
 let fcmReady = false;
@@ -53,14 +54,24 @@ async function sendFcmPush(userId, payload) {
       await getMessaging().send({
         token: deviceToken.token,
         notification: { title: payload.title, body: payload.body },
-        data: { link: payload.link || '' },
+        // Dados do Firebase só aceitam texto.
+        data: {
+          id: payload.id || '',
+          type: payload.type || '',
+          link: payload.link || '',
+          tag: payload.tag || '',
+          soundGroup: payload.soundGroup || '',
+        },
         android: {
           priority: 'high',
           ...(payload.expiresAt ? { ttl: ttlMs(payload.expiresAt) } : {}),
           notification: {
-            channelId: ANDROID_CHANNEL_ID,
+            // O canal é o grupo de som; o som de verdade é o do canal criado
+            // no celular (Android 8+), defaultSound só vale nos mais antigos.
+            channelId: payload.soundGroup || ANDROID_CHANNEL_ID,
+            ...(payload.tag ? { tag: payload.tag } : {}),
             priority: 'high',
-            defaultSound: true,
+            defaultSound: !payload.silent,
             visibility: 'public',
           },
         },
