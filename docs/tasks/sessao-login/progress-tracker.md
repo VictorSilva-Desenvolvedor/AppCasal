@@ -1,6 +1,6 @@
 # Tarefa: Sessão que renova sozinha e volta para "entrar" quando é recusada
 
-**Status**: Em execução · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Feita no ramo `app-ativo`, aguardando aprovação do dono · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 Palavras usadas neste plano:
 
@@ -175,7 +175,7 @@ Casos novos:
 | UC5 | Renovar com passe vencido ou de conta apagada é recusado com o código | mesmo arquivo | 4 |
 | UC6 | Apagar a sessão limpa o navegador e a gaveta nativa e só termina depois da limpeza nativa; trocar os dados da pessoa grava nos dois | `frontend/src/services/session.test.js` (novo) | 6 |
 | UC7 | Regra de renovação: passe com mais de 1 dia ou além da metade da validade pede renovação; passe recém-criado não pede; passe ilegível não quebra o app | mesmo arquivo | 7 |
-| UC8 | Recusa de sessão apaga tudo e avisa uma vez só, mesmo com cinco recusas juntas; senha errada, erro 500, "rota não existe" e falta de rede não deslogam | `frontend/src/services/api.test.js` (novo) | 8 |
+| UC8 | Recusa de sessão apaga tudo e avisa uma vez só, mesmo com cinco recusas juntas; senha errada, erro 500, "rota não existe" e falta de rede não deslogam | `frontend/src/services/http.test.js` (novo; a função de chamadas saiu de `api.js` para `http.js`, que não depende do navegador) | 8 |
 | UC9 | Renovação silenciosa: grava o passe novo nos dois lugares; só uma renovação por vez; falha de rede mantém a sessão; recusa desloga | `frontend/src/services/session.test.js` | 11 |
 
 Comandos: `npm test` em `calendario-web/backend` (jest); `npm test` e `npm run build` em
@@ -213,6 +213,25 @@ Comandos: `npm test` em `calendario-web/backend` (jest); `npm test` e `npm run b
    continua na tela de entrar (prova de que a gaveta nativa foi limpa).
 6. **Sem internet.** Com o app aberto e logado, ligar o modo avião e navegar: aparecem avisos de
    falta de conexão, mas a pessoa continua logada ao voltar a internet.
+
+## Resultado da execução (18/12/2026)
+
+- Testes: 159 no servidor (12 novos em `authSession.test.js`) e 126 nas telas (26 novos em
+  `session.test.js` e `http.test.js`); build das telas sem erro.
+- Conferência no navegador, com banco em memória (nunca o de produção), servidor na porta 3100
+  e passe de 4 minutos: 13 de 13 conferências passaram. Cobriu os passos 1, 2, 3, 4 e 6 de
+  "Como saber que ficou pronto": passe estragado leva para entrar com a mensagem certa, a pessoa
+  volta para Tarefas depois de entrar, senha errada não mostra "sessão expirou", sem internet
+  continua logado, e a renovação troca o passe antes de ele vencer (o primeiro passe venceu e o
+  app seguiu funcionando).
+- Achado e corrigido na conferência: o aviso "Sua sessão expirou" aparecia duas vezes no modo de
+  desenvolvimento; agora aparece uma.
+- **Não conferido:** o passo 5 (Android). Precisa do celular: só dá para confirmar depois de
+  publicar, ou com um APK de teste.
+- Nomes que entraram de fato: `services/sessionToken.js` (`issueToken`, `SESSION_INVALID`) no
+  servidor; `services/session.js` (sessão, regra de renovação, aviso de sessão encerrada,
+  `returnPathFrom`) e `services/http.js` (função de chamadas) nas telas.
+- Publicar o servidor antes das telas, como diz "Restrições e notas".
 
 ## Riscos
 

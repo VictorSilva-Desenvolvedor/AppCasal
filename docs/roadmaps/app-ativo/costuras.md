@@ -206,3 +206,14 @@ executar `robo-no-grupo`.
 | `sistema` | sem som | resumos, placar, sugestões, incentivo, avisos simples de uso |
 
 Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa ajustes-de-avisos).
+
+## Sessão, como ficou no código (sessao-login, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `issueToken(user)` | Único lugar que emite o passe; validade de `JWT_EXPIRES_IN` ou 90 dias | `backend/src/services/sessionToken.js` |
+| `SESSION_INVALID` | Código que o porteiro manda em toda recusa | `backend/src/services/sessionToken.js` e `frontend/src/services/session.js` |
+| `POST /api/auth/refresh` | Troca um passe válido por um novo e devolve a pessoa | `backend/src/routes/authRoutes.js` |
+| `createSessionStore`, `needsRefresh`, `createRefresher`, `returnPathFrom` | Sessão no aparelho e regras puras | `frontend/src/services/session.js` |
+| `createRequest` | Função de chamadas; trata a recusa sozinha | `frontend/src/services/http.js` |
+| `api.onSessionExpired`, `api.refreshSession` | Aviso de sessão encerrada e renovação | `frontend/src/services/api.js` |

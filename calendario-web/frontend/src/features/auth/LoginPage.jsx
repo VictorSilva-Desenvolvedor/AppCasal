@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card, Field, Icon } from '../../components/ui/index.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -16,9 +16,12 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Chegou aqui porque o servidor recusou a sessão: avisa uma vez.
+  // Chegou aqui porque o servidor recusou a sessão: avisa uma vez. A marca
+  // evita o aviso em dobro quando o efeito roda duas vezes (modo estrito).
+  const expiredNoticeShown = useRef(false);
   useEffect(() => {
-    if (!sessionExpired) return;
+    if (!sessionExpired || expiredNoticeShown.current) return;
+    expiredNoticeShown.current = true;
     showToast('Sua sessão expirou. Entre de novo.', 'warning');
     clearSessionExpired();
   }, [sessionExpired, clearSessionExpired, showToast]);
