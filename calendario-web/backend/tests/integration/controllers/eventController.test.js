@@ -1,0 +1,180 @@
+const request = require('supertest');
+const app = require('../../../src/app');
+const User = require('../../../src/models/User');
+const Event = require('../../../src/models/Event');
+const Invitation = require('../../../src/models/Invitation');
+const ActivityLog = require('../../../src/models/ActivityLog');
+const db = require('../../helpers/db');
+const { tokenFor } = require('../../helpers/authToken');
+
+let me;
+let partner;
+let stranger;
+let meAuth;
+let strangerAuth;
+
+beforeAll(async () => {
+  await db.connect();
+});
+
+beforeEach(async () => {
+  me = await User.create({ name: 'Victor', password: 'senha123', team: 'principal' });
+  partner = await User.create({ name: 'Maria', password: 'senha123', team: 'principal' });
+  stranger = await User.create({ name: 'Outro', password: 'senha123', team: 'teste' });
+  meAuth = { Authorization: `Bearer ${tokenFor(me)}` };
+  strangerAuth = { Authorization: `Bearer ${tokenFor(stranger)}` };
+});
+
+afterEach(async () => {
+  await db.clearDatabase();
+});
+
+afterAll(async () => {
+  await db.closeDatabase();
+});
+
+function eventFor(user, overrides = {}) {
+  return Event.create({
+    title: 'Dentista',
+    date: new Date('2026-12-22T00:00:00.000Z'),
+    creator: user._id,
+    team: user.team,
+    ...overrides,
+  });
+}
+
+describe('POST /api/events', () => {
+  test('cria com os padrões: lembretes 5, 3 e 1, sem repetição, criador e espaço de quem pediu', async () => {
+    const res = await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.title).toBe('Dentista');
+    expect(res.body.reminderOffsets).toEqual([5, 3, 1]);
+    expect(res.body.recurring).toBe(false);
+    expect(res.body.hideWhenPast).toBe(false);
+    expect(res.body.category).toBeNull();
+    expect(res.body.creator.name).toBe('Victor');
+    expect(res.body.team).toBe('principal');
+  });
+
+  test('marca como repetido quando a regra tem frequência', async () => {
+    const res = await request(app)
+      .post('/api/events')
+      .set(meAuth)
+      .send({ title: 'Academia', date: '2026-12-22', recurrenceRule: { frequency: 'weekly', daysOfWeek: [1, 3] } });
+
+    expect(res.status).toBe(201);
+    expect(res.body.recurring).toBe(true);
+    expect(res.body.recurrenceRule.frequency).toBe('weekly');
+  });
+
+  test('respeita os lembretes informados', async () => {
+    const res = await request(app)
+      .post('/api/events')
+      .set(meAuth)
+      .send({ title: 'Prova', date: '2026-12-22', reminderOffsets: [10, 2] });
+
+    expect(res.status).toBe(201);
+    expect(res.body.reminderOffsets).toEqual([10, 2]);
+  });
+
+  test('registra no histórico de atividades', async () => {
+    const res = await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
+
+    const log = await ActivityLog.findOne({ eventId: res.body._id });
+    expect(log).not.toBeNull();
+    expect(log.action).toBe('created');
+    expect(String(log.actor)).toBe(String(me._id));
+  });
+
+  test('recusa sem título', async () => {
+    const res = await request(app).post('/api/events').set(meAuth).send({ date: '2026-12-22' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Título e data são obrigatórios');
+  });
+
+  test('recusa sem data', async () => {
+    const res = await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Título e data são obrigatórios');
+  });
+
+  test('sem login, recusa', async () => {
+    const res = await request(app).post('/api/events').send({ title: 'Dentista', date: '2026-12-22' });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('GET /api/events', () => {
+  test('lista só os compromissos do próprio espaço', async () => {
+    await eventFor(me, { title: 'Meu' });
+    await eventFor(partner, { title: 'Do par' });
+    await eventFor(stranger, { title: 'De fora' });
+
+    const res = await request(app).get('/api/events').set(meAuth);
+
+    expect(res.status).toBe(200);
+    expect(res.body.map((e) => e.title).sort()).toEqual(['Do par', 'Meu']);
+  });
+
+  test('sem login, recusa', async () => {
+    const res = await request(app).get('/api/events');
+
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('PUT /api/events/:id', () => {
+  test('edita um compromisso do próprio espaço', async () => {
+    const event = await eventFor(partner);
+
+    const res = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set(meAuth)
+      .send({ title: 'Dentista novo', date: '2026-12-23' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.title).toBe('Dentista novo');
+    expect(res.body.reminderOffsets).toEqual([5, 3, 1]);
+  });
+
+  test('recusa o compromisso de outro espaço', async () => {
+    const event = await eventFor(me);
+
+    const res = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set(strangerAuth)
+      .send({ title: 'Invadido', date: '2026-12-23' });
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toBe('Evento não encontrado');
+    const still = await Event.findById(event._id);
+    expect(still.title).toBe('Dentista');
+  });
+});
+
+describe('DELETE /api/events/:id', () => {
+  test('apaga o compromisso e leva os convites dele', async () => {
+    const event = await eventFor(me);
+    await Invitation.create({ event: event._id, inviter: me._id, invitee: partner._id });
+
+    const res = await request(app).delete(`/api/events/${event._id}`).set(meAuth);
+
+    expect(res.status).toBe(204);
+    expect(await Event.findById(event._id)).toBeNull();
+    expect(await Invitation.countDocuments({ event: event._id })).toBe(0);
+  });
+
+  test('recusa o compromisso de outro espaço', async () => {
+    const event = await eventFor(me);
+
+    const res = await request(app).delete(`/api/events/${event._id}`).set(strangerAuth);
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toBe('Evento não encontrado');
+    expect(await Event.findById(event._id)).not.toBeNull();
+  });
+});
