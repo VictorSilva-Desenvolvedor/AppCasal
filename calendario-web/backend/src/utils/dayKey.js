@@ -34,6 +34,14 @@ function weekStartKey(dayKey) {
   return addDaysToKey(dayKey, -dayOfWeekFromKey(dayKey));
 }
 
+// Início da semana na SEGUNDA: o ciclo das tarefas semanais e a semana da
+// rotina (habito-tarefa). weekStartKey, acima, começa no domingo (hábitos e
+// resumo semanal antigos).
+function mondayStartKey(dayKey) {
+  const dow = dayOfWeekFromKey(dayKey);
+  return addDaysToKey(dayKey, dow === 0 ? -6 : 1 - dow);
+}
+
 function dayKeyFromDate(date, tz = TIMEZONE) {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: tz,
@@ -106,6 +114,7 @@ module.exports = {
   addDaysToKey,
   dayOfWeekFromKey,
   weekStartKey,
+  mondayStartKey,
   daysBetweenKeys,
   dayKeyFromDate,
   timeKeyFromDate,

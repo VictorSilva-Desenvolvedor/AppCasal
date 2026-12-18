@@ -8,6 +8,8 @@ const { createTask } = require('../services/actions/createTask');
 const { completeTask, findTaskInTeam } = require('../services/actions/completeTask');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
+const { withRoutineState } = require('../services/routineState');
+const { todayKeyInTimezone } = require('../utils/dayKey');
 
 // O dono da lista manda sempre. Quem só adicionou (createdBy) mexe enquanto o
 // item não foi concluído — o suficiente pra desfazer um item colocado na lista
@@ -41,7 +43,8 @@ async function list(req, res) {
   // createdAt desempata os itens que nunca foram arrastados (order 0), mantendo
   // a ordem em que sempre apareceram.
   const items = await TaskItem.find(filter).populate(POPULATE).sort({ order: 1, createdAt: 1 });
-  res.json(items);
+  // A tarefa de rotina mostra "feita" lendo as marcações do hábito (habito-tarefa).
+  res.json(await withRoutineState(items, todayKeyInTimezone()));
 }
 
 async function create(req, res) {
@@ -150,8 +153,9 @@ async function reorder(req, res) {
 // A rota do app alterna: calcula o estado contrário e pede esse estado à ação.
 async function toggle(req, res) {
   const actor = appActor(req);
-  const current = await findTaskInTeam(req.params.id, actor.team);
-  const { task } = await completeTask(actor, { taskId: current._id, completed: !current.completed });
+  const found = await findTaskInTeam(req.params.id, actor.team);
+  const [current] = await withRoutineState([found], todayKeyInTimezone());
+  const { task } = await completeTask(actor, { taskId: found._id, completed: !current.completed });
   res.json(task);
 }
 

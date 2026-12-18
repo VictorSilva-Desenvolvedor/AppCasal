@@ -1,13 +1,5 @@
 const TaskItem = require('../models/TaskItem');
-const { todayKeyInTimezone, addDaysToKey, dayOfWeekFromKey } = require('../utils/dayKey');
-
-// Início da semana na SEGUNDA. dayKey.weekStartKey() existe, mas usa domingo —
-// é o recorte do resumo semanal, não o do ciclo de tarefas. Por isso o helper
-// local em vez de reaproveitar aquele.
-function mondayStartKey(dayKey) {
-  const dow = dayOfWeekFromKey(dayKey); // 0=Dom..6=Sáb
-  return addDaysToKey(dayKey, dow === 0 ? -6 : 1 - dow);
-}
+const { todayKeyInTimezone, mondayStartKey } = require('../utils/dayKey');
 
 function monthStartKey(dayKey) {
   return `${dayKey.slice(0, 7)}-01`;
