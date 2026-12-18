@@ -5,6 +5,8 @@ const TaskItem = require('../../../src/models/TaskItem');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
 const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
+const { completeTask } = require('../../../src/services/actions/completeTask');
+const { makeActor } = require('../../../src/services/actions/actor');
 
 let me;
 let partner;
@@ -66,13 +68,25 @@ describe('aviso ao criar tarefa', () => {
 });
 
 describe('aviso ao concluir tarefa', () => {
-  test('concluir uma tarefa da lista do par avisa o dono com "Tarefa concluída"', async () => {
+  // Invertido na Missão 16: antes avisava o dono com "Tarefa concluída".
+  test('concluir uma tarefa da lista do par não avisa mais o dono', async () => {
     const item = await taskFor(partner);
 
-    await toggle(item);
+    const res = await toggle(item);
 
-    const notice = await waitForNotification({ recipient: partner._id, category: 'tarefa' });
-    expect(notice.title).toBe('Tarefa concluída');
+    expect(res.body.completed).toBe(true);
+    expect(await countNotificationsAfterWait({})).toBe(0);
+  });
+
+  test('concluir pelo robô uma tarefa da lista do par também não avisa', async () => {
+    const item = await taskFor(partner);
+
+    await completeTask(makeActor({ userId: me._id, team: 'principal', source: 'bot' }), {
+      taskId: item._id,
+      completed: true,
+    });
+
+    expect(await countNotificationsAfterWait({})).toBe(0);
   });
 
   test('concluir uma da própria lista, com outras diárias pendentes, não avisa', async () => {

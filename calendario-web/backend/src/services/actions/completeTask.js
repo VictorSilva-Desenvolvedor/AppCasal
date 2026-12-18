@@ -77,24 +77,14 @@ async function completeTask(actor, { taskId, completed = true } = {}) {
     team: actor.team,
   });
 
-  if (item.completed) {
-    // Concluir item da própria lista é rotina: notificar cada um viraria uma
-    // notificação por tarefa diária, todo dia. Só avisa o que o outro precisa
-    // saber — alguém mexeu na lista dele, ou o dia inteiro fechou.
-    if (!isOwnList) {
-      notifyPartner({
-        actorId: actor.userId,
-        recipientId: item.belongsTo._id,
-        title: 'Tarefa concluída',
-        body: `✅ A tarefa "${item.title}" da sua lista foi marcada como concluída.`,
-        link: '/app/tarefas',
-        category: 'tarefa',
-      }).catch((err) => console.error('Falha ao notificar conclusão de tarefa:', err.message));
-    } else if (item.kind === 'diaria') {
-      notifyDailyGoalReached(actor, item).catch((err) =>
-        console.error('Falha ao notificar dia completo de tarefas:', err.message)
-      );
-    }
+  // Concluir uma tarefa não avisa uma a uma, nem quando ela é da lista do par
+  // (decisão do usuário, 17/12/2026): o aviso por tarefa sai de cena e o par
+  // fica sabendo quando o bloco do dia fecha (E.bloco-fechado, de
+  // avisos-essenciais). Até lá continua o "Dia completo", uma vez por dia.
+  if (item.completed && isOwnList && item.kind === 'diaria') {
+    notifyDailyGoalReached(actor, item).catch((err) =>
+      console.error('Falha ao notificar dia completo de tarefas:', err.message)
+    );
   }
 
   return { task: item, changed: true, before, botAction };
