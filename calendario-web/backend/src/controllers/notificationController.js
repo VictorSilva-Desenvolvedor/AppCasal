@@ -1,4 +1,9 @@
+const mongoose = require('mongoose');
 const Notification = require('../models/Notification');
+const NotificationJob = require('../models/NotificationJob');
+
+const FEED_PAGE = 30;
+const SENT = ['sent', 'answered'];
 
 async function list(req, res) {
   const limit = Number(req.query.limit) || 50;
@@ -8,9 +13,90 @@ async function list(req, res) {
   res.json(notifications);
 }
 
+// Não lidos: o histórico antigo sem "lido" mais os avisos da fila ainda não vistos.
 async function unreadCount(req, res) {
-  const count = await Notification.countDocuments({ recipient: req.userId, read: false });
-  res.json({ count });
+  const [history, queue] = await Promise.all([
+    Notification.countDocuments({ recipient: req.userId, read: false }),
+    NotificationJob.countDocuments({ user: req.userId, status: { $in: SENT }, seenAt: null }),
+  ]);
+  res.json({ count: history + queue });
+}
+
+// Cursor "<ISO>|<id>": o feed é ordenado por (hora, id) decrescente, nos dois
+// registros, então a página seguinte pega o que vem estritamente depois.
+function parseCursor(raw) {
+  if (!raw) return null;
+  const [iso, id] = String(raw).split('|');
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime()) || !mongoose.isValidObjectId(id)) return undefined;
+  return { at, id: new mongoose.Types.ObjectId(id) };
+}
+
+function beforeCursor(field, cursor) {
+  if (!cursor) return {};
+  return { $or: [{ [field]: { $lt: cursor.at } }, { [field]: cursor.at, _id: { $lt: cursor.id } }] };
+}
+
+// GET /api/notifications/feed?before=<cursor>: a lista do sino. Os avisos
+// enviados à pessoa pela fila e o histórico antigo, do mais novo para o mais
+// antigo, 30 por vez. Aviso do parceiro que está nos dois aparece uma vez (a
+// linha da fila).
+async function feed(req, res) {
+  const cursor = parseCursor(req.query.before);
+  if (cursor === undefined) return res.status(400).json({ message: 'Cursor inválido' });
+
+  const linked = await NotificationJob.distinct('notification', { user: req.userId, notification: { $ne: null } });
+  const [jobs, history] = await Promise.all([
+    NotificationJob.find({ user: req.userId, status: { $in: SENT }, ...beforeCursor('sentAt', cursor) })
+      .sort({ sentAt: -1, _id: -1 })
+      .limit(FEED_PAGE + 1)
+      .lean(),
+    Notification.find({ recipient: req.userId, _id: { $nin: linked }, ...beforeCursor('createdAt', cursor) })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(FEED_PAGE + 1)
+      .lean(),
+  ]);
+
+  const rows = [
+    ...jobs.map((j) => ({
+      id: String(j._id),
+      source: 'queue',
+      type: j.type,
+      title: j.title,
+      body: j.body,
+      link: j.link || '',
+      at: j.sentAt,
+      read: Boolean(j.seenAt),
+    })),
+    ...history.map((n) => ({
+      id: String(n._id),
+      source: 'history',
+      type: n.category,
+      title: n.title,
+      body: n.body,
+      link: n.link || '',
+      at: n.createdAt,
+      read: n.read,
+    })),
+  ].sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+
+  const items = rows.slice(0, FEED_PAGE);
+  const hasMore = rows.length > FEED_PAGE;
+  const last = items[items.length - 1];
+  res.json({
+    items,
+    hasMore,
+    nextCursor: hasMore ? `${new Date(last.at).toISOString()}|${last.id}` : null,
+  });
+}
+
+// Abrir o sino marca os avisos da fila como vistos.
+async function markFeedSeen(req, res) {
+  await NotificationJob.updateMany(
+    { user: req.userId, status: { $in: SENT }, seenAt: null },
+    { $set: { seenAt: new Date() } }
+  );
+  res.status(204).send();
 }
 
 async function markRead(req, res) {
@@ -29,7 +115,11 @@ async function markAllRead(req, res) {
     { recipient: req.userId, read: false },
     { read: true, readAt: new Date() }
   );
+  await NotificationJob.updateMany(
+    { user: req.userId, status: { $in: SENT }, seenAt: null },
+    { $set: { seenAt: new Date() } }
+  );
   res.status(204).send();
 }
 
-module.exports = { list, unreadCount, markRead, markAllRead };
+module.exports = { list, unreadCount, markRead, markAllRead, feed, markFeedSeen };
