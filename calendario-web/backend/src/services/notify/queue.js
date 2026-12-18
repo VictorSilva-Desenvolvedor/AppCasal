@@ -13,7 +13,7 @@ const User = require('../../models/User');
 const catalog = require('./catalog');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./deliver');
-const { timeKeyFromDate, todayKeyInTimezone } = require('../../utils/dayKey');
+const { timeKeyFromDate, todayKeyInTimezone, dayKeyFromDate } = require('../../utils/dayKey');
 
 function requireType(code) {
   const def = catalog.getType(code);
@@ -314,9 +314,10 @@ async function planDayForAll({ dayKey = todayKeyInTimezone(), now = new Date(), 
 // change ('created' | 'updated' | 'deleted'), source ('app' | 'bot') }.
 // Contrato em tests/integration/services/actions/itemChanged.test.js.
 // eslint-disable-next-line no-unused-vars
-async function itemChanged({ team, itemType, itemId, change, source }) {
+// `now` é opcional (testes); o dia replanejado é o de `now` em São Paulo.
+async function itemChanged({ team, itemType, itemId, change, source, now = new Date() }) {
   if (itemType && itemId) await cancelForItem({ itemType, itemId, reason: `item-${change}` });
-  if (team) await planDayForAll({ filter: { team } });
+  if (team) await planDayForAll({ filter: { team }, now, dayKey: dayKeyFromDate(now) });
 }
 
 module.exports = {

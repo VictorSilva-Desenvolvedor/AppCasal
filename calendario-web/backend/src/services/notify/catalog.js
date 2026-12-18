@@ -88,3 +88,6 @@ defineType({
 });
 
 module.exports = { PRIORITY, defineType, getType, listTypes, removeType, isMutedBy };
+
+// Os tipos de verdade, depois do module.exports: eles usam defineType.
+require('./types');
