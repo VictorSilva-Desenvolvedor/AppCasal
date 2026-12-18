@@ -6,12 +6,14 @@
 const Habit = require('../../../models/Habit');
 const HabitCheckin = require('../../../models/HabitCheckin');
 const Settings = require('../../../models/Settings');
+const User = require('../../../models/User');
 const { PRIORITY, defineType } = require('../catalog');
 const { addDaysToKey, dayOfWeekFromKey, zonedDateTime } = require('../../../utils/dayKey');
 const { habitStateFor, habitsForUserOnDay, isWeekly } = require('../habitDay');
 const { learnUsualSchedule, USUAL } = require('../habitUsualTime');
 const { itemLink } = require('../itemLink');
-const { plural } = require('../wording');
+const { plural, joinList } = require('../wording');
+const { TIMES } = require('../timetable');
 
 const HOUR = 60 * 60 * 1000;
 const OFF_SWITCH = { field: 'habitRemindersMuted', offWhen: true };
@@ -84,3 +86,74 @@ defineType({
 });
 
 module.exports = { reminderTimeFor, checkinsOf };
+
+// --- Sequência em risco -----------------------------------------------------
+
+// Os hábitos da pessoa em risco hoje: valem hoje, ela ainda não fez e têm
+// sequência de 2 ou mais (o semanal, quando os dias que restam na semana não
+// sobram para a meta). O hábito sem horário e sem histórico entra mesmo sem
+// sequência: é o único aviso que ele tem além do resumo da manhã.
+async function habitsAtRisk(user, dayKey) {
+  const atRisk = [];
+  for (const { habit, done, week } of await habitsForUserOnDay(user, dayKey)) {
+    if (done) continue;
+    if (week && week.needed < week.daysLeft) continue;
+    if ((habit.currentStreak || 0) >= 2) {
+      atRisk.push({ habit, streak: habit.currentStreak });
+      continue;
+    }
+    if (!habit.reminderTime && !learnUsualSchedule(await checkinsOf(habit, user, dayKey), dayKey).time) {
+      atRisk.push({ habit, streak: null });
+    }
+  }
+  return atRisk;
+}
+
+function riskText(items) {
+  if (items.length === 1) {
+    const [{ habit, streak }] = items;
+    if (!streak) return { title: `${habit.name}: ainda não foi marcado hoje`, body: 'Vale até meia-noite.' };
+    const unit = isWeekly(habit) ? ['semana', 'semanas'] : ['dia', 'dias'];
+    return {
+      title: `${habit.name}: ${plural(streak, ...unit)} em risco`,
+      body: 'Ainda não foi marcado hoje. Vale até meia-noite.',
+    };
+  }
+  const labels = items.map(({ habit, streak }) => (streak ? `${habit.name} (${streak})` : habit.name));
+  const allStreaks = items.every((i) => i.streak);
+  return {
+    title: allStreaks ? `${items.length} sequências em risco` : `${items.length} hábitos por marcar hoje`,
+    body: `${joinList(labels, items.length)}.`,
+  };
+}
+
+defineType({
+  code: 'B.sequencia-em-risco',
+  family: 'B',
+  soundGroup: 'atencao',
+  priority: PRIORITY.routine,
+  validityMs: 179 * 60 * 1000,
+  offSwitch: OFF_SWITCH,
+  // Sem item: relê a lista da pessoa na hora de enviar e remonta o texto só
+  // com os que ainda faltam.
+  load: async (job) => {
+    const user = await User.findById(job.user);
+    return user ? { items: await habitsAtRisk(user, job.day) } : null;
+  },
+  isDone: (data) => data.items.length === 0,
+  build: (job, data) => ({ ...riskText(data.items), link: '/app/habitos' }),
+  planDay: async ({ user, dayKey }) => {
+    if ((await habitsAtRisk(user, dayKey)).length === 0) return [];
+    return [
+      {
+        key: ['B.sequencia-em-risco', user._id, dayKey].join(':'),
+        sendAt: zonedDateTime(dayKey, TIMES.streakRisk),
+        expiresAt: zonedDateTime(dayKey, TIMES.streakRiskUntil),
+        tag: `B.sequencia-em-risco:${dayKey}`,
+        link: '/app/habitos',
+      },
+    ];
+  },
+});
+
+module.exports.habitsAtRisk = habitsAtRisk;

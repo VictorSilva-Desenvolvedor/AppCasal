@@ -197,3 +197,61 @@ describe('B.na-hora: hora de costume (UC15)', () => {
     expect((await jobs('B.na-hora', partner))[0].sendAt.toISOString()).toBe(sp('21:00', THURSDAY).toISOString());
   });
 });
+
+describe('B.sequencia-em-risco (UC7)', () => {
+  const risk = async (day = TUESDAY, user = me) => {
+    await plan(day, user);
+    await queue.runTick({ now: sp('21:00', day) });
+    return deliverSpy.mock.calls.filter(([, n]) => n.type === 'B.sequencia-em-risco').map(([, n]) => n);
+  };
+
+  test('um hábito: um aviso às 21h, valendo até 23h59', async () => {
+    await habit({ currentStreak: 12, reminderTime: '07:00' });
+    await plan(TUESDAY);
+    const [job] = await jobs('B.sequencia-em-risco');
+    expect(job.sendAt.toISOString()).toBe(sp('21:00', TUESDAY).toISOString());
+    expect(job.expiresAt.toISOString()).toBe(sp('23:59', TUESDAY).toISOString());
+    const [sent] = await risk();
+    expect(sent).toMatchObject({ title: 'Academia: 12 dias em risco', body: 'Ainda não foi marcado hoje. Vale até meia-noite.' });
+  });
+
+  test('vários: um aviso só por pessoa, com os que faltam', async () => {
+    await habit({ currentStreak: 12, reminderTime: '07:00' });
+    await habit({ name: 'Leitura', currentStreak: 5, reminderTime: '07:00' });
+    await habit({ name: 'Água', currentStreak: 3, reminderTime: '07:00' });
+    const sent = await risk();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ title: '3 sequências em risco', body: 'Academia (12), Leitura (5) e Água (3).' });
+  });
+
+  test('nenhum se tudo foi feito ou se a sequência é menor que 2', async () => {
+    const h = await habit({ currentStreak: 12, reminderTime: '07:00' });
+    await habit({ name: 'Leitura', currentStreak: 1, reminderTime: '07:00' });
+    await checkin(h, me, TUESDAY);
+    expect(await risk()).toHaveLength(0);
+  });
+
+  test('o texto é remontado se um deles foi feito antes das 21h', async () => {
+    const h = await habit({ currentStreak: 12, reminderTime: '07:00' });
+    await habit({ name: 'Leitura', currentStreak: 5, reminderTime: '07:00' });
+    await plan(TUESDAY);
+    await checkin(h, me, TUESDAY, '20:00');
+    const sent = await risk();
+    expect(sent[0]).toMatchObject({ title: 'Leitura: 5 dias em risco' });
+  });
+
+  test('hábito sem horário e sem histórico entra mesmo sem sequência', async () => {
+    await habit({ name: 'Água', reminderTime: null, currentStreak: 0 });
+    const [sent] = await risk();
+    expect(sent).toMatchObject({ title: 'Água: ainda não foi marcado hoje', body: 'Vale até meia-noite.' });
+  });
+
+  test('hábito semanal entra quando os dias que restam não sobram para a meta', async () => {
+    // Sexta: restam sexta e sábado; meta 2 e nenhum feito: precisa fazer hoje.
+    await habit({ currentStreak: 4, reminderTime: '07:00', frequency: { kind: 'vezes_por_semana', timesPerWeek: 2 } });
+    expect(await risk('2026-12-18')).toHaveLength(1);
+    deliverSpy.mockClear();
+    await NotificationJob.deleteMany({});
+    expect(await risk(MONDAY)).toHaveLength(0); // segunda: ainda sobra semana
+  });
+});
