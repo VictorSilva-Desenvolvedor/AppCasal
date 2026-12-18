@@ -118,3 +118,17 @@ test('o limite de cada tentativa na IA vai para o interpret', async () => {
   await send('kkk');
   expect(aiSpy().mock.calls[0][0].timeoutMs).toBe(AI_TIMEOUT_MS);
 });
+
+test('mensagem presa "em andamento" (servidor caiu no meio) pode ser reenviada depois de 2 minutos', async () => {
+  const stuck = await BotMessage.create({ team: 'principal', author: victor._id, text: 'oftalmo', clientId: 'preso' });
+  aiReturns({ actions: [action('createEvent', { title: 'Oftalmo', date: '2026-12-22' })] });
+
+  const soon = await receive({ team: 'principal', authorId: victor._id, text: 'oftalmo', clientId: 'preso' });
+  expect(soon.outcome).toBe('processing');
+  expect(aiSpy()).not.toHaveBeenCalled();
+
+  await BotMessage.collection.updateOne({ _id: stuck._id }, { $set: { updatedAt: new Date(Date.now() - 3 * 60 * 1000) } });
+  const later = await receive({ team: 'principal', authorId: victor._id, text: 'oftalmo', clientId: 'preso' });
+  expect(later.outcome).toBe('done');
+  expect(await Event.countDocuments()).toBe(1);
+});

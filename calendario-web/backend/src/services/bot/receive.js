@@ -28,6 +28,9 @@ const MAX_TEXT = 1000;
 // Limite de cada tentativa na IA. O plano dizia 12 s; a medição das frases
 // (18/12/2026) deu p90 de 13,4 s no 3.5 Flash-Lite, então 20 s.
 const AI_TIMEOUT_MS = 20000;
+// Mensagem "em andamento" há mais que isso: o processamento morreu no meio.
+// Maior que duas tentativas na IA somadas.
+const STALE_PROCESSING_MS = 2 * 60 * 1000;
 
 // Faixas de confiança, num lugar só: o que a IA marca como "high" faz,
 // "medium" pergunta, "low" ignora.
@@ -289,11 +292,13 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
 
   let msg = await BotMessage.findOne({ team, source, clientId: id });
   if (msg) {
-    // Reenviar é permitido só se a mensagem deu erro e não fez nenhuma ação.
-    const retry = msg.outcome === 'error' && !(await BotAction.exists({ team, message: msg._id }));
+    // Reenviar é permitido só se a mensagem deu erro (ou ficou presa "em
+    // andamento", com o servidor caindo no meio) e não fez nenhuma ação.
+    const stale = msg.outcome === 'processing' && Date.now() - msg.updatedAt.getTime() > STALE_PROCESSING_MS;
+    const retry = (msg.outcome === 'error' || stale) && !(await BotAction.exists({ team, message: msg._id }));
     if (!retry) return storedResult(msg);
     const claimed = await BotMessage.findOneAndUpdate(
-      { _id: msg._id, outcome: 'error' },
+      { _id: msg._id, outcome: msg.outcome, updatedAt: msg.updatedAt },
       { outcome: 'processing', reason: null },
       { returnDocument: 'after' }
     );
