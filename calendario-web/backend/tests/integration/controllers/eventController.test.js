@@ -45,12 +45,12 @@ function eventFor(user, overrides = {}) {
 }
 
 describe('POST /api/events', () => {
-  test('cria com os padrões: lembretes 5, 3 e 1, sem repetição, criador e espaço de quem pediu', async () => {
+  test('cria com os padrões: lembretes 10, 5, 3 e 1, sem repetição, criador e espaço de quem pediu', async () => {
     const res = await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
 
     expect(res.status).toBe(201);
     expect(res.body.title).toBe('Dentista');
-    expect(res.body.reminderOffsets).toEqual([5, 3, 1]);
+    expect(res.body.reminderOffsets).toEqual([10, 5, 3, 1]);
     expect(res.body.recurring).toBe(false);
     expect(res.body.hideWhenPast).toBe(false);
     expect(res.body.category).toBeNull();
@@ -139,7 +139,7 @@ describe('PUT /api/events/:id', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.title).toBe('Dentista novo');
-    expect(res.body.reminderOffsets).toEqual([5, 3, 1]);
+    expect(res.body.reminderOffsets).toEqual([10, 5, 3, 1]);
   });
 
   test('recusa o compromisso de outro espaço', async () => {
