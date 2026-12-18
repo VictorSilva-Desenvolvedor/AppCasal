@@ -12,7 +12,7 @@ const { createTask } = require('../../../../src/services/actions/createTask');
 const { completeTask } = require('../../../../src/services/actions/completeTask');
 const { checkinHabit } = require('../../../../src/services/actions/checkinHabit');
 const { undoAction } = require('../../../../src/services/actions/undoAction');
-const { todayKeyInTimezone } = require('../../../../src/utils/dayKey');
+const { todayKeyInTimezone, addDaysToKey } = require('../../../../src/utils/dayKey');
 
 let me;
 let partner;
@@ -119,5 +119,112 @@ describe('desfazer "concluir tarefa" e "marcar hábito"', () => {
     expect(result.status).toBe('undone');
     expect(result.changes[1]).toBe('a vez do hábito Louça volta para Victor');
     expect(String((await Habit.findById(habit._id)).currentTurnUserId)).toBe(String(me._id));
+  });
+});
+
+describe('desfazer recusado', () => {
+  test('quando alguém editou o compromisso depois', async () => {
+    const { event, botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
+    await Event.updateOne({ _id: event._id }, { title: 'Dentista (remarcado)' });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({ status: 'refused', reason: 'Alguém já mexeu neste compromisso depois; não dá para desfazer' });
+    expect(await Event.findById(event._id)).not.toBeNull();
+  });
+
+  test('quando a tarefa criada já foi concluída', async () => {
+    const { task, botAction } = await createTask(bot, { title: 'Ler', kind: 'unica', belongsTo: me._id.toString() });
+    await TaskItem.updateOne({ _id: task._id }, { completed: true, completedAt: new Date() });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result.status).toBe('refused');
+    expect(result.reason).toBe('A tarefa já foi concluída; não dá para desfazer a criação');
+    expect(await TaskItem.findById(task._id)).not.toBeNull();
+  });
+
+  test('quando alguém desmarcou a tarefa que o robô concluiu', async () => {
+    const item = await pendingTask();
+    const { botAction } = await completeTask(bot, { taskId: item._id, completed: true });
+    await TaskItem.updateOne({ _id: item._id }, { title: 'Levar o lixo reciclável' });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({ status: 'refused', reason: 'Alguém já mexeu nesta tarefa depois; não dá para desfazer' });
+  });
+
+  test('a virada da meia-noite, que só carimba a tarefa, não conta como "alguém mexeu"', async () => {
+    const { task, botAction } = await createTask(bot, { title: 'Regar', kind: 'diaria', belongsTo: me._id.toString() });
+    await TaskItem.updateOne({ _id: task._id }, { lastResetKey: '2099-01-01' });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result.status).toBe('undone');
+  });
+
+  test('quando a marcação tem reação do par', async () => {
+    const habit = await Habit.create({ name: 'Academia', type: 'casal', createdBy: me._id, team: 'principal' });
+    const { checkin, botAction } = await checkinHabit(bot, { habit: habit._id.toString(), day: todayKeyInTimezone() });
+    await HabitCheckin.updateOne({ _id: checkin._id }, { $push: { reactions: { user: partner._id, emoji: '🔥' } } });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({ status: 'refused', reason: 'O par já reagiu a esta marcação; não dá para desfazer' });
+    expect(await HabitCheckin.findById(checkin._id)).not.toBeNull();
+  });
+
+  test('quando o dia do hábito já foi julgado', async () => {
+    const today = todayKeyInTimezone();
+    const habit = await Habit.create({ name: 'Academia', type: 'casal', createdBy: me._id, team: 'principal' });
+    const { checkin, botAction } = await checkinHabit(bot, { habit: habit._id.toString(), day: today });
+    await Habit.updateOne({ _id: habit._id }, { lastEvaluatedDay: today });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({
+      status: 'refused',
+      reason: 'O dia desta marcação já entrou na sequência do hábito; não dá mais para desfazer por aqui',
+    });
+    expect(await HabitCheckin.findById(checkin._id)).not.toBeNull();
+  });
+
+  test('quando a marcação é de ontem (o dia já virou)', async () => {
+    const habit = await Habit.create({ name: 'Academia', type: 'casal', createdBy: me._id, team: 'principal' });
+    const yesterday = addDaysToKey(todayKeyInTimezone(), -1);
+    const { botAction } = await checkinHabit(bot, { habit: habit._id.toString(), day: yesterday });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result.status).toBe('refused');
+  });
+
+  test('quando a ação já tinha sido desfeita', async () => {
+    const { botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
+    await undoAction(botAction._id, { actor: meActor });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({ status: 'refused', reason: 'Esta ação já foi desfeita' });
+  });
+
+  test('quando a ação é de outro casal', async () => {
+    const stranger = await User.create({ name: 'Outro', password: 'senha123', team: 'teste' });
+    const { event, botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
+
+    const result = await undoAction(botAction._id, { actor: makeActor({ userId: stranger._id, team: 'teste' }) });
+
+    expect(result).toEqual({ status: 'refused', reason: 'Ação não encontrada' });
+    expect(await Event.findById(event._id)).not.toBeNull();
+  });
+
+  test('qualquer um dos dois pode desfazer', async () => {
+    const { event, botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
+
+    const result = await undoAction(botAction._id, { actor: makeActor({ userId: partner._id, team: 'principal' }) });
+
+    expect(result.status).toBe('undone');
+    expect(await Event.findById(event._id)).toBeNull();
+    expect(String((await BotAction.findById(botAction._id)).undoneBy)).toBe(String(partner._id));
   });
 });

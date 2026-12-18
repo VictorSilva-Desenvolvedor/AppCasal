@@ -7,6 +7,7 @@ const HabitCheckin = require('../../models/HabitCheckin');
 const Habit = require('../../models/Habit');
 const User = require('../../models/User');
 const { logActivity } = require('../activityLogger');
+const { todayKeyInTimezone } = require('../../utils/dayKey');
 
 // "DD/MM" de um compromisso. As datas de compromisso são gravadas como meia-noite
 // UTC do dia escolhido, então o dia certo é o da parte UTC.
@@ -23,12 +24,51 @@ function refused(reason) {
   return { status: 'refused', reason };
 }
 
+// "O que alguém já mexeu no app não se desfaz." A foto de depois (BotAction.after)
+// é comparada com o item de agora, campo a campo, nos campos que uma pessoa
+// muda. Não se usa a data da última alteração: a virada da meia-noite
+// (taskItemResetService) mexe nela em toda tarefa diária sem ninguém ter tocado.
+const WATCHED_FIELDS = {
+  Event: [
+    'title',
+    'description',
+    'date',
+    'time',
+    'attachments',
+    'recurrenceRule',
+    'category',
+    'color',
+    'reminderOffsets',
+    'hideWhenPast',
+    'onlyFor',
+  ],
+  TaskItem: ['title', 'kind', 'period', 'belongsTo', 'completed'],
+  HabitCheckin: ['habit', 'user', 'day', 'note', 'emoji', 'subtask', 'value', 'reactions'],
+};
+
+function fieldValue(value) {
+  return JSON.stringify(value === undefined ? null : value);
+}
+
+function touchedSince(itemType, after, current) {
+  if (!after) return false;
+  const now = current.toObject({ depopulate: true });
+  return WATCHED_FIELDS[itemType].some((field) => fieldValue(after[field]) !== fieldValue(now[field]));
+}
+
+const SOMEONE_CHANGED = {
+  Event: 'Alguém já mexeu neste compromisso depois; não dá para desfazer',
+  TaskItem: 'Alguém já mexeu nesta tarefa depois; não dá para desfazer',
+  HabitCheckin: 'Alguém já mexeu nesta marcação depois; não dá para desfazer',
+};
+
 // Cada tipo de ação sabe montar o seu desfazer: a lista do que vai mudar, em
 // português, e a função que aplica. Ou a recusa, com o motivo.
 const HANDLERS = {
   async createEvent(action) {
     const event = await Event.findById(action.itemId);
     if (!event) return { refusal: 'O compromisso já foi apagado' };
+    if (touchedSince('Event', action.after, event)) return { refusal: SOMEONE_CHANGED.Event };
     return {
       changes: [`apaga o compromisso ${event.title} de ${eventDayLabel(event.date)}`],
       async apply(actor) {
@@ -49,6 +89,8 @@ const HANDLERS = {
   async createTask(action) {
     const task = await TaskItem.findById(action.itemId);
     if (!task) return { refusal: 'A tarefa já foi apagada' };
+    if (task.completed) return { refusal: 'A tarefa já foi concluída; não dá para desfazer a criação' };
+    if (touchedSince('TaskItem', action.after, task)) return { refusal: SOMEONE_CHANGED.TaskItem };
     return {
       changes: [`apaga a tarefa ${task.title}`],
       async apply(actor) {
@@ -68,6 +110,7 @@ const HANDLERS = {
   async completeTask(action) {
     const task = await TaskItem.findById(action.itemId);
     if (!task) return { refusal: 'A tarefa já foi apagada' };
+    if (touchedSince('TaskItem', action.after, task)) return { refusal: SOMEONE_CHANGED.TaskItem };
     const before = action.before || {};
     const wasCompleted = Boolean(before.completed);
     const changes =
@@ -96,8 +139,24 @@ const HANDLERS = {
   async checkinHabit(action) {
     const checkin = await HabitCheckin.findById(action.itemId);
     if (!checkin) return { refusal: 'A marcação já foi apagada' };
+    if (checkin.reactions.length > 0) return { refusal: 'O par já reagiu a esta marcação; não dá para desfazer' };
+    if (touchedSince('HabitCheckin', action.after, checkin)) return { refusal: SOMEONE_CHANGED.HabitCheckin };
+
+    // A sequência é julgada às 00:05 do dia seguinte e não é recalculada. Por
+    // isso, nesta entrega, só se desfaz a marcação de um dia ainda não julgado
+    // (o desfazer de até 3 dias para hábito chega em habito-tarefa).
     const habit = await Habit.findById(checkin.habit);
+    const judged =
+      checkin.day < todayKeyInTimezone() || Boolean(habit?.lastEvaluatedDay && habit.lastEvaluatedDay >= checkin.day);
+    if (judged) {
+      return { refusal: 'O dia desta marcação já entrou na sequência do hábito; não dá mais para desfazer por aqui' };
+    }
+
     const before = action.before || {};
+    // Se a vez já mudou de novo, o outro já marcou: devolver a vez bagunçaria o revezamento.
+    if (habit && before.turnPassedTo && String(habit.currentTurnUserId) !== before.turnPassedTo) {
+      return { refusal: 'A vez deste hábito já mudou de novo; não dá para desfazer' };
+    }
     const changes = [`apaga a marcação do hábito ${habit?.name ?? ''} de ${dayKeyLabel(checkin.day)}`];
 
     const returnsTurn = Boolean(habit && before.turnPassedTo);
@@ -123,7 +182,9 @@ const HANDLERS = {
 // Devolve { status: 'undone', changes } ou { status: 'refused', reason }.
 async function undoAction(actionId, { actor } = {}) {
   const action = mongoose.isValidObjectId(actionId) ? await BotAction.findById(actionId) : null;
-  if (!action) return refused('Ação não encontrada');
+  // A ação de outro casal responde igual a uma que não existe.
+  if (!action || action.team !== actor.team) return refused('Ação não encontrada');
+  if (action.undoneAt) return refused('Esta ação já foi desfeita');
 
   const plan = await HANDLERS[action.kind](action);
   if (plan.refusal) return refused(plan.refusal);

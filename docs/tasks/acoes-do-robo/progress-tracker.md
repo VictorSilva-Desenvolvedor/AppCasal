@@ -182,7 +182,7 @@ Testes que já existem e precisam continuar passando sem alteração:
 - [x] Missão 11: Backend — campo `onlyFor` no compromisso ("é só de fulano"), aceito em criar e em editar — verify: test (UC15)
 - [x] Missão 12: Backend — criar o registro `BotAction` e gravá-lo quando a ação vem do robô — verify: test (UC8)
 - [x] Missão 13: Backend — desfazer "criar compromisso", "criar tarefa", "concluir tarefa" e "marcar hábito" — verify: test (UC9, UC10)
-- [ ] Missão 14: Backend — recusar o desfazer quando alguém já mexeu, quando o dia do hábito já foi julgado ou quando já foi desfeito; qualquer um dos dois desfaz — verify: test (UC11)
+- [x] Missão 14: Backend — recusar o desfazer quando alguém já mexeu, quando o dia do hábito já foi julgado ou quando já foi desfeito; qualquer um dos dois desfaz — verify: test (UC11)
 - [ ] Missão 15: Backend — prazo do desfazer: direto por 3 dias; depois, devolver o que vai mudar e só desfazer com confirmação — verify: test (UC14)
 - [ ] Missão 16: Backend — tirar o aviso "Tarefa concluída" (um por tarefa da lista do par), mantendo "Dia completo" e "Nova tarefa" — verify: test (UC13)
 - [ ] Missão 17: Backend — cortar o "Novo evento" para ações do robô, manter o empurrão de hábito e chamar `itemChanged` em toda ação e todo desfazer — verify: test (UC12)
