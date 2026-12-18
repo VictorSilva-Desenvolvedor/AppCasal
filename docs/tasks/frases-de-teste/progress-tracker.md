@@ -1,6 +1,6 @@
 # Tarefa: Frases de teste para escolher a IA do robô
 
-**Status**: Em execução (18/12/2026: missões 1 a 10 feitas; 11 a 14 esperam a chave da Anthropic e a rodada de verdade; bateria 436 → 698 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução (18/12/2026: missões 1 a 13 feitas; a 14 espera a decisão sobre a frase 10; bateria 436 → 720 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 ## Problema
 
@@ -48,7 +48,7 @@ Caso concreto: a pessoa abre "Atualizações", escreve uma ideia curta e pede pa
 - **Chave da Anthropic**: é preciso uma chave nova (`ANTHROPIC_API_KEY`) criada pelo usuário no console da Anthropic, com forma de pagamento. Ela fica só no `.env`, nunca no código nem no app.
 - **Biblioteca da Anthropic**: a chamada ao Claude usa a biblioteca oficial (`@anthropic-ai/sdk`), que precisa ser instalada. A do Gemini segue como está hoje, por chamada direta.
 - **Modelo do Claude**: `claude-haiku-4-5` (decisão de 18/12/2026; o plano falava em `claude-haiku-5-5`), trocável por `BOT_CLAUDE_MODEL`. Preço de tabela consultado em 2026-11-03: US$ 1,00 por milhão de tokens de entrada e US$ 5,00 por milhão de saída (o Haiku 5.5 custa um décimo disso: US$ 0,10 e 0,50). A confirmar na página de preços no dia da avaliação.
-- **Modelo do Gemini**: hoje o código usa `gemini-flash-latest`, um apelido que muda de versão sozinho. Na avaliação, fixar a versão exata e anotá-la no placar, senão o resultado não se repete. Preço e limite de chamadas por minuto do plano gratuito: a confirmar.
+- **Modelo do Gemini**: `gemini-3.5-flash-lite`, versão fixa, escolhida pelo usuário em 18/12/2026 ("melhor menos erros graves do que tempo de resposta"), trocável por `BOT_GEMINI_MODEL`. Reserva: `gemini-3.8-flash` (`BOT_GEMINI_FALLBACK_MODEL`, "off" desliga). O apelido `gemini-flash-latest` não é mais usado pelo robô. Limite e preço do plano gratuito: ver "Decisões tomadas na execução".
 - **Privacidade no plano gratuito do Gemini**: a confirmar se as mensagens enviadas podem ser usadas para treinar o modelo. Se sim, isso entra no placar como ponto contra.
 - **Formato de resposta**: os dois fornecedores recebem as mesmas instruções e o mesmo formato obrigatório de resposta (resposta estruturada). Nada de pedir "responda em JSON" só no texto.
 - **Ajuste honesto**: as frases são divididas em dois grupos. O grupo de ajuste (21 frases na lista do plano) pode ser usado para melhorar as instruções. O grupo de prova (15 frases) só roda no fim, sem mexer em mais nada. O placar mostra os dois separados.
@@ -179,7 +179,7 @@ Rodada de 18/12/2026, sem chamar nenhuma IA de verdade (toda resposta nos testes
 
 - **Onde ficou cada coisa.** `src/services/bot/`: `actionTypes.js` (tipos de ação, decisões e listas), `context.js` (forma do contexto e `nowFromDate`), `instructions.js` (`SYSTEM` e `buildPrompt`), `responseFormat.js` (formato único traduzido para Gemini e Claude, e `parseResult`), `interpret.js`, `providers/gemini.js`, `providers/claude.js`, `prices.js` (tabela de preços com a data). `backend/evals/`: `scenario.js`, `phrases.js`, `scorer.js`, `scoreboard.js` (placar e `chooseProvider`), `notices.js` (lote de avisos), `run.js` (o comando). Respostas brutas de cada avaliação em `evals/results/`, fora do git.
 - **Modelo do Claude: `claude-haiku-4-5`**, por `BOT_CLAUDE_MODEL`. Sem `temperature` e sem pensamento estendido; formato por `output_config.format` (JSON Schema estrito, nulo por `anyOf`). Resposta cortada (`max_tokens`) ou recusa viram `AI_BAD_RESPONSE`.
-- **Modelo do Gemini**: continua `gemini-flash-latest` por padrão, trocável por `BOT_GEMINI_MODEL`. O placar anota a versão que o próprio Gemini informa (`modelVersion`). Antes da Missão 11, fixar a versão exata em `BOT_GEMINI_MODEL`.
+- **Modelo do Gemini: `gemini-3.5-flash-lite`** por padrão (`BOT_GEMINI_MODEL`), decisão do usuário em 18/12/2026: **o robô fica só com o Gemini**, sem Anthropic. O fornecedor Claude continua no código e testado, desligado. O placar anota a versão que o próprio Gemini informa (`modelVersion`).
 - **`callGemini`** é a função única em `aiService.js`; ganhou `parse: false` (o `interpret` confere a resposta por conta própria) e devolve tokens e modelo. As duas funções antigas respondem e erram igual (UC7).
 - **Forma do resultado**: `{ decision, actions: [{ type, confidence, ...campos }], question, missing, reply }`, mais `provider`, `model`, `usage { inputTokens, outputTokens }`, `ms` e `raw`. Decisões: `do`, `ask`, `ignore` e **`refuse`** (nova: entendeu o pedido, mas não há tipo de ação para ele; desfecho "recusou com explicação" de `cerebro-do-robo`). Campos nulos somem da ação. Erros: `AI_NOT_CONFIGURED`, `AI_BAD_RESPONSE`, `AI_UNKNOWN_PROVIDER`.
 - **Tipos de ação** com os nomes das funções de `services/actions/`: `createEvent`, `createTask`, `completeTask`, `checkinHabit`, `answerPending`, e os de Entrega 2 `payVehiclePayment`, `saveWatchlistItem`, `createFinanceEntry`, `updateEvent`, `deleteEvent`. **Tipo novo `createEmotionEntry`** (registrar sentimento: `emotion`, `intensity`, `person`, `day`, `period`), pedido do usuário na revisão (frase 41); nenhuma tarefa previa o nome. Marcado como Entrega 2: a ação em `services/actions/` ainda não existe.
@@ -194,6 +194,31 @@ Rodada de 18/12/2026, sem chamar nenhuma IA de verdade (toda resposta nos testes
 - **Medição dos avisos** (Missão 13): lote fixo de 10 avisos com fatos de exemplo; mês estimado com 40 textos por dia (suposição a rever em `texto-por-ia`).
 - **Preços**: `src/services/bot/prices.js`, consultado em 18/12/2026; dólar a R$ 5,50 e preço do Gemini Flash pago (US$ 0,30 e 2,50 por milhão) a confirmar no dia da avaliação.
 - **Estimativa de custo da avaliação completa** (prompt de ~3 mil tokens de entrada e ~250 de saída por chamada; 42 frases × 3 rodadas, mais até 3 passadas no grupo de ajuste e o lote de avisos, ~380 chamadas por fornecedor): Claude Haiku 4.5 ≈ US$ 1,60 (≈ R$ 9); Gemini Flash pago ≈ US$ 0,60 (≈ R$ 3), zero no plano gratuito. Só a Missão 12: ≈ R$ 3 no Claude e ≈ R$ 1 no Gemini. No uso diário (60 mensagens por dia), o Haiku 4.5 sairia perto de R$ 40 por mês; o Haiku 5.5, perto de R$ 4.
+
+### Escolha do Gemini e Missão 11 (18/12/2026, chamadas de verdade, chave gratuita)
+
+- **O usuário ficou só com o Gemini** (sem Anthropic). Primeiro escolheu o 3.1 Flash-Lite e, no mesmo dia, trocou para o **3.5 Flash-Lite**: "melhor menos erros graves do que tempo de resposta".
+- **Medição de partida (grupo A, 3 rodadas, instruções da Missão 4)**, reavaliada com o corretor atual:
+
+  | Modelo | Acerto total | Erros graves (frases) | Constância | Mediana | p90 | Falhas |
+  |---|---|---|---|---|---|---|
+  | gemini-3.1-flash-lite | 21/27 (78%) | 5 (14, 15, 34, 37, 40) | 19/27 | 1,24 s | 2,05 s | 1/81 |
+  | gemini-3.5-flash-lite | 21/27 (78%) | 3 (5, 32, 37) | 9/27 | 2,77 s | 6,61 s | 16/81 |
+
+  `gemini-3.8-flash` (= `gemini-flash-latest`): o plano gratuito dá 20 chamadas por dia por projeto, esgotadas no dia. `gemini-2.5-flash-lite`: 404, não existe mais para contas novas.
+- **As 16 falhas do 3.5 Flash-Lite**: 15 eram 503 ("This model is currently experiencing high demand") e 1 estouro de tempo (30 s). Nenhuma era 429 nem resposta fora do formato. Correção do nosso lado: o fornecedor Gemini tenta de novo no mesmo modelo depois de um 503 (até 2 vezes, esperando 1,5 s e 4 s); o comando de avaliação, se ainda sobrar 503, espera 10 s e tenta de novo (o 429 continua esperando 60 s). `callGemini` passou a pôr `status` no erro.
+- **Ajuste 1 das instruções** (a partir das respostas brutas, sem copiar frase de teste):
+  - lista explícita de quando **sempre perguntar**: aniversário sem dizer se repete; "próxima" + dia da semana, com palpite na data mais próxima; relato no passado de compromisso que não está na lista; falta o dia;
+  - lista explícita de quando **sempre ignorar**: plano para o futuro (nunca marcar hábito ou tarefa em dia futuro) e compromisso que já existe no mesmo dia e hora;
+  - uma atividade = uma marcação por pessoa; com dois hábitos de mesmo nome, só um, de preferência o do casal;
+  - carinho e despedida junto de um relato não mudam nada; carinho não é sentimento; sentimento só quando a pessoa diz como ela está;
+  - descrição do gasto com inicial maiúscula (e o corretor passou a comparar a descrição sem maiúscula nem acento, como o título).
+- **Resultado do ajuste 1 (3.5 Flash-Lite, grupo A, 3 rodadas): 25/27 (93%), zero frase com erro grave na maioria das rodadas, constância 21/27, nenhuma falha, mediana 3,99 s, p90 8,97 s.** Erradas: 32 (palpite 25/12 em vez da data mais próxima; erro comum) e 37 (1 de 3). Erros graves soltos, em 1 de 3 rodadas: 30 (marcou a tarefa T4 como hábito), 14 (marcou as duas "Academia"), 37 (criou sem perguntar). Meta atingida (85% e zero grave): **não houve ajuste 2**.
+- **Conferência por código depois do ajuste 1** (`services/bot/contextCheck.js`, chamada pelo `interpret`): item do tipo certo e presente no contexto (hábito para `checkinHabit`, tarefa para `completeTask`, compromisso para corrigir e apagar, parcela, pergunta em aberto da própria pessoa), pessoa do casal, hábito nunca em dia futuro. O que não passa vira `AI_BAD_RESPONSE`: nada é gravado e a reserva é tentada. Pega o erro grave solto da frase 30.
+- **Reserva** (`interpret`, só no Gemini, ligada por padrão): resposta inválida (inclusive pela conferência acima) ou alguma ação com confiança baixa ganha uma segunda tentativa no `gemini-3.8-flash`; tokens e tempo saem somados, com `fallbackUsed` e `attempts`. Se a reserva falha, fica a primeira resposta (ou o primeiro erro). No comando de avaliação ela fica **desligada** por padrão (`--fallback` liga), para medir o modelo principal sozinho e não gastar as 20 chamadas por dia do 3.8.
+- **Chamadas gastas no dia** nesta etapa (as medições de partida foram feitas antes): 81 no ajuste 1, 126 na Missão 12 e 10 na Missão 13, todas no 3.5 Flash-Lite (fora as novas tentativas em 503). Nenhum 429.
+- **Missão 12 (todas as frases, 3 rodadas)**: 41/42 (98%), ajuste 27/27, prova 14/15. Erro grave na maioria das rodadas só na frase 10 (prova): "leva o carro na revisão sexta" virou compromisso em vez de tarefa nas 3. Soltos (1 de 3): 14 (as duas "Academia") e 37 (criou sem perguntar). Falhas: 2 estouros de tempo e 2 recusas da conferência por código. Pela regra, instrução não muda depois do grupo de prova.
+- **Preços** (`prices.js`, `confirmed: false`, fonte: agregadores): 3.1 Flash-Lite US$ 0,25/1,50; 3.5 Flash-Lite US$ 0,30/2,50; 3.8 Flash US$ 0,75/3,75 por milhão de tokens. No plano gratuito o custo é zero.
 
 ## Onde cada coisa mora
 
@@ -236,10 +261,10 @@ Testes que já existem e precisam continuar passando: toda a pasta `calendario-w
 - [x] Missão 8: Backend — corretor que compara cada resposta com o esperado e separa certo, errado e erro grave — verify: test (UC5)
 - [x] Missão 9: Backend — placar com acerto, constância, preço por mensagem, preço por mês e demora — verify: test (UC8)
 - [x] Missão 10: Backend — comando `npm run eval:bot` que roda as frases 3 vezes em cada fornecedor, sem abrir o banco, respeitando o limite de chamadas por minuto — verify: build
-- [ ] Missão 11: Avaliação — rodar o grupo de ajuste nos dois e melhorar as instruções, no máximo 2 rodadas — verify: build. **Precisa**: `ANTHROPIC_API_KEY` no `.env` e `BOT_GEMINI_MODEL` fixado numa versão exata. Comando: `cd calendario-web/backend && npm run eval:bot -- --group A`
-- [ ] Missão 12: Avaliação — rodar todas as frases, com o grupo de prova à parte, e gravar o placar em `docs/tasks/frases-de-teste/placar.md` — verify: build. Comando: `cd calendario-web/backend && npm run eval:bot -- --write --notices` (já inclui a Missão 13)
-- [ ] Missão 13: Avaliação — medir custo e demora de um lote de exemplo de textos de aviso em cada fornecedor e anexar ao placar — verify: build. Sai junto com a 12 pelo `--notices`
-- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build. A regra já está no código (`chooseProvider` em `evals/scoreboard.js`) e o placar gravado na 12 traz a linha "Escolhido"; falta trocar `BOT_AI_PROVIDER` no `.env` e no `.env.example` se o escolhido não for o Gemini
+- [x] Missão 11: Avaliação — rodar o grupo de ajuste nos dois e melhorar as instruções, no máximo 2 rodadas — verify: build. Feita só no Gemini 3.5 Flash-Lite (decisão do usuário): 1 rodada de ajuste bastou (21/27 com 3 graves → 25/27 com zero grave). Ver "Escolha do Gemini e Missão 11"
+- [x] Missão 12: Avaliação — rodar todas as frases, com o grupo de prova à parte, e gravar o placar em `docs/tasks/frases-de-teste/placar.md` — verify: build. 41/42 (98%); ajuste 27/27, prova 14/15; 1 frase com erro grave (10, prova); constância 30/42; mediana 4,74 s, p90 10,35 s; 4/126 falhas; R$ 12,22 por mês no plano pago (60 mensagens por dia)
+- [x] Missão 13: Avaliação — medir custo e demora de um lote de exemplo de textos de aviso em cada fornecedor e anexar ao placar — verify: build. 3.5 Flash-Lite: US$ 0,000081 por texto (R$ 0,54 por mês com 40 textos por dia), mediana 5,31 s, p90 6,76 s, 0/10 falhas
+- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build. O padrão já é `gemini` com `gemini-3.5-flash-lite` (escolha do usuário) e a decisão está registrada no placar. **Falta decidir**: a regra formal não aprova por causa da frase 10 (prova), que virou compromisso em vez de tarefa nas 3 rodadas. Ou o esperado aceita compromisso, ou o erro vai para `cerebro-do-robo` tratar
 
 ## Como saber que ficou pronto
 
