@@ -1,6 +1,6 @@
 # Tarefa: Servidor do app na VPS, com relógio de minuto
 
-**Status**: Em execução — Missões 1–13 feitas; parada antes da troca em produção (Missões 15–16 precisam do usuário) · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução — Missões 1–15 feitas; parada antes da troca (Missão 16 espera o ok do usuário) · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 Palavras usadas neste plano:
 
@@ -132,6 +132,15 @@ Cópias do script, do serviço e da configuração do Caddy estão em `docs/task
 - **13:** pelo endereço seguro, envio de 8 MB sem login chega ao app (401); envio de 25 MB é barrado pelo Caddy (413). O limite ficou em 20 MB.
 - A VPS roda hoje o código do ramo `app-ativo`, com o banco de produção, relógio desligado e sem receber tráfego. O `deploy.sh` atualiza a partir do `main`, então a Missão 14 só é conferida no primeiro envio ao `main`.
 - Cada envio ao ramo `app-ativo` já gera uma prévia na Vercel; o ensaio da Missão 15 usa uma dessas prévias com o `/api/` apontando para a VPS.
+
+### Missões 14–15 (18/12/2026)
+
+- **14:** o primeiro envio ao `main` (c1da80b) rodou o fluxo do GitHub: testes ok, a VPS se atualizou para c1da80b e a saúde voltou ok.
+- **15:** a conta `Teste` foi apagada e recriada pelo banco (mesmo identificador, equipe `teste`; senha nova no `.env.vps`), sem tocar nas contas principais. Resultados:
+  - passe emitido pela Vercel aceito pela VPS; listar compromissos: VPS 0,21 s contra 0,62 s pela Vercel;
+  - foto de 7 MB direto na VPS: sobe;
+  - numa prévia da Vercel com `/api/` repassado para a VPS (ramo temporário `ensaio-vps`, já apagado): a resposta mostra "Via: Caddy", e fotos de 3 MB e 7 MB sobem (201, ~4 s);
+  - aviso de teste: o Firebase está pronto, mas a conta `Teste` não tem celular registrado, então a chegada no aparelho fica para a conferência depois da troca (UC14).
 
 ## Restrições e notas
 
@@ -335,8 +344,8 @@ só fecha com o resultado anotado neste arquivo):
 - [x] Missão 11: infra — o usuário libera o IP da VPS no painel do Atlas; depois, ligar o servidor à mão uma vez para ver banco, FCM e avisos do navegador ativos — verify: test (UC9)
 - [x] Missão 12: infra — registrar o servidor como serviço do sistema: liga com a máquina, volta sozinho se cair, e os registros ficam guardados com limite de tamanho — verify: test (UC10)
 - [x] Missão 13: infra — ligar o endereço seguro ao servidor: o programa do endereço seguro repassa as chamadas para a porta do app e aceita envio de até 10 MB — verify: test (UC11)
-- [ ] Missão 14: infra — fluxo no GitHub que, a cada mudança do servidor no `main`, roda os testes, atualiza a VPS, reinicia o serviço e confere a saúde, voltando à versão anterior se a conferência falhar — verify: test (UC12)
-- [ ] Missão 15: infra — ensaio antes da troca: usar o servidor da VPS pelo endereço dele com a conta `Teste`, numa publicação de prévia da Vercel apontando para a VPS — verify: test (UC13)
+- [x] Missão 14: infra — fluxo no GitHub que, a cada mudança do servidor no `main`, roda os testes, atualiza a VPS, reinicia o serviço e confere a saúde, voltando à versão anterior se a conferência falhar — verify: test (UC12)
+- [x] Missão 15: infra — ensaio antes da troca: usar o servidor da VPS pelo endereço dele com a conta `Teste`, numa publicação de prévia da Vercel apontando para a VPS — verify: test (UC13)
 - [ ] Missão 16: repo — a troca: num envio só, `vercel.json` passa a repassar `/api/` para a VPS e perde os dois agendamentos; o relógio da VPS é ligado na mesma hora e o serviço de fora que chamava o lembrete de hábito é cancelado, se existir — verify: test (UC14)
 - [ ] Missão 17: infra — medir o uso do núcleo e da memória por uma semana com o relógio ligado e anotar aqui, para `whatsapp-na-vps` decidir se 1 núcleo basta — verify: test (UC15)
 - [ ] Missão 18: repo — limpeza depois de uma semana estável: apagar a pasta `api/`, tirar a instalação do servidor do `vercel.json`, tirar `CRON_SECRET` da lista de variáveis e reescrever a seção "Deploy e cron jobs" do README — verify: build
