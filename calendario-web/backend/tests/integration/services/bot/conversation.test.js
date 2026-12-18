@@ -57,6 +57,9 @@ test('lista "confira" e pergunta em aberto de uma pessoa', async () => {
   const review = await toReview({ team: 'principal' });
   expect(review.count).toBe(1);
   expect(review.items[0]).toMatchObject({ kind: 'createEvent', needsReview: true });
+  // A lista "confira" da tela inicial mostra o nome do item e desfaz pela mensagem.
+  expect(review.items[0]).toMatchObject({ kind: 'createEvent', needsReview: true, title: 'Manicure' });
+  expect(review.items[0].messageId).toMatch(/^[0-9a-f]{24}$/);
   expect(await toReview({ team: 'teste' })).toEqual({ count: 0, items: [] });
 
   expect(await openPendingFor({ team: 'principal', userId: victor._id })).toMatchObject({

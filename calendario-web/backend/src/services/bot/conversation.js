@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const BotMessage = require('../../models/BotMessage');
 const BotAction = require('../../models/BotAction');
 const BotPending = require('../../models/BotPending');
+const Habit = require('../../models/Habit');
 
 // O robô fala na conversa sem ter recebido mensagem (palpite gravado de uma
 // pergunta vencida; catalogo-completo usa para o resumo da semana).
@@ -20,6 +21,10 @@ const MAX_PAGE = 100;
 function actionView(a) {
   return {
     id: String(a._id),
+    messageId: a.message ? String(a.message) : null,
+    // Nome do item na hora da ação (a foto `after`); o check-in de hábito não
+    // tem nome próprio e ganha o do hábito em toReview.
+    title: (a.after && (a.after.title || a.after.name)) || null,
     kind: a.kind,
     itemType: a.itemType,
     itemId: String(a.itemId),
@@ -94,7 +99,15 @@ async function toReview({ team, limit = 5 }) {
     BotAction.countDocuments(filter),
     BotAction.find(filter).sort({ createdAt: -1 }).limit(limit),
   ]);
-  return { count, items: items.map(actionView) };
+  const views = items.map(actionView);
+  const habitIds = items.filter((a) => a.itemType === 'HabitCheckin' && a.after && a.after.habit).map((a) => a.after.habit);
+  if (habitIds.length) {
+    const names = new Map((await Habit.find({ _id: { $in: habitIds } }).select('name')).map((h) => [String(h._id), h.name]));
+    items.forEach((a, i) => {
+      if (!views[i].title && a.after && a.after.habit) views[i].title = names.get(String(a.after.habit)) || null;
+    });
+  }
+  return { count, items: views };
 }
 
 // Confirmar um item "confira". Ação de outro casal responde como inexistente.
