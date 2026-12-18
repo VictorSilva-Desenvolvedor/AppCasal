@@ -1,6 +1,6 @@
 # Tarefa: Catálogo completo de avisos
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: avisos-essenciais, cerebro-do-robo
+**Status**: Em execução · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: avisos-essenciais, cerebro-do-robo
 
 Caminhos relativos a `calendario-web/`. "Aviso" é a notificação que chega no celular. "Fila" é a lista de avisos a enviar, criada na tarefa `fila-de-avisos` (registro `NotificationJob`). "Catálogo" é a lista de tipos de aviso que o app sabe mandar, com a regra de cada um (`services/notify/catalog`).
 
@@ -307,9 +307,9 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 
 ## Missões
 
-- [ ] Missão 1: Backend — conferir que a Entrega 1 exportou a leitura de "dia de uma data" e a regra de "hábito esperado no dia" e que o hábito quinzenal é avaliado sem erro; corrigir só se faltar — verify: test (UC1)
-- [ ] Missão 2: Backend — função única para ler o dia de um vencimento gravado sem hora, no horário de São Paulo — verify: test (UC2)
-- [ ] Missão 3: Backend — o aviso da fila guarda seus fatos e a assinatura do fato; mesmo fato com o mesmo valor não sai duas vezes — verify: test (UC3)
+- [x] Missão 1: Backend — conferir que a Entrega 1 exportou a leitura de "dia de uma data" e a regra de "hábito esperado no dia" e que o hábito quinzenal é avaliado sem erro; corrigir só se faltar — verify: test (UC1)
+- [x] Missão 2: Backend — função única para ler o dia de um vencimento gravado sem hora, no horário de São Paulo — verify: test (UC2)
+- [x] Missão 3: Backend — o aviso da fila guarda seus fatos e a assinatura do fato; mesmo fato com o mesmo valor não sai duas vezes — verify: test (UC3)
 - [ ] Missão 4: Backend — definir no catálogo os tipos novos das famílias B, C, D, E, F, G e H, cada um com grupo de som, prioridade e três variações de texto fixo — verify: test (UC4)
 - [ ] Missão 5: Backend — fonte de contas: véspera, hoje e atrasada, lendo parcela de veículo e despesa do Financeiro, com agrupamento — verify: test (UC5)
 - [ ] Missão 6: Backend — pagar, apagar ou mudar a data de uma conta cancela ou reagenda os avisos dela para os dois — verify: test (UC5)
@@ -333,6 +333,12 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [ ] Missão 24: Backend — resumo semanal e parcial do casal, de segunda a domingo, a partir das contas extraídas do resumo atual — verify: test (UC18)
 - [ ] Missão 25: Backend — planejador do dia: conta da manhã, piso e teto, regra do dia parado e recontagem ao meio-dia e às 17h — verify: test (UC19)
 - [ ] Missão 26: Backend — ligar as fontes de hora certa ao relógio de minuto e as fontes de reação às ações — verify: test (UC20)
+
+## Notas da execução
+
+- Missão 1: nada a corrigir. `dayKeyFromDate` e `isDayExpected` já são exportadas, e o teste do quinzenal passa.
+- Missão 2: `src/utils/dateOnly.js` (`dateOnlyKey`). Meia-noite universal exata é lida pelos dígitos; qualquer outra hora (a manutenção recorrente) é lida no horário de São Paulo. Uma função só, sem parâmetro de exceção.
+- Missão 3: `NotificationJob.facts` e `factKey`. O tipo devolve `facts` junto do texto em `build`; a rodada cancela com motivo `same-fact` se o mesmo tipo com os mesmos fatos já saiu para a pessoa naquele dia de São Paulo. Tipo de rodízio lento declara `factRepeatDays` (7). `schedule` também aceita `facts` (o agrupado do parceiro guarda a lista ali).
 
 ## Como saber que ficou pronto
 
