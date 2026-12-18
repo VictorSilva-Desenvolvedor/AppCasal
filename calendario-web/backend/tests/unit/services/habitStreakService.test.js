@@ -1,4 +1,4 @@
-const { isPeriodComplete, groupUsersByTeam } = require('../../../src/services/habitStreakService');
+const { isPeriodComplete, groupUsersByTeam, isDayExpected } = require('../../../src/services/habitStreakService');
 
 function baseHabit(overrides = {}) {
   return {
@@ -99,5 +99,29 @@ describe('groupUsersByTeam', () => {
 
   test('retorna mapa vazio para lista de usuarios vazia', () => {
     expect(groupUsersByTeam([]).size).toBe(0);
+  });
+});
+
+// "Este hábito vale hoje?" (avisos-essenciais, UC5).
+describe('isDayExpected', () => {
+  const habit = (frequency, extra = {}) => ({ frequency: { daysOfWeek: [], ...frequency }, ...extra });
+
+  test('diário vale todo dia', () => {
+    expect(isDayExpected(habit({ kind: 'diario' }), '2026-12-15')).toBe(true);
+  });
+
+  test('segunda, quarta e sexta não vale na terça', () => {
+    const h = habit({ kind: 'dias_semana', daysOfWeek: [1, 3, 5] });
+    expect(isDayExpected(h, '2026-12-14')).toBe(true); // segunda
+    expect(isDayExpected(h, '2026-12-15')).toBe(false); // terça
+    expect(isDayExpected(h, '2026-12-16')).toBe(true); // quarta
+  });
+
+  test('quinzenal conta de 14 em 14 dias a partir da criação, sem quebrar', () => {
+    const h = habit({ kind: 'quinzenal' }, { createdAt: new Date('2026-12-01T15:00:00Z') });
+    expect(isDayExpected(h, '2026-12-01')).toBe(true);
+    expect(isDayExpected(h, '2026-12-08')).toBe(false);
+    expect(isDayExpected(h, '2026-12-15')).toBe(true);
+    expect(isDayExpected(h, '2026-11-17')).toBe(false);
   });
 });

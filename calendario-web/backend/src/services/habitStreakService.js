@@ -235,4 +235,10 @@ async function evaluateHabitStreaks() {
   }
 }
 
-module.exports = { evaluateHabitStreaks, isPeriodComplete, resolveTargetUsersAndCompletion, groupUsersByTeam };
+module.exports = {
+  evaluateHabitStreaks,
+  isPeriodComplete,
+  isDayExpected,
+  resolveTargetUsersAndCompletion,
+  groupUsersByTeam,
+};
