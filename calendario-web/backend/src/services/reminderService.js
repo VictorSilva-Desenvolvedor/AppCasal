@@ -87,7 +87,7 @@ async function checkAndSendReminders() {
             continue;
           }
 
-          const delivered = await sendPushNotification(recipient._id, {
+          const { sent: delivered } = await sendPushNotification(recipient._id, {
             title: 'Lembrete de evento',
             body: text,
           });

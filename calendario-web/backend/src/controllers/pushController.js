@@ -67,7 +67,7 @@ async function testPush(req, res) {
     return res.json({ fcmReady: true, deviceCount: 0, sent: false, message: 'Nenhum dispositivo registrado para este usuário. Abra o app no celular (ele registra o token automaticamente ao iniciar).' });
   }
 
-  const sent = await sendFcmPush(req.userId, {
+  const { sent } = await sendFcmPush(req.userId, {
     title: 'Teste de notificação',
     body: 'Se você está vendo isso, o push está funcionando!',
     link: '/',

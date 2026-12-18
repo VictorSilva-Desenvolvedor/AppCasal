@@ -29,13 +29,17 @@ function isFcmReady() {
   return fcmReady;
 }
 
+// Envia para todos os celulares da pessoa. Devolve quantos aparelhos ainda
+// valem (os que o Firebase disse que não existem mais são apagados e não
+// contam) e se algum recebeu. Só `notify/deliver.js` deve chamar isto.
 async function sendFcmPush(userId, payload) {
-  if (!fcmReady) return false;
+  if (!fcmReady) return { devices: 0, sent: false };
 
   const tokens = await DeviceToken.find({ user: userId });
-  if (tokens.length === 0) return false;
+  if (tokens.length === 0) return { devices: 0, sent: false };
 
   let sentAny = false;
+  let devices = tokens.length;
 
   for (const deviceToken of tokens) {
     try {
@@ -60,13 +64,14 @@ async function sendFcmPush(userId, payload) {
         err.code === 'messaging/invalid-argument'
       ) {
         await DeviceToken.deleteOne({ _id: deviceToken._id });
+        devices--;
       } else {
         console.error('Falha ao enviar FCM para', userId, ':', err.message);
       }
     }
   }
 
-  return sentAny;
+  return { devices, sent: sentAny };
 }
 
 module.exports = { isFcmReady, sendFcmPush };

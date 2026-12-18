@@ -110,8 +110,8 @@ Só em aparelho (não é teste automático): chegada com o app fechado, som por 
 
 ## Missões
 
-- [ ] Missão 1: Backend (extração) — criar `services/notify/deliver.js` com a função `deliver`, que recebe a pessoa e o aviso e devolve o que aconteceu, usando por dentro os dois envios que já existem — verify: test (UC1, UC2)
-- [ ] Missão 2: Backend — regra "sem dobro": celular primeiro; navegador só quando nenhum celular recebeu — verify: test (UC1, UC2, UC3)
+- [x] Missão 1: Backend (extração) — criar `services/notify/deliver.js` com a função `deliver`, que recebe a pessoa e o aviso e devolve o que aconteceu, usando por dentro os dois envios que já existem — verify: test (UC1, UC2)
+- [x] Missão 2: Backend — regra "sem dobro": celular primeiro; navegador só quando nenhum celular recebeu — verify: test (UC1, UC2, UC3)
 - [ ] Missão 3: Backend — validade: aviso vencido não sai, e o prazo viaja junto para o Firebase e para o push do navegador — verify: test (UC4, UC5)
 - [ ] Missão 4: Backend — identificador, etiqueta por item, endereço do item e grupo de som viajam no aviso; no Android o canal é o grupo — verify: test (UC5)
 - [ ] Missão 5: Backend — o aviso ao parceiro (`notifyPartner`) passa a usar `deliver` — verify: test (UC6)

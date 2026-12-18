@@ -56,7 +56,7 @@ async function checkAndSendHabitReminders() {
         }
 
         const text = `⏰ Hora de "${habit.name}"!`;
-        const delivered = await sendPushNotification(targetUser._id, { title: 'Lembrete de hábito', body: text });
+        const { sent: delivered } = await sendPushNotification(targetUser._id, { title: 'Lembrete de hábito', body: text });
 
         if (delivered) {
           sent++;

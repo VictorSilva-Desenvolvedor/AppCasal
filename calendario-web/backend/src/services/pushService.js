@@ -15,13 +15,17 @@ function isPushReady() {
   return vapidConfigured;
 }
 
+// Envia para todas as inscrições de navegador da pessoa. Devolve quantas
+// ainda valem (as mortas são apagadas e não contam) e se alguma recebeu. Só
+// `notify/deliver.js` deve chamar isto.
 async function sendPushNotification(userId, payload) {
-  if (!vapidConfigured) return false;
+  if (!vapidConfigured) return { devices: 0, sent: false };
 
   const subscriptions = await PushSubscription.find({ user: userId });
-  if (subscriptions.length === 0) return false;
+  if (subscriptions.length === 0) return { devices: 0, sent: false };
 
   let sentAny = false;
+  let devices = subscriptions.length;
 
   for (const subscription of subscriptions) {
     try {
@@ -36,13 +40,14 @@ async function sendPushNotification(userId, payload) {
     } catch (err) {
       if (err.statusCode === 404 || err.statusCode === 410) {
         await PushSubscription.deleteOne({ _id: subscription._id });
+        devices--;
       } else {
         console.error('Falha ao enviar push para', userId, ':', err.message);
       }
     }
   }
 
-  return sentAny;
+  return { devices, sent: sentAny };
 }
 
 module.exports = { isPushReady, sendPushNotification };
