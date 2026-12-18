@@ -237,7 +237,7 @@ Primeiro corte (a rotina existe e funciona no dia):
 - [x] Missão 6: Backend — a criação da rotina avisa o par uma vez, chama `itemChanged` uma vez e grava o `BotAction` quando vem do robô — verify: test (UC6)
 - [x] Missão 7: Backend — a tarefa da rotina mostra "feita" lendo a marcação do hábito, e alternar a tarefa marca ou desmarca o hábito — verify: test (UC7)
 - [x] Missão 8: Backend — `deleteRoutine` (compromisso e tarefa saem, hábito é arquivado com o histórico) e as travas nas rotas antigas — verify: test (UC8)
-- [ ] Missão 9: Backend — desfazer a criação de uma rotina por `undoAction` — verify: test (UC9)
+- [x] Missão 9: Backend — desfazer a criação de uma rotina por `undoAction` — verify: test (UC9)
 - [ ] Missão 10: Backend — rotas de criar, listar e apagar rotina, atrás do login e separadas por casal — verify: test (UC10)
 - [ ] Missão 11: Backend — `getToday` mostra a rotina uma vez e esconde as três peças — verify: test (UC11)
 - [ ] Missão 12: Backend — aviso único: tipo `A.rotina-1h`, peças da rotina sem outros avisos e resumo da manhã contando uma vez — verify: test (UC12)

@@ -64,6 +64,7 @@ const WATCHED_FIELDS = {
     'splitAmount',
   ],
   WatchlistItem: ['title', 'type', 'status', 'note'],
+  Routine: ['name', 'daysOfWeek', 'time', 'owner', 'skippedWeeks', 'event', 'archived'],
 };
 
 function fieldValue(value) {
@@ -83,6 +84,7 @@ const SOMEONE_CHANGED = {
   VehiclePayment: 'Alguém já mexeu nesta parcela depois; não dá para desfazer',
   FinanceEntry: 'Alguém já mexeu neste lançamento depois; não dá para desfazer',
   WatchlistItem: 'Alguém já mexeu neste item da lista depois; não dá para desfazer',
+  Routine: 'Alguém já mexeu nesta rotina depois; não dá para desfazer',
 };
 
 // Cada tipo de ação sabe montar o seu desfazer: a lista do que vai mudar, em
@@ -101,6 +103,7 @@ const UNDO_CHANGE = {
   skipEventDate: 'updated',
   createRecurringBill: 'deleted',
   payFinanceEntry: 'updated',
+  createRoutine: 'deleted',
 };
 
 const HANDLERS = {
@@ -208,6 +211,7 @@ const HANDLERS = {
 // "alguém já mexeu" vale antes e depois do prazo.
 const helpers = { touchedSince, SOMEONE_CHANGED, eventDayLabel, dayKeyLabel };
 Object.assign(HANDLERS, require('./undoRestantes').buildHandlers(helpers));
+Object.assign(HANDLERS, require('./undoRoutine').buildHandlers(helpers));
 
 async function loadPlan(actionId, actor) {
   const action = mongoose.isValidObjectId(actionId) ? await BotAction.findById(actionId) : null;

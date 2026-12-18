@@ -294,3 +294,55 @@ describe('prazo do desfazer', () => {
     expect(await Event.findById(event._id)).not.toBeNull();
   });
 });
+
+// habito-tarefa (UC9): desfazer a criação de uma rotina.
+describe('desfazer "criar rotina"', () => {
+  const Routine = require('../../../../src/models/Routine');
+  const { createRoutine } = require('../../../../src/services/actions/routine');
+  const NOW = new Date('2026-12-16T13:00:00Z');
+  const PSI = { name: 'Psicólogo', daysOfWeek: [3], time: '15:00' };
+
+  test('sem marcação, as três peças e a rotina somem', async () => {
+    const { routine, botAction } = await createRoutine(bot, PSI, { now: NOW });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({ status: 'undone', changes: ['apaga a rotina Psicólogo (compromisso, hábito e tarefa)'] });
+    expect(await Routine.findById(routine._id)).toBeNull();
+    expect(await Event.countDocuments()).toBe(0);
+    expect(await Habit.countDocuments()).toBe(0);
+    expect(await TaskItem.countDocuments()).toBe(0);
+  });
+
+  test('com marcação, o hábito fica arquivado com ela', async () => {
+    const { routine, botAction } = await createRoutine(bot, PSI, { now: NOW });
+    await HabitCheckin.create({ habit: routine.habit, user: me._id, day: '2026-12-16', team: 'principal' });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result.changes).toEqual([
+      'apaga o compromisso e a tarefa da rotina Psicólogo',
+      'o hábito Psicólogo fica arquivado, com as marcações',
+    ]);
+    expect((await Habit.findById(routine.habit)).active).toBe(false);
+    expect(await HabitCheckin.countDocuments()).toBe(1);
+    expect(await Event.countDocuments()).toBe(0);
+    expect((await Routine.findById(routine._id)).archived).toBe(true);
+  });
+
+  test('depois que alguém mexeu na rotina, é recusado', async () => {
+    const { routine, botAction } = await createRoutine(bot, PSI, { now: NOW });
+    await Routine.updateOne({ _id: routine._id }, { time: '16:00' });
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({ status: 'refused', reason: 'Alguém já mexeu nesta rotina depois; não dá para desfazer' });
+  });
+
+  test('rotina já apagada é recusada', async () => {
+    const { routine, botAction } = await createRoutine(bot, PSI, { now: NOW });
+    await Routine.updateOne({ _id: routine._id }, { archived: true });
+
+    expect(await undoAction(botAction._id, { actor: meActor })).toEqual({ status: 'refused', reason: 'A rotina já foi apagada' });
+  });
+});

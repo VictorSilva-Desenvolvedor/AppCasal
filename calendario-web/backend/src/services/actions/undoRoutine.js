@@ -1,0 +1,53 @@
+const Routine = require('../../models/Routine');
+const Event = require('../../models/Event');
+const Habit = require('../../models/Habit');
+const TaskItem = require('../../models/TaskItem');
+const HabitCheckin = require('../../models/HabitCheckin');
+const { logActivity } = require('../activityLogger');
+
+// Desfazer das ações da rotina (habito-tarefa). Mesmo formato de undoAction:
+// a lista do que muda e a função que aplica, ou a recusa.
+function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
+  return {
+    async createRoutine(action) {
+      const { dismantle } = require('./routine');
+      const routine = await Routine.findById(action.itemId);
+      if (!routine || routine.archived) return { refusal: 'A rotina já foi apagada' };
+      if (touchedSince('Routine', action.after, routine)) return { refusal: SOMEONE_CHANGED.Routine };
+
+      // Com marcação, o hábito guarda histórico: fica arquivado em vez de sumir.
+      const marked = routine.habit ? await HabitCheckin.exists({ habit: routine.habit }) : null;
+      const log = (actor) =>
+        logActivity({
+          actor: actor.userId,
+          action: 'deleted',
+          module: 'habito',
+          itemTitle: routine.name,
+          details: 'Desfez a criação da rotina',
+          team: actor.team,
+        });
+
+      if (marked) {
+        return {
+          changes: [`apaga o compromisso e a tarefa da rotina ${routine.name}`, `o hábito ${routine.name} fica arquivado, com as marcações`],
+          async apply(actor) {
+            await dismantle(routine);
+            await log(actor);
+          },
+        };
+      }
+      return {
+        changes: [`apaga a rotina ${routine.name} (compromisso, hábito e tarefa)`],
+        async apply(actor) {
+          await Event.deleteMany({ _id: { $in: [routine.event, ...routine.pastEvents].filter(Boolean) } });
+          await Habit.deleteOne({ _id: routine.habit });
+          await TaskItem.deleteOne({ _id: routine.task });
+          await Routine.deleteOne({ _id: routine._id });
+          await log(actor);
+        },
+      };
+    },
+  };
+}
+
+module.exports = { buildHandlers };
