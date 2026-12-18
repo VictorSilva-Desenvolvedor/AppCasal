@@ -216,3 +216,7 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Criar veículo, parcela ou manutenção pelo chat.
 - Responder consultas ("quanto gastei este mês?").
 - Os avisos de conta vencendo (`catalogo-completo`).
+
+## Pedido do usuário (18/12/2026)
+
+Na revisão das frases reais, o usuário confirmou que "pagamento novo, pagar vps 25 por mes prox 12 meses" deve **criar** um pagamento "VPS" de R$ 25,00 por mês pelos próximos 12 meses (com aviso de cada vencimento). Hoje não existe ação nem registro para conta recorrente fora de Veículos; em `frases-de-teste` essa frase espera `refuse` só até esta tarefa existir. Ao planejar as missões desta tarefa, incluir: criar conta a pagar recorrente (descrição, valor, dia, quantidade de meses), marcar uma ocorrência como paga ("paguei a vps"), e trocar o esperado da frase em `calendario-web/backend/evals/phrases.js` de `refuse` para a ação nova.
