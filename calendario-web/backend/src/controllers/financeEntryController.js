@@ -11,6 +11,10 @@ const {
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { ensureMonthUpTo } = require('./financeMonthController');
+const { announceItemChanged } = require('../services/actions/announce');
+
+// A fila replaneja os avisos de conta do lançamento (catalogo-completo).
+const changed = (req, entry, change) => announceItemChanged(appActor(req), { itemType: 'FinanceEntry', itemId: entry._id, change });
 
 const ENTRY_POPULATE = [
   { path: 'category' },
@@ -111,6 +115,7 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, entry, 'updated');
   res.json(entry);
 
   notifyPartner({
@@ -151,6 +156,7 @@ async function setPaid(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, entry, 'updated');
   const populated = await entry.populate(ENTRY_POPULATE);
   res.json(populated);
 
@@ -213,6 +219,7 @@ async function remove(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, entry, 'deleted');
   res.status(204).send();
 
   notifyPartner({

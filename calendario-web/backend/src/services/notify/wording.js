@@ -36,4 +36,18 @@ function inLabel(minutes) {
   return plural(Math.max(1, minutes), 'minuto', 'minutos');
 }
 
-module.exports = { plural, joinList, hourLabel, weekdayDate, inLabel };
+// 1840 -> "R$ 1.840,00".
+function money(value) {
+  const [int, cents] = Math.abs(Number(value) || 0).toFixed(2).split('.');
+  return `${value < 0 ? '-' : ''}R$ ${int.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${cents}`;
+}
+
+const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const WEEKDAY_SHORT = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+// "2026-12-24" -> "quinta".
+function weekdayName(dayKey) {
+  return WEEKDAY_SHORT[dayOfWeekFromKey(dayKey)];
+}
+
+module.exports = { plural, joinList, hourLabel, weekdayDate, inLabel, money, MONTHS, weekdayName };

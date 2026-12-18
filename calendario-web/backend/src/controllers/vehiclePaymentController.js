@@ -4,6 +4,10 @@ const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { payVehiclePayment } = require('../services/actions/payVehiclePayment');
 const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
+
+// A fila replaneja os avisos de conta da parcela (catalogo-completo).
+const changed = (req, item, change) => announceItemChanged(appActor(req), { itemType: 'VehiclePayment', itemId: item._id, change });
 
 const CATEGORIES = ['financiamento', 'ipva', 'seguro', 'outros'];
 
@@ -49,6 +53,7 @@ async function create(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, item, 'created');
   res.status(201).json(item);
 
   notifyPartner({
@@ -85,6 +90,7 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, item, 'updated');
   res.json(item);
 }
 
@@ -105,6 +111,7 @@ async function remove(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, item, 'deleted');
   res.status(204).send();
 }
 

@@ -311,8 +311,8 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [x] Missão 2: Backend — função única para ler o dia de um vencimento gravado sem hora, no horário de São Paulo — verify: test (UC2)
 - [x] Missão 3: Backend — o aviso da fila guarda seus fatos e a assinatura do fato; mesmo fato com o mesmo valor não sai duas vezes — verify: test (UC3)
 - [ ] Missão 4: Backend — definir no catálogo os tipos novos das famílias B, C, D, E, F, G e H, cada um com grupo de som, prioridade e três variações de texto fixo — verify: test (UC4)
-- [ ] Missão 5: Backend — fonte de contas: véspera, hoje e atrasada, lendo parcela de veículo e despesa do Financeiro, com agrupamento — verify: test (UC5)
-- [ ] Missão 6: Backend — pagar, apagar ou mudar a data de uma conta cancela ou reagenda os avisos dela para os dois — verify: test (UC5)
+- [x] Missão 5: Backend — fonte de contas: véspera, hoje e atrasada, lendo parcela de veículo e despesa do Financeiro, com agrupamento — verify: test (UC5)
+- [x] Missão 6: Backend — pagar, apagar ou mudar a data de uma conta cancela ou reagenda os avisos dela para os dois — verify: test (UC5)
 - [ ] Missão 7: Backend — fonte de veículo: manutenção por data, manutenção por km quando o odômetro muda, e odômetro parado — verify: test (UC6)
 - [ ] Missão 8: Backend — fonte de metas e reembolsos: marco de objetivo, reembolso novo, quitado, parado e acerto da semana — verify: test (UC7)
 - [ ] Missão 9: Backend — fonte do mês: mês anterior aberto, contas fixas do mês novo e contas da semana — verify: test (UC8)
@@ -339,6 +339,10 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - Missão 1: nada a corrigir. `dayKeyFromDate` e `isDayExpected` já são exportadas, e o teste do quinzenal passa.
 - Missão 2: `src/utils/dateOnly.js` (`dateOnlyKey`). Meia-noite universal exata é lida pelos dígitos; qualquer outra hora (a manutenção recorrente) é lida no horário de São Paulo. Uma função só, sem parâmetro de exceção.
 - Missão 3: `NotificationJob.facts` e `factKey`. O tipo devolve `facts` junto do texto em `build`; a rodada cancela com motivo `same-fact` se o mesmo tipo com os mesmos fatos já saiu para a pessoa naquele dia de São Paulo. Tipo de rodízio lento declara `factRepeatDays` (7). `schedule` também aceita `facts` (o agrupado do parceiro guarda a lista ali).
+
+- MissÃµes 5 e 6: os tipos de dinheiro moram em `services/notify/sources/` (`bills.js`), registrados no catalog pelo `types/index.js`. Cada aviso de conta relÃª a conta na hora de enviar: paga (por qualquer um), apagada ou com a data mudada, Ã© cancelado. VÃ©spera agrupa com 2 ou mais no mesmo vencimento; hoje, com 3 ou mais; abaixo disso, um aviso por conta. Atrasada sai um por conta (dia seguinte e quinto dia). O "Paguei" no aviso sÃ³ existe na parcela (`payVehiclePayment`); na despesa, o botÃ£o abre o item.
+- **DiferenÃ§a do plano:** a cÃ³pia das fixas do mÃªs (`ensureCurrentMonth`) nÃ£o Ã© chamada a cada leitura de contas, porque o replanejamento de qualquer aÃ§Ã£o criaria o mÃªs do Financeiro como efeito colateral. O relÃ³gio garante o mÃªs de cada casal antes de planejar o dia (`clock.js`, `planTheDay`), Ã s 00:10 e no boot.
+- As rotas de parcela (criar, mudar, apagar) e de lanÃ§amento (mudar, marcar pago, apagar) passam a avisar a fila (`announceItemChanged`), para uma conta nova ou com data nova ser planejada no mesmo dia.
 
 ## Como saber que ficou pronto
 

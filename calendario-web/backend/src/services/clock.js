@@ -11,6 +11,15 @@ function isClockEnabled(env = process.env) {
   return env.CLOCK_ENABLED === 'true';
 }
 
+// O planejamento do dia: antes, garante o mês do Financeiro de cada casal (as
+// despesas fixas só nascem assim, e os avisos de conta leem delas).
+async function planTheDay() {
+  const queue = require('./notify/queue');
+  const { ensureMonthsForAllTeams } = require('./notify/sources/bills');
+  await ensureMonthsForAllTeams();
+  return queue.planDayForAll();
+}
+
 // A virada do dia (sequências e tarefas) e a fila de avisos: a rodada a cada
 // minuto e o planejamento do dia logo depois da virada das tarefas. Os
 // lembretes antigos (compromisso às 8h e hábito por minuto) saíram: agora são
@@ -23,7 +32,7 @@ function defaultJobs() {
     { name: 'sequencias-de-habito', cron: '5 0 * * *', run: evaluateHabitStreaks },
     { name: 'virada-das-tarefas', cron: '5 0 * * *', run: resetTaskItems },
     { name: 'fila-de-avisos', cron: '* * * * *', run: () => queue.runTick() },
-    { name: 'planejar-o-dia', cron: '10 0 * * *', run: () => queue.planDayForAll() },
+    { name: 'planejar-o-dia', cron: '10 0 * * *', run: planTheDay },
     // Perguntas do robô vencidas: grava o palpite com "confira" (cerebro-do-robo).
     // Não chama a IA.
     { name: 'perguntas-vencidas', cron: '* * * * *', run: () => require('./bot/pending').sweepExpiredPending() },
@@ -106,7 +115,7 @@ async function recoverMissedWork({ logger = console } = {}) {
   const steps = [
     ['virada das tarefas', resetTaskItems],
     ['sequências de hábito', evaluateHabitStreaks],
-    ['planejamento do dia', () => queue.planDayForAll()],
+    ['planejamento do dia', planTheDay],
     ['rodada da fila', () => queue.runTick()],
   ];
   for (const [label, run] of steps) {
