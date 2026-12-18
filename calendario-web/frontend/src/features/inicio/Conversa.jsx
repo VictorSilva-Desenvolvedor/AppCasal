@@ -1,0 +1,178 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/ui/index.js';
+import { messageMark } from './inicioUtils.js';
+import { RobotSprite } from './RobotSprite.jsx';
+
+function hourOf(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function PersonLine({ message, me, nameOf, onRetry }) {
+  const mine = message.author?.id === me;
+  const mark = messageMark(message);
+  const who = mine ? 'Você' : nameOf(message.author?.id) || message.author?.name || 'Par';
+  return (
+    <li className={`inicio-msg is-person${mine ? ' is-mine' : ''}`}>
+      <span className="inicio-msg-who">
+        {who} · {hourOf(message.createdAt)}
+      </span>
+      <p className="inicio-msg-text">
+        {message.text}
+        {(mark === 'x' || mark === 'x-retry') && (
+          <span className="inicio-msg-x" role="img" aria-label={mark === 'x' ? 'O robô não entendeu' : 'Deu erro'}>
+            {' '}✕
+          </span>
+        )}
+      </p>
+      {message.local && message.status === 'sending' && <span className="inicio-msg-status">enviando…</span>}
+      {(mark === 'retry' || mark === 'x-retry') && mine && (
+        <Button variant="secondary" className="inicio-btn-sm" onClick={() => onRetry(message)}>
+          Tentar de novo
+        </Button>
+      )}
+    </li>
+  );
+}
+
+function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
+  const text = message.role === 'bot' ? message.text : message.reply;
+  const openActions = (message.actions || []).filter((a) => !a.undoneAt);
+  const canUndo = message.role === 'person' && message.author?.id === me && openActions.length > 0 && !message.undoneAt;
+  const question = message.question && message.questionOpen ? message.question : null;
+  if (!text && !question && !message.undoneAt) return null;
+  return (
+    <li className="inicio-msg is-bot">
+      <span className="inicio-msg-who">Robô</span>
+      {text && <p className="inicio-msg-text">{text}</p>}
+      {question && (
+        <button
+          type="button"
+          className={`inicio-question${replyTo === message.pendingId ? ' is-active' : ''}`}
+          onClick={() => onAnswer(message.pendingId, question)}
+        >
+          {question} <span className="inicio-question-hint">(tocar para responder)</span>
+        </button>
+      )}
+      {message.undoneAt && <span className="inicio-msg-status">desfeito</span>}
+      {canUndo && (
+        <Button variant="secondary" className="inicio-btn-sm" onClick={() => onUndo(message.id)}>
+          Desfazer
+        </Button>
+      )}
+    </li>
+  );
+}
+
+// A conversa do casal com o robô: o robô em cima, as falas e o campo de envio.
+// O painel cresce ao abrir (a faixa "hoje" vem primeiro na tela).
+export function Conversa({
+  messages,
+  me,
+  nameOf,
+  state,
+  robot,
+  onRobotEnd,
+  onSend,
+  onRetry,
+  onUndo,
+  onUndoLast,
+  hasUndoLast,
+  replyTo,
+  onAnswer,
+  onCancelReply,
+}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const listRef = useRef(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (open && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [open, messages.length]);
+
+  useEffect(() => {
+    if (replyTo) {
+      setOpen(true);
+      inputRef.current?.focus();
+    }
+  }, [replyTo]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const value = text.trim();
+    if (!value) return;
+    onSend(value);
+    setText('');
+  }
+
+  return (
+    <section className={`inicio-conversa${open ? ' is-open' : ''}`} aria-label="Conversa com o robô">
+      <div className="inicio-conversa-head">
+        <RobotSprite name={robot} onEnd={onRobotEnd} />
+        <button type="button" className="inicio-conversa-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {open ? 'Recolher conversa' : 'Abrir conversa'}
+        </button>
+        {hasUndoLast && (
+          <Button variant="secondary" className="inicio-btn-sm" onClick={onUndoLast}>
+            Desfazer último
+          </Button>
+        )}
+      </div>
+
+      {open && (
+        <ol className="inicio-msgs" ref={listRef} aria-live="polite">
+          {state === 'error' && !messages.length && <li className="inicio-muted">Não deu para ler a conversa.</li>}
+          {state === 'ready' && !messages.length && (
+            <li className="inicio-muted">Escreva o que aconteceu ou o que vem por aí, que o robô anota.</li>
+          )}
+          {messages.map((m) =>
+            m.role === 'bot' ? (
+              <BotLine key={m.id} message={m} me={me} onUndo={onUndo} onAnswer={onAnswer} replyTo={replyTo} />
+            ) : (
+              <PersonOrPair key={m.id} message={m} me={me} nameOf={nameOf} onRetry={onRetry} onUndo={onUndo} onAnswer={onAnswer} replyTo={replyTo} />
+            ),
+          )}
+        </ol>
+      )}
+
+      <form className="inicio-composer" onSubmit={handleSubmit}>
+        {replyTo && (
+          <p className="inicio-replying">
+            Respondendo à pergunta do robô.{' '}
+            <button type="button" className="inicio-link" onClick={onCancelReply}>
+              Cancelar
+            </button>
+          </p>
+        )}
+        <label htmlFor="inicio-texto" className="inicio-sr">
+          Mensagem para o robô
+        </label>
+        <input
+          id="inicio-texto"
+          ref={inputRef}
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onFocus={() => setOpen(true)}
+          placeholder={replyTo ? 'Sua resposta' : 'Ex.: dentista quinta às 15h'}
+          maxLength={1000}
+          autoComplete="off"
+          enterKeyHint="send"
+        />
+        <Button type="submit" disabled={!text.trim()}>
+          Enviar
+        </Button>
+      </form>
+    </section>
+  );
+}
+
+function PersonOrPair(props) {
+  return (
+    <>
+      <PersonLine {...props} />
+      {!props.message.local && <BotLine {...props} />}
+    </>
+  );
+}

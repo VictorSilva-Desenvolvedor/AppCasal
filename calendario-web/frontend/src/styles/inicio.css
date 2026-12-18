@@ -1,0 +1,278 @@
+/*
+  @layer components — tela inicial (o dia, atalhos e a conversa com o robô).
+  Estilo simples e provisório, só com os tokens: o visual será refeito depois
+  (Missão 18 espera o redesenho com 5 opções de caminho visual).
+*/
+
+.inicio-page {
+  @apply min-h-screen flex flex-col mx-auto w-full max-w-[640px] px-4 pt-4 pb-6;
+}
+
+.inicio-header {
+  @apply flex items-center justify-between gap-2;
+}
+
+.inicio-couple {
+  @apply flex items-center gap-2 min-w-0 bg-transparent border-none p-1 cursor-pointer rounded-md text-left;
+}
+
+.inicio-avatars {
+  @apply flex shrink-0;
+}
+
+.inicio-avatar {
+  @apply grid place-items-center w-10 h-10 rounded-full text-base font-bold;
+  background: var(--person);
+  color: var(--person-ink, #fff);
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+.inicio-avatar + .inicio-avatar {
+  margin-left: -10px;
+}
+
+.inicio-avatar.is-empty {
+  @apply bg-surface text-text-muted;
+  border: 1px dashed var(--color-border-strong);
+}
+
+.inicio-couple-names {
+  @apply text-sm font-bold text-text truncate;
+}
+
+.inicio-header-actions {
+  @apply flex items-center gap-1 shrink-0;
+}
+
+.inicio-main {
+  @apply flex flex-col gap-4 mt-4 flex-1;
+}
+
+.inicio-day {
+  @apply flex items-center justify-between gap-2;
+}
+
+.inicio-date {
+  @apply text-xl font-bold text-text m-0;
+}
+
+.inicio-date::first-letter {
+  text-transform: uppercase;
+}
+
+.inicio-confira {
+  @apply text-sm font-bold rounded-full px-3 py-1 cursor-pointer;
+  background: var(--color-warning-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-warning);
+  min-height: 36px;
+}
+
+.inicio-welcome {
+  @apply flex flex-col gap-2 p-4 rounded-lg bg-surface border border-border;
+}
+
+.inicio-welcome h2 {
+  @apply text-lg font-bold m-0;
+}
+
+.inicio-muted {
+  @apply text-sm text-text-muted m-0;
+}
+
+/* ---------- Faixa "hoje" ---------- */
+
+.inicio-strip {
+  @apply flex flex-col gap-3;
+}
+
+.inicio-summary {
+  @apply text-sm text-text-muted m-0;
+}
+
+.inicio-strip-title {
+  @apply text-sm font-bold text-text-muted m-0 mb-1;
+}
+
+.inicio-strip-list {
+  @apply flex flex-col gap-1 list-none m-0 p-0;
+}
+
+.inicio-item {
+  @apply flex items-center gap-2 w-full text-left px-3 py-2 rounded-md bg-surface border border-border cursor-pointer text-text;
+  min-height: 44px;
+}
+
+.inicio-item:disabled {
+  @apply opacity-60 cursor-wait;
+}
+
+.inicio-item.is-past {
+  @apply text-text-muted;
+}
+
+.inicio-item-mark {
+  @apply grid place-items-center w-6 h-6 shrink-0 rounded-sm font-bold;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-primary);
+}
+
+.inicio-item.is-event .inicio-item-mark {
+  @apply border-none text-text-muted;
+}
+
+.inicio-item.is-done .inicio-item-title {
+  @apply text-text-muted line-through;
+}
+
+.inicio-item-title {
+  @apply flex-1 min-w-0;
+}
+
+.inicio-item-meta {
+  @apply text-xs text-text-muted shrink-0;
+}
+
+.inicio-strip-error {
+  @apply flex items-center justify-between gap-2 p-3 rounded-md;
+  background: var(--color-danger-bg);
+}
+
+.inicio-strip-error p {
+  @apply m-0 text-sm;
+}
+
+/* ---------- Atalhos ---------- */
+
+.inicio-atalhos {
+  @apply grid grid-cols-2 gap-2 sm:grid-cols-4;
+}
+
+/* ---------- Conversa ---------- */
+
+.inicio-conversa {
+  @apply flex flex-col gap-2 p-3 rounded-lg bg-surface border border-border;
+}
+
+.inicio-conversa.is-open {
+  @apply flex-1;
+}
+
+.inicio-conversa-head {
+  @apply flex items-center gap-2;
+}
+
+.robo-sprite {
+  @apply shrink-0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.inicio-conversa-toggle {
+  @apply flex-1 text-left text-sm font-bold text-primary bg-transparent border-none cursor-pointer;
+  min-height: 44px;
+}
+
+.inicio-msgs {
+  @apply flex flex-col gap-2 list-none m-0 p-0 overflow-y-auto;
+  max-height: 55vh;
+}
+
+.inicio-msg {
+  @apply flex flex-col gap-1 max-w-[85%] px-3 py-2 rounded-md;
+  background: var(--color-surface-alt);
+}
+
+.inicio-msg.is-mine {
+  @apply self-end;
+  background: var(--color-primary-light);
+}
+
+.inicio-msg.is-bot {
+  @apply self-start;
+  border: 1px solid var(--color-border);
+}
+
+.inicio-msg-who,
+.inicio-msg-status {
+  @apply text-xs text-text-muted;
+}
+
+.inicio-msg-text {
+  @apply m-0 text-sm text-text whitespace-pre-wrap;
+}
+
+.inicio-msg-x {
+  @apply font-bold;
+  color: var(--color-danger);
+}
+
+.inicio-question {
+  @apply text-left text-sm font-bold text-text bg-surface rounded-md px-2 py-1 cursor-pointer;
+  border: 1px dashed var(--color-primary);
+  min-height: 44px;
+}
+
+.inicio-question.is-active {
+  border-style: solid;
+}
+
+.inicio-question-hint {
+  @apply font-normal text-text-muted;
+}
+
+.inicio-composer {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.inicio-composer input {
+  @apply flex-1 min-w-0;
+}
+
+.inicio-replying {
+  @apply w-full m-0 text-xs text-text-muted;
+}
+
+.inicio-link {
+  @apply bg-transparent border-none p-0 text-xs font-bold text-primary cursor-pointer underline;
+}
+
+.inicio-btn-sm {
+  @apply self-start text-xs px-2 py-1;
+  min-height: 36px;
+}
+
+.inicio-sr {
+  @apply sr-only;
+}
+
+/* ---------- Folhas (casa, confira, desfazer) ---------- */
+
+.inicio-casa-list {
+  @apply grid grid-cols-2 gap-1 list-none m-0 p-0;
+}
+
+.inicio-casa-link {
+  @apply flex items-center gap-2 px-2 py-2 rounded-md text-sm text-text no-underline;
+  min-height: 44px;
+}
+
+.inicio-casa-link:hover {
+  background: var(--color-surface-alt);
+}
+
+.inicio-confira-list {
+  @apply flex flex-col gap-2 list-none m-0 p-0;
+}
+
+.inicio-confira-list li {
+  @apply flex items-center justify-between gap-2 text-sm;
+}
+
+.inicio-confira-actions {
+  @apply flex gap-1 shrink-0;
+}
+
+.inicio-changes {
+  @apply text-sm pl-5;
+}

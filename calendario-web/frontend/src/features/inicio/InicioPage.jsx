@@ -1,0 +1,438 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Icon, IconButton, Modal } from '../../components/ui/index.js';
+import { NotificationBell } from '../../components/layout/NotificationBell.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useTheme } from '../../hooks/useTheme.js';
+import { useToast } from '../../hooks/useToast.js';
+import { useCalendarData } from '../../hooks/useCalendarData.js';
+import { usePendingIds } from '../../hooks/usePendingIds.js';
+import { api } from '../../services/api.js';
+import { APP_MODULES } from '../../constants/appModules.js';
+import { personColorFor, personTextColorFor } from '../calendar/calendarUtils.js';
+import { CouplePairing } from '../lobby/CouplePairing.jsx';
+import { HabitCheckinForm } from '../habitos/HabitCheckinForm.jsx';
+import {
+  buildStrip,
+  tapAction,
+  mergeConversation,
+  lastUndoable,
+  pollDelay,
+  robotAnimation,
+  reviewRows,
+} from './inicioUtils.js';
+import { HojeStrip } from './HojeStrip.jsx';
+import { Conversa } from './Conversa.jsx';
+import { AtalhosRapidos } from './AtalhosRapidos.jsx';
+
+const SP_TIME = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const SP_DATE = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long' });
+
+function newClientId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function Avatar({ users, person }) {
+  if (!person) {
+    return (
+      <span className="inicio-avatar is-empty" aria-hidden="true">
+        <Icon name="plus" />
+      </span>
+    );
+  }
+  return (
+    <span
+      className="inicio-avatar"
+      aria-hidden="true"
+      style={{ '--person': personColorFor(users, person.id), '--person-ink': personTextColorFor(users, person.id) }}
+    >
+      {person.name?.[0]?.toUpperCase()}
+    </span>
+  );
+}
+
+// Tela inicial: o dia primeiro (faixa "hoje"), atalhos e a conversa com o
+// robô num painel que cresce. Construída pelo funcionamento; o visual será
+// refeito depois (Missão 18 espera o redesenho).
+export function InicioPage() {
+  const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const { showToast } = useToast();
+  const { users } = useCalendarData();
+  const navigate = useNavigate();
+  const { isPending, run } = usePendingIds();
+  const isDark = theme === 'dark';
+
+  // ---- faixa "hoje"
+  const [today, setToday] = useState(null);
+  const [todayState, setTodayState] = useState('loading');
+  const loadToday = useCallback(async () => {
+    try {
+      const data = await api.getToday();
+      setToday(data);
+      setTodayState('ready');
+    } catch {
+      setTodayState((s) => (s === 'ready' ? 'ready' : 'error'));
+    }
+  }, []);
+  useEffect(() => {
+    loadToday();
+  }, [loadToday]);
+
+  const me = today?.me ?? String(user?._id ?? user?.id ?? '');
+  const people = today?.people ?? [];
+  const meP = people.find((p) => p.id === me) ?? (user ? { id: me, name: user.name } : null);
+  const partner = people.find((p) => p.id !== me) ?? null;
+  const nameOf = useCallback((id) => people.find((p) => p.id === id)?.name, [people]);
+  const strip = useMemo(() => (today ? buildStrip(today, SP_TIME.format(new Date())) : null), [today]);
+
+  // ---- conversa
+  const [serverMessages, setServerMessages] = useState([]);
+  const [convState, setConvState] = useState('loading');
+  const [localSends, setLocalSends] = useState([]);
+  const loadConversation = useCallback(async () => {
+    try {
+      const data = await api.getBotConversation();
+      setServerMessages(data.messages || []);
+      setConvState('ready');
+    } catch {
+      setConvState((s) => (s === 'ready' ? 'ready' : 'error'));
+    }
+  }, []);
+
+  // Leitura de tempos em tempos: parada com a tela escondida, imediata ao voltar.
+  const timerRef = useRef(null);
+  useEffect(() => {
+    let stopped = false;
+    function schedule(cameBack) {
+      clearTimeout(timerRef.current);
+      const delay = pollDelay({ visible: document.visibilityState === 'visible', cameBack });
+      if (delay === null || stopped) return;
+      timerRef.current = setTimeout(async () => {
+        await loadConversation();
+        if (cameBack) loadToday();
+        schedule(false);
+      }, delay);
+    }
+    loadConversation().then(() => schedule(false));
+    function onVisibility() {
+      schedule(document.visibilityState === 'visible');
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      stopped = true;
+      clearTimeout(timerRef.current);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [loadConversation, loadToday]);
+
+  const messages = useMemo(() => mergeConversation(serverMessages, localSends), [serverMessages, localSends]);
+  const undoTarget = useMemo(() => lastUndoable(serverMessages, me), [serverMessages, me]);
+
+  // ---- robô
+  const [sendingSince, setSendingSince] = useState(null);
+  const [robotEvent, setRobotEvent] = useState(null);
+  const [clock, setClock] = useState(Date.now());
+  useEffect(() => {
+    if (sendingSince === null) return undefined;
+    const id = setInterval(() => setClock(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [sendingSince]);
+  const openQuestion = Boolean(today?.pending);
+  const robot = robotAnimation({ sendingSince, now: clock, event: robotEvent, openQuestion });
+
+  // ---- pergunta do robô respondida pela resposta ligada (replyTo)
+  const [replyTo, setReplyTo] = useState(null);
+
+  // ---- desfazer
+  const [undoConfirm, setUndoConfirm] = useState(null);
+  const undo = useCallback(
+    async (messageId, confirm = false) => {
+      try {
+        const out = await api.undoBotMessage(messageId, { confirm });
+        if (out.status === 'needsConfirmation') {
+          setUndoConfirm({ messageId, changes: out.changes || [] });
+          return;
+        }
+        setUndoConfirm(null);
+        if (out.status === 'undone') {
+          setRobotEvent('undone');
+          showToast('Desfeito', 'success');
+        } else {
+          showToast(out.refusals?.[0] || 'Não deu para desfazer', 'error');
+        }
+      } catch (err) {
+        showToast(err.message || 'Não deu para desfazer', 'error');
+      }
+      loadConversation();
+      loadToday();
+    },
+    [showToast, loadConversation, loadToday],
+  );
+
+  // ---- enviar
+  const deliver = useCallback(
+    async ({ clientId, text, replyTo: linked }) => {
+      setSendingSince(Date.now());
+      setClock(Date.now());
+      setRobotEvent(null);
+      try {
+        const result = await api.sendBotMessage({ text, clientId, replyTo: linked || undefined });
+        await loadConversation();
+        setLocalSends((prev) => prev.filter((l) => l.clientId !== clientId));
+        setRobotEvent(['done', 'asked', 'not_understood', 'error'].includes(result.outcome) ? result.outcome : null);
+        if (result.actions?.length) {
+          loadToday();
+          showToast(result.reply || 'Feito', 'success', {
+            action: { label: 'Desfazer', onClick: () => undo(result.messageId) },
+            duration: 8000,
+          });
+        }
+      } catch {
+        setLocalSends((prev) => prev.map((l) => (l.clientId === clientId ? { ...l, status: 'failed' } : l)));
+        setRobotEvent('error');
+      } finally {
+        setSendingSince(null);
+      }
+    },
+    [loadConversation, loadToday, showToast, undo],
+  );
+
+  function send(text) {
+    const entry = { clientId: newClientId(), text, authorId: me, createdAt: new Date().toISOString(), status: 'sending', replyTo };
+    setLocalSends((prev) => [...prev, entry]);
+    setReplyTo(null);
+    deliver(entry);
+  }
+
+  function retry(message) {
+    if (message.local) {
+      const entry = localSends.find((l) => l.clientId === message.clientId);
+      if (!entry) return;
+      setLocalSends((prev) => prev.map((l) => (l.clientId === entry.clientId ? { ...l, status: 'sending' } : l)));
+      deliver(entry);
+      return;
+    }
+    send(message.text);
+  }
+
+  // ---- toques na faixa
+  const [quantityHabit, setQuantityHabit] = useState(null);
+  async function handleTap(item) {
+    const action = tapAction(item, me);
+    if (action.type === 'openCalendar') return navigate('/app/calendario', { state: { openDateKey: action.day } });
+    if (action.type === 'openHabits') return navigate('/app/habitos');
+    if (action.type === 'none') {
+      showToast('Esse é do seu par', 'warning');
+      return undefined;
+    }
+    if (action.type === 'quantityForm') {
+      const habit = today.habits.find((h) => h.id === action.habitId);
+      setQuantityHabit({ _id: habit.id, goalType: habit.goalType, emoji: habit.emoji, unit: habit.unit, name: habit.name });
+      return undefined;
+    }
+    return run(item.key, async () => {
+      try {
+        if (action.type === 'toggleTask') await api.toggleTaskItem(action.id);
+        else if (action.type === 'checkin') await api.createHabitCheckin({ habit: action.habitId, day: today.day });
+        else if (action.type === 'uncheck') await api.deleteHabitCheckin(action.checkinId);
+        await loadToday();
+      } catch (err) {
+        showToast(err.message || 'Não deu para marcar', 'error');
+      }
+    });
+  }
+
+  // ---- confira
+  const [confiraOpen, setConfiraOpen] = useState(false);
+  const rows = reviewRows(today?.review);
+  async function confirmRow(row) {
+    await run(`review:${row.id}`, async () => {
+      try {
+        await api.confirmBotReview(row.id);
+        await loadToday();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  }
+
+  // ---- casa (módulos, par e sair)
+  const [casaOpen, setCasaOpen] = useState(false);
+  const [pairingOpen, setPairingOpen] = useState(false);
+  const peopleLoaded = Boolean(today);
+
+  return (
+    <div className="inicio-page">
+      <header className="inicio-header">
+        <button type="button" className="inicio-couple" onClick={() => setCasaOpen(true)} aria-label="Abrir a casa: módulos e conta">
+          <span className="inicio-avatars">
+            <Avatar users={users} person={meP} />
+            <Avatar users={users} person={partner} />
+          </span>
+          <span className="inicio-couple-names">{partner ? `${meP?.name ?? ''} & ${partner.name}` : (meP?.name ?? '')}</span>
+        </button>
+        <div className="inicio-header-actions">
+          <NotificationBell />
+          <IconButton
+            title={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
+            aria-label={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
+            onClick={toggleTheme}
+          >
+            <Icon name={isDark ? 'sun' : 'moon'} />
+          </IconButton>
+          <IconButton title="A casa" aria-label="A casa" onClick={() => setCasaOpen(true)}>
+            <Icon name="menu" />
+          </IconButton>
+        </div>
+      </header>
+
+      <main className="inicio-main">
+        <div className="inicio-day">
+          <h1 className="inicio-date">{SP_DATE.format(new Date())}</h1>
+          {rows.length > 0 && (
+            <button type="button" className="inicio-confira" onClick={() => setConfiraOpen(true)}>
+              Confira {today.review.count}
+            </button>
+          )}
+        </div>
+
+        {peopleLoaded && !partner && (
+          <section className="inicio-welcome" aria-labelledby="inicio-welcome-title">
+            <h2 id="inicio-welcome-title">Bem-vindos ao AppCasal</h2>
+            <p>O app é do casal: traga seu par para o mesmo espaço, e o robô anota para os dois.</p>
+            <Button onClick={() => setPairingOpen(true)}>Convidar seu par</Button>
+          </section>
+        )}
+
+        <HojeStrip
+          state={todayState}
+          strip={strip}
+          partnerName={partner?.name}
+          isPending={isPending}
+          onTap={handleTap}
+          onRetry={() => {
+            setTodayState('loading');
+            loadToday();
+          }}
+        />
+
+        <AtalhosRapidos me={meP} partner={partner} day={today?.day} onSaved={loadToday} />
+
+        <Conversa
+          messages={messages}
+          me={me}
+          nameOf={nameOf}
+          state={convState}
+          robot={robot}
+          onRobotEnd={() => setRobotEvent(null)}
+          onSend={send}
+          onRetry={retry}
+          onUndo={(id) => undo(id)}
+          onUndoLast={() => undoTarget && undo(undoTarget.id)}
+          hasUndoLast={Boolean(undoTarget)}
+          replyTo={replyTo}
+          onAnswer={(pendingId) => setReplyTo(pendingId)}
+          onCancelReply={() => setReplyTo(null)}
+        />
+      </main>
+
+      <Modal open={casaOpen} onClose={() => setCasaOpen(false)} title="A casa">
+        <nav aria-label="Módulos do aplicativo">
+          <ul className="inicio-casa-list">
+            {APP_MODULES.map((m) => (
+              <li key={m.to}>
+                <Link to={m.to} className="inicio-casa-link">
+                  <Icon name={m.icon} /> {m.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="modal-actions">
+          {!partner && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setCasaOpen(false);
+                setPairingOpen(true);
+              }}
+            >
+              Convidar seu par
+            </Button>
+          )}
+          <Button variant="secondary" onClick={logout}>
+            Sair
+          </Button>
+        </div>
+      </Modal>
+
+      <CouplePairing open={pairingOpen} onClose={() => setPairingOpen(false)} />
+
+      <Modal open={Boolean(quantityHabit)} onClose={() => setQuantityHabit(null)} title={quantityHabit ? `${quantityHabit.emoji || ''} ${quantityHabit.name}` : ''}>
+        {quantityHabit && (
+          <HabitCheckinForm
+            habit={quantityHabit}
+            day={today.day}
+            onSaved={() => {
+              setQuantityHabit(null);
+              loadToday();
+            }}
+            onCancel={() => setQuantityHabit(null)}
+          />
+        )}
+      </Modal>
+
+      <Modal open={confiraOpen} onClose={() => setConfiraOpen(false)} title="Confira o que o robô fez">
+        {rows.length ? (
+          <ul className="inicio-confira-list">
+            {rows.map((row) => (
+              <li key={row.id}>
+                <span>{row.label}</span>
+                <span className="inicio-confira-actions">
+                  <Button variant="secondary" className="inicio-btn-sm" loading={isPending(`review:${row.id}`)} onClick={() => confirmRow(row)}>
+                    Está certo
+                  </Button>
+                  {row.canUndo && (
+                    <Button variant="secondary" className="inicio-btn-sm" onClick={() => undo(row.messageId)}>
+                      Desfazer
+                    </Button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="inicio-muted">Nada para conferir.</p>
+        )}
+      </Modal>
+
+      <Modal open={Boolean(undoConfirm)} onClose={() => setUndoConfirm(null)} title="Desfazer?">
+        {undoConfirm && (
+          <>
+            <p>Isso foi há mais de 3 dias. Desfazer vai:</p>
+            <ul className="inicio-changes">
+              {undoConfirm.changes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+            <div className="modal-actions">
+              <Button variant="secondary" onClick={() => setUndoConfirm(null)}>
+                Manter
+              </Button>
+              <Button variant="danger" onClick={() => undo(undoConfirm.messageId, true)}>
+                Desfazer
+              </Button>
+            </div>
+          </>
+        )}
+      </Modal>
+    </div>
+  );
+}

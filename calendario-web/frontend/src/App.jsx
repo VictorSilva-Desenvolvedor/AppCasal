@@ -6,6 +6,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { PublicOnlyRoute } from './components/layout/PublicOnlyRoute.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
 import { LobbyPage } from './features/lobby/LobbyPage.jsx';
+import { InicioPage } from './features/inicio/InicioPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
 import { RegisterPage } from './features/auth/RegisterPage.jsx';
 import { CalendarPage } from './features/calendar/CalendarPage.jsx';
@@ -45,6 +46,7 @@ export default function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/app" element={<LobbyPage />} />
+              <Route path="/app/inicio" element={<InicioPage />} />
               <Route element={<AppShell />}>
                 <Route path="/app/calendario" element={<CalendarPage />} />
                 <Route path="/app/financeiro" element={<FinanceiroPage />} />

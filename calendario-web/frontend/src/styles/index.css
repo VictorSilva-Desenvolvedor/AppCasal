@@ -21,3 +21,4 @@
 @import "./tarefas.css" layer(components);
 @import "./resumo.css" layer(components);
 @import "./veiculos.css" layer(components);
+@import "./inicio.css" layer(components);
