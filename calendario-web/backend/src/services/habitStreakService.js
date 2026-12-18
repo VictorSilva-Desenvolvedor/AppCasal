@@ -211,8 +211,8 @@ async function evaluateOneHabit(habit, yesterdayKey, users) {
   await evaluateDayUnit(habit, yesterdayKey, users);
 }
 
-async function evaluateHabitStreaks() {
-  const todayKey = todayKeyInTimezone();
+// `todayKey` só para os testes: o relógio chama sem nada e vale o dia de hoje.
+async function evaluateHabitStreaks({ todayKey = todayKeyInTimezone() } = {}) {
   const yesterdayKey = addDaysToKey(todayKey, -1);
   const habits = await Habit.find({ active: true });
   const usersByTeam = groupUsersByTeam(await User.find({ includeInHabits: true }));
