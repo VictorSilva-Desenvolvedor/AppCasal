@@ -47,8 +47,8 @@ async function findSameEvent(team, { title, date, time }) {
 }
 
 // Hábitos que o robô não marca nesta entrega: o colaborativo precisa dizer
-// a etapa e o de vez alternada depende de quem está na vez.
-const HABITS_ONLY_ON_SCREEN = ['colaborativo', 'alternado'];
+// a etapa.
+const HABITS_ONLY_ON_SCREEN = ['colaborativo'];
 
 const ACTION_TABLE = {
   createEvent: {

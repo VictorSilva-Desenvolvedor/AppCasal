@@ -306,7 +306,7 @@ describe('tipos da Entrega 2 e casos fora do alcance (UC10)', () => {
     expect(await TaskItem.countDocuments()).toBe(0);
   });
 
-  test('hábito colaborativo ou alternado: aponta a tela de Hábitos', async () => {
+  test('hábito colaborativo: aponta a tela de Hábitos', async () => {
     await Habit.create({
       name: 'Louça',
       type: 'colaborativo',

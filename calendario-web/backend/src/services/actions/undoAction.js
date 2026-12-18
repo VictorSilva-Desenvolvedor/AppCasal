@@ -4,7 +4,6 @@ const Event = require('../../models/Event');
 const TaskItem = require('../../models/TaskItem');
 const HabitCheckin = require('../../models/HabitCheckin');
 const Habit = require('../../models/Habit');
-const User = require('../../models/User');
 const { logActivity } = require('../activityLogger');
 const { todayKeyInTimezone } = require('../../utils/dayKey');
 const { announceItemChanged } = require('./announce');
@@ -165,26 +164,12 @@ const HANDLERS = {
       return { refusal: 'O dia desta marcação já entrou na sequência do hábito; não dá mais para desfazer por aqui' };
     }
 
-    const before = action.before || {};
-    // Se a vez já mudou de novo, o outro já marcou: devolver a vez bagunçaria o revezamento.
-    if (habit && before.turnPassedTo && String(habit.currentTurnUserId) !== before.turnPassedTo) {
-      return { refusal: 'A vez deste hábito já mudou de novo; não dá para desfazer' };
-    }
-    const changes = [`apaga a marcação do hábito ${habit?.name ?? ''} de ${dayKeyLabel(checkin.day)}`];
-
-    const returnsTurn = Boolean(habit && before.turnPassedTo);
-    if (returnsTurn && before.currentTurnUserId) {
-      const owner = await User.findById(before.currentTurnUserId, 'name');
-      changes.push(`a vez do hábito ${habit.name} volta para ${owner?.name ?? 'quem estava na vez'}`);
-    }
-
+    // Registros antigos ainda trazem a vez do hábito alternado em `before`; o
+    // tipo saiu do app, então desfazer só apaga a marcação.
     return {
-      changes,
+      changes: [`apaga a marcação do hábito ${habit?.name ?? ''} de ${dayKeyLabel(checkin.day)}`],
       async apply() {
         await HabitCheckin.deleteOne({ _id: checkin._id });
-        if (returnsTurn) {
-          await Habit.updateOne({ _id: habit._id }, { currentTurnUserId: before.currentTurnUserId });
-        }
       },
     };
   },

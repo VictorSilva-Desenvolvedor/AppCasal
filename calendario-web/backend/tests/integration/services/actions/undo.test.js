@@ -102,6 +102,33 @@ describe('desfazer "concluir tarefa" e "marcar hábito"', () => {
     expect(await HabitCheckin.findById(checkin._id)).toBeNull();
   });
 
+  test('desfazer uma marcação antiga, gravada ainda com a vez, não mexe em nenhum campo de vez', async () => {
+    const { insertedId } = await Habit.collection.insertOne({
+      name: 'Louça',
+      type: 'casal',
+      owner: null,
+      currentTurnUserId: partner._id,
+      subtasks: [],
+      freezeDays: [],
+      createdBy: me._id,
+      active: true,
+      team: 'principal',
+    });
+    const { checkin, botAction } = await checkinHabit(bot, { habit: insertedId.toString(), day: todayKeyInTimezone() });
+    // Registro do jeito que o robô gravava antes de a vez sair do app.
+    await BotAction.updateOne(
+      { _id: botAction._id },
+      { before: { currentTurnUserId: String(me._id), turnPassedTo: String(partner._id) } }
+    );
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result.status).toBe('undone');
+    expect(result.changes).toHaveLength(1);
+    expect(await HabitCheckin.findById(checkin._id)).toBeNull();
+    expect(String((await Habit.collection.findOne({ _id: insertedId })).currentTurnUserId)).toBe(String(partner._id));
+  });
+
 });
 
 describe('desfazer recusado', () => {

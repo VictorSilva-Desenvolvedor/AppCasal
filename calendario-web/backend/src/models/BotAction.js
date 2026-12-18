@@ -17,7 +17,8 @@ const botActionSchema = new mongoose.Schema(
     itemType: { type: String, enum: ITEM_TYPES, required: true },
     itemId: { type: mongoose.Schema.Types.ObjectId, required: true },
     // Valor de antes, no que o desfazer precisa restaurar: nada ao criar; o
-    // estado de concluída ao concluir; a vez do hábito alternado ao marcar.
+    // estado de concluída ao concluir; nada ao marcar hábito (registros antigos
+    // ainda trazem a vez do tipo alternado, que saiu do app e é ignorada).
     before: { type: mongoose.Schema.Types.Mixed, default: null },
     // Foto do item logo depois da ação. O desfazer compara com o item de agora
     // para saber se alguém já mexeu.
