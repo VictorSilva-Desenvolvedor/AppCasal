@@ -3,6 +3,8 @@ const WatchlistRating = require('../models/WatchlistRating');
 const { searchPoster, getDetails } = require('../services/posterSearch');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
+const { saveWatchlistItem } = require('../services/actions/saveWatchlistItem');
+const { appActor } = require('../services/actions/actor');
 
 const POPULATE = { path: 'creator', select: 'name' };
 const TYPES = ['filme', 'serie', 'jogo'];
@@ -18,49 +20,8 @@ async function list(req, res) {
 }
 
 async function create(req, res) {
-  const { title, type, note, posterUrl, genres, director, duration, rating, synopsis } = req.body;
-
-  if (!title || !type) {
-    return res.status(400).json({ message: 'Título e tipo são obrigatórios' });
-  }
-  if (!TYPES.includes(type)) {
-    return res.status(400).json({ message: 'Tipo inválido' });
-  }
-
-  const item = await WatchlistItem.create({
-    title,
-    type,
-    note: note || '',
-    posterUrl: posterUrl || '',
-    genres: genres || [],
-    director: director || '',
-    duration: duration || '',
-    rating: rating ?? null,
-    synopsis: synopsis || '',
-    creator: req.userId,
-    team: req.userTeam,
-  });
-
-  const populated = await item.populate(POPULATE);
-
-  await logActivity({
-    actor: req.userId,
-    action: 'created',
-    module: 'watchlist',
-    item,
-    itemTitle: item.title,
-    team: req.userTeam,
-  });
-
-  res.status(201).json(populated);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo item na watchlist',
-    body: `📺 "${item.title}" foi adicionado à watchlist.`,
-    link: '/app/watchlist',
-    category: 'watchlist',
-  }).catch((err) => console.error('Falha ao notificar item da watchlist:', err.message));
+  const { item } = await saveWatchlistItem(appActor(req), req.body || {});
+  res.status(201).json(item);
 }
 
 async function update(req, res) {
