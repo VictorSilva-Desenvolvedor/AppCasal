@@ -3,6 +3,7 @@ import { Sapo } from '../../components/sapo/Sapo.jsx';
 
 function itemMeta(item) {
   if (item.kind === 'event') return item.time || 'dia todo';
+  if (item.kind === 'routine') return `${item.time}${item.streak ? ` · ${item.streak} sem.` : ''}`;
   if (item.kind === 'habit' && item.quantity) {
     return `${item.value ?? 0}/${item.target ?? '?'}${item.unit ? ` ${item.unit}` : ''}`;
   }
@@ -12,6 +13,7 @@ function itemMeta(item) {
 function kindLabel(item) {
   if (item.kind === 'event') return 'Compromisso';
   if (item.kind === 'habit') return 'Hábito';
+  if (item.kind === 'routine') return 'Rotina';
   return 'Tarefa';
 }
 

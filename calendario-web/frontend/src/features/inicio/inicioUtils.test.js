@@ -354,3 +354,46 @@ describe('Missão 16 — lista "confira"', () => {
     ]);
   });
 });
+
+// habito-tarefa (missão 14): a rotina aparece uma vez na faixa e marca com um toque.
+describe('rotina na faixa "hoje"', () => {
+  const routine = (o) => ({
+    id: 'r1',
+    name: 'Psicólogo',
+    time: '15:00',
+    owner: ME,
+    habitId: 'h1',
+    taskId: 't1',
+    eventId: 'e1',
+    streak: 2,
+    done: false,
+    checkinId: null,
+    week: { done: 0, expected: 1 },
+    ...o,
+  });
+  const strip = (o) => buildStrip(today(o), '10:00');
+
+  test('uma linha com a hora e a sequência, entre os meus itens', () => {
+    const s = strip({ routines: [routine()], tasks: [task({ title: 'Lixo' })] });
+    expect(s.mine.map((i) => i.title)).toEqual(['Psicólogo', 'Lixo']);
+    expect(s.mine[0]).toMatchObject({ key: 'routine:r1', kind: 'routine', time: '15:00', streak: 2, done: false, markable: true });
+    expect(s.summary).toEqual({ done: 0, total: 2 });
+  });
+
+  test('a do par vai para o dia do par', () => {
+    const s = strip({ routines: [routine({ owner: PAR })] });
+    expect(s.mine).toEqual([]);
+    expect(s.partner.map((i) => i.title)).toEqual(['Psicólogo']);
+    expect(tapAction(s.partner[0], ME)).toEqual({ type: 'none' });
+  });
+
+  test('o toque marca o hábito da rotina, ou desmarca a marcação de hoje', () => {
+    expect(tapAction(strip({ routines: [routine()] }).mine[0], ME)).toEqual({ type: 'checkin', habitId: 'h1' });
+    const done = strip({ routines: [routine({ done: true, checkinId: 'c9' })] }).mine[0];
+    expect(tapAction(done, ME)).toEqual({ type: 'uncheck', checkinId: 'c9' });
+  });
+
+  test('sem a lista (servidor antigo), nada quebra', () => {
+    expect(strip({}).mine).toEqual([]);
+  });
+});

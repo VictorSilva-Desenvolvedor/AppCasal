@@ -2,7 +2,7 @@
 // da IA" e "de quem é" do compromisso). Junto de services/api.js, é o único
 // lugar que conhece o formato de GET /api/today e das rotas /api/bot/*.
 
-const KIND_ORDER = { event: 0, habit: 1, task: 2 };
+const KIND_ORDER = { event: 0, routine: 1, habit: 2, task: 3 };
 
 function idOf(value) {
   if (!value) return null;
@@ -60,6 +60,25 @@ function taskItem(t) {
   };
 }
 
+// Rotina (habito-tarefa): uma linha só, no lugar do compromisso, do hábito e
+// da tarefa dela. Feita = marcada hoje ou a semana já completa.
+function routineItem(r) {
+  return {
+    key: `routine:${r.id}`,
+    kind: 'routine',
+    id: r.id,
+    title: r.name,
+    time: r.time,
+    habitId: r.habitId,
+    streak: r.streak,
+    done: Boolean(r.done),
+    doneBy: r.done ? [r.owner] : [],
+    checkinId: r.checkinId,
+    owner: r.owner,
+    markable: true,
+  };
+}
+
 function habitBelongsToPartner(h, me) {
   return h.type === 'individual' && h.owner !== me;
 }
@@ -90,6 +109,9 @@ export function buildStrip(today, nowTime) {
   for (const t of today.tasks) {
     (idOf(t.belongsTo) === me ? mine : partner).push(taskItem(t));
   }
+  for (const r of today.routines || []) {
+    (r.owner === me ? mine : partner).push(routineItem(r));
+  }
 
   mine.sort(compareItems);
   partner.sort(compareItems);
@@ -101,6 +123,11 @@ export function buildStrip(today, nowTime) {
 export function tapAction(item, me) {
   if (item.kind === 'event') return { type: 'openCalendar', day: item.day };
   if (item.kind === 'task') return { type: 'toggleTask', id: item.id };
+  if (item.kind === 'routine') {
+    if (item.owner !== me) return { type: 'none' };
+    if (item.checkinId) return { type: 'uncheck', checkinId: item.checkinId };
+    return { type: 'checkin', habitId: item.habitId };
+  }
   if (item.habitType === 'colaborativo') return { type: 'openHabits' };
   if (!item.mineToMark) return { type: 'none' }; // individual do par: o servidor recusa
   if (item.quantity) return { type: 'quantityForm', habitId: item.id };
