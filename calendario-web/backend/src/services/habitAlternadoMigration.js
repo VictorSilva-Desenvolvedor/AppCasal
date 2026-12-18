@@ -3,9 +3,9 @@ const HabitCheckin = require('../models/HabitCheckin');
 const User = require('../models/User');
 
 // Saída do tipo de hábito "vez alternada" (sem-vez-alternada). Tudo aqui lê e
-// grava direto na coleção, sem passar pela validação do modelo: o tipo
-// 'alternado' sai da lista do modelo no fim da tarefa, e estes comandos
-// precisam continuar achando (e conferindo) os hábitos antigos depois disso.
+// grava direto na coleção, sem passar pelo modelo: o tipo 'alternado' e o
+// campo currentTurnUserId já saíram do modelo, e estes comandos precisam
+// continuar achando (e conferindo) os registros antigos.
 
 const OLD_TYPE = 'alternado';
 // Decisão da tarefa (pergunta 1, resposta A): vira Sincronizado.
@@ -52,4 +52,24 @@ async function convertAlternado({ team } = {}) {
   return result.modifiedCount;
 }
 
-module.exports = { collectAlternado, convertAlternado, OLD_TYPE, NEW_TYPE };
+// Limpeza final: apaga o campo da vez de todos os hábitos (convertidos ou não,
+// de qualquer espaço). Rodar de novo não muda nada. Devolve quantos mudaram.
+async function cleanupTurnField() {
+  const result = await Habit.collection.updateMany(
+    { currentTurnUserId: { $exists: true } },
+    { $unset: { currentTurnUserId: '' } }
+  );
+  return result.modifiedCount;
+}
+
+// Conferência: quantos hábitos ainda são do tipo antigo e quantos ainda têm o
+// campo da vez. O esperado no fim é { alternado: 0, withTurnField: 0 }.
+async function checkAlternadoGone() {
+  const [alternado, withTurnField] = await Promise.all([
+    Habit.collection.countDocuments({ type: OLD_TYPE }),
+    Habit.collection.countDocuments({ currentTurnUserId: { $exists: true } }),
+  ]);
+  return { alternado, withTurnField };
+}
+
+module.exports = { collectAlternado, convertAlternado, cleanupTurnField, checkAlternadoGone, OLD_TYPE, NEW_TYPE };

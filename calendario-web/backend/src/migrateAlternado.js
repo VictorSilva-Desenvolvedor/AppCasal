@@ -1,7 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
-const { collectAlternado, convertAlternado } = require('./services/habitAlternadoMigration');
+const {
+  collectAlternado,
+  convertAlternado,
+  cleanupTurnField,
+  checkAlternadoGone,
+} = require('./services/habitAlternadoMigration');
 
 // Comando único da saída do tipo "vez alternada" (sem-vez-alternada).
 // De propósito NÃO lê o .env: o endereço do banco é informado na hora, para
@@ -9,11 +14,17 @@ const { collectAlternado, convertAlternado } = require('./services/habitAlternad
 //
 //   node src/migrateAlternado.js copiar    --banco=<endereço>
 //   node src/migrateAlternado.js converter --banco=<endereço> [--confirmar]
+//   node src/migrateAlternado.js limpar    --banco=<endereço> [--confirmar]
+//   node src/migrateAlternado.js conferir  --banco=<endereço>
 //
 // "copiar" grava em backups/ um arquivo com os hábitos alternados e as
 // marcações deles e mostra o resumo. "converter" sem --confirmar só mostra o
 // que faria; com --confirmar, troca o tipo para Sincronizado. Opcional:
-// --espaco=<team> limita a um espaço do casal.
+// --espaco=<team> limita a um espaço do casal (copiar e converter).
+// "limpar" (limpeza final) apaga o campo da vez de todos os hábitos; sem
+// --confirmar só mostra quantos mudariam, e recusa se ainda houver alternado.
+// "conferir" mostra quantos alternados e quantos campos da vez sobraram e
+// termina com erro se algum não for zero.
 
 function arg(name) {
   const found = process.argv.find((a) => a.startsWith(`--${name}=`));
@@ -26,7 +37,9 @@ const team = arg('espaco') || undefined;
 const confirmed = process.argv.includes('--confirmar');
 
 function usage() {
-  console.log('Uso: node src/migrateAlternado.js <copiar|converter> --banco=<endereço> [--espaco=<team>] [--confirmar]');
+  console.log(
+    'Uso: node src/migrateAlternado.js <copiar|converter|limpar|conferir> --banco=<endereço> [--espaco=<team>] [--confirmar]'
+  );
 }
 
 async function copy() {
@@ -53,16 +66,43 @@ async function convert() {
   console.log(`${changed} hábito(s) convertido(s). Alternados restantes: ${left}.`);
 }
 
+async function cleanup() {
+  const { alternado, withTurnField } = await checkAlternadoGone();
+  console.log(`Banco: ${mongoose.connection.name}. Alternados: ${alternado}. Hábitos com o campo da vez: ${withTurnField}.`);
+  if (alternado > 0) {
+    console.log('Ainda há hábito alternado: rode "converter" antes. Nada foi gravado.');
+    process.exitCode = 1;
+    return;
+  }
+  if (!confirmed) {
+    console.log(`${withTurnField} hábito(s) perderiam o campo da vez. Nada foi gravado. Rode de novo com --confirmar.`);
+    return;
+  }
+  const cleaned = await cleanupTurnField();
+  console.log(`${cleaned} hábito(s) limpo(s).`);
+  await check();
+}
+
+async function check() {
+  const result = await checkAlternadoGone();
+  const ok = result.alternado === 0 && result.withTurnField === 0;
+  console.log(
+    `Conferência (${mongoose.connection.name}): alternados ${result.alternado}, campo da vez ${result.withTurnField}. ${ok ? 'OK' : 'FALTA LIMPAR'}`
+  );
+  if (!ok) process.exitCode = 1;
+}
+
+const COMMANDS = { copiar: copy, converter: convert, limpar: cleanup, conferir: check };
+
 async function main() {
-  if (!['copiar', 'converter'].includes(command) || !uri) {
+  if (!COMMANDS[command] || !uri) {
     usage();
     process.exitCode = 1;
     return;
   }
   await mongoose.connect(uri);
   console.log(`Conectado ao banco: ${mongoose.connection.name}`);
-  if (command === 'copiar') await copy();
-  else await convert();
+  await COMMANDS[command]();
 }
 
 main()

@@ -4,6 +4,7 @@ const User = require('../../../src/models/User');
 const Habit = require('../../../src/models/Habit');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
+const { cleanupTurnField } = require('../../../src/services/habitAlternadoMigration');
 
 // Criar, editar e ler hábito sem o tipo "vez alternada" (sem-vez-alternada, UC3).
 let me;
@@ -80,7 +81,7 @@ describe('PUT /api/habits/:id', () => {
 });
 
 describe('GET /api/habits', () => {
-  test('a leitura não traz de quem é a vez, mesmo de um hábito antigo que ainda guarda o campo', async () => {
+  test('depois da limpeza final, a leitura de um hábito antigo não traz de quem é a vez', async () => {
     await Habit.collection.insertOne({
       name: 'Louça',
       type: 'casal',
@@ -93,6 +94,7 @@ describe('GET /api/habits', () => {
       team: 'principal',
       createdAt: new Date(),
     });
+    await cleanupTurnField();
 
     const res = await request(app).get('/api/habits').set(meAuth);
 

@@ -35,7 +35,7 @@ const habitSchema = new mongoose.Schema(
     // de dado — hábitos já criados continuam salvos como 'casal').
     type: {
       type: String,
-      enum: ['casal', 'individual', 'espelhado', 'alternado', 'colaborativo'],
+      enum: ['casal', 'individual', 'espelhado', 'colaborativo'],
       required: true,
     },
 
@@ -53,11 +53,6 @@ const habitSchema = new mongoose.Schema(
         message: 'owner é obrigatório para hábitos individuais e deve ser nulo para os demais tipos',
       },
     },
-
-    // Resto do tipo "vez alternada", que saiu do app (sem-vez-alternada): nada
-    // grava nem lê mais este campo. Fica declarado, sem aparecer nas leituras,
-    // só até a limpeza final apagá-lo dos registros.
-    currentTurnUserId: { type: mongoose.Schema.Types.ObjectId, select: false },
 
     // Só usado quando type === 'colaborativo'. Nunca removida fisicamente
     // (soft-archive via active:false) pra não invalidar HabitCheckin.subtask

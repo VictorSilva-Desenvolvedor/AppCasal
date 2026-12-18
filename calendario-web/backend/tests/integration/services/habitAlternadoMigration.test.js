@@ -2,7 +2,12 @@ const User = require('../../../src/models/User');
 const Habit = require('../../../src/models/Habit');
 const HabitCheckin = require('../../../src/models/HabitCheckin');
 const db = require('../../helpers/db');
-const { collectAlternado, convertAlternado } = require('../../../src/services/habitAlternadoMigration');
+const {
+  collectAlternado,
+  convertAlternado,
+  cleanupTurnField,
+  checkAlternadoGone,
+} = require('../../../src/services/habitAlternadoMigration');
 
 // Cópia e conversão dos hábitos de vez alternada (sem-vez-alternada, UC1 e UC2).
 // Os hábitos alternados são gravados direto na coleção: o tipo sai da lista do
@@ -152,4 +157,42 @@ describe('convertAlternado (conversão)', () => {
     expect((await Habit.collection.findOne({ _id: louca })).type).toBe('casal');
     expect((await Habit.collection.findOne({ _id: testeAlt })).type).toBe('alternado');
   });
+});
+
+// Limpeza final e conferência (UC7).
+describe('cleanupTurnField e checkAlternadoGone (limpeza final)', () => {
+  test('a conferência conta os alternados que sobraram e os hábitos com o campo da vez', async () => {
+    await setup();
+
+    expect(await checkAlternadoGone()).toEqual({ alternado: 3, withTurnField: 3 });
+  });
+
+  test('depois de converter e limpar, nenhum hábito tem o campo da vez nem o tipo antigo', async () => {
+    const { academia } = await setup();
+    await Habit.collection.updateOne({ _id: academia._id }, { $set: { currentTurnUserId: null } });
+    await convertAlternado();
+
+    const cleaned = await cleanupTurnField();
+
+    expect(cleaned).toBe(4);
+    expect(await checkAlternadoGone()).toEqual({ alternado: 0, withTurnField: 0 });
+    const all = await Habit.collection.find({}).toArray();
+    expect(all.every((h) => !('currentTurnUserId' in h))).toBe(true);
+    expect(await HabitCheckin.countDocuments()).toBe(4);
+  });
+
+  test('limpar de novo não muda nada', async () => {
+    await setup();
+    await convertAlternado();
+    await cleanupTurnField();
+
+    expect(await cleanupTurnField()).toBe(0);
+  });
+});
+
+test('o modelo não aceita mais o tipo alternado nem guarda o campo da vez', async () => {
+  const habit = new Habit({ name: 'Louça', type: 'alternado', createdBy: me._id, currentTurnUserId: partner._id });
+
+  await expect(habit.validate()).rejects.toThrow(/type/);
+  expect(habit.toObject()).not.toHaveProperty('currentTurnUserId');
 });
