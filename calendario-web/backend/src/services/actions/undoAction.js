@@ -9,6 +9,12 @@ const User = require('../../models/User');
 const { logActivity } = require('../activityLogger');
 const { todayKeyInTimezone } = require('../../utils/dayKey');
 
+// Prazo do desfazer direto, contado da hora da ação. Depois dele ainda dá para
+// desfazer, mas só com a confirmação de quem pede, depois de ver o que vai mudar.
+// É o único lugar desse número: baixar para 1 dia é trocar o 3 por 1.
+const UNDO_DIRECT_DAYS = 3;
+const UNDO_DIRECT_MS = UNDO_DIRECT_DAYS * 24 * 60 * 60 * 1000;
+
 // "DD/MM" de um compromisso. As datas de compromisso são gravadas como meia-noite
 // UTC do dia escolhido, então o dia certo é o da parte UTC.
 function eventDayLabel(date) {
@@ -179,8 +185,10 @@ const HANDLERS = {
 
 // Desfaz uma ação gravada em BotAction. Qualquer um dos dois do casal desfaz:
 // só o espaço do casal é conferido, não quem pediu a ação.
-// Devolve { status: 'undone', changes } ou { status: 'refused', reason }.
-async function undoAction(actionId, { actor } = {}) {
+// Devolve { status: 'undone', changes }, { status: 'needsConfirmation', changes }
+// (passado o prazo, sem confirmação) ou { status: 'refused', reason }. A regra
+// "alguém já mexeu" vale antes e depois do prazo.
+async function undoAction(actionId, { actor, confirm = false, now = new Date() } = {}) {
   const action = mongoose.isValidObjectId(actionId) ? await BotAction.findById(actionId) : null;
   // A ação de outro casal responde igual a uma que não existe.
   if (!action || action.team !== actor.team) return refused('Ação não encontrada');
@@ -189,13 +197,18 @@ async function undoAction(actionId, { actor } = {}) {
   const plan = await HANDLERS[action.kind](action);
   if (plan.refusal) return refused(plan.refusal);
 
+  const pastDirectWindow = now.getTime() - action.createdAt.getTime() > UNDO_DIRECT_MS;
+  if (pastDirectWindow && !confirm) {
+    return { status: 'needsConfirmation', changes: plan.changes };
+  }
+
   await plan.apply(actor);
 
-  action.undoneAt = new Date();
+  action.undoneAt = now;
   action.undoneBy = actor.userId;
   await action.save();
 
   return { status: 'undone', changes: plan.changes };
 }
 
-module.exports = { undoAction };
+module.exports = { undoAction, UNDO_DIRECT_DAYS, UNDO_DIRECT_MS };

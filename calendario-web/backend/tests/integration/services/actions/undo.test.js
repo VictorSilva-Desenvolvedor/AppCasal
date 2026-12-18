@@ -228,3 +228,60 @@ describe('desfazer recusado', () => {
     expect(String((await BotAction.findById(botAction._id)).undoneBy)).toBe(String(partner._id));
   });
 });
+
+describe('prazo do desfazer', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  // Envelhece a ação direto na coleção: o Mongoose protege createdAt.
+  async function ageAction(botAction, days) {
+    await BotAction.collection.updateOne(
+      { _id: botAction._id },
+      { $set: { createdAt: new Date(Date.now() - days * DAY) } }
+    );
+  }
+
+  test('até 3 dias depois da ação, desfaz direto', async () => {
+    const { event, botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
+    await ageAction(botAction, 2.9);
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result.status).toBe('undone');
+    expect(await Event.findById(event._id)).toBeNull();
+  });
+
+  test('depois de 3 dias, sem confirmação não desfaz e devolve a lista do que vai mudar', async () => {
+    const { event, botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
+    await ageAction(botAction, 4);
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({ status: 'needsConfirmation', changes: ['apaga o compromisso Dentista de 22/12'] });
+    expect(await Event.findById(event._id)).not.toBeNull();
+    expect((await BotAction.findById(botAction._id)).undoneAt).toBeNull();
+  });
+
+  test('depois de 3 dias, com confirmação desfaz', async () => {
+    const item = await pendingTask();
+    const { botAction } = await completeTask(bot, { taskId: item._id, completed: true });
+    await ageAction(botAction, 4);
+
+    const result = await undoAction(botAction._id, { actor: meActor, confirm: true });
+
+    expect(result).toEqual({ status: 'undone', changes: ['a tarefa Levar o lixo volta a ficar pendente'] });
+    expect((await TaskItem.findById(item._id)).completed).toBe(false);
+  });
+
+  test('"alguém já mexeu" recusa também depois dos 3 dias, mesmo com confirmação', async () => {
+    const { event, botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
+    await Event.updateOne({ _id: event._id }, { time: '10:00' });
+    await ageAction(botAction, 4);
+
+    const semConfirmar = await undoAction(botAction._id, { actor: meActor });
+    const confirmando = await undoAction(botAction._id, { actor: meActor, confirm: true });
+
+    expect(semConfirmar.status).toBe('refused');
+    expect(confirmando.status).toBe('refused');
+    expect(await Event.findById(event._id)).not.toBeNull();
+  });
+});
