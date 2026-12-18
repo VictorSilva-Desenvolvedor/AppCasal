@@ -14,8 +14,9 @@ export function PushNotificationToggle() {
         await unsubscribe();
         showToast('Notificações push desativadas neste dispositivo', 'success');
       } else {
-        await subscribe();
-        showToast('Notificações push ativadas neste dispositivo', 'success');
+        const granted = await subscribe();
+        if (granted) showToast('Notificações push ativadas neste dispositivo', 'success');
+        else showToast('O navegador não deu permissão para avisos', 'error');
       }
     } catch (err) {
       showToast(err.message, 'error');

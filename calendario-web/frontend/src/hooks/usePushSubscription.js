@@ -8,6 +8,51 @@ function urlBase64ToUint8Array(base64String) {
   return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
 }
 
+// Garante a inscrição deste navegador e manda ao servidor. Só chamar com a
+// permissão já dada. Reaproveita a inscrição que já existe; o servidor grava
+// por endereço, então reenviar é seguro (e reata a inscrição a quem entrou).
+async function ensureSubscription() {
+  const { publicKey } = await api.getVapidPublicKey();
+  if (!publicKey) throw new Error('Notificações push não estão configuradas no servidor');
+
+  const registration = await navigator.serviceWorker.ready;
+  const subscription =
+    (await registration.pushManager.getSubscription()) ||
+    (await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey),
+    }));
+
+  await api.subscribePush(subscription.toJSON());
+}
+
+export function isWebPushSupported() {
+  return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+
+export function currentPermission() {
+  return isWebPushSupported() ? Notification.permission : 'denied';
+}
+
+// Reinscreve sem perguntar nada, quando a permissão já foi dada. Usado ao
+// entrar no app (WebPushInvite).
+export async function resubscribeSilently() {
+  if (currentPermission() !== 'granted') return false;
+  await ensureSubscription();
+  return true;
+}
+
+// Desfaz a inscrição deste navegador, no servidor e no navegador. Usado ao
+// sair da conta; falhas não impedem a saída.
+export async function unsubscribeThisBrowser() {
+  if (!isWebPushSupported()) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription) return;
+  await api.unsubscribePush(subscription.endpoint).catch(() => {});
+  await subscription.unsubscribe().catch(() => {});
+}
+
 export function usePushSubscription() {
   const [supported] = useState(() => 'serviceWorker' in navigator && 'PushManager' in window);
   const [subscribed, setSubscribed] = useState(false);
@@ -26,19 +71,11 @@ export function usePushSubscription() {
     setLoading(true);
     try {
       const permission = await Notification.requestPermission();
-      if (permission !== 'granted') return;
+      if (permission !== 'granted') return false;
 
-      const { publicKey } = await api.getVapidPublicKey();
-      if (!publicKey) throw new Error('Notificações push não estão configuradas no servidor');
-
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
-      });
-
-      await api.subscribePush(subscription.toJSON());
+      await ensureSubscription();
       setSubscribed(true);
+      return true;
     } finally {
       setLoading(false);
     }

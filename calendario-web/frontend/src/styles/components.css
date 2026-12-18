@@ -643,3 +643,48 @@
   width: 18px;
   height: 18px;
 }
+
+/* Convite discreto para ativar os avisos no navegador (WebPushInvite). Fica
+   no rodapé, fora do caminho, com o mesmo acabamento do toast. */
+.push-invite {
+  @apply fixed z-[150] flex items-center gap-3 rounded-sm shadow-md text-sm px-4 py-3
+    bg-surface border border-border text-text
+    bottom-4 right-3 left-3 md:left-auto md:right-4 md:max-w-[360px];
+  animation: toastIn 0.2s var(--ease);
+}
+
+.push-invite-text {
+  @apply m-0 flex-1;
+}
+
+.push-invite-actions {
+  @apply flex items-center gap-1 shrink-0;
+}
+
+.push-invite-dismiss,
+.push-invite-accept {
+  @apply bg-transparent border-none cursor-pointer whitespace-nowrap rounded-xs px-2 min-h-[40px];
+}
+
+.push-invite-dismiss {
+  @apply font-semibold text-text-muted;
+}
+
+.push-invite-accept {
+  @apply font-bold text-primary;
+}
+
+.push-invite-dismiss:hover,
+.push-invite-accept:hover {
+  @apply underline;
+}
+
+.push-invite-accept:disabled {
+  @apply opacity-60 cursor-default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .push-invite {
+    animation: none;
+  }
+}
