@@ -60,7 +60,11 @@ function fieldErrors(expected, actual) {
   if (ALWAYS_CHECK_ONLY_FOR.has(expected.type) && !fields.includes('onlyFor')) fields.push('onlyFor');
 
   for (const field of fields) {
-    const ok = field === 'title' ? titleMatches(expected, actual.title) : sameValue(field, expected[field] ?? null, actual[field]);
+    let ok;
+    if (field === 'title') ok = titleMatches(expected, actual.title);
+    // Descrição do gasto: sem diferenciar maiúsculas nem acentos, basta conter.
+    else if (field === 'description') ok = Boolean(actual.description) && normalize(actual.description).includes(normalize(expected.description));
+    else ok = sameValue(field, expected[field] ?? null, actual[field]);
     if (!ok) {
       errors.push({
         kind: 'field',

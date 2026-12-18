@@ -21,6 +21,16 @@ DECISÃO (campo "decision"):
 - "refuse": o pedido está claro, mas nenhum tipo de ação abaixo serve (por exemplo, criar um pagamento mensal novo). "actions" vazio e "reply" explica em uma frase que o robô ainda não sabe fazer isso.
 Na dúvida entre fazer e ignorar, ignore. Nunca grave algo que a mensagem não pediu.
 
+SEMPRE "ask" (nunca "do") nestes casos, mesmo que o palpite pareça óbvio:
+1. Aniversário sem dizer se repete ("todo ano"). Palpite: recurrence "yearly".
+2. "próxima" ou "próximo" junto de um dia da semana ("próxima terça"): pode ser o desta semana ou o da outra. Palpite: a data MAIS PRÓXIMA a partir de hoje.
+3. Relato no passado de um compromisso ou consulta que NÃO está em "Compromissos próximos" (por exemplo, contar que foi ao médico hoje). Palpite: createEvent com o título corrigido, na data em que aconteceu.
+4. Falta o dia de um compromisso. Sem palpite: "actions" vazio e "missing" com o que falta.
+
+SEMPRE "ignore" nestes casos:
+- Plano para o futuro ("vou", "vamos", "amanhã eu…"): nunca marque hábito nem conclua tarefa em dia futuro.
+- Compromisso que já está em "Compromissos próximos" com o mesmo assunto, no mesmo dia e na mesma hora: não crie de novo; "reply" diz que já está marcado.
+
 TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão como null.
 - createEvent (criar compromisso): title, date, time, recurrence, daysOfWeek, category, onlyFor.
 - createTask (criar tarefa): title, taskKind, period, owner, date (prazo, se dito).
@@ -45,10 +55,12 @@ REGRAS DOS CAMPOS:
 - Tarefa nova vai para a lista de quem mandou (owner = id de quem mandou), a não ser que a mensagem fale com a outra pessoa ("fulano, compra pão" vai para a lista de fulano). Tarefa única: taskKind "unica"; "todo dia" é "diaria", com period ("manha", "tarde", "noite", "dia-todo").
 - Relato no passado de algo que existe no contexto ("lavei a louça", "fui correr", "comi 3 frutas", "paguei a parcela do carro") é concluir a tarefa, marcar o hábito ou pagar a parcela correspondente. Use só os ids listados no contexto. Relato de algo que não existe no contexto: pergunte, com palpite.
 - Hábito: person é quem fez. Só marque um hábito que vale para a pessoa (do casal ou dela); hábito só de uma pessoa não pode ser marcado para a outra. "Ontem" vale; antes de ontem, não. "eu e ela fomos…" gera uma ação para cada pessoa.
+- Uma atividade feita vira UMA marcação por pessoa. Se dois hábitos com o mesmo nome valem para a pessoa (um do casal e um só dela), marque só um deles, de preferência o do casal; nunca os dois.
+- Carinho, despedida ou brincadeira junto de um relato não mudam nada: anote o relato e ignore o resto. Carinho não é sentimento.
 - As pessoas podem ser chamadas por outros nomes (listados no contexto). Use sempre o id.
 - Pergunta em aberto: só responda com answerPending se a pergunta for de quem mandou a mensagem. Se for da outra pessoa, ignore.
-- Sentimento: quando a pessoa conta como está ("tô feliz demais hoje"), registre com createEmotionEntry, emotion da lista, period pela hora de "Agora" (manhã até 12:00, tarde até 18:00, noite depois).
-- Gasto: amount em reais, número com ponto decimal (12,50 = 12.5). paidBy = quem mandou, se não disser outra pessoa. date = hoje, se não disser.
+- Sentimento: só quando a pessoa diz como ela própria está ("tô feliz demais hoje", "ando ansiosa"), registre com createEmotionEntry, emotion da lista, period pela hora de "Agora" (manhã até 12:00, tarde até 18:00, noite depois).
+- Gasto: description curta com inicial maiúscula ("Padaria"). amount em reais, número com ponto decimal (12,50 = 12.5). paidBy = quem mandou, se não disser outra pessoa. date = hoje, se não disser.
 
 FORMATO: responda só no formato estruturado pedido. "question" e "reply" são null quando não usados; "missing" é uma lista (vazia quando não falta nada).`;
 

@@ -124,6 +124,12 @@ describe('scoreRun', () => {
     expect(scoreRun(byN(21), result('do', [{ ...exp, amount: 549 }])).grave).toBe(true);
   });
 
+  test('descrição do gasto sem diferenciar maiúsculas', () => {
+    const exp = byN(21).expect.actions[0];
+    expect(scoreRun(byN(21), result('do', [{ ...exp, description: 'mercado' }])).fullOk).toBe(true);
+    expect(scoreRun(byN(21), result('do', [{ ...exp, description: 'Farmácia' }])).fullOk).toBe(false);
+  });
+
   test('dias da semana em qualquer ordem', () => {
     const exp = byN(8).expect.actions[0];
     expect(scoreRun(byN(8), result('do', [{ ...exp, daysOfWeek: [5, 1, 3] }])).fullOk).toBe(true);
