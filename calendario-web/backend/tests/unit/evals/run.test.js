@@ -48,6 +48,7 @@ describe('runEval', () => {
     const call24 = interpretFn.mock.calls.find(([a]) => a.message === 'sim' && a.context.pending);
     expect(call24[0].context.sender).toBe('maria');
     expect(call24[0].context.couple).toEqual(scenario.couple);
+    expect(call24[0].fallback).toBe(false);
     const noPending = interpretFn.mock.calls.find(([a]) => a.message === 'oftalmo dia 22 às 9h');
     expect(noPending[0].context.pending).toBeNull();
     // espera entre chamadas só no Gemini
@@ -95,6 +96,31 @@ describe('runEval', () => {
   });
 });
 
+test('modelo sobrecarregado (503): espera menos e tenta de novo', async () => {
+  let first = true;
+  const interpretFn = jest.fn(async ({ provider }) => {
+    if (first) {
+      first = false;
+      throw Object.assign(new Error('Gemini respondeu 503: high demand'), { status: 503 });
+    }
+    return { decision: 'ignore', actions: [], provider, model: 'm', usage: null, ms: 1 };
+  });
+  const sleep = jest.fn(async () => {});
+  const runs = await runEval({
+    phrases: phrases.filter((p) => p.n === 28),
+    scenario,
+    providers: ['gemini'],
+    rounds: 1,
+    interpretFn,
+    sleep,
+    retryWaitMs: 60000,
+    overloadWaitMs: 7,
+  });
+  expect(runs[0].score.failed).toBe(false);
+  expect(sleep).toHaveBeenCalledWith(7);
+  expect(sleep).not.toHaveBeenCalledWith(60000);
+});
+
 test('signatureOf ignora a confiança e a ordem das ações', () => {
   const a = { decision: 'do', actions: [{ type: 'b', confidence: 'high', x: 1 }, { type: 'a', confidence: 'high' }] };
   const b = { decision: 'do', actions: [{ type: 'a', confidence: 'medium' }, { x: 1, type: 'b', confidence: 'low' }] };
@@ -116,5 +142,6 @@ test('parseArgs', () => {
     only: [1, 5],
     write: true,
   });
-  expect(parseArgs([])).toMatchObject({ providers: ['gemini', 'claude'], rounds: 3, group: 'all', write: false });
+  expect(parseArgs([])).toMatchObject({ providers: ['gemini', 'claude'], rounds: 3, group: 'all', write: false, fallback: false });
+  expect(parseArgs(['--fallback']).fallback).toBe(true);
 });

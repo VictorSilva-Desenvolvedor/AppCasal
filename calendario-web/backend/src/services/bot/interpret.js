@@ -17,7 +17,68 @@ function defaultProvider() {
   return process.env.BOT_AI_PROVIDER || 'gemini';
 }
 
-async function interpret({ message, context, provider = defaultProvider(), timeoutMs = DEFAULT_TIMEOUT_MS }) {
+// Uma tentativa num modelo: devolve { ok: resultado } ou { error }.
+async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs) {
+  const started = Date.now();
+  let reply;
+  try {
+    reply = await impl.complete({
+      ...prompt,
+      signal: AbortSignal.timeout(timeoutMs),
+      ...(model ? { model } : {}),
+      ...(retryDelaysMs ? { retryDelaysMs } : {}),
+    });
+  } catch (err) {
+    err.provider = provider;
+    err.ms = Date.now() - started;
+    if (err.raw === undefined) err.raw = null;
+    if (!err.model && model) err.model = model;
+    return { error: err };
+  }
+  const meta = { provider, model: reply.model, usage: reply.usage, ms: Date.now() - started, raw: reply.text };
+  try {
+    return { ok: { ...parseResult(reply.text), ...meta } };
+  } catch (err) {
+    Object.assign(err, meta);
+    return { error: err };
+  }
+}
+
+function needsFallback(outcome) {
+  if (outcome.error) return outcome.error.code === 'AI_BAD_RESPONSE';
+  return outcome.ok.actions.some((a) => a.confidence === 'low');
+}
+
+function addUsage(a, b) {
+  if (!a || !b) return a || b || null;
+  return {
+    inputTokens: (a.inputTokens || 0) + (b.inputTokens || 0),
+    outputTokens: (a.outputTokens || 0) + (b.outputTokens || 0),
+  };
+}
+
+function describeAttempt(outcome) {
+  const src = outcome.ok || outcome.error;
+  return {
+    model: src.model || null,
+    usage: src.usage || null,
+    ms: src.ms ?? null,
+    error: outcome.error ? outcome.error.code || outcome.error.message : null,
+  };
+}
+
+// `fallback` (padrão: ligado): só no Gemini, se o fornecedor tiver modelo de
+// reserva. A resposta inválida ou com alguma ação de confiança baixa ganha uma
+// segunda tentativa no modelo de reserva; tokens e tempo saem somados.
+// `retryDelaysMs` troca as esperas da nova tentativa em 503 (testes).
+async function interpret({
+  message,
+  context,
+  provider = defaultProvider(),
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+  fallback = true,
+  retryDelaysMs,
+}) {
   const load = PROVIDERS[provider];
   if (!load) {
     const err = new Error(`Fornecedor de IA desconhecido: ${provider}`);
@@ -25,27 +86,27 @@ async function interpret({ message, context, provider = defaultProvider(), timeo
     throw err;
   }
   const impl = load();
-  const { system, user } = buildPrompt(message, context);
+  const prompt = buildPrompt(message, context);
 
-  const started = Date.now();
-  let reply;
-  try {
-    reply = await impl.complete({ system, user, signal: AbortSignal.timeout(timeoutMs) });
-  } catch (err) {
-    err.provider = provider;
-    err.ms = Date.now() - started;
-    if (err.raw === undefined) err.raw = null;
-    throw err;
-  }
-  const ms = Date.now() - started;
+  const first = await attempt(impl, provider, prompt, timeoutMs, undefined, retryDelaysMs);
+  const reserveModel = fallback && impl.fallbackModel ? impl.fallbackModel() : null;
 
-  const meta = { provider, model: reply.model, usage: reply.usage, ms, raw: reply.text };
-  try {
-    return { ...parseResult(reply.text), ...meta };
-  } catch (err) {
-    Object.assign(err, meta);
-    throw err;
+  if (!reserveModel || !needsFallback(first)) {
+    if (first.error) throw first.error;
+    return { ...first.ok, fallbackUsed: false, attempts: [describeAttempt(first)] };
   }
+
+  const second = await attempt(impl, provider, prompt, timeoutMs, reserveModel, retryDelaysMs);
+  const attempts = [describeAttempt(first), describeAttempt(second)];
+  const firstSrc = first.ok || first.error;
+  const secondSrc = second.ok || second.error;
+  const usage = addUsage(firstSrc.usage, secondSrc.usage);
+  const ms = (firstSrc.ms || 0) + (secondSrc.ms || 0);
+
+  if (second.ok) return { ...second.ok, usage, ms, fallbackUsed: true, attempts };
+  if (first.ok) return { ...first.ok, usage, ms, fallbackUsed: false, attempts };
+  Object.assign(first.error, { usage, ms, attempts });
+  throw first.error;
 }
 
 module.exports = { interpret, defaultProvider, PROVIDERS: Object.keys(PROVIDERS) };

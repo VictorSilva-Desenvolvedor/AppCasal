@@ -41,7 +41,9 @@ async function callGemini({ system, user, schema, model = GEMINI_MODEL, signal, 
 
   if (!response.ok) {
     const errorBody = await response.text().catch(() => '');
-    throw new Error(`Gemini respondeu ${response.status}: ${errorBody}`);
+    const err = new Error(`Gemini respondeu ${response.status}: ${errorBody}`);
+    err.status = response.status;
+    throw err;
   }
 
   const data = await response.json();

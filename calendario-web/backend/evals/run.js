@@ -13,6 +13,9 @@
 //   --notices                   mede também o lote de textos de aviso (texto-por-ia)
 //   --gemini-delay 4500         espera entre chamadas ao Gemini, em ms (limite por minuto)
 //   --claude-delay 0            espera entre chamadas ao Claude, em ms
+//   --fallback                  liga a reserva do Gemini (segunda tentativa no
+//                               modelo de reserva); desligada por padrão, para
+//                               medir o modelo principal sozinho
 // As respostas brutas de cada chamada ficam em evals/results/ (fora do git).
 const path = require('path');
 const fs = require('fs');
@@ -29,6 +32,7 @@ function parseArgs(argv) {
     only: null,
     write: false,
     notices: false,
+    fallback: false,
     delayMs: { gemini: 4500, claude: 0 },
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -40,6 +44,7 @@ function parseArgs(argv) {
     else if (arg === '--only') opts.only = next().split(',').map(Number);
     else if (arg === '--write') opts.write = true;
     else if (arg === '--notices') opts.notices = true;
+    else if (arg === '--fallback') opts.fallback = true;
     else if (arg === '--gemini-delay') opts.delayMs.gemini = Number(next());
     else if (arg === '--claude-delay') opts.delayMs.claude = Number(next());
     else throw new Error(`Opção desconhecida: ${arg}`);
@@ -72,6 +77,11 @@ function isRateLimit(err) {
   return err && (err.status === 429 || /\b429\b/.test(err.message || ''));
 }
 
+// 503 que sobrou das novas tentativas do próprio fornecedor: espera menos.
+function isOverloaded(err) {
+  return err && (err.status === 503 || /\b503\b/.test(err.message || ''));
+}
+
 async function runEval({
   phrases,
   scenario,
@@ -81,6 +91,8 @@ async function runEval({
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   delayMs = {},
   retryWaitMs = DEFAULT_RETRY_WAIT_MS,
+  overloadWaitMs = 10000,
+  fallback = false,
   onProgress = () => {},
 }) {
   const runs = [];
@@ -91,13 +103,15 @@ async function runEval({
         let error = null;
         for (let attempt = 0; attempt <= RETRY_LIMIT; attempt += 1) {
           try {
-            result = await interpretFn({ message: phrase.text, context: contextFor(phrase, scenario), provider });
+            result = await interpretFn({ message: phrase.text, context: contextFor(phrase, scenario), provider, fallback });
             error = null;
             break;
           } catch (err) {
             error = err;
-            if (!isRateLimit(err) || attempt === RETRY_LIMIT) break;
-            await sleep(retryWaitMs);
+            if (attempt === RETRY_LIMIT) break;
+            if (isRateLimit(err)) await sleep(retryWaitMs);
+            else if (isOverloaded(err)) await sleep(overloadWaitMs);
+            else break;
           }
         }
         const run = {
@@ -110,6 +124,7 @@ async function runEval({
           usage: result?.usage || error?.usage || null,
           timedOut: Boolean(error && isTimeout(error)),
           signature: signatureOf(result),
+          fallbackUsed: Boolean(result?.fallbackUsed),
           result,
           raw: result?.raw ?? error?.raw ?? null,
           error: error ? { message: error.message, code: error.code || null } : null,
@@ -183,6 +198,7 @@ async function main(argv) {
     rounds: opts.rounds,
     interpretFn: interpret,
     delayMs: opts.delayMs,
+    fallback: opts.fallback,
     onProgress: (r) => {
       done += 1;
       const mark = r.score.failed ? 'falhou' : r.score.fullOk ? 'certo' : r.score.grave ? 'GRAVE' : 'errado';

@@ -16,7 +16,7 @@ const scenario = require('../../../../evals/scenario');
 
 const realFetch = global.fetch;
 const saved = {};
-const KEYS = ['GEMINI_API_KEY', 'ANTHROPIC_API_KEY', 'BOT_AI_PROVIDER', 'BOT_CLAUDE_MODEL', 'BOT_GEMINI_MODEL'];
+const KEYS = ['GEMINI_API_KEY', 'ANTHROPIC_API_KEY', 'BOT_AI_PROVIDER', 'BOT_CLAUDE_MODEL', 'BOT_GEMINI_MODEL', 'BOT_GEMINI_FALLBACK_MODEL'];
 
 const context = { ...scenario, sender: 'victor', pending: null };
 
@@ -149,7 +149,7 @@ describe('Gemini', () => {
     ['decisão desconhecida', JSON.stringify({ ...goodResult, decision: 'maybe' })],
   ])('UC3: %s vira AI_BAD_RESPONSE, sem item inventado', async (_label, text) => {
     global.fetch.mockResolvedValue(geminiReply(text));
-    const err = await interpret({ message: 'x', context, provider: 'gemini' }).catch((e) => e);
+    const err = await interpret({ message: 'x', context, provider: 'gemini', fallback: false }).catch((e) => e);
     expect(err.code).toBe('AI_BAD_RESPONSE');
     expect(err.provider).toBe('gemini');
     expect(err.raw).toBe(text);
@@ -170,6 +170,118 @@ describe('Gemini', () => {
     expect(err.message).toBe('Gemini respondeu 429: quota');
     expect(err.provider).toBe('gemini');
     expect(typeof err.ms).toBe('number');
+  });
+});
+
+describe('Gemini: modelo padrão e reserva', () => {
+  beforeEach(() => {
+    process.env.GEMINI_API_KEY = 'chave-gemini';
+  });
+
+  const lowResult = {
+    ...goodResult,
+    actions: [{ ...goodResult.actions[0], confidence: 'low' }],
+  };
+
+  function modelOf(call) {
+    return call[0].match(/models\/([^:]+):/)[1];
+  }
+
+  test('sem BOT_GEMINI_MODEL, usa o gemini-3.5-flash-lite', async () => {
+    global.fetch.mockResolvedValue(geminiReply(JSON.stringify(goodResult)));
+    await interpret({ message: 'x', context, provider: 'gemini' });
+    expect(modelOf(global.fetch.mock.calls[0])).toBe('gemini-3.5-flash-lite');
+  });
+
+  test('503 (modelo sobrecarregado): tenta de novo no mesmo modelo, até 2 vezes', async () => {
+    const busy = { ok: false, status: 503, text: async () => 'high demand' };
+    global.fetch
+      .mockResolvedValueOnce(busy)
+      .mockResolvedValueOnce(busy)
+      .mockResolvedValueOnce(geminiReply(JSON.stringify(goodResult)));
+    const out = await interpret({ message: 'x', context, provider: 'gemini', fallback: false, retryDelaysMs: [0, 0] });
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(out).toMatchObject(expectedCommon);
+  });
+
+  test('503 três vezes seguidas: o erro sai com o status', async () => {
+    global.fetch.mockResolvedValue({ ok: false, status: 503, text: async () => 'high demand' });
+    const err = await interpret({ message: 'x', context, provider: 'gemini', fallback: false, retryDelaysMs: [0, 0] }).catch((e) => e);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(err.status).toBe(503);
+  });
+
+  test('outros erros da rede não repetem', async () => {
+    global.fetch.mockResolvedValue({ ok: false, status: 400, text: async () => 'bad' });
+    await interpret({ message: 'x', context, provider: 'gemini', fallback: false, retryDelaysMs: [0, 0] }).catch(() => {});
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('resposta boa: sem reserva', async () => {
+    global.fetch.mockResolvedValue(geminiReply(JSON.stringify(goodResult)));
+    const out = await interpret({ message: 'x', context, provider: 'gemini', fallback: true });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(out.fallbackUsed).toBe(false);
+  });
+
+  test('resposta inválida: tenta de novo no modelo de reserva e soma tokens e tempo', async () => {
+    global.fetch
+      .mockResolvedValueOnce(geminiReply('não é json'))
+      .mockResolvedValueOnce(geminiReply(JSON.stringify(goodResult), { modelVersion: 'gemini-3.8-flash' }));
+    const out = await interpret({ message: 'x', context, provider: 'gemini', fallback: true });
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(modelOf(global.fetch.mock.calls[1])).toBe('gemini-3.8-flash');
+    expect(out).toMatchObject(expectedCommon);
+    expect(out).toMatchObject({ fallbackUsed: true, model: 'gemini-3.8-flash' });
+    expect(out.usage).toEqual({ inputTokens: 2400, outputTokens: 160 });
+    expect(out.attempts).toHaveLength(2);
+    expect(out.attempts[0]).toMatchObject({ model: 'gemini-x-001', error: 'AI_BAD_RESPONSE' });
+  });
+
+  test('confiança baixa: tenta de novo no modelo de reserva', async () => {
+    global.fetch
+      .mockResolvedValueOnce(geminiReply(JSON.stringify(lowResult)))
+      .mockResolvedValueOnce(geminiReply(JSON.stringify(goodResult), { modelVersion: 'gemini-3.8-flash' }));
+    const out = await interpret({ message: 'x', context, provider: 'gemini', fallback: true });
+    expect(out.fallbackUsed).toBe(true);
+    expect(out.actions[0].confidence).toBe('high');
+  });
+
+  test('confiança baixa e a reserva falha: fica a primeira resposta', async () => {
+    global.fetch
+      .mockResolvedValueOnce(geminiReply(JSON.stringify(lowResult)))
+      .mockResolvedValueOnce({ ok: false, status: 429, text: async () => 'cota' });
+    const out = await interpret({ message: 'x', context, provider: 'gemini', fallback: true });
+    expect(out.fallbackUsed).toBe(false);
+    expect(out.actions[0].confidence).toBe('low');
+    expect(out.attempts[1]).toMatchObject({ model: 'gemini-3.8-flash', error: 'Gemini respondeu 429: cota' });
+  });
+
+  test('inválida e a reserva também: o erro da primeira sai', async () => {
+    global.fetch
+      .mockResolvedValueOnce(geminiReply('não é json'))
+      .mockResolvedValueOnce(geminiReply('também não'));
+    const err = await interpret({ message: 'x', context, provider: 'gemini', fallback: true }).catch((e) => e);
+    expect(err.code).toBe('AI_BAD_RESPONSE');
+    expect(err.raw).toBe('não é json');
+  });
+
+  test('BOT_GEMINI_FALLBACK_MODEL=off desliga a reserva', async () => {
+    process.env.BOT_GEMINI_FALLBACK_MODEL = 'off';
+    global.fetch.mockResolvedValue(geminiReply('não é json'));
+    await expect(interpret({ message: 'x', context, provider: 'gemini', fallback: true })).rejects.toMatchObject({
+      code: 'AI_BAD_RESPONSE',
+    });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('a reserva está ligada por padrão, e não vale para o Claude', async () => {
+    global.fetch
+      .mockResolvedValueOnce(geminiReply('não é json'))
+      .mockResolvedValueOnce(geminiReply(JSON.stringify(goodResult)));
+    const out = await interpret({ message: 'x', context, provider: 'gemini' });
+    expect(out.fallbackUsed).toBe(true);
   });
 });
 
