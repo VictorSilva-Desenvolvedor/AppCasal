@@ -119,7 +119,7 @@ Só em aparelho (não é teste automático): chegada com o app fechado, som por 
 - [x] Missão 7: Frontend — o app cria os quatro canais de som no Android (`atencao`, `casal`, `conversa`, `sistema`) e mantém o antigo — verify: build
 - [x] Missão 8: Frontend (extração) — o registro do aparelho e o ouvinte do toque sobem da moldura interna para a raiz das telas protegidas, valendo na tela inicial — verify: build
 - [x] Missão 9: Frontend — no navegador: reinscrever sozinho quando a permissão já foi dada; convite discreto "ativar avisos neste aparelho" quando não — verify: build
-- [ ] Missão 10: Frontend — `sw.js` usa etiqueta, silêncio por grupo e endereço do item; o toque foca a aba já aberta ou abre uma nova no item; versão nova assume na hora — verify: build
+- [x] Missão 10: Frontend — `sw.js` usa etiqueta, silêncio por grupo e endereço do item; o toque foca a aba já aberta ou abre uma nova no item; versão nova assume na hora — verify: build
 - [ ] Missão 11: Frontend — função que lê o item do endereço, e o calendário abre o compromisso no dia certo — verify: test (UC8)
 - [ ] Missão 12: Frontend — telas de hábitos e de tarefas destacam o item vindo do endereço — verify: build
 - [ ] Missão 13: Frontend — sair da conta desregistra o celular e a inscrição do navegador — verify: build
