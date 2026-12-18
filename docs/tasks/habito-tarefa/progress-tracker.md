@@ -338,3 +338,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Enviar a rotina ao Google Agenda (`agenda-google`).
 - Hora de fim do compromisso.
 - Uma tela de módulo só para rotinas.
+
+## Publicação (18/12/2026)
+
+Publicada no main (7630332), deploy na VPS ok. Conferência só de leitura na produção: refazer a sequência dos 5 hábitos ativos não muda nenhuma sequência atual (3 teriam a melhor sequência maior, hoje zerada). Rotas /routines, /today e /habits respondem 200 na conta Teste. Falta: os 6 passos no celular com a conta Teste.

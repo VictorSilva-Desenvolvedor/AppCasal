@@ -227,7 +227,7 @@ As demais respostas da segunda rodada estão em
 - [x] **sem-vez-alternada** — tirar o tipo de hábito "vez alternada" (18/12/2026: 0 alternados na produção; campo da vez limpo de 7 hábitos); decidir na tarefa o que
       vira cada hábito que hoje é desse tipo
       depends-on: []
-- [ ] **habito-tarefa** — a rotina conectada, conforme a seção "Desenho", com um aviso só por
+- [x] **habito-tarefa** — (18/12/2026; falta a conferência no celular) a rotina conectada, conforme a seção "Desenho", com um aviso só por
       rotina. Recebe da Entrega 1 o aviso "foi?" completo e o desfazer de marcação de hábito
       depois que o dia virou
       depends-on: [acoes-do-robo, sem-vez-alternada, fila-de-avisos]
