@@ -120,6 +120,11 @@ async function create(req, res) {
   if (!name || !type) {
     return res.status(400).json({ message: 'Nome e tipo são obrigatórios' });
   }
+  // O tipo "vez alternada" saiu do app (sem-vez-alternada); os antigos seguem
+  // gravados até a conversão, mas nenhum novo nasce.
+  if (type === 'alternado') {
+    return res.status(400).json({ message: 'O tipo de hábito "Alternado" não existe mais' });
+  }
   if (!TYPES.includes(type)) {
     return res.status(400).json({ message: 'Tipo inválido' });
   }
