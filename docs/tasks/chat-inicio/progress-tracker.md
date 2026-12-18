@@ -245,6 +245,20 @@ Execução de 18/12/2026, depois da escolha do dono (missões 8 a 22, menos a 18
 - **Conferido no navegador** (390 px, servidor em memória, IA de mentira): marcar e desmarcar, enviar com resposta, X de não entendi e de erro com "tentar de novo", pergunta e resposta ligada, confira com "Está certo", desfazer na fala e "Desfazer último", os quatro atalhos, "de quem é" levando o compromisso para o dia do par, a casa e a seção Uso da IA.
 - **Fica aberto**: Missão 18 (espera o redesenho com 5 opções) e o teste do teclado do Android num aparelho.
 
+Execução de 18/12/2026: o sapo desenhado final entra no app no lugar do robô em pixel (servidor em memória, IA de mentira).
+
+- **Um desenho só, em vetor**: a geometria do sapo final (modelo C, parafusos dos lados, juntas de metal) saiu do gerador para `src/components/sapo/sapoDesenho.js` (devolve o SVG como texto, com testes). O componente `components/sapo/Sapo.jsx` usa esse texto; `scripts/robo/sapo-desenhado.mjs` (folha e SVGs de conferência) e `scripts/robo/icones.py` (ícones) também. Os modelos A e B e os outros estilos saíram do gerador; ficam no histórico do git.
+- **Situação → expressão e movimento** (`SITUACOES` em `sapoDesenho.js`, CSS em `styles/sapo.css`): parado = sorriso, olhos de LED piscam; lendo = olhos e boca reta, os olhos correm a linha; pensando = pontinhos acendendo em sequência; feito = sorrisão e pulinho; perguntando = "?" e balanço lento; não entendi = boca ondulada e cabeça inclinada; erro = olhos em X e tremidinha; desfez = língua e um recuo. O reflexo do vidro pisca em todas. As de momento (feito, não entendi, erro, desfez) ficam 1,4 a 1,6 s e voltam para "parado" (`onEnd`, mesmo contrato do componente antigo). Com "reduzir movimento" o CSS tira todos os movimentos e só a telinha muda.
+- **Abaixo de 80 px o traço engrossa** (contorno 6 e LED 7,5 em vez de 4 e 5) e a sombra do chão sai, para ler bem a 40–48 px.
+- **Onde o sapo aparece**: cabeçalho da conversa (48 px, a situação do robô), faixa "hoje" vazia (160 px, parado), cartão da tela de entrar (160 px, parado, só em Entrar; Cadastre-se não mudou) e na conversa, quando a fala da pessoa não foi entendida ou deu erro: o servidor não manda texto nesses casos, então a tela mostra uma fala do robô com o sapo de 40 px na cara da situação e "Não entendi." ou "Deu erro aqui. Tente de novo." (o X e o "Tentar de novo" da fala continuam).
+- **Saíram** `public/robo/` (as 8 tiras), `RobotSprite.jsx`, `robo-animacoes.json`, `scripts/robo/rosto.py` e `scripts/robo/icone-aviso.py` (trocado por `icones.py`).
+- **Ícones a partir do sapo final** (`scripts/robo/icones.py`: desenha o SVG no Chromium do Playwright e monta com Pillow; folha em `prototipo/rosto/desenhado/icones.png`):
+  - Aviso do Android (`drawable-*/ic_stat_sapo.png`, 24 a 96 px): silhueta branca com a telinha e o vidro dos olhos vazados, LED e reflexo brancos, como antes.
+  - Ícone do app no Android: `mipmap-*/ic_launcher.png` (quadrado de cantos redondos), `ic_launcher_round.png` e `ic_launcher_foreground.png` (sapo dentro da zona segura do adaptativo). Fundo do adaptativo: cor sólida linha-anil `#2F3A8F` (era branco).
+  - Navegador: `favicon.svg` (o sapo em vetor, traço grosso), `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e um `manifest.webmanifest` novo (não havia), ligados em `index.html`.
+- **Capturas** (390 px): `prototipo/capturas/sapo-conversa-claro.png`, `sapo-conversa-escuro.png`, `sapo-hoje-vazio.png`, `sapo-entrar.png` (a tela de entrar só tem tema claro).
+- **Fica aberto**: o ícone do aviso do navegador (`sw.js` ainda usa `icon-heart.png`), a tela de abertura do Android (`splash.png`) e o "aviso grande" com o sapo não foram trocados; conferir o ícone adaptativo e o do aviso num aparelho.
+
 ## Como saber que ficou pronto
 
 1. Abrir o app com uma conta de teste: a faixa "hoje" aparece primeiro, sem nada por cima, e o teclado não abre.
