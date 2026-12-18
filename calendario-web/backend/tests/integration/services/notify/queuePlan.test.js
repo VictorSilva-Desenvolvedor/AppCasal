@@ -13,7 +13,8 @@ const PLAN_TYPE = {
   family: 'C',
   soundGroup: 'atencao',
   priority: catalog.PRIORITY.routine,
-  validityMs: 60 * 60 * 1000,
+  // Vale o dia todo: os testes de itemChanged planejam "hoje" com o relógio real.
+  validityMs: 24 * 60 * 60 * 1000,
   load: (job) => TaskItem.findById(job.itemId),
   isDone: (item) => item.completed,
   basisOf: (item) => ({ title: item.title }),
@@ -59,7 +60,7 @@ const task = (title, owner = me) =>
 describe('planDay (UC13)', () => {
   test('planeja os avisos do dia da pessoa, com team e dia', async () => {
     await task('Lixo');
-    await queue.planDay({ user: me, dayKey: '2026-12-18' });
+    await queue.planDay({ user: me, dayKey: '2026-12-18', now: new Date('2026-12-18T15:00:00Z') });
 
     const jobs = await NotificationJob.find({});
     expect(jobs).toHaveLength(1);
@@ -69,15 +70,15 @@ describe('planDay (UC13)', () => {
 
   test('planejar o mesmo dia duas vezes não duplica', async () => {
     await task('Lixo');
-    await queue.planDay({ user: me, dayKey: '2026-12-18' });
-    await queue.planDay({ user: me._id, dayKey: '2026-12-18' });
+    await queue.planDay({ user: me, dayKey: '2026-12-18', now: new Date('2026-12-18T15:00:00Z') });
+    await queue.planDay({ user: me._id, dayKey: '2026-12-18', now: new Date('2026-12-18T15:00:00Z') });
     expect(await NotificationJob.countDocuments({})).toBe(1);
   });
 
   test('planDayForAll planeja para todo mundo', async () => {
     await task('Lixo');
     await task('Louça', partner);
-    await queue.planDayForAll({ dayKey: '2026-12-18' });
+    await queue.planDayForAll({ dayKey: '2026-12-18', now: new Date('2026-12-18T15:00:00Z') });
     expect(await NotificationJob.countDocuments({})).toBe(2);
   });
 
@@ -86,11 +87,48 @@ describe('planDay (UC13)', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
     try {
       await task('Lixo');
-      await queue.planDay({ user: me, dayKey: '2026-12-18' });
+      await queue.planDay({ user: me, dayKey: '2026-12-18', now: new Date('2026-12-18T15:00:00Z') });
       expect(await NotificationJob.countDocuments({ type: 'C.teste-plano' })).toBe(1);
     } finally {
       spy.mockRestore();
       catalog.removeType('C.teste-quebrado');
+    }
+  });
+});
+
+describe('planDay: só entra o que ainda vale (avisos-essenciais)', () => {
+  const NOW = new Date('2026-12-18T15:00:00Z'); // 12h em São Paulo
+
+  test('aviso cuja validade já acabou não é criado', async () => {
+    catalog.defineType({
+      ...PLAN_TYPE,
+      code: 'C.teste-vencido',
+      planDay: async ({ dayKey }) => [{ key: 'vencido', sendAt: zonedDateTime(dayKey, '08:00'), expiresAt: zonedDateTime(dayKey, '09:00') }],
+    });
+    try {
+      await queue.planDay({ user: me, dayKey: '2026-12-18', now: NOW });
+      expect(await NotificationJob.countDocuments({ type: 'C.teste-vencido' })).toBe(0);
+    } finally {
+      catalog.removeType('C.teste-vencido');
+    }
+  });
+
+  test('tipo com prazo de criação curto não nasce depois dele, mesmo dentro da validade', async () => {
+    catalog.defineType({
+      ...PLAN_TYPE,
+      code: 'C.teste-prazo',
+      planGraceMs: 5 * 60 * 1000,
+      planDay: async ({ dayKey }) => [
+        { key: 'passou', sendAt: zonedDateTime(dayKey, '11:30') },
+        { key: 'agora', sendAt: zonedDateTime(dayKey, '11:57') },
+      ],
+    });
+    try {
+      await queue.planDay({ user: me, dayKey: '2026-12-18', now: NOW });
+      const keys = (await NotificationJob.find({ type: 'C.teste-prazo' })).map((j) => j.key);
+      expect(keys).toEqual(['agora']);
+    } finally {
+      catalog.removeType('C.teste-prazo');
     }
   });
 });

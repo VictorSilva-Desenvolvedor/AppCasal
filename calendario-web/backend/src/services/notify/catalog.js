@@ -19,6 +19,8 @@
 // - basisOf(item, job) (opcional): a base usada para calcular a hora; se for
 //   diferente da gravada no aviso, o aviso é cancelado
 // - build(job, item, now): o texto com os dados de agora -> { title, body, link? }
+// - planGraceMs (opcional): até quanto tempo depois da hora de enviar o aviso
+//   ainda pode ser criado pelo planejamento (padrão: a validade inteira)
 // - planDay({ user, dayKey, now }) (opcional): o que esta pessoa tem para o dia
 //   -> lista de parâmetros de queue.schedule (sem team/user/type, que a fila põe)
 

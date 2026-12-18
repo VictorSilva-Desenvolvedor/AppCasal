@@ -97,8 +97,10 @@ function isPaused(now, settings) {
 }
 
 // Relê o item antes de enviar. Devolve { ok, item } ou { ok: false, reason }.
+// Tipo sem item (ex.: resumo) também pode reler: o `load` dele monta os dados
+// de agora a partir da pessoa e do dia.
 async function recheck(def, job) {
-  if (!job.itemId || !def.load) return { ok: true, item: null };
+  if (!def.load) return { ok: true, item: null };
   const item = await def.load(job);
   if (!item) return { ok: false, reason: 'deleted' };
   if (def.isDone && (await def.isDone(item, job))) return { ok: false, reason: 'done' };
@@ -262,6 +264,17 @@ async function queueStatus() {
 // ---------------------------------------------------------------------------
 // Planejamento: de onde vêm os avisos de coisas que repetem.
 
+// Só entra na fila o que ainda está dentro da validade. O tipo pode encurtar o
+// prazo de criação (`planGraceMs`): o "em 1 hora" não nasce a 30 minutos do
+// compromisso, mesmo valendo até 20 minutos antes.
+function stillPlannable(def, entry, now) {
+  const sendAt = new Date(entry.sendAt).getTime();
+  const expiresAt = entry.expiresAt ? new Date(entry.expiresAt).getTime() : sendAt + def.validityMs;
+  if (expiresAt <= now.getTime()) return false;
+  if (def.planGraceMs !== undefined && now.getTime() > sendAt + def.planGraceMs) return false;
+  return true;
+}
+
 // Pergunta a cada tipo do catalog "o que esta pessoa tem para este dia?" e
 // agenda. Como a chave é única, rodar duas vezes não duplica. Um tipo que
 // falha não impede os outros.
@@ -274,6 +287,7 @@ async function planDay({ user, dayKey = todayKeyInTimezone(), now = new Date() }
     try {
       const entries = (await def.planDay({ user: person, dayKey, now })) || [];
       for (const entry of entries) {
+        if (!stillPlannable(def, entry, now)) continue;
         await schedule({ day: dayKey, ...entry, team: person.team, user: person._id, type: def.code });
         planned++;
       }
