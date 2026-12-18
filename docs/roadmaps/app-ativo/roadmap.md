@@ -224,7 +224,7 @@ As demais respostas da segunda rodada estão em
       de som está silenciado. O motor usa isso para mover horários e trocar tipo ignorado por
       outro, mantendo o total
       depends-on: [catalogo-completo]
-- [ ] **sem-vez-alternada** — tirar o tipo de hábito "vez alternada"; decidir na tarefa o que
+- [x] **sem-vez-alternada** — tirar o tipo de hábito "vez alternada" (18/12/2026: 0 alternados na produção; campo da vez limpo de 7 hábitos); decidir na tarefa o que
       vira cada hábito que hoje é desse tipo
       depends-on: []
 - [ ] **habito-tarefa** — a rotina conectada, conforme a seção "Desenho", com um aviso só por
