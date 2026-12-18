@@ -29,6 +29,9 @@ async function update(req, res) {
     financeDefaultScope,
     activityLogLimit,
     hideFinanceValues,
+    quietStart,
+    quietEnd,
+    pausedUntil,
   } = req.body;
   const settings = await getSettingsDoc(req.userId);
 
@@ -46,6 +49,9 @@ async function update(req, res) {
   if (financeDefaultScope !== undefined) settings.financeDefaultScope = financeDefaultScope;
   if (activityLogLimit !== undefined) settings.activityLogLimit = activityLogLimit;
   if (hideFinanceValues !== undefined) settings.hideFinanceValues = hideFinanceValues;
+  if (quietStart !== undefined) settings.quietStart = quietStart;
+  if (quietEnd !== undefined) settings.quietEnd = quietEnd;
+  if (pausedUntil !== undefined) settings.pausedUntil = pausedUntil;
 
   await settings.save();
   res.json(settings);
