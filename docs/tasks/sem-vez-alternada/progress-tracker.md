@@ -1,6 +1,6 @@
 # Tarefa: Tirar o tipo de hábito "vez alternada"
 
-**Status**: Em execução (missões 1-12 feitas; 13 pendente, operação do dono) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`; os casos de teste citados daquele plano continuam com os mesmos números de UC depois da atualização de 17/12/2026)
+**Status**: Feita — publicada em 18/12/2026 (e5ba1cb no main), limpeza no banco feita · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`; os casos de teste citados daquele plano continuam com os mesmos números de UC depois da atualização de 17/12/2026)
 
 ## Problema
 
@@ -206,3 +206,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - A rotina conectada (`habito-tarefa`).
 - Apagar o ícone `habit-swap` (ainda usado no Financeiro).
 - Redesenhar o formulário ou o cartão de hábito além de tirar o que é da vez.
+
+## Missão 13 feita (18/12/2026)
+
+Rodado na VPS depois do deploy de e5ba1cb: `limpar --confirmar` tirou o campo da vez de 7 hábitos e `conferir` mostrou "alternados 0, campo da vez 0. OK". Ficam para o redesign das telas as capturas de antes e depois.
