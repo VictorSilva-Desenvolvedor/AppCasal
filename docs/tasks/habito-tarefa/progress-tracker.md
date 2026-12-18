@@ -229,8 +229,8 @@ Testes que já existem e precisam continuar passando: `tests/unit/services/habit
 
 Primeiro corte (a rotina existe e funciona no dia):
 
-- [ ] Missão 1: Testes — cobrir a avaliação de sequência de hoje para hábito de dias marcados e o caso quinzenal — verify: test (UC1)
-- [ ] Missão 2: Testes — cobrir arquivar e apagar hábito como são hoje — verify: test (UC2)
+- [x] Missão 1: Testes — cobrir a avaliação de sequência de hoje para hábito de dias marcados e o caso quinzenal — verify: test (UC1)
+- [x] Missão 2: Testes — cobrir arquivar e apagar hábito como são hoje — verify: test (UC2)
 - [ ] Missão 3: Backend — registro `Routine` e a referência à rotina no compromisso, no hábito e na tarefa — verify: test (UC3)
 - [ ] Missão 4: Backend — `createEvent` aceita criar compromisso sem os lembretes de 5, 3 e 1 dia — verify: test (UC4)
 - [ ] Missão 5: Backend — `createRoutine`: cria os três ligados, de uma pessoa, no dia de São Paulo, sem deixar peça solta se falhar — verify: test (UC5)

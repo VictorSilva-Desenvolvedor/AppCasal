@@ -103,3 +103,51 @@ describe('GET /api/habits', () => {
     expect(res.body[0]).not.toHaveProperty('currentTurnUserId');
   });
 });
+
+// Arquivar e apagar de vez, como são hoje (habito-tarefa, UC2).
+describe('arquivar e apagar de vez', () => {
+  const HabitCheckin = require('../../../src/models/HabitCheckin');
+
+  async function habitWithCheckins() {
+    const habit = await Habit.create({
+      name: 'Ler',
+      type: 'individual',
+      owner: me._id,
+      createdBy: me._id,
+      team: 'principal',
+    });
+    await HabitCheckin.create({ habit: habit._id, user: me._id, day: '2026-12-01', team: 'principal' });
+    await HabitCheckin.create({ habit: habit._id, user: me._id, day: '2026-12-02', team: 'principal' });
+    return habit;
+  }
+
+  test('arquivar mantém o hábito e as marcações', async () => {
+    const habit = await habitWithCheckins();
+
+    const res = await request(app).delete(`/api/habits/${habit._id}`).set(meAuth);
+
+    expect(res.status).toBe(200);
+    expect((await Habit.findById(habit._id)).active).toBe(false);
+    expect(await HabitCheckin.countDocuments({ habit: habit._id })).toBe(2);
+  });
+
+  test('apagar de vez exige arquivar antes', async () => {
+    const habit = await habitWithCheckins();
+
+    const res = await request(app).delete(`/api/habits/${habit._id}/permanent`).set(meAuth);
+
+    expect(res.status).toBe(400);
+    expect(await Habit.countDocuments()).toBe(1);
+  });
+
+  test('apagar de vez um hábito arquivado leva o hábito e as marcações', async () => {
+    const habit = await habitWithCheckins();
+    await Habit.updateOne({ _id: habit._id }, { active: false });
+
+    const res = await request(app).delete(`/api/habits/${habit._id}/permanent`).set(meAuth);
+
+    expect(res.status).toBe(204);
+    expect(await Habit.findById(habit._id)).toBeNull();
+    expect(await HabitCheckin.countDocuments({ habit: habit._id })).toBe(0);
+  });
+});
