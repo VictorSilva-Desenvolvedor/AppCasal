@@ -1,6 +1,6 @@
 # Tarefa: Servidor do app na VPS, com relógio de minuto
 
-**Status**: Em execução — Missões 1–15 feitas; parada antes da troca (Missão 16 espera o ok do usuário) · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução — Troca feita em 18/12/2026; falta a medição de uma semana (Missão 17) e a limpeza (Missão 18, a partir de 25/12/2026) · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 Palavras usadas neste plano:
 
@@ -141,6 +141,15 @@ Cópias do script, do serviço e da configuração do Caddy estão em `docs/task
   - foto de 7 MB direto na VPS: sobe;
   - numa prévia da Vercel com `/api/` repassado para a VPS (ramo temporário `ensaio-vps`, já apagado): a resposta mostra "Via: Caddy", e fotos de 3 MB e 7 MB sobem (201, ~4 s);
   - aviso de teste: o Firebase está pronto, mas a conta `Teste` não tem celular registrado, então a chegada no aparelho fica para a conferência depois da troca (UC14).
+
+### Missão 16, a troca (18/12/2026, ~09:55)
+
+- Com o ok do usuário (o app não está em uso nestes dias, então as janelas de horário não importaram).
+- Primeiro o relógio foi ligado na VPS (`CLOCK_ENABLED=true`); depois `vercel.json` passou a repassar `/api/` para `https://srv2286044.hstgr.cloud` e perdeu os dois agendamentos (commit 8ee6232, no `main`).
+- Conferido pelo endereço do app: a resposta mostra "Via: Caddy", a saúde diz relógio ligado e rodando a cada minuto, login e renovação da sessão respondem 200, listar compromissos 200 em 0,46 s, a tela abre.
+- O serviço de fora que chamava `/api/cron/habit-reminders` (se ainda existir) agora bate na VPS e recebe 401, então não há aviso em dobro. Cancelar no cron-job.org é opcional e só o usuário tem acesso.
+- Falta da UC14: aviso chegando no celular e um hábito com lembrete para dali a 3 minutos; e, no dia seguinte, o lembrete das 8h uma vez só e as tarefas zeradas.
+- Medição inicial (Missão 17): 430 MB usados de 3915;node: 113 MB, 1.0% CPU;load average: 0.00, 0.00, 0.00.
 
 ## Restrições e notas
 
@@ -346,7 +355,7 @@ só fecha com o resultado anotado neste arquivo):
 - [x] Missão 13: infra — ligar o endereço seguro ao servidor: o programa do endereço seguro repassa as chamadas para a porta do app e aceita envio de até 10 MB — verify: test (UC11)
 - [x] Missão 14: infra — fluxo no GitHub que, a cada mudança do servidor no `main`, roda os testes, atualiza a VPS, reinicia o serviço e confere a saúde, voltando à versão anterior se a conferência falhar — verify: test (UC12)
 - [x] Missão 15: infra — ensaio antes da troca: usar o servidor da VPS pelo endereço dele com a conta `Teste`, numa publicação de prévia da Vercel apontando para a VPS — verify: test (UC13)
-- [ ] Missão 16: repo — a troca: num envio só, `vercel.json` passa a repassar `/api/` para a VPS e perde os dois agendamentos; o relógio da VPS é ligado na mesma hora e o serviço de fora que chamava o lembrete de hábito é cancelado, se existir — verify: test (UC14)
+- [x] Missão 16: repo — a troca: num envio só, `vercel.json` passa a repassar `/api/` para a VPS e perde os dois agendamentos; o relógio da VPS é ligado na mesma hora e o serviço de fora que chamava o lembrete de hábito é cancelado, se existir — verify: test (UC14)
 - [ ] Missão 17: infra — medir o uso do núcleo e da memória por uma semana com o relógio ligado e anotar aqui, para `whatsapp-na-vps` decidir se 1 núcleo basta — verify: test (UC15)
 - [ ] Missão 18: repo — limpeza depois de uma semana estável: apagar a pasta `api/`, tirar a instalação do servidor do `vercel.json`, tirar `CRON_SECRET` da lista de variáveis e reescrever a seção "Deploy e cron jobs" do README — verify: build
 
