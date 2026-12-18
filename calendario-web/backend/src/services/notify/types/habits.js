@@ -7,7 +7,8 @@ const Habit = require('../../../models/Habit');
 const HabitCheckin = require('../../../models/HabitCheckin');
 const Settings = require('../../../models/Settings');
 const User = require('../../../models/User');
-const { PRIORITY, defineType } = require('../catalog');
+const { PRIORITY, BUTTONS, defineType } = require('../catalog');
+const { doneHabit } = require('../doneActions');
 const { addDaysToKey, dayOfWeekFromKey, zonedDateTime } = require('../../../utils/dayKey');
 const { habitStateFor, habitsForUserOnDay, isWeekly } = require('../habitDay');
 const { learnUsualSchedule, USUAL } = require('../habitUsualTime');
@@ -39,6 +40,11 @@ async function reminderTimeFor(habit, user, dayKey, settings) {
   return usual.time;
 }
 
+// "Feito" com um toque só no hábito simples (marca sim ou não) individual, de
+// casal ou espelhado. Quantidade e etapas não fecham com um toque: "Abrir".
+const ONE_TAP_TYPES = ['individual', 'casal', 'espelhado'];
+const isOneTap = (habit) => habit.goalType !== 'quantitativo' && ONE_TAP_TYPES.includes(habit.type);
+
 function streakLine(habit) {
   if (!habit.currentStreak) return 'Hoje ainda não foi marcado.';
   const unit = isWeekly(habit) ? ['semana', 'semanas'] : ['dia', 'dias'];
@@ -64,6 +70,10 @@ defineType({
   },
   basisOf: (habit) => ({ reminderTime: habit.reminderTime || null }),
   build: (job, habit) => ({ title: `Hora de ${habit.name}`, body: streakLine(habit), link: itemLink('habit', habit._id) }),
+  buttons: (job, habit) => [isOneTap(habit) ? BUTTONS.done : BUTTONS.open, BUTTONS.snooze],
+  // Adiar vale até o fim do dia (o silêncio da noite a rota confere).
+  snoozeUntil: (job) => zonedDateTime(job.day, '23:59'),
+  onAction: { done: ({ actor, item, job }) => doneHabit(actor, item._id, job.day) },
   planDay: async ({ user, dayKey }) => {
     const settings = await Settings.findOne({ user: user._id }).lean();
     const entries = [];
@@ -86,6 +96,14 @@ defineType({
 });
 
 module.exports = { reminderTimeFor, checkinsOf };
+
+// A lista mudou entre o envio e o toque: não dá para saber qual marcar.
+function openApp() {
+  const err = new Error('A lista mudou. Abra o app para marcar.');
+  err.status = 409;
+  err.code = 'OPEN_APP';
+  return err;
+}
 
 // --- Sequência em risco -----------------------------------------------------
 
@@ -142,6 +160,14 @@ defineType({
   },
   isDone: (data) => data.items.length === 0,
   build: (job, data) => ({ ...riskText(data.items), link: '/app/habitos' }),
+  // Às 21h, adiar 1h cai no silêncio: sem "Adiar".
+  buttons: (job, data) => [data.items.length === 1 && isOneTap(data.items[0].habit) ? BUTTONS.done : BUTTONS.open],
+  onAction: {
+    done: ({ actor, item, job }) => {
+      if (item.items.length !== 1) throw openApp();
+      return doneHabit(actor, item.items[0].habit._id, job.day);
+    },
+  },
   planDay: async ({ user, dayKey }) => {
     if ((await habitsAtRisk(user, dayKey)).length === 0) return [];
     return [

@@ -5,7 +5,8 @@
 // - C.abre-periodo: quando o período abre, se há pendente
 // - C.fecha-periodo: perto do fim do período, se sobrou pendente
 const TaskItem = require('../../../models/TaskItem');
-const { PRIORITY, defineType } = require('../catalog');
+const { PRIORITY, BUTTONS, defineType } = require('../catalog');
+const { doneTask } = require('../doneActions');
 const { ensureTaskItemsReset } = require('../../taskItemResetService');
 const { zonedDateTime } = require('../../../utils/dayKey');
 const { PERIODS, PERIOD_KEYS } = require('../timetable');
@@ -25,7 +26,28 @@ const loadPending = async (job) => ({
   tasks: await pendingTasks({ team: job.team, userId: job.user, period: job.basis.period }),
 });
 
-function periodType({ code, soundGroup, at, until, text, validityMs }) {
+// A lista mudou entre o envio e o toque: não dá para saber qual concluir.
+function openApp() {
+  const err = new Error('A lista mudou. Abra o app para concluir.');
+  err.status = 409;
+  err.code = 'OPEN_APP';
+  return err;
+}
+
+// Botões só no fim do período: "Feito" quando resta uma tarefa só, "Adiar 1h"
+// enquanto a volta cabe no período.
+const closingButtons = {
+  buttons: (job, data) => [data.tasks.length === 1 ? BUTTONS.done : BUTTONS.open, BUTTONS.snooze],
+  snoozeUntil: (job) => zonedDateTime(job.day, PERIODS[job.basis.period].end),
+  onAction: {
+    done: ({ actor, item }) => {
+      if (item.tasks.length !== 1) throw openApp();
+      return doneTask(actor, item.tasks[0]._id);
+    },
+  },
+};
+
+function periodType({ code, soundGroup, at, until, text, validityMs, extra = {} }) {
   defineType({
     code,
     family: 'C',
@@ -35,6 +57,7 @@ function periodType({ code, soundGroup, at, until, text, validityMs }) {
     // Tarefa criada depois da hora não gera o aviso atrasado.
     planGraceMs: 5 * MIN,
     load: loadPending,
+    ...extra,
     isDone: (data) => data.tasks.length === 0,
     build: (job, data, now) => ({ ...text(PERIODS[job.basis.period], data.tasks, job, now), link: '/app/tarefas' }),
     planDay: async ({ user, dayKey }) => {
@@ -71,6 +94,7 @@ periodType({
   soundGroup: 'atencao',
   at: 'closes',
   until: 'end',
+  extra: closingButtons,
   validityMs: 90 * MIN,
   text: (period, tasks, job, now) => {
     const left = Math.round((zonedDateTime(job.day, period.end).getTime() - now.getTime()) / MIN);
