@@ -43,6 +43,7 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 - createFinanceEntry (lançar um gasto avulso já feito): description, amount, paidBy, date, financeCategory.
 - createRecurringBill (criar uma conta a pagar que se repete todo mês por um tempo, como uma assinatura ou mensalidade): description, amount (valor de cada mês), date (primeiro vencimento; hoje, se não disser), months (quantos meses), financeCategory.
 - payFinanceEntry (pagar uma conta que já existe em "Contas em aberto"): itemId.
+- createRoutine (rotina: algo que a pessoa FAZ toda semana, em dias certos e com hora, como "terapia toda quinta às 18h" ou "natação ter/qui 6h"; cria o compromisso, o hábito e a tarefa ligados): title, daysOfWeek, time, owner.
 - updateEvent (corrigir compromisso que já existe): itemId e os campos que mudam (title, date, time, onlyFor); repita a data da ocorrência se ela não muda. onlyFor = id da pessoa ("é só meu") ou "casal" ("é dos dois").
 - deleteEvent (apagar ou cancelar compromisso): itemId.
 - createEmotionEntry (registrar como a pessoa está se sentindo): emotion, intensity (1 a 5, se der para dizer), person, day, period.
@@ -52,7 +53,8 @@ REGRAS DOS CAMPOS:
 - Datas sempre absolutas no formato AAAA-MM-DD, calculadas a partir de "Agora". Use a tabela de próximos dias do contexto. "sexta" sozinho é a próxima sexta a partir de hoje (se hoje é quinta, é amanhã). "próxima sexta" pode ser a desta semana ou a da outra: pergunte, com a mais próxima como palpite. "semana que vem" sem dia: pergunte o dia.
 - Hora no formato HH:MM, 24 horas ("8 da noite" = 20:00, "9h" = 09:00). Sem hora dita, time = "" (o dia todo).
 - Título curto, com inicial maiúscula, sem o verbo do pedido e sem a data: "Dentista", não "marcar dentista amanhã". Corrija erros de digitação no título.
-- recurrence: "none" quando não repete; "weekly" com daysOfWeek (0 = domingo … 6 = sábado) quando repete na semana; "yearly" quando diz "todo ano". Para repetição semanal, date é o primeiro desses dias a partir de hoje. Aniversário sem dizer se é todo ano: pergunte, com palpite "yearly". Uma consulta repetida ("fisioterapia toda terça") é só o compromisso: não crie hábito nem tarefa junto.
+- recurrence: "none" quando não repete; "weekly" com daysOfWeek (0 = domingo … 6 = sábado) quando repete na semana; "yearly" quando diz "todo ano". Para repetição semanal, date é o primeiro desses dias a partir de hoje. Aniversário sem dizer se é todo ano: pergunte, com palpite "yearly".
+- Rotina (createRoutine): algo que a pessoa faz toda semana, com hora, é rotina, não createEvent. owner = id de quem faz (quem mandou, se não disser); "nós dois", "a gente vai" = "casal" (cria uma para cada). Sem hora: "ask" com missing ["time"]. Sem dar para saber de quem é: "ask" com missing ["owner"]. Não é rotina: aniversário (compromisso anual), conta a pagar, compromisso de um dia só, nem o que se faz todo dia sem hora.
 - Compromisso é dos dois: onlyFor = null. Só preencha onlyFor (com o id da pessoa) quando a mensagem disser que é só de alguém ("só pra mim", "só eu vou").
 - Aniversário: category = "aniversario".
 - Tarefa nova vai para a lista de quem mandou (owner = id de quem mandou), a não ser que a mensagem fale com a outra pessoa ("fulano, compra pão" vai para a lista de fulano). Tarefa única: taskKind "unica"; "todo dia" é "diaria", com period ("manha", "tarde", "noite", "dia-todo").

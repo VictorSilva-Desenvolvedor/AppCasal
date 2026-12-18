@@ -56,12 +56,14 @@ async function executeAction(action, { team, requesterId, confirmedBy = null, me
     return { status: 'refused', line: replies.refusal.failed(label, err.message) };
   }
 
-  const botAction = await BotAction.findByIdAndUpdate(
-    out.botAction._id,
-    { requestedBy: requester, confirmedBy: confirmedBy || null, needsReview },
-    { returnDocument: 'after' }
-  );
-  return { status: 'done', action: summary(botAction), line: out.line, note: out.note || null };
+  // Uma ação do robô pode gravar mais de um registro (rotina "dos dois": uma
+  // para cada); todos ficam ligados à mensagem e são desfeitos juntos.
+  const stamp = (id) =>
+    BotAction.findByIdAndUpdate(id, { requestedBy: requester, confirmedBy: confirmedBy || null, needsReview }, { returnDocument: 'after' });
+  const botAction = await stamp(out.botAction._id);
+  const more = [];
+  for (const extra of out.moreBotActions || []) more.push(summary(await stamp(extra._id)));
+  return { status: 'done', action: summary(botAction), more, line: out.line, note: out.note || null };
 }
 
 module.exports = { executeAction, summary };

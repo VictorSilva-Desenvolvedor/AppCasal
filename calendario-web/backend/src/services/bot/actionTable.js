@@ -10,6 +10,8 @@ const { createTask } = require('../actions/createTask');
 const { completeTask } = require('../actions/completeTask');
 const { checkinHabit } = require('../actions/checkinHabit');
 const { occursOn } = require('../../utils/recurrence');
+const User = require('../../models/User');
+const { createRoutine } = require('../actions/routine');
 const replies = require('./replies');
 
 function normalizeTitle(text) {
@@ -76,7 +78,7 @@ const ACTION_TABLE = {
         onlyForSelf: Boolean(onlyFor) && onlyFor === requesterId,
         onlyForName: onlyFor && onlyFor !== requesterId ? nameOf(onlyFor) : null,
       });
-      return { botAction, line, note: recurrence === 'weekly' ? replies.weeklyNote : null };
+      return { botAction, line };
     },
   },
 
@@ -123,6 +125,31 @@ const ACTION_TABLE = {
         }),
       };
     },
+  },
+};
+
+// Rotina conectada (habito-tarefa). "Dos dois" cria uma rotina para cada um.
+ACTION_TABLE.createRoutine = {
+  async run(actor, a, { team, requesterId, nameOf, today }) {
+    const { zonedDateTime } = require('../../utils/dayKey');
+    const owners = a.ids.bothOwners
+      ? (await User.find({ team }).sort({ createdAt: 1 }).select('_id')).map((u) => String(u._id))
+      : [a.ids.ownerUserId || requesterId];
+    const now = zonedDateTime(today, '12:00');
+    const actions = [];
+    for (const owner of owners) {
+      const { botAction } = await createRoutine(actor, { name: a.title, daysOfWeek: a.daysOfWeek, time: a.time, owner }, { now });
+      actions.push(botAction);
+    }
+    const owner = owners[0];
+    const line = replies.done.createRoutine({
+      title: a.title,
+      daysOfWeek: a.daysOfWeek,
+      time: a.time,
+      both: owners.length > 1,
+      ownerName: owners.length === 1 && owner !== requesterId ? nameOf(owner) : null,
+    });
+    return { botAction: actions[0], moreBotActions: actions.slice(1), line };
   },
 };
 

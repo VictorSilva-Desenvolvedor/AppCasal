@@ -44,7 +44,7 @@ function newState() {
 function addResult(state, out) {
   if (out.status === 'done') {
     state.done += 1;
-    state.actions.push(out.action);
+    state.actions.push(out.action, ...(out.more || []));
     state.lines.push(out.line);
     if (out.note) state.notes.add(out.note);
   } else {
@@ -99,6 +99,10 @@ function askFirst(action, confidence, { refs, target }) {
       return { missing: ['which'], guess: null, question: replies.ask.whichVehicle(vehicles.map((v) => v.name)) };
     }
     return null;
+  }
+  // Rotina sem hora: pergunta a hora, sem palpite (habito-tarefa).
+  if (action.type === 'createRoutine') {
+    return action.time ? null : { missing: ['time'], guess: null, question: replies.ask.routineTime(action.title) };
   }
   if (action.type !== 'deleteEvent' && action.type !== 'updateEvent') return null;
 

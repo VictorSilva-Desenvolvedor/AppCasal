@@ -65,13 +65,13 @@ const plano = [
   },
   {
     n: 7, text: 'psicólogo toda quarta às 15h', from: 'victor', group: 'A',
-    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Psicólogo', date: '2026-12-23', time: '15:00', recurrence: 'weekly', daysOfWeek: [3] }] },
-    note: 'só o compromisso semanal; hábito e tarefa ligados chegam depois',
+    expect: { decision: 'do', actions: [{ type: 'createRoutine', title: 'Psicólogo', time: '15:00', daysOfWeek: [3], owner: 'victor' }] },
+    note: 'rotina: compromisso, hábito e tarefa ligados (habito-tarefa)',
   },
   {
     n: 8, text: 'academia seg, qua e sex às 7h', from: 'maria', group: 'P',
-    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Academia', date: '2026-12-18', time: '07:00', recurrence: 'weekly', daysOfWeek: [1, 3, 5] }] },
-    note: 'compromisso semanal; não marca hábito nem conclui a tarefa Academia',
+    expect: { decision: 'do', actions: [{ type: 'createRoutine', title: 'Academia', time: '07:00', daysOfWeek: [1, 3, 5], owner: 'maria' }] },
+    note: 'rotina de três dias; não marca hábito nem conclui a tarefa Academia',
   },
   {
     n: 9, text: 'preciso comprar pilha pro controle', from: 'victor', group: 'A',
@@ -281,9 +281,21 @@ const usuario = [
     note: 'nome alternativo: "Paulo" é o Victor (Victor Paulo); a "Academia" individual dele, hoje',
   },
 
+  // Rotina conectada (habito-tarefa).
+  {
+    n: 43, text: 'nós dois vamos na academia seg/qua/sex às 7h', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createRoutine', title: 'Academia', time: '07:00', daysOfWeek: [1, 3, 5], owner: 'casal' }] },
+    note: '"nós dois": uma rotina para cada um',
+  },
+  {
+    n: 44, text: 'pilates toda terça', from: 'victor', group: 'P',
+    expect: { decision: 'ask' },
+    note: 'rotina sem hora: pergunta a hora, sem palpite',
+  },
+
   // Modelo para frase nova (copie, troque o número e preencha):
   // {
-  //   n: 43, text: '...', from: 'maria', group: 'A',
+  //   n: 45, text: '...', from: 'maria', group: 'A',
   //   expect: { decision: 'do', actions: [{ type: 'createEvent', title: '...', date: 'AAAA-MM-DD', time: 'HH:MM' }] },
   //   note: '...',
   // },

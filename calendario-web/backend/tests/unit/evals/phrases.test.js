@@ -32,8 +32,10 @@ function fieldOk(field, value, phrase) {
   switch (field) {
     case 'itemId':
       return itemIds.has(value) || Boolean(phrase.pending && value === phrase.pending.id);
-    case 'person':
     case 'owner':
+      // "casal": rotina dos dois, uma para cada (habito-tarefa).
+      return people.includes(value) || value === 'casal';
+    case 'person':
     case 'paidBy':
       return people.includes(value);
     case 'onlyFor':

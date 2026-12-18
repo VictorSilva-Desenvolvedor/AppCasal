@@ -55,6 +55,12 @@ function validateAction(input, { refs, today }) {
     ids.onlyForBoth = true;
   }
 
+  // "Nós dois" numa rotina: uma para cada (habito-tarefa).
+  if (action.type === 'createRoutine' && action.owner === 'casal') {
+    delete action.owner;
+    ids.bothOwners = true;
+  }
+
   for (const field of ['person', 'owner', 'paidBy', 'onlyFor']) {
     if (person(refs, action[field]) === null) return fail(`${field} não é do casal: ${action[field]}`);
   }
@@ -115,6 +121,10 @@ function validateAction(input, { refs, today }) {
   }
   if (action.type === 'updateEvent') {
     if (action.onlyFor) ids.onlyForUserId = person(refs, action.onlyFor);
+  }
+  if (action.type === 'createRoutine') {
+    if (!action.title || !Array.isArray(action.daysOfWeek) || !action.daysOfWeek.length) return fail('rotina sem nome ou sem dias');
+    if (!ids.bothOwners) ids.ownerUserId = action.owner ? person(refs, action.owner) : ids.ownerUserId || refs.sender;
   }
   return { ok: true, action };
 }

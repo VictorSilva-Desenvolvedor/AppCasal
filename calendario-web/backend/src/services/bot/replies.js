@@ -57,7 +57,20 @@ function shortDate(dayKey) {
 
 const MEDIA_LIST = { filme: 'filme', serie: 'série', jogo: 'jogo' };
 
+// "toda quarta", "todo sábado", "toda segunda, quarta e sexta" (semana a
+// partir da segunda).
+function everyDays(daysOfWeek) {
+  const order = [1, 2, 3, 4, 5, 6, 0].filter((d) => daysOfWeek.includes(d));
+  const every = order.length === 1 && [0, 6].includes(order[0]) ? 'todo' : 'toda';
+  return `${every} ${joinWords(order.map((d) => WEEKDAYS[d]))}`;
+}
+
 const done = {
+  // Rotina conectada (habito-tarefa).
+  createRoutine({ title, daysOfWeek, time, ownerName, both }) {
+    const whose = both ? ' para cada um de vocês' : ownerName ? ` de ${ownerName}` : '';
+    return `Criei a rotina ${title}${whose}: ${everyDays(daysOfWeek)} às ${timeLabel(time)}, com compromisso, hábito e tarefa ligados.`;
+  },
   createEvent({ title, date, time, recurrence, daysOfWeek, onlyForName, onlyForSelf }) {
     if (onlyForSelf || onlyForName) {
       return `Marquei só para ${onlyForSelf ? 'você' : onlyForName}: ${title}, ${whenLabel(date, time)}.`;
@@ -131,9 +144,8 @@ const ask = {
   deleteScope: ({ title, day }) => `${title} se repete. Apago só a próxima (${dayLabel(day)}) ou todas?`,
   which: ({ title, options }) => `Qual ${title}: ${orWords(options.map((o) => whenLabel(o.day, o.time)), '; ')}?`,
   whichVehicle: (names) => `De qual veículo é a parcela: ${orWords(names)}?`,
+  routineTime: (title) => `A que horas é ${title}?`,
 };
-
-const weeklyNote = 'Hábito e tarefa ligados a essa rotina chegam numa próxima versão.';
 
 // A pergunta, escolhida pelo que falta. Sem frase pronta, vale a pergunta que
 // a IA escreveu; sem ela, uma confirmação genérica.
@@ -141,7 +153,9 @@ function question({ missing = [], draft = {}, aiQuestion = null }) {
   const title = draft && draft.title;
   if (missing.includes('dia')) return title ? `Qual o dia de ${title}?` : 'Qual o dia?';
   if (missing.includes('recurrence')) return `${title || 'O aniversário'} é todo ano?`;
-  if (missing.includes('owner')) return `De quem é a tarefa ${title}?`;
+  if (missing.includes('owner')) {
+    return draft && draft.type === 'createRoutine' ? `De quem é a rotina ${title}?` : `De quem é a tarefa ${title}?`;
+  }
   if (aiQuestion) return aiQuestion;
   return title ? `Confirma ${title}?` : 'Pode explicar melhor?';
 }
@@ -183,7 +197,7 @@ module.exports = {
   whenLabel,
   capitalize,
   done,
-  weeklyNote,
+  everyDays,
   question,
   refusal,
   pending,

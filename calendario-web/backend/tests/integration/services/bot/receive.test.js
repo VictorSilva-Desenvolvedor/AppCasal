@@ -292,7 +292,7 @@ describe('tipos da Entrega 2 e casos fora do alcance (UC10)', () => {
     const out = await send('psicólogo toda quarta às 15h');
 
     expect(out.reply).toBe(
-      'Marquei Psicólogo toda quarta às 15h, a partir de quarta, 23/12. Hábito e tarefa ligados a essa rotina chegam numa próxima versão.'
+      'Marquei Psicólogo toda quarta às 15h, a partir de quarta, 23/12.'
     );
     const event = await Event.findOne();
     expect(event.recurrenceRule).toMatchObject({ frequency: 'weekly', daysOfWeek: [3] });

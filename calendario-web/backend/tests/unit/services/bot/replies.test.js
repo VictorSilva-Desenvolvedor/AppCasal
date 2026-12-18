@@ -48,8 +48,18 @@ describe('o que foi feito', () => {
     );
   });
 
-  test('aviso da rotina semanal', () => {
-    expect(replies.weeklyNote).toMatch(/hábito e tarefa/i);
+  // habito-tarefa: a rotina chegou; o aviso "chegam numa próxima versão" saiu.
+  test('rotina criada: de quem mandou, do par e dos dois', () => {
+    expect(replies.weeklyNote).toBeUndefined();
+    expect(replies.done.createRoutine({ title: 'Psicólogo', daysOfWeek: [3], time: '15:00' })).toBe(
+      'Criei a rotina Psicólogo: toda quarta às 15h, com compromisso, hábito e tarefa ligados.'
+    );
+    expect(replies.done.createRoutine({ title: 'Corrida', daysOfWeek: [6], time: '08:00', ownerName: 'Maria' })).toBe(
+      'Criei a rotina Corrida de Maria: todo sábado às 8h, com compromisso, hábito e tarefa ligados.'
+    );
+    expect(replies.done.createRoutine({ title: 'Academia', daysOfWeek: [5, 1, 3], time: '07:00', both: true })).toBe(
+      'Criei a rotina Academia para cada um de vocês: toda segunda, quarta e sexta às 7h, com compromisso, hábito e tarefa ligados.'
+    );
   });
 
   test('tarefa na própria lista e na do par', () => {

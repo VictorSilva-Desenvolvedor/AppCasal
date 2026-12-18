@@ -7,6 +7,7 @@ const Habit = require('../../../../src/models/Habit');
 const HabitCheckin = require('../../../../src/models/HabitCheckin');
 const TaskItem = require('../../../../src/models/TaskItem');
 const Event = require('../../../../src/models/Event');
+const Routine = require('../../../../src/models/Routine');
 const Vehicle = require('../../../../src/models/Vehicle');
 const VehiclePayment = require('../../../../src/models/VehiclePayment');
 const BotMessage = require('../../../../src/models/BotMessage');
@@ -206,6 +207,13 @@ async function expectDone(a, phrase) {
     if (a.date) expect(eventDayKey(event.date)).toBe(a.date);
   } else if (a.type === 'deleteEvent') {
     expect(await Event.findById(byScenarioId[a.itemId]._id)).toBeNull();
+  } else if (a.type === 'createRoutine') {
+    // Rotina (habito-tarefa): "casal" cria uma para cada.
+    const owners = a.owner === 'casal' ? ['victor', 'maria'] : [a.owner];
+    for (const owner of owners) {
+      const routine = await Routine.findOne({ name: a.title, owner: users[owner]._id });
+      expect(routine).toMatchObject({ time: a.time, daysOfWeek: a.daysOfWeek });
+    }
   } else if (a.type === 'createRecurringBill') {
     const entries = await FinanceEntry.find({ description: a.description }).sort({ date: 1 });
     expect(entries).toHaveLength(a.months);
@@ -237,11 +245,14 @@ test.each(cases)('frase %i: %s', async (_n, _text, phrase) => {
   if (e.decision === 'do') {
     const e1 = (e.actions || []).filter((a) => !isE2(a.type));
     for (const a of e1) await expectDone(a, phrase);
-    expect(await BotAction.countDocuments()).toBe(e1.length);
-    const newEvents = e1.filter((a) => a.type === 'createEvent' || a.type === 'answerPending').length;
+    // Rotina "dos dois" grava uma de cada; cada rotina traz compromisso e tarefa.
+    const routines = e1.filter((a) => a.type === 'createRoutine').reduce((sum, a) => sum + (a.owner === 'casal' ? 2 : 1), 0);
+    const plainActions = e1.filter((a) => a.type !== 'createRoutine').length;
+    expect(await BotAction.countDocuments()).toBe(plainActions + routines);
+    const newEvents = e1.filter((a) => a.type === 'createEvent' || a.type === 'answerPending').length + routines;
     const deleted = e1.filter((a) => a.type === 'deleteEvent').length;
     expect(await Event.countDocuments()).toBe(eventsBefore + newEvents - deleted);
-    expect(await TaskItem.countDocuments()).toBe(tasksBefore + e1.filter((a) => a.type === 'createTask').length);
+    expect(await TaskItem.countDocuments()).toBe(tasksBefore + e1.filter((a) => a.type === 'createTask').length + routines);
     if (e.actions.some((a) => isE2(a.type))) expect(out.reply).toMatch(/Ainda não faço isso por aqui/);
   } else if (e.decision === 'ask') {
     expect(await BotAction.countDocuments()).toBe(0);

@@ -38,6 +38,9 @@ const ACTION_TYPES = {
   },
   // itemId: a conta (B1); o código marca a mais antiga em aberto da série.
   payFinanceEntry: { label: 'pagar conta', fields: ['itemId'] },
+  // Rotina conectada (habito-tarefa): compromisso semanal, hábito e tarefa
+  // ligados. owner: a pessoa, ou "casal" ("nós dois"), que cria uma para cada.
+  createRoutine: { label: 'criar rotina', fields: ['title', 'daysOfWeek', 'time', 'owner'] },
   // Registrar como a pessoa está (EmotionEntry). Pedido do usuário na revisão
   // das frases (18/12/2026); nenhuma tarefa do roadmap previa o nome. Ainda não
   // existe a ação em services/actions/: até lá o robô responde que não faz.
