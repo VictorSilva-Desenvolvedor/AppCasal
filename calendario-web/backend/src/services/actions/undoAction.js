@@ -198,14 +198,29 @@ const HANDLERS = {
 // Devolve { status: 'undone', changes }, { status: 'needsConfirmation', changes }
 // (passado o prazo, sem confirmação) ou { status: 'refused', reason }. A regra
 // "alguém já mexeu" vale antes e depois do prazo.
-async function undoAction(actionId, { actor, confirm = false, now = new Date() } = {}) {
+async function loadPlan(actionId, actor) {
   const action = mongoose.isValidObjectId(actionId) ? await BotAction.findById(actionId) : null;
   // A ação de outro casal responde igual a uma que não existe.
-  if (!action || action.team !== actor.team) return refused('Ação não encontrada');
-  if (action.undoneAt) return refused('Esta ação já foi desfeita');
-
+  if (!action || action.team !== actor.team) return { refusal: 'Ação não encontrada' };
+  if (action.undoneAt) return { refusal: 'Esta ação já foi desfeita' };
   const plan = await HANDLERS[action.kind](action);
-  if (plan.refusal) return refused(plan.refusal);
+  if (plan.refusal) return { refusal: plan.refusal };
+  return { action, plan };
+}
+
+// O que o desfazer mudaria, sem mudar nada (o `undo` de uma mensagem inteira
+// mostra a lista antes de pedir a confirmação). Devolve
+// { status: 'preview', changes } ou { status: 'refused', reason }.
+async function previewUndo(actionId, { actor } = {}) {
+  const loaded = await loadPlan(actionId, actor);
+  if (loaded.refusal) return refused(loaded.refusal);
+  return { status: 'preview', changes: loaded.plan.changes };
+}
+
+async function undoAction(actionId, { actor, confirm = false, now = new Date() } = {}) {
+  const loaded = await loadPlan(actionId, actor);
+  if (loaded.refusal) return refused(loaded.refusal);
+  const { action, plan } = loaded;
 
   const pastDirectWindow = now.getTime() - action.createdAt.getTime() > UNDO_DIRECT_MS;
   if (pastDirectWindow && !confirm) {
@@ -223,4 +238,4 @@ async function undoAction(actionId, { actor, confirm = false, now = new Date() }
   return { status: 'undone', changes: plan.changes };
 }
 
-module.exports = { undoAction, UNDO_DIRECT_DAYS, UNDO_DIRECT_MS };
+module.exports = { undoAction, previewUndo, UNDO_DIRECT_DAYS, UNDO_DIRECT_MS };
