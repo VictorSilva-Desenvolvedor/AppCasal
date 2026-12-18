@@ -142,12 +142,12 @@ function applyStreakBreak(habit, dayKey, unit) {
   }
 }
 
-async function evaluateDayUnit(habit, yesterdayKey, users) {
+async function evaluateDayUnit(habit, yesterdayKey, users, { persist = true } = {}) {
   if (habit.lastEvaluatedDay === yesterdayKey) return; // idempotência (reexecução do cron)
 
   if (!isDayExpected(habit, yesterdayKey)) {
     habit.lastEvaluatedDay = yesterdayKey;
-    await habit.save();
+    if (persist) await habit.save();
     return;
   }
 
@@ -170,10 +170,10 @@ async function evaluateDayUnit(habit, yesterdayKey, users) {
   }
 
   habit.lastEvaluatedDay = yesterdayKey;
-  await habit.save();
+  if (persist) await habit.save();
 }
 
-async function evaluateWeekUnit(habit, saturdayKey, users) {
+async function evaluateWeekUnit(habit, saturdayKey, users, { persist = true } = {}) {
   if (habit.lastEvaluatedDay === saturdayKey) return;
 
   const start = weekStartKey(saturdayKey); // domingo da semana
@@ -198,7 +198,7 @@ async function evaluateWeekUnit(habit, saturdayKey, users) {
   }
 
   habit.lastEvaluatedDay = saturdayKey;
-  await habit.save();
+  if (persist) await habit.save();
 }
 
 async function evaluateOneHabit(habit, yesterdayKey, users) {
@@ -218,6 +218,45 @@ async function evaluateOneHabit(habit, yesterdayKey, users) {
   await evaluateDayUnit(habit, yesterdayKey, users);
 }
 
+// Refaz a sequência de um hábito comum desde o dia em que foi criado até o
+// último dia já julgado, lendo as marcações de agora (habito-tarefa: desfazer
+// a marcação de um dia já julgado). Mesma regra do julgamento da meia-noite,
+// repetida dia a dia, e um save só no fim. Hábito de rotina tem a conta dele.
+async function recomputeHabitStreak(habitOrId) {
+  const habit = habitOrId instanceof Habit ? habitOrId : await Habit.findById(habitOrId);
+  if (!habit) return null;
+  if (habit.routine) {
+    const { recalcRoutineStreak } = require('./routineStreakRecalc');
+    return recalcRoutineStreak(habit);
+  }
+  const lastJudged = habit.lastEvaluatedDay;
+  if (!lastJudged) return habit;
+  const users = await User.find({ includeInHabits: true, team: habit.team });
+
+  habit.currentStreak = 0;
+  habit.bestStreak = 0;
+  habit.currentStreakStartDay = null;
+  habit.streakHistory = [];
+  habit.missesWeekKey = null;
+  habit.missesThisWeek = 0;
+  habit.lastEvaluatedDay = null;
+  resetRecoveryChallenge(habit);
+
+  // O primeiro julgamento é na virada do dia da criação: julga esse dia.
+  let day = dayKeyFromDate(habit.createdAt);
+  while (day <= lastJudged) {
+    if (habit.frequency.kind === 'vezes_por_semana') {
+      if (dayOfWeekFromKey(day) === 6) await evaluateWeekUnit(habit, day, users, { persist: false });
+    } else {
+      await evaluateDayUnit(habit, day, users, { persist: false });
+    }
+    day = addDaysToKey(day, 1);
+  }
+  habit.lastEvaluatedDay = lastJudged;
+  await habit.save();
+  return habit;
+}
+
 // `todayKey` só para os testes: o relógio chama sem nada e vale o dia de hoje.
 async function evaluateHabitStreaks({ todayKey = todayKeyInTimezone() } = {}) {
   const yesterdayKey = addDaysToKey(todayKey, -1);
@@ -235,6 +274,7 @@ async function evaluateHabitStreaks({ todayKey = todayKeyInTimezone() } = {}) {
 
 module.exports = {
   evaluateHabitStreaks,
+  recomputeHabitStreak,
   isPeriodComplete,
   isDayExpected,
   resolveTargetUsersAndCompletion,

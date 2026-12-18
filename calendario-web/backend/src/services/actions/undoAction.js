@@ -187,23 +187,22 @@ const HANDLERS = {
     if (checkin.reactions.length > 0) return { refusal: 'O par já reagiu a esta marcação; não dá para desfazer' };
     if (touchedSince('HabitCheckin', action.after, checkin)) return { refusal: SOMEONE_CHANGED.HabitCheckin };
 
-    // A sequência é julgada às 00:05 do dia seguinte e não é recalculada. Por
-    // isso, nesta entrega, só se desfaz a marcação de um dia ainda não julgado
-    // (o desfazer de até 3 dias para hábito chega em habito-tarefa).
+    // Dia já julgado (ou hábito de rotina, cuja conta é por semana): depois de
+    // apagar, a sequência é refeita a partir das marcações (habito-tarefa).
     const habit = await Habit.findById(checkin.habit);
     const judged =
       checkin.day < todayKeyInTimezone() || Boolean(habit?.lastEvaluatedDay && habit.lastEvaluatedDay >= checkin.day);
-    if (judged) {
-      return { refusal: 'O dia desta marcação já entrou na sequência do hábito; não dá mais para desfazer por aqui' };
-    }
+    const changes = [`apaga a marcação do hábito ${habit?.name ?? ''} de ${dayKeyLabel(checkin.day)}`];
+    if (judged && habit) changes.push('a sequência do hábito é refeita');
 
     // Registros antigos ainda trazem a vez do hábito alternado em `before`; o
     // tipo saiu do app, então desfazer só apaga a marcação.
     return {
-      changes: [`apaga a marcação do hábito ${habit?.name ?? ''} de ${dayKeyLabel(checkin.day)}`],
+      changes,
       async apply() {
         await HabitCheckin.deleteOne({ _id: checkin._id });
-        await require('../routineStreakRecalc').recalcRoutineStreak(checkin.habit);
+        const { recomputeHabitStreak } = require('../habitStreakService');
+        if (habit && (habit.routine || judged)) await recomputeHabitStreak(habit._id);
       },
     };
   },

@@ -183,31 +183,6 @@ describe('desfazer recusado', () => {
     expect(await HabitCheckin.findById(checkin._id)).not.toBeNull();
   });
 
-  test('quando o dia do hábito já foi julgado', async () => {
-    const today = todayKeyInTimezone();
-    const habit = await Habit.create({ name: 'Academia', type: 'casal', createdBy: me._id, team: 'principal' });
-    const { checkin, botAction } = await checkinHabit(bot, { habit: habit._id.toString(), day: today });
-    await Habit.updateOne({ _id: habit._id }, { lastEvaluatedDay: today });
-
-    const result = await undoAction(botAction._id, { actor: meActor });
-
-    expect(result).toEqual({
-      status: 'refused',
-      reason: 'O dia desta marcação já entrou na sequência do hábito; não dá mais para desfazer por aqui',
-    });
-    expect(await HabitCheckin.findById(checkin._id)).not.toBeNull();
-  });
-
-  test('quando a marcação é de ontem (o dia já virou)', async () => {
-    const habit = await Habit.create({ name: 'Academia', type: 'casal', createdBy: me._id, team: 'principal' });
-    const yesterday = addDaysToKey(todayKeyInTimezone(), -1);
-    const { botAction } = await checkinHabit(bot, { habit: habit._id.toString(), day: yesterday });
-
-    const result = await undoAction(botAction._id, { actor: meActor });
-
-    expect(result.status).toBe('refused');
-  });
-
   test('quando a ação já tinha sido desfeita', async () => {
     const { botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
     await undoAction(botAction._id, { actor: meActor });
@@ -344,5 +319,84 @@ describe('desfazer "criar rotina"', () => {
     await Routine.updateOne({ _id: routine._id }, { archived: true });
 
     expect(await undoAction(botAction._id, { actor: meActor })).toEqual({ status: 'refused', reason: 'A rotina já foi apagada' });
+  });
+});
+
+// habito-tarefa (UC29): desfazer a marcação de um dia já julgado refaz a
+// sequência, em hábito comum e em hábito de rotina.
+describe('desfazer marcação de dia já julgado (UC29)', () => {
+  const { evaluateHabitStreaks } = require('../../../../src/services/habitStreakService');
+  const { createRoutine } = require('../../../../src/services/actions/routine');
+  const { zonedDateTime, dayOfWeekFromKey } = require('../../../../src/utils/dayKey');
+  const today = () => todayKeyInTimezone();
+  const daysAgo = (n) => addDaysToKey(today(), -n);
+
+  async function commonHabit() {
+    const habit = await Habit.create({
+      name: 'Ler',
+      type: 'individual',
+      owner: me._id,
+      maxMissesPerWeek: 0,
+      createdBy: me._id,
+      team: 'principal',
+    });
+    await Habit.collection.updateOne({ _id: habit._id }, { $set: { createdAt: zonedDateTime(daysAgo(4), '08:00') } });
+    return habit;
+  }
+  const markOn = (habit, day) => checkinHabit(bot, { habit: String(habit._id), day }, { now: zonedDateTime(day, '20:00') });
+  const judgeUpToToday = async () => {
+    for (const n of [3, 2, 1, 0]) await evaluateHabitStreaks({ todayKey: daysAgo(n) });
+  };
+
+  test('hábito comum: a marcação de dois dias atrás some e a sequência é refeita', async () => {
+    const habit = await commonHabit();
+    await markOn(habit, daysAgo(3));
+    const { checkin, botAction } = await markOn(habit, daysAgo(2));
+    await markOn(habit, daysAgo(1));
+    await judgeUpToToday();
+    expect((await Habit.findById(habit._id)).currentStreak).toBe(3);
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result).toEqual({
+      status: 'undone',
+      changes: [`apaga a marcação do hábito Ler de ${daysAgo(2).slice(8, 10)}/${daysAgo(2).slice(5, 7)}`, 'a sequência do hábito é refeita'],
+    });
+    expect(await HabitCheckin.findById(checkin._id)).toBeNull();
+    const saved = await Habit.findById(habit._id);
+    expect([saved.currentStreak, saved.bestStreak, saved.lastEvaluatedDay]).toEqual([1, 1, daysAgo(1)]);
+    expect(saved.streakHistory.map((h) => h.length)).toEqual([1]);
+  });
+
+  test('hábito de rotina: a marcação some e a sequência da semana é refeita', async () => {
+    const day = daysAgo(2);
+    const { routine } = await createRoutine(
+      meActor,
+      { name: 'Psicólogo', daysOfWeek: [dayOfWeekFromKey(day)], time: '15:00' },
+      { now: zonedDateTime(daysAgo(3), '08:00') }
+    );
+    const { botAction } = await checkinHabit(bot, { habit: String(routine.habit), day }, { now: zonedDateTime(day, '20:00') });
+    expect((await Habit.findById(routine.habit)).currentStreak).toBe(1);
+
+    const result = await undoAction(botAction._id, { actor: meActor });
+
+    expect(result.status).toBe('undone');
+    expect(await HabitCheckin.countDocuments({ habit: routine.habit })).toBe(0);
+    expect((await Habit.findById(routine.habit)).currentStreak).toBe(0);
+  });
+
+  test('com mais de 3 dias, pede confirmação antes', async () => {
+    const habit = await commonHabit();
+    const { checkin, botAction } = await markOn(habit, daysAgo(2));
+    await judgeUpToToday();
+    await BotAction.collection.updateOne({ _id: botAction._id }, { $set: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
+
+    const ask = await undoAction(botAction._id, { actor: meActor });
+    expect(ask.status).toBe('needsConfirmation');
+    expect(await HabitCheckin.findById(checkin._id)).not.toBeNull();
+
+    const done = await undoAction(botAction._id, { actor: meActor, confirm: true });
+    expect(done.status).toBe('undone');
+    expect((await Habit.findById(habit._id)).currentStreak).toBe(0);
   });
 });
