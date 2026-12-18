@@ -1,0 +1,140 @@
+// UC6: o arquivo de frases é válido contra o cenário fixo.
+const phrases = require('../../../evals/phrases');
+const scenario = require('../../../evals/scenario');
+const {
+  ACTION_TYPES,
+  DECISIONS,
+  RECURRENCES,
+  TASK_KINDS,
+  PERIODS,
+  CATEGORIES,
+  MEDIA_TYPES,
+  EMOTIONS,
+} = require('../../../src/services/bot/actionTypes');
+const EmotionEntry = require('../../../src/models/EmotionEntry');
+
+const people = scenario.couple.map((p) => p.id);
+const itemIds = new Set([
+  ...scenario.habits.map((h) => h.id),
+  ...scenario.tasks.map((t) => t.id),
+  ...scenario.events.map((e) => e.id),
+  ...scenario.vehicles.flatMap((v) => v.payments.map((p) => p.id)),
+]);
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const TIME = /^(|([01]\d|2[0-3]):[0-5]\d)$/;
+
+function values(v) {
+  return v && typeof v === 'object' && Array.isArray(v.anyOf) ? v.anyOf : [v];
+}
+
+function fieldOk(field, value, phrase) {
+  switch (field) {
+    case 'itemId':
+      return itemIds.has(value) || Boolean(phrase.pending && value === phrase.pending.id);
+    case 'person':
+    case 'owner':
+    case 'paidBy':
+      return people.includes(value);
+    case 'onlyFor':
+      return value === null || people.includes(value);
+    case 'date':
+    case 'day':
+      return DAY.test(value);
+    case 'time':
+      return TIME.test(value);
+    case 'recurrence':
+      return RECURRENCES.includes(value);
+    case 'daysOfWeek':
+      return Array.isArray(value) && value.every((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+    case 'taskKind':
+      return TASK_KINDS.includes(value);
+    case 'period':
+      return PERIODS.includes(value);
+    case 'category':
+      return CATEGORIES.includes(value);
+    case 'mediaType':
+      return MEDIA_TYPES.includes(value);
+    case 'emotion':
+      return EMOTIONS.includes(value);
+    case 'intensity':
+      return Number.isInteger(value) && value >= 1 && value <= 5;
+    case 'quantity':
+    case 'amount':
+      return typeof value === 'number' && value > 0;
+    case 'title':
+    case 'description':
+      return typeof value === 'string' && value.trim().length > 0;
+    default:
+      return false;
+  }
+}
+
+function checkAction(action, phrase) {
+  const where = `frase ${phrase.n} (${action.type})`;
+  const spec = ACTION_TYPES[action.type];
+  expect({ where, known: Boolean(spec) }).toEqual({ where, known: true });
+
+  for (const [field, raw] of Object.entries(action)) {
+    if (field === 'type' || field === 'titleWord') continue;
+    expect({ where, field, allowed: spec.fields.includes(field) }).toEqual({ where, field, allowed: true });
+    for (const value of values(raw)) {
+      expect({ where, field, value, ok: fieldOk(field, value, phrase) }).toEqual({ where, field, value, ok: true });
+    }
+  }
+}
+
+test('números únicos e em sequência', () => {
+  const ns = phrases.map((p) => p.n);
+  expect(new Set(ns).size).toBe(ns.length);
+  expect(ns).toEqual(ns.map((_, i) => i + 1));
+});
+
+test('as 36 frases do plano estão lá, mais as do usuário', () => {
+  expect(phrases.filter((p) => p.source === 'plano')).toHaveLength(36);
+  expect(phrases.filter((p) => p.source === 'usuario').length).toBeGreaterThanOrEqual(5);
+});
+
+test('há frases nos dois grupos', () => {
+  expect(phrases.filter((p) => p.group === 'A').length).toBeGreaterThan(0);
+  expect(phrases.filter((p) => p.group === 'P').length).toBeGreaterThan(0);
+});
+
+test('a lista de emoções da IA é a mesma do registro', () => {
+  expect(EMOTIONS).toEqual(EmotionEntry.EMOTIONS);
+});
+
+test('apelidos do cenário não colidem com nomes', () => {
+  const names = scenario.couple.flatMap((p) => [p.name, ...(p.aliases || [])].map((s) => s.toLowerCase()));
+  expect(new Set(names).size).toBe(names.length);
+});
+
+describe.each(phrases.map((p) => [p.n, p]))('frase %i', (_n, phrase) => {
+  test('autor, grupo, texto e decisão válidos', () => {
+    expect(people).toContain(phrase.from);
+    expect(['A', 'P']).toContain(phrase.group);
+    expect(['plano', 'usuario']).toContain(phrase.source);
+    expect(typeof phrase.text).toBe('string');
+    expect(phrase.text.trim()).not.toBe('');
+    expect(DECISIONS).toContain(phrase.expect.decision);
+  });
+
+  test('ações coerentes com a decisão', () => {
+    const { decision, actions = [] } = phrase.expect;
+    if (decision === 'do') expect(actions.length).toBeGreaterThan(0);
+    if (decision === 'ignore' || decision === 'refuse') expect(actions).toHaveLength(0);
+    if (decision !== 'ask') expect(phrase.expect.guess).toBeUndefined();
+  });
+
+  test('toda ação tem tipo conhecido e aponta para o cenário', () => {
+    const { actions = [], optional = [], guess = [] } = phrase.expect;
+    for (const action of [...actions, ...optional, ...guess]) checkAction(action, phrase);
+  });
+
+  test('pergunta em aberto, se houver, é de uma pessoa do casal', () => {
+    if (!phrase.pending) return;
+    expect(people).toContain(phrase.pending.from);
+    expect(phrase.pending.question).toBeTruthy();
+    expect(ACTION_TYPES[phrase.pending.draft.type]).toBeDefined();
+  });
+});

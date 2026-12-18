@@ -1,0 +1,94 @@
+// Os tipos de ação que a IA pode devolver no `interpret`. Os nomes são os mesmos
+// das funções de services/actions/ (costuras.md). "E2" marca as que só são
+// executadas na Entrega 2: a IA já as reconhece, o robô responde que ainda não faz.
+//
+// `fields` lista os campos que importam em cada tipo. Todo campo de item do
+// contexto (`itemId`) usa o identificador curto que o contexto deu (H1, T3, C1…).
+const ACTION_TYPES = {
+  createEvent: {
+    label: 'criar compromisso',
+    fields: ['title', 'date', 'time', 'recurrence', 'daysOfWeek', 'category', 'onlyFor'],
+  },
+  createTask: {
+    label: 'criar tarefa',
+    fields: ['title', 'taskKind', 'period', 'owner', 'date'],
+  },
+  completeTask: { label: 'concluir tarefa', fields: ['itemId'] },
+  checkinHabit: { label: 'marcar hábito', fields: ['itemId', 'person', 'day', 'quantity'] },
+  answerPending: {
+    label: 'responder pergunta em aberto',
+    fields: ['itemId', 'title', 'date', 'time', 'recurrence', 'daysOfWeek', 'category', 'onlyFor'],
+  },
+  payVehiclePayment: { label: 'pagar parcela', fields: ['itemId'], delivery: 2 },
+  saveWatchlistItem: { label: 'salvar filme', fields: ['title', 'mediaType'], delivery: 2 },
+  createFinanceEntry: {
+    label: 'lançar gasto',
+    fields: ['description', 'amount', 'paidBy', 'date'],
+    delivery: 2,
+  },
+  updateEvent: { label: 'corrigir compromisso', fields: ['itemId', 'date', 'time'], delivery: 2 },
+  deleteEvent: { label: 'apagar compromisso', fields: ['itemId'], delivery: 2 },
+  // Registrar como a pessoa está (EmotionEntry). Pedido do usuário na revisão
+  // das frases (18/12/2026); nenhuma tarefa do roadmap previa o nome. Ainda não
+  // existe a ação em services/actions/: até lá o robô responde que não faz.
+  createEmotionEntry: {
+    label: 'registrar sentimento',
+    fields: ['emotion', 'intensity', 'person', 'day', 'period'],
+    delivery: 2,
+  },
+};
+
+// do: fazer; ask: perguntar; ignore: conversa, nada a anotar; refuse: entendeu
+// o pedido, mas não há tipo de ação para ele ("ainda não sei criar pagamento").
+const DECISIONS = ['do', 'ask', 'ignore', 'refuse'];
+const CONFIDENCES = ['high', 'medium', 'low'];
+const RECURRENCES = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
+const TASK_KINDS = ['diaria', 'semanal', 'mensal', 'unica'];
+const PERIODS = ['manha', 'tarde', 'noite', 'dia-todo'];
+const CATEGORIES = ['trabalho', 'pessoal', 'saude', 'aniversario', 'financeiro', 'outro'];
+const MEDIA_TYPES = ['filme', 'serie', 'jogo'];
+// Mesma lista de models/EmotionEntry.js (copiada para o formato da IA não
+// precisar carregar o mongoose; o teste de frases confere que batem).
+const EMOTIONS = [
+  'feliz', 'animado', 'alegre', 'grato', 'motivado', 'calmo', 'confiante', 'esperancoso', 'amado', 'eros', 'orgulhoso',
+  'pensativo', 'cansado', 'confuso', 'indiferente', 'surpreso', 'curioso', 'nostalgico', 'saudade',
+  'triste', 'ansioso', 'estressado', 'irritado', 'frustrado', 'solitario', 'preocupado', 'desanimado', 'sobrecarregado',
+];
+
+// Todos os campos possíveis de uma ação, na ordem em que aparecem no formato.
+const ALL_FIELDS = [
+  'title',
+  'date',
+  'time',
+  'recurrence',
+  'daysOfWeek',
+  'category',
+  'onlyFor',
+  'taskKind',
+  'period',
+  'owner',
+  'itemId',
+  'person',
+  'day',
+  'quantity',
+  'amount',
+  'description',
+  'paidBy',
+  'mediaType',
+  'emotion',
+  'intensity',
+];
+
+module.exports = {
+  ACTION_TYPES,
+  ACTION_TYPE_NAMES: Object.keys(ACTION_TYPES),
+  DECISIONS,
+  CONFIDENCES,
+  RECURRENCES,
+  TASK_KINDS,
+  PERIODS,
+  CATEGORIES,
+  MEDIA_TYPES,
+  EMOTIONS,
+  ALL_FIELDS,
+};

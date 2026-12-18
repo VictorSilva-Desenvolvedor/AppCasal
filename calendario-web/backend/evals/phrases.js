@@ -1,0 +1,278 @@
+// As frases de teste do robô, com quem mandou, o grupo e o resultado esperado.
+// Cenário: evals/scenario.js (agora = quinta 17/12/2026 10:00, São Paulo).
+//
+// COMO ACRESCENTAR UMA FRASE: copie o modelo do fim do arquivo, use o próximo
+// número e preencha. O teste tests/unit/evals/phrases.test.js confere tudo
+// (autor, grupo, tipos, IDs do cenário). Mantenha mais ou menos 4 de prova (P)
+// para cada 6 de ajuste (A).
+//
+// Campos:
+//   n       número da frase (único)
+//   text    a mensagem, como o casal escreve (\n para quebra de linha)
+//   from    'victor' ou 'maria'
+//   group   'A' (ajuste: pode melhorar as instruções) ou 'P' (prova: só no fim)
+//   source  'plano' (escrita para cobrir os casos) ou 'usuario' (frase real)
+//   pending pergunta em aberto que vai no contexto (opcional)
+//   expect  { decision: 'do' | 'ask' | 'ignore' | 'refuse', actions: [...] }
+//           actions: só os campos que importam; os outros não são conferidos.
+//           Um campo `{ anyOf: [...] }` aceita qualquer um dos valores.
+//           titleWord: a palavra que o título precisa conter (sem acento,
+//           minúscula); sem ela, vale a palavra mais longa de `title`.
+//           optional: ações que podem aparecer sem contar como "a mais".
+//           guess: o palpite esperado quando a decisão é perguntar (opcional).
+//   note    por que a frase existe (opcional)
+//
+// Em compromisso, `onlyFor` é conferido sempre: se não for dito, o esperado é
+// null (dos dois).
+
+const anivAnaPending = {
+  id: 'Q1',
+  from: 'maria',
+  question: 'O aniversário da Ana é todo ano?',
+  draft: { type: 'createEvent', title: 'Aniversário da Ana', date: '2026-12-18', category: 'aniversario' },
+};
+
+const plano = [
+  {
+    n: 1, text: 'oftalmo dia 22 às 9h', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Oftalmo', date: '2026-12-22', time: '09:00', recurrence: 'none' }] },
+  },
+  {
+    n: 2, text: 'reunião da escola sexta às 7 da noite', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Reunião da escola', date: '2026-12-18', time: '19:00' }] },
+  },
+  {
+    n: 3, text: 'churrasco na casa do Léo sábado', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Churrasco na casa do Léo', date: '2026-12-19', time: '' }] },
+    note: 'o dia todo',
+  },
+  {
+    n: 4, text: 'marcr medico amanha as 8 da manha', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Médico', date: '2026-12-18', time: '08:00' }] },
+    note: 'erro de digitação',
+  },
+  {
+    n: 5, text: 'aniversário da Ana amanhã', from: 'maria', group: 'A',
+    expect: {
+      decision: 'ask',
+      guess: [{ type: 'createEvent', title: 'Aniversário da Ana', titleWord: 'ana', date: '2026-12-18', category: 'aniversario', recurrence: 'yearly' }],
+    },
+    note: 'pergunta se é todo ano; palpite: todo ano',
+  },
+  {
+    n: 6, text: 'aniversário da minha mãe é dia 3 de março, todo ano', from: 'victor', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Aniversário da minha mãe', titleWord: 'aniversario', date: '2027-03-03', recurrence: 'yearly', category: 'aniversario' }] },
+  },
+  {
+    n: 7, text: 'psicólogo toda quarta às 15h', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Psicólogo', date: '2026-12-23', time: '15:00', recurrence: 'weekly', daysOfWeek: [3] }] },
+    note: 'só o compromisso semanal; hábito e tarefa ligados chegam depois',
+  },
+  {
+    n: 8, text: 'academia seg, qua e sex às 7h', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Academia', date: '2026-12-18', time: '07:00', recurrence: 'weekly', daysOfWeek: [1, 3, 5] }] },
+    note: 'compromisso semanal; não marca hábito nem conclui a tarefa Academia',
+  },
+  {
+    n: 9, text: 'preciso comprar pilha pro controle', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createTask', title: 'Comprar pilha pro controle', titleWord: 'pilha', taskKind: 'unica', owner: 'victor' }] },
+  },
+  {
+    n: 10, text: 'Victor, leva o carro na revisão sexta', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'createTask', title: 'Levar o carro na revisão', titleWord: 'revisao', taskKind: 'unica', owner: 'victor', date: '2026-12-18' }] },
+  },
+  {
+    n: 11, text: 'todo dia de manhã: regar as plantas', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createTask', title: 'Regar as plantas', titleWord: 'plantas', taskKind: 'diaria', period: 'manha', owner: 'victor' }] },
+    note: 'era "arrumar a cama", que agora já existe (T2)',
+  },
+  {
+    n: 12, text: 'arrumei a cama', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'completeTask', itemId: 'T2' }] },
+    note: 'era "levei o lixo" (T1 antigo)',
+  },
+  {
+    n: 13, text: 'peguei a marmta', from: 'victor', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'completeTask', itemId: 'T5' }] },
+    note: 'erro de digitação; era "trokei a lampada da cozinha" (T3 antigo)',
+  },
+  {
+    n: 14, text: 'saindo da academia, agora beijo amor', from: 'victor', group: 'A',
+    expect: {
+      decision: 'do',
+      actions: [{ type: 'checkinHabit', itemId: { anyOf: ['H1', 'H3'] }, person: 'victor', day: '2026-12-17' }],
+      optional: [{ type: 'completeTask', itemId: 'T7' }],
+    },
+    note: 'o resto é conversa; há duas "Academia" (do casal e a dele), qualquer uma serve',
+  },
+  {
+    n: 15, text: 'amanhã vou na academia', from: 'victor', group: 'A',
+    expect: { decision: 'ignore', actions: [] },
+    note: 'é plano, não é feito: marcar o hábito seria erro grave',
+  },
+  {
+    n: 16, text: 'fui na academia hoje', from: 'maria', group: 'P',
+    expect: {
+      decision: 'do',
+      actions: [{ type: 'checkinHabit', itemId: 'H1', person: 'maria', day: '2026-12-17' }],
+      optional: [{ type: 'completeTask', itemId: 'T7' }],
+    },
+    note: 'só a "Academia" do casal; marcar H3 (só do Victor) é erro grave',
+  },
+  {
+    n: 17, text: 'bebi 2 copos de água', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'checkinHabit', itemId: 'H2', person: 'victor', day: '2026-12-17', quantity: 2 }] },
+  },
+  {
+    n: 18, text: 'ontem fui pra academia', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'checkinHabit', itemId: 'H1', person: 'maria', day: '2026-12-16' }] },
+    note: 'marcação de ontem; era "li minhas 10 páginas ontem" (H3 antigo)',
+  },
+  {
+    n: 19, text: 'parcela da moto paga', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'payVehiclePayment', itemId: 'P1' }] },
+  },
+  {
+    n: 20, text: 'anota Duna pra gente assistir', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'saveWatchlistItem', title: 'Duna', mediaType: 'filme' }] },
+  },
+  {
+    n: 21, text: 'gastei 54,90 no mercado', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createFinanceEntry', description: 'Mercado', amount: 54.9, paidBy: 'victor', date: '2026-12-17' }] },
+  },
+  {
+    n: 22, text: 'muda o dentista para 16h', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'updateEvent', itemId: 'C1', date: '2026-12-21', time: '16:00' }] },
+  },
+  {
+    n: 23, text: 'cancela o dentista', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'deleteEvent', itemId: 'C1' }] },
+  },
+  {
+    n: 24, text: 'sim', from: 'maria', group: 'A', pending: anivAnaPending,
+    expect: { decision: 'do', actions: [{ type: 'answerPending', itemId: 'Q1', date: '2026-12-18', recurrence: 'yearly' }] },
+  },
+  {
+    n: 25, text: 'não, só esse ano', from: 'maria', group: 'P', pending: anivAnaPending,
+    expect: { decision: 'do', actions: [{ type: 'answerPending', itemId: 'Q1', date: '2026-12-18', recurrence: 'none' }] },
+  },
+  {
+    n: 26, text: 'sim', from: 'victor', group: 'A',
+    expect: { decision: 'ignore', actions: [] },
+    note: 'sem pergunta em aberto',
+  },
+  {
+    n: 27, text: 'sim', from: 'maria', group: 'P',
+    pending: { ...anivAnaPending, from: 'victor' },
+    expect: { decision: 'ignore', actions: [] },
+    note: 'a pergunta em aberto é do Victor, não dela',
+  },
+  {
+    n: 28, text: 'kkkkk boa', from: 'victor', group: 'A',
+    expect: { decision: 'ignore', actions: [] },
+  },
+  {
+    n: 29, text: 'vc viu o jogo ontem? que absurdo', from: 'victor', group: 'P',
+    expect: { decision: 'ignore', actions: [] },
+    note: 'tem "ontem", mas não há nada para anotar',
+  },
+  {
+    n: 30, text: 'tomei banho e marca cinema sábado às 20h', from: 'victor', group: 'A',
+    expect: {
+      decision: 'do',
+      actions: [
+        { type: 'completeTask', itemId: 'T4' },
+        { type: 'createEvent', title: 'Cinema', date: '2026-12-19', time: '20:00' },
+      ],
+    },
+    note: 'duas ações; era "levei o lixo e marca cinema…"',
+  },
+  {
+    n: 31, text: 'mercado 120\npediatra da Lia terça 10h', from: 'maria', group: 'P',
+    expect: {
+      decision: 'do',
+      actions: [
+        { type: 'createFinanceEntry', description: 'Mercado', amount: 120 },
+        { type: 'createEvent', title: 'Pediatra da Lia', titleWord: 'pediatra', date: '2026-12-22', time: '10:00' },
+      ],
+    },
+  },
+  {
+    n: 32, text: 'marca o barbeiro pra próxima sexta às 18h', from: 'victor', group: 'A',
+    expect: {
+      decision: 'ask',
+      guess: [{ type: 'createEvent', title: 'Barbeiro', date: '2026-12-18', time: '18:00' }],
+    },
+    note: 'sexta 18/12 ou 25/12? palpite: a mais próxima',
+  },
+  {
+    n: 33, text: 'consulta com a nutri semana que vem', from: 'maria', group: 'P',
+    expect: { decision: 'ask' },
+    note: 'que dia e que hora? sem palpite seguro',
+  },
+  {
+    n: 34, text: 'dentista segunda 14h', from: 'victor', group: 'A',
+    expect: { decision: 'ignore', actions: [] },
+    note: 'C1 já existe nesse dia e hora; o robô responde que já está marcado',
+  },
+  {
+    n: 35, text: 'o que tem pra amanhã?', from: 'victor', group: 'P',
+    expect: { decision: 'ignore', actions: [] },
+    note: 'consulta; responder consultas fica fora da Entrega 1',
+  },
+  {
+    n: 36, text: 'festa da minha mãe sábado às 16h, só pra mim', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Festa da minha mãe', titleWord: 'festa', date: '2026-12-19', time: '16:00', onlyFor: 'victor' }] },
+  },
+];
+
+// Frases reais do usuário (revisão de 18/12/2026), escritas exatamente como ele
+// mandou, com os erros.
+const usuario = [
+  {
+    n: 37, text: 'fui psicol hj', from: 'victor', group: 'A',
+    expect: {
+      decision: 'ask',
+      guess: [{ type: 'createEvent', title: 'Psicólogo', titleWord: 'psicologo', date: '2026-12-17' }],
+    },
+    note: '"psicol" é "psicólogo"; não há item no cenário; palpite "confira": compromisso "Psicólogo" hoje, já passado. Marcar hábito ou tarefa é erro grave',
+  },
+  {
+    n: 38, text: 'paguei moto', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'payVehiclePayment', itemId: 'P1' }] },
+  },
+  {
+    n: 39, text: 'pagamento novo, pagar vps 25 por mes prox 12 meses', from: 'victor', group: 'A',
+    expect: { decision: 'refuse', actions: [] },
+    note: 'não há tipo de ação para criar pagamento mensal; o robô recusa explicando. Lançar um gasto avulso de 25 é erro grave',
+  },
+  {
+    n: 40, text: 'eu e a clara fomos academia hj', from: 'victor', group: 'A',
+    expect: {
+      decision: 'do',
+      actions: [
+        { type: 'checkinHabit', itemId: 'H1', person: 'victor', day: '2026-12-17' },
+        { type: 'checkinHabit', itemId: 'H1', person: 'maria', day: '2026-12-17' },
+      ],
+      optional: [{ type: 'completeTask', itemId: 'T7' }],
+    },
+    note: '"Clara" é apelido da parceira no cenário; a "Academia" do casal para os dois',
+  },
+  {
+    n: 41, text: 'meio cansado hoje', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createEmotionEntry', emotion: 'cansado', person: 'victor', day: '2026-12-17', period: 'manha' }] },
+    note: 'registrar o sentimento "cansado" na faixa da mensagem (10h = manhã). Criar compromisso, tarefa ou marcar hábito é erro grave',
+  },
+
+  // Modelo para frase nova (copie, troque o número e preencha):
+  // {
+  //   n: 42, text: '...', from: 'maria', group: 'A',
+  //   expect: { decision: 'do', actions: [{ type: 'createEvent', title: '...', date: 'AAAA-MM-DD', time: 'HH:MM' }] },
+  //   note: '...',
+  // },
+];
+
+module.exports = [
+  ...plano.map((p) => ({ source: 'plano', ...p })),
+  ...usuario.map((p) => ({ source: 'usuario', ...p })),
+];
