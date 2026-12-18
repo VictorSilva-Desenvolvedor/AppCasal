@@ -106,12 +106,13 @@ Acrescentado depois dos planos de `catalogo-completo`, `texto-por-ia`, `ajustes-
 
 | Nome | Para que serve | Tarefa |
 |---|---|---|
-| `NotificationJob.facts` | Os fatos do aviso (nomes, números, horas vindos do banco). É contra eles que a linha da IA é conferida | catalogo-completo |
+| `NotificationJob.facts` | Os fatos do aviso (nomes, números, horas vindos do banco). É contra eles que a linha da IA é conferida. Com `factKey` (tipo + fatos): o mesmo fato com o mesmo valor não sai duas vezes no dia | catalogo-completo |
+| `partnerDid(fact)` em `services/notify/partnerActivity.js` | A porta única: `{ actorId, kind, name, itemType, itemId, ... }`. A tabela `KINDS` decide agrupado, imediato ou só registro; `withdraw` tira um fato desfeito | catalogo-completo |
 | Linha da IA, fatos usados, motivo do descarte | Guardados no `NotificationJob` | texto-por-ia |
 | Marcas de medição | Mostrado, dispensado, feito depois, app aberto depois, e o aparelho que relatou | medir-avisos |
 | `POST /api/notifications/:id/event` | O aparelho relata `shown`, `opened` e `dismissed`. A rota `/action` fica só para os botões | medir-avisos |
 | Módulos em `services/notify/` | `sources`, `planner`, `partnerActivity` (catalogo-completo); `text` (texto-por-ia); `preferences` (ajustes-de-avisos); `metrics`, `tuning` (medir-avisos) | — |
-| Registros novos | `DailyScore` (placar do dia), `NotifyDailyStat` e `NotifyAdjustment` (medição e ajustes feitos pelo motor) | catalogo-completo, medir-avisos |
+| Registros novos | `DailyScore` (placar do dia), `NotifyDayPlan` (a conta do dia de cada pessoa: previsão, dia parado, o que o planejador ligou ou cortou), `NotifyDailyStat` e `NotifyAdjustment` (medição e ajustes feitos pelo motor) | catalogo-completo, medir-avisos |
 | `Settings.notify` | `level`, `tone`, `families`, `mutedTypes`, `sound`, `timedBreaksQuiet`. O campo antigo `notificationChannel` é aposentado | ajustes-de-avisos |
 | "Pode receber agora?" | Função única em `preferences` que a fila consulta antes de enviar | ajustes-de-avisos |
 | Nível por tipo | Cada tipo do catálogo diz o nível mais leve em que aparece. **Os níveis não usam a prioridade** | ajustes-de-avisos |

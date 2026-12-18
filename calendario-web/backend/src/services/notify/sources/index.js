@@ -4,3 +4,4 @@ require('./bills');
 require('./vehicle');
 require('./goals');
 require('./month');
+require('./couple');

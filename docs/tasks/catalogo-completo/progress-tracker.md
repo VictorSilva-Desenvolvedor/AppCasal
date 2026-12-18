@@ -317,8 +317,8 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [x] Missão 8: Backend — fonte de metas e reembolsos: marco de objetivo, reembolso novo, quitado, parado e acerto da semana — verify: test (UC7)
 - [x] Missão 9: Backend — fonte do mês: mês anterior aberto, contas fixas do mês novo e contas da semana — verify: test (UC8)
 - [x] Missão 10: Backend — pulso do financeiro, sem valores para quem esconde valores — verify: test (UC8)
-- [ ] Missão 11: Backend — porta única do "parceiro fez": recebe o fato e decide entre imediato, agrupado ou só registro — verify: test (UC9)
-- [ ] Missão 12: Backend — aviso agrupado do parceiro: janela, limite por dia e atualização do aviso ainda não enviado — verify: test (UC10)
+- [x] Missão 11: Backend — porta única do "parceiro fez": recebe o fato e decide entre imediato, agrupado ou só registro — verify: test (UC9)
+- [x] Missão 12: Backend — aviso agrupado do parceiro: janela, limite por dia e atualização do aviso ainda não enviado — verify: test (UC10)
 - [ ] Missão 13: Backend — rotas de hábito, tarefa e humor passam a entregar o fato à porta única, no lugar da passagem provisória `E.direto` — verify: test (UC11)
 - [ ] Missão 14: Backend — rotas de financeiro, veículo, watchlist e compromisso passam pela porta única; o tipo provisório `E.direto` é apagado — verify: test (UC11)
 - [ ] Missão 15: Backend — aviso de humor do parceiro com a emoção e o motivo (sem a nota escrita), a frase concordando o gênero pelo nome via `texto-por-ia` e a frase neutra como reserva; troca quando a emoção muda e cancela quando o registro é apagado; registro da faixa "de madrugada" não gera aviso; aviso de sugestão de apoio — verify: test (UC12)
@@ -349,6 +349,9 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - MissÃ£o 8: `sources/goals.js`. O marco do objetivo Ã© planejado no dia em que o objetivo muda (a rota de objetivo avisa a fila), com chave sem dia: cada marco sai uma vez na vida do objetivo. Avisos de reaÃ§Ã£o (marco, reembolso novo, quitado) saem 2 minutos depois do fato, nunca antes das 8h. **Campo novo:** `Reimbursement.settledBy` (quem quitou), para o quitado ir ao outro; reembolsos quitados antes disso nÃ£o tÃªm o campo e nÃ£o geram aviso. A rota de reembolso deixou de chamar `notifyPartner` ao criar e ao quitar (os tipos novos substituem). `D.reembolso-parado` segue a tabela (7 e 30 dias, Ã s 18h), nÃ£o o rodÃ­zio lento. `D.acerto` usa `factRepeatDays: 90` para o mesmo saldo nÃ£o voltar.
 
 - MissÃµes 9 e 10: `sources/month.js`. `D.contas-mes` lÃª as fixas (`nature` fixa ou a decidir) com vencimento no mÃªs; nÃ£o usa `generatedSeries`, porque a cÃ³pia jÃ¡ foi feita pelo relÃ³gio antes. O pulso Ã© tipo de horÃ¡rio fixo (nÃ£o sÃ³ de dia parado): sai Ã s 13h30 se houve lanÃ§amento ontem, ou na segunda; "desde o Ãºltimo pulso" ficou como "desde ontem". Os totais vÃªm de `computeMonthTotals`, que fica na rota.
+
+- MissÃµes 11 e 12: `services/notify/partnerActivity.js` (`partnerDid`, `classify`, `withdraw`) e os tipos da famÃ­lia E em `sources/couple.js`. A tabela `KINDS` diz para onde vai cada fato; o que nÃ£o estÃ¡ nela fica sÃ³ no registro de atividades. O agrupado guarda a lista em `facts` e, na hora de enviar, tira os fatos cujo item nÃ£o existe mais (aÃ§Ã£o desfeita); `withdraw` tira na hora (pagamento desfeito). A mesma aÃ§Ã£o com o mesmo item entra uma vez (app e robÃ´). **Registro novo:** `NotifyDayPlan` (pessoa, dia, previsÃ£o, `ungroup`, o que foi ligado ou cortado, `belowFloor`), onde o planejador grava a decisÃ£o do dia; o agrupado lÃª dali se o dia estÃ¡ parado. NÃ£o estava em `costuras.md`; acrescentado lÃ¡.
+- Os rÃ³tulos e categorias das emoÃ§Ãµes foram copiados para `src/constants/emotions.js` (espelho do frontend, com os motivos).
 
 ## Como saber que ficou pronto
 
