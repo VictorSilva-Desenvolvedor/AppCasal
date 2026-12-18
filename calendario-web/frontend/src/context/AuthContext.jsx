@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { api } from '../services/api.js';
+import { forgetThisDevice } from '../services/deviceRegistration.js';
 
 export const AuthContext = createContext(null);
 
@@ -93,8 +94,10 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
-  // A tela só muda depois de a sessão ser apagada nos dois lugares.
+  // A tela só muda depois de a sessão ser apagada nos dois lugares. Antes,
+  // com a sessão ainda valendo, desregistra este aparelho dos avisos.
   const logout = useCallback(async () => {
+    await forgetThisDevice();
     await api.logout();
     setSessionExpired(false);
     setUser(null);

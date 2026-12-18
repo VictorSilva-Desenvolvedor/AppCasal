@@ -5,6 +5,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
 import { api } from '../services/api.js';
 import { useAuth } from './useAuth.js';
 import { channelOptions } from '../lib/notifyChannels.js';
+import { rememberDeviceToken } from '../services/deviceRegistration.js';
 
 // Registra o token FCM do app Android nativo (Capacitor) para receber push
 // mesmo com o app totalmente fechado — o Web Push (usePushSubscription) não
@@ -43,6 +44,7 @@ export function useFcmRegistration() {
       }
 
       registrationListener = await PushNotifications.addListener('registration', (token) => {
+        rememberDeviceToken(token.value);
         api.registerDeviceToken(token.value).catch((err) => console.error('Falha ao registrar token FCM:', err.message));
       });
 
