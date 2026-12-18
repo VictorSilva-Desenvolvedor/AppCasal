@@ -9,6 +9,9 @@ import {
   usageSummary,
   onlyForFromChoice,
   choiceFromOnlyFor,
+  robotAnimation,
+  robotLabel,
+  reviewRows,
 } from './inicioUtils.js';
 
 const ME = 'victor';
@@ -311,5 +314,45 @@ describe('UC14 — "de quem é" o compromisso', () => {
     expect(choiceFromOnlyFor(ME, ME)).toBe('me');
     expect(choiceFromOnlyFor(PAR, ME)).toBe('partner');
     expect(choiceFromOnlyFor({ _id: PAR }, ME)).toBe('partner');
+  });
+});
+
+describe('Missão 12b — a animação do robô conforme a situação', () => {
+  test('mensagem acabou de sair: lendo; passando de 1,5 s: pensando', () => {
+    expect(robotAnimation({ sendingSince: 1000, now: 1500 })).toBe('lendo');
+    expect(robotAnimation({ sendingSince: 1000, now: 2600 })).toBe('pensando');
+  });
+
+  test('o desfecho que acabou de chegar escolhe a animação de uma vez', () => {
+    expect(robotAnimation({ event: 'done' })).toBe('feito');
+    expect(robotAnimation({ event: 'not_understood' })).toBe('nao-entendi');
+    expect(robotAnimation({ event: 'error' })).toBe('erro');
+    expect(robotAnimation({ event: 'undone' })).toBe('desfez');
+    expect(robotAnimation({ event: 'asked' })).toBe('perguntando');
+    expect(robotAnimation({ event: 'refused' })).toBe('parado');
+  });
+
+  test('sem nada acontecendo: perguntando se há pergunta em aberto, senão parado', () => {
+    expect(robotAnimation({ openQuestion: true })).toBe('perguntando');
+    expect(robotAnimation({})).toBe('parado');
+  });
+
+  test('o texto do leitor de tela diz a situação', () => {
+    expect(robotLabel('pensando')).toBe('Robô pensando');
+    expect(robotLabel('nao-entendi')).toBe('Robô não entendeu');
+    expect(robotLabel('qualquer')).toBe('Robô');
+  });
+});
+
+describe('Missão 16 — lista "confira"', () => {
+  test('cada item traz o nome e o que dá para fazer', () => {
+    const items = reviewRows({ count: 2, items: [
+      { id: 'a1', title: 'Oftalmo', kind: 'createEvent', messageId: 'm1' },
+      { id: 'a2', title: null, kind: 'checkinHabit', messageId: null },
+    ] });
+    expect(items).toEqual([
+      { id: 'a1', label: 'Compromisso: Oftalmo', messageId: 'm1', canUndo: true },
+      { id: 'a2', label: 'Hábito marcado', messageId: null, canUndo: false },
+    ]);
   });
 });

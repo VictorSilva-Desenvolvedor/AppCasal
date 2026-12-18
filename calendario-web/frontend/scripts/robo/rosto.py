@@ -22,6 +22,8 @@ Saída (padrão: docs/tasks/chat-inicio/prototipo/rosto/):
     animacoes/<nome>.png          tira de quadros 1x (o app toca e amplia)
     animacoes/<nome>.gif          a mesma animação, 4x, para conferir
     animacoes/animacoes.json      quadros, duração e laço de cada uma
+e copia para o app: calendario-web/frontend/public/robo/<nome>.png e
+calendario-web/frontend/src/features/inicio/robo-animacoes.json.
     folha.png                     folha de conferência
 
 Missões 7b e 7c de chat-inicio.
@@ -474,6 +476,17 @@ def main():
     with open(os.path.join(anim_dir, 'animacoes.json'), 'w', encoding='utf-8') as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2)
     sheet(anims, os.path.join(out_dir, 'folha.png'))
+
+    # Cópia para o app: as tiras em public/robo/ e os dados ao lado da tela.
+    front = os.path.join(root, 'calendario-web', 'frontend')
+    app_dir = os.path.join(front, 'public', 'robo')
+    os.makedirs(app_dir, exist_ok=True)
+    for name in anims:
+        with open(os.path.join(anim_dir, f'{name}.png'), 'rb') as src, open(os.path.join(app_dir, f'{name}.png'), 'wb') as dst:
+            dst.write(src.read())
+    with open(os.path.join(front, 'src', 'features', 'inicio', 'robo-animacoes.json'), 'w', encoding='utf-8') as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=2)
+        fh.write('\n')
     print(f'{len(colors)} cores; tiras: {total // 1024} KB ({total} bytes)')
     assert total <= 150 * 1024, 'passou do peso combinado (150 KB)'
 

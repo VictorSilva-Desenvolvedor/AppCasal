@@ -195,3 +195,61 @@ export function choiceFromOnlyFor(onlyFor, me) {
   if (!id) return 'both';
   return id === me ? 'me' : 'partner';
 }
+
+// ---------------------------------------------------------------------------
+// O robô na conversa (Missão 12b). As animações vêm de
+// scripts/robo/rosto.py (tiras em public/robo/, dados em robo-animacoes.json).
+
+const READING_MS = 1500;
+const EVENT_ANIMATION = {
+  done: 'feito',
+  not_understood: 'nao-entendi',
+  error: 'erro',
+  undone: 'desfez',
+  asked: 'perguntando',
+};
+
+// Qual animação tocar agora: enviando (lendo, depois pensando); o desfecho
+// que acabou de chegar (toca uma vez e volta); pergunta em aberto; parado.
+export function robotAnimation({ sendingSince = null, now = Date.now(), event = null, openQuestion = false }) {
+  if (sendingSince !== null) return now - sendingSince < READING_MS ? 'lendo' : 'pensando';
+  if (event) return EVENT_ANIMATION[event] || 'parado';
+  return openQuestion ? 'perguntando' : 'parado';
+}
+
+const ROBOT_LABELS = {
+  parado: 'Robô',
+  lendo: 'Robô lendo',
+  pensando: 'Robô pensando',
+  feito: 'Robô fez',
+  perguntando: 'Robô esperando resposta',
+  'nao-entendi': 'Robô não entendeu',
+  erro: 'Robô com erro',
+  desfez: 'Robô desfez',
+};
+
+export function robotLabel(name) {
+  return ROBOT_LABELS[name] || 'Robô';
+}
+
+// ---------------------------------------------------------------------------
+// Lista "confira" (Missão 16).
+
+const REVIEW_KIND = {
+  createEvent: 'Compromisso',
+  createTask: 'Tarefa',
+  completeTask: 'Tarefa feita',
+  checkinHabit: 'Hábito marcado',
+};
+
+export function reviewRows(review) {
+  return (review?.items || []).map((item) => {
+    const kind = REVIEW_KIND[item.kind] || 'Item';
+    return {
+      id: item.id,
+      label: item.title ? `${kind}: ${item.title}` : kind,
+      messageId: item.messageId || null,
+      canUndo: Boolean(item.messageId),
+    };
+  });
+}
