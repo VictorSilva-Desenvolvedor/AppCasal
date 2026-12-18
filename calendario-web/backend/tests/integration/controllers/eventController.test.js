@@ -325,3 +325,64 @@ describe('sem convite (UC11)', () => {
     expect(list.body.map((e) => e.title)).toEqual(['Cinema com pipoca']);
   });
 });
+
+// UC4 (acoes-restantes): a edição pelas telas substitui tudo, como hoje. A
+// mudança parcial é só da ação nova (updateEvent); a rota segue igual.
+describe('PUT /api/events/:id substitui todos os campos (UC4)', () => {
+  function full(overrides = {}) {
+    return eventFor(me, {
+      time: '09:00',
+      color: '#ff0000',
+      category: 'saude',
+      description: 'levar exames',
+      reminderOffsets: [7, 2],
+      hideWhenPast: true,
+      attachments: [{ url: 'https://x/a.pdf', name: 'a.pdf', mimetype: 'application/pdf' }],
+      recurrenceRule: { frequency: 'weekly', daysOfWeek: [2] },
+      recurring: true,
+      ...overrides,
+    });
+  }
+
+  test('editar sem mandar a hora apaga a hora; sem a cor, apaga a cor', async () => {
+    const event = await full();
+    const res = await request(app).put(`/api/events/${event._id}`).set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.time).toBe('');
+    expect(res.body.color).toBeNull();
+    expect(res.body.category).toBeNull();
+    expect(res.body.hideWhenPast).toBe(false);
+    expect(res.body.recurring).toBe(false);
+  });
+
+  test('editar sem lembretes volta para o padrão', async () => {
+    const event = await full();
+    const res = await request(app).put(`/api/events/${event._id}`).set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
+
+    expect(res.body.reminderOffsets).toEqual([10, 5, 3, 1]);
+  });
+
+  test('editar sem mandar onlyFor não muda de quem é', async () => {
+    const event = await full({ onlyFor: partner._id });
+    const res = await request(app).put(`/api/events/${event._id}`).set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
+
+    expect(String(res.body.onlyFor)).toBe(String(partner._id));
+  });
+
+  test('editar registra no histórico e devolve com o nome de quem criou', async () => {
+    const event = await full();
+    const res = await request(app).put(`/api/events/${event._id}`).set(meAuth).send({ title: 'Dentista 2', date: '2026-12-22' });
+
+    expect(res.body.creator.name).toBe('Victor');
+    expect(await ActivityLog.findOne({ action: 'updated' })).not.toBeNull();
+  });
+
+  test('apagar registra no histórico', async () => {
+    const event = await full();
+    await request(app).delete(`/api/events/${event._id}`).set(meAuth);
+
+    const log = await ActivityLog.findOne({ action: 'deleted' });
+    expect(log.details).toMatch(/^Excluiu o evento de \d{2}\/12\/2026$/);
+  });
+});
