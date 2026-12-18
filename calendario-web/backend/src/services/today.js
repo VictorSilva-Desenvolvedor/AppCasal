@@ -7,7 +7,7 @@ const Habit = require('../models/Habit');
 const HabitCheckin = require('../models/HabitCheckin');
 const TaskItem = require('../models/TaskItem');
 const Event = require('../models/Event');
-const { dayKeyFromDate } = require('../utils/dayKey');
+const { dayKeyFromDate, addDaysToKey } = require('../utils/dayKey');
 const { occurrencesBetween } = require('../utils/recurrence');
 const { isDayExpected, resolveTargetUsersAndCompletion } = require('./habitStreakService');
 const { ensureTaskItemsReset } = require('./taskItemResetService');
@@ -16,9 +16,11 @@ const { toReview, openPendingFor } = require('./bot/conversation');
 const idOf = (v) => (v ? String(v._id || v) : null);
 
 async function eventsOn(team, day) {
+  // A data do compromisso é gravada no dia em horário universal, à meia-noite
+  // ou ao meio-dia (formulário do calendário): vale qualquer hora daquele dia.
   const candidates = await Event.find({
     team,
-    date: { $lte: new Date(`${day}T00:00:00Z`) },
+    date: { $lt: new Date(`${addDaysToKey(day, 1)}T00:00:00Z`) },
     $or: [
       { date: { $gte: new Date(`${day}T00:00:00Z`) } },
       { recurring: true },

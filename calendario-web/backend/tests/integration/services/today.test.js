@@ -97,6 +97,15 @@ describe('UC2 — o dia pelo horário de São Paulo', () => {
     ]);
   });
 
+  test('compromisso salvo ao meio-dia (como o formulário do calendário grava) entra no dia', async () => {
+    await event({ title: 'Almoço', date: '2026-12-18T12:00:00.000Z', time: '13:00' });
+    await event({ title: 'Amanhã meio-dia', date: '2026-12-19T12:00:00.000Z' });
+
+    const out = await today();
+
+    expect(out.events.map((e) => e.title)).toEqual(['Almoço']);
+  });
+
   test('compromisso só de uma pessoa diz de quem é; o dos dois vem sem dono', async () => {
     await event({ title: 'Festa da mãe', onlyFor: maria._id });
     await event({ title: 'Mercado' });
