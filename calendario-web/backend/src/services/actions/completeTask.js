@@ -7,6 +7,7 @@ const { todayKeyInTimezone } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
 const { TASK_POPULATE } = require('./taskRules');
 const { recordBotAction } = require('./botActionLog');
+const { announceItemChanged } = require('./announce');
 
 async function findTaskInTeam(taskId, team) {
   const item = await TaskItem.findById(taskId);
@@ -56,6 +57,7 @@ async function completeTask(actor, { taskId, completed = true } = {}) {
 
   if (before.completed === desired) {
     const botAction = await recordBotAction(actor, { kind: 'completeTask', itemType: 'TaskItem', item, before });
+    await announceItemChanged(actor, { itemType: 'TaskItem', itemId: item._id, change: 'updated' });
     await item.populate(TASK_POPULATE);
     return { task: item, changed: false, before, botAction };
   }
@@ -65,6 +67,7 @@ async function completeTask(actor, { taskId, completed = true } = {}) {
   item.completedAt = desired ? new Date() : null;
   await item.save();
   const botAction = await recordBotAction(actor, { kind: 'completeTask', itemType: 'TaskItem', item, before });
+  await announceItemChanged(actor, { itemType: 'TaskItem', itemId: item._id, change: 'updated' });
   await item.populate(TASK_POPULATE);
 
   await logActivity({

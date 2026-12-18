@@ -102,6 +102,20 @@ Estão também em `docs/roadmaps/app-ativo/perguntas-em-aberto.md`, na subseçã
 - **Recomendação**: A.
 - **Valor provisório**: A.
 
+### Decisões tomadas na execução (18/12/2026)
+
+Tomadas sem perguntar, sempre pelo que preserva o comportamento atual do app. Revisar se alguma não servir.
+
+- **"Alguém mexeu" compara campos, não a data da última alteração.** O plano dizia para comparar a data da última alteração. Só que a virada da meia-noite (`taskItemResetService`) regrava toda tarefa diária e muda essa data sem ninguém ter tocado; com a regra do plano, nenhuma tarefa diária criada pelo robô poderia ser desfeita no dia seguinte. `undoAction` compara a foto de depois com o item de agora nos campos que uma pessoa muda (`WATCHED_FIELDS` em `services/actions/undoAction.js`). Na marcação de hábito, as reações estão entre esses campos.
+- **"Dia já julgado" do hábito:** a marcação é recusada se o dia dela é anterior a hoje (São Paulo) ou se `Habit.lastEvaluatedDay` já chegou nesse dia. A primeira condição cobre o servidor com o relógio desligado, quando `lastEvaluatedDay` não anda. É a opção A da "Nova 1" ("só no mesmo dia").
+- **Vez alternada no desfazer:** a vez volta para quem estava nela. Se a vez já mudou de novo (o outro marcou depois), o desfazer é recusado com mensagem.
+- **Editar compromisso sem mandar `onlyFor` não mexe no campo.** As telas de hoje não enviam `onlyFor` e a edição substitui o compromisso inteiro; sem essa regra, qualquer edição pelo app apagaria o "só de fulano" que o robô marcou. Mandar `null` ou vazio volta a ser "dos dois". Um identificador inválido ou de outro espaço é recusado com 400 "Usuário inválido para essa equipe" (o mesmo texto de criar tarefa).
+- **`completeTask` sem mudança** (pedir "concluída" para uma tarefa já concluída) não grava histórico nem avisa; devolve `changed: false`. Pelo robô ainda grava o `BotAction` (desfazê-lo não muda nada) e anuncia "item mudou".
+- **"Dia completo" continua só quando a pessoa fecha a própria lista**, como hoje (o aviso era o ramo "senão" do "Tarefa concluída"). Concluir a última diária da lista do par não gera "Dia completo".
+- **Resposta do `undoAction`:** `{ status: 'undone', changes }`, `{ status: 'needsConfirmation', changes }` ou `{ status: 'refused', reason }`. A ação de outro casal recebe a mesma recusa de uma que não existe ("Ação não encontrada").
+- **`itemChanged` criado como ponto mínimo.** `fila-de-avisos` ainda não rodou, então `services/notify/queue.js` nasce aqui só com `itemChanged`, que não faz nada. Recebe `{ team, itemType, itemId, change, source }`, com `change` em `created`, `updated` ou `deleted`. As ações chamam por `services/actions/announce.js`, que engole erro da fila. O contrato está em `tests/integration/services/actions/itemChanged.test.js`. As rotas de editar e apagar compromisso, que ainda não são ações, não anunciam (passam a anunciar em `acoes-restantes`).
+- **`BotAction.before` da marcação de hábito** guarda `{ currentTurnUserId, turnPassedTo }` (de quem era a vez e para quem passou). `BotAction.message` é só um identificador, sem `ref`, porque `BotMessage` nasce em `cerebro-do-robo`.
+
 ### Perguntas antigas, já respondidas
 
 **1. Até quando dá para desfazer uma ação do robô?**
@@ -185,7 +199,7 @@ Testes que já existem e precisam continuar passando sem alteração:
 - [x] Missão 14: Backend — recusar o desfazer quando alguém já mexeu, quando o dia do hábito já foi julgado ou quando já foi desfeito; qualquer um dos dois desfaz — verify: test (UC11)
 - [x] Missão 15: Backend — prazo do desfazer: direto por 3 dias; depois, devolver o que vai mudar e só desfazer com confirmação — verify: test (UC14)
 - [x] Missão 16: Backend — tirar o aviso "Tarefa concluída" (um por tarefa da lista do par), mantendo "Dia completo" e "Nova tarefa" — verify: test (UC13)
-- [ ] Missão 17: Backend — cortar o "Novo evento" para ações do robô, manter o empurrão de hábito e chamar `itemChanged` em toda ação e todo desfazer — verify: test (UC12)
+- [x] Missão 17: Backend — cortar o "Novo evento" para ações do robô, manter o empurrão de hábito e chamar `itemChanged` em toda ação e todo desfazer — verify: test (UC12)
 - [ ] Missão 18: Backend — conferência final com a bateria inteira de testes — verify: build
 
 ## Como saber que ficou pronto

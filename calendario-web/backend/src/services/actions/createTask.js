@@ -6,6 +6,7 @@ const { todayKeyInTimezone } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
 const { KINDS, normalizePeriod, TASK_POPULATE } = require('./taskRules');
 const { recordBotAction } = require('./botActionLog');
+const { announceItemChanged } = require('./announce');
 
 // Criar tarefa. Mesmas regras da rota POST /api/task-items: título, tipo e dono
 // obrigatórios, entra no fim da seção, nasce carimbada com o dia de hoje e só
@@ -71,6 +72,7 @@ async function createTask(actor, input = {}) {
   }
 
   const botAction = await recordBotAction(actor, { kind: 'createTask', itemType: 'TaskItem', item });
+  await announceItemChanged(actor, { itemType: 'TaskItem', itemId: item._id, change: 'created' });
 
   return { task: populated, botAction };
 }

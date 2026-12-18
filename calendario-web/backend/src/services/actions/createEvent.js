@@ -4,6 +4,8 @@ const { notifyPartner } = require('../notificationService');
 const { actionError } = require('./errors');
 const { resolveOnlyFor } = require('./eventRules');
 const { recordBotAction } = require('./botActionLog');
+const { announceItemChanged } = require('./announce');
+const { isBot } = require('./actor');
 
 const DEFAULT_REMINDER_OFFSETS = [5, 3, 1];
 
@@ -60,16 +62,21 @@ async function createEvent(actor, input = {}) {
 
   const populated = await event.populate('creator', 'name');
 
-  // Sem esperar: o aviso nunca atrasa nem derruba a ação.
-  notifyPartner({
-    actorId: actor.userId,
-    title: 'Novo evento',
-    body: `📅 Novo evento criado: "${event.title}" (${formatDate(event.date)}).`,
-    link: '/app/calendario',
-    category: 'event',
-  }).catch((err) => console.error('Falha ao notificar novo evento:', err.message));
+  // Ação do robô não gera o "Novo evento" ao par: quem avisa é a fila, uma
+  // vez só (costuras.md). Pelo app, o aviso continua até migrar para a fila.
+  if (!isBot(actor)) {
+    // Sem esperar: o aviso nunca atrasa nem derruba a ação.
+    notifyPartner({
+      actorId: actor.userId,
+      title: 'Novo evento',
+      body: `📅 Novo evento criado: "${event.title}" (${formatDate(event.date)}).`,
+      link: '/app/calendario',
+      category: 'event',
+    }).catch((err) => console.error('Falha ao notificar novo evento:', err.message));
+  }
 
   const botAction = await recordBotAction(actor, { kind: 'createEvent', itemType: 'Event', item: event });
+  await announceItemChanged(actor, { itemType: 'Event', itemId: event._id, change: 'created' });
 
   return { event: populated, botAction };
 }

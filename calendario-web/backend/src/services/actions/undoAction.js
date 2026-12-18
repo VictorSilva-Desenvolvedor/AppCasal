@@ -8,6 +8,7 @@ const Habit = require('../../models/Habit');
 const User = require('../../models/User');
 const { logActivity } = require('../activityLogger');
 const { todayKeyInTimezone } = require('../../utils/dayKey');
+const { announceItemChanged } = require('./announce');
 
 // Prazo do desfazer direto, contado da hora da ação. Depois dele ainda dá para
 // desfazer, mas só com a confirmação de quem pede, depois de ver o que vai mudar.
@@ -70,6 +71,14 @@ const SOMEONE_CHANGED = {
 
 // Cada tipo de ação sabe montar o seu desfazer: a lista do que vai mudar, em
 // português, e a função que aplica. Ou a recusa, com o motivo.
+// O que o desfazer de cada tipo faz com o item, para avisar a fila.
+const UNDO_CHANGE = {
+  createEvent: 'deleted',
+  createTask: 'deleted',
+  completeTask: 'updated',
+  checkinHabit: 'deleted',
+};
+
 const HANDLERS = {
   async createEvent(action) {
     const event = await Event.findById(action.itemId);
@@ -207,6 +216,8 @@ async function undoAction(actionId, { actor, confirm = false, now = new Date() }
   action.undoneAt = now;
   action.undoneBy = actor.userId;
   await action.save();
+
+  await announceItemChanged(actor, { itemType: action.itemType, itemId: action.itemId, change: UNDO_CHANGE[action.kind] });
 
   return { status: 'undone', changes: plan.changes };
 }

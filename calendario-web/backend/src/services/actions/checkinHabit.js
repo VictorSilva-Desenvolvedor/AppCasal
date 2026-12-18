@@ -5,6 +5,7 @@ const { notifyPartnerNudge, notifyCollaborativeNudge } = require('../habitNudgeS
 const { todayKeyInTimezone, addDaysToKey } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
+const { announceItemChanged } = require('./announce');
 
 const CHECKIN_POPULATE = [
   { path: 'user', select: 'name' },
@@ -96,6 +97,7 @@ async function checkinHabit(actor, input = {}) {
   }
 
   const botAction = await recordBotAction(actor, { kind: 'checkinHabit', itemType: 'HabitCheckin', item: checkin, before });
+  await announceItemChanged(actor, { itemType: 'HabitCheckin', itemId: checkin._id, change: 'created' });
 
   const populated = await checkin.populate(CHECKIN_POPULATE);
 
