@@ -8,16 +8,10 @@ const BotPending = require('../../models/BotPending');
 
 // O robô fala na conversa sem ter recebido mensagem (palpite gravado de uma
 // pergunta vencida; catalogo-completo usa para o resumo da semana).
-async function announce({ team, text, now = new Date() }) {
-  return BotMessage.create({
-    team,
-    role: 'bot',
-    source: 'system',
-    text,
-    outcome: 'done',
-    createdAt: now,
-    updatedAt: now,
-  });
+// A hora da fala é a do relógio do banco (como a das mensagens), para a
+// conversa ficar em ordem.
+async function announce({ team, text }) {
+  return BotMessage.create({ team, role: 'bot', source: 'system', text, outcome: 'done' });
 }
 
 const PAGE = 30;
