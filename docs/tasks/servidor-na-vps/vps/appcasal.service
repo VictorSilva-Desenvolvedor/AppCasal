@@ -1,0 +1,21 @@
+[Unit]
+Description=AppCasal - servidor do app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=appcasal
+Group=appcasal
+WorkingDirectory=/srv/appcasal/app/calendario-web/backend
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

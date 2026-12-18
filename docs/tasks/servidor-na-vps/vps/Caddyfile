@@ -1,0 +1,7 @@
+srv2286044.hstgr.cloud {
+	request_body {
+		max_size 20MB
+	}
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}

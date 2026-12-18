@@ -1,6 +1,6 @@
 # Tarefa: Servidor do app na VPS, com relógio de minuto
 
-**Status**: Em execução (Missões 1 a 6 feitas no ramo `app-ativo`) · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução — parada na Missão 10, esperando as chaves de produção (ver "Andamento na VPS") · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 Palavras usadas neste plano:
 
@@ -108,6 +108,21 @@ Ainda não confirmado (cada item é conferido na missão indicada):
   (missão 11). Sem isso o servidor não liga no banco.
 - **Local da máquina.** Em que região a Hostinger pôs a VPS, e a que distância ela fica do banco:
   a confirmar no painel da Hostinger e no do Atlas, e medido no ensaio (missão 15).
+
+## Andamento na VPS (18/12/2026)
+
+| Missão | Situação | O que foi conferido |
+|---|---|---|
+| 7 | Feita | Chave `~/.ssh/appcasal_vps` (no PC do usuário) cadastrada pela API (`POST /api/vps/v1/virtual-machines/2286044/ssh-keys`). Entrar com senha é recusado; entrada de root só por chave. Firewall da máquina (ufw) só com 22, 80 e 443; 3000 e 27017 não respondem de fora. Atualizações automáticas de segurança ligadas. Hora da máquina sincronizada, fuso de São Paulo (UC7) |
+| 8 | Feita | O nome da Hostinger **aceita** certificado: Let's Encrypt emitido em 18/12/2026, válido até 18/03/2027, renovado sozinho pelo Caddy. `http` redireciona para `https`. Domínio próprio não é necessário (UC8) |
+| 9 | Feita | Node 22.24, git, usuário `appcasal` sem poderes de administrador, código em `/srv/appcasal/app` (ramo `app-ativo` por enquanto), só dependências de produção (UC9, parte 1) |
+| 10 | **Parada** | Precisa das chaves de produção do painel da Vercel. O login da ferramenta da Vercel neste PC é da conta do trabalho, que não enxerga o projeto `app-casal`. O `FCM_SERVICE_ACCOUNT_JSON` do `.env` local está quebrado (caractere de controle), então o `.env` local não serve de fonte |
+| 11 | Esperando a 10 | O Atlas já aceita qualquer endereço; não há passo do usuário |
+| 12 | Preparada | Serviço `appcasal` criado (reinicia sozinho, desligamento por SIGTERM, 30 s), registros com limite de 500 MB e 1 mês. Ainda desligado; UC10 fica para quando houver chaves |
+| 13 | Preparada | Caddy repassa `https://srv2286044.hstgr.cloud` para `127.0.0.1:3000`, aceita envios de até 20 MB. Responde 502 enquanto o app está desligado; UC11 fica para depois |
+| 14 | Preparada | Fluxo `.github/workflows/deploy-backend.yml`: testes e, se passarem, publicação. Usuário `deploy` na VPS com chave própria que só roda `/srv/appcasal/deploy.sh` (publica o `main`, confere a saúde, volta à versão anterior se falhar, e recusa publicar sem o arquivo de chaves). Segredos no GitHub: `VPS_DEPLOY_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`. UC12 fica para o primeiro envio ao `main` |
+
+Cópias do script, do serviço e da configuração do Caddy estão em `docs/tasks/servidor-na-vps/vps/`.
 
 ## Restrições e notas
 
@@ -304,9 +319,9 @@ só fecha com o resultado anotado neste arquivo):
 - [x] Missão 4: backend — ao ligar, o servidor refaz a virada de tarefas e a avaliação de sequências que possa ter perdido enquanto estava desligado — verify: test (UC4)
 - [x] Missão 5: backend — a rota de saúde passa a dizer se o relógio está ligado e quando rodou pela última vez — verify: test (UC5)
 - [x] Missão 6: backend — desligamento ordenado: ao receber a ordem de parar, o servidor deixa de aceitar chamadas, espera a rodada em andamento e fecha a ligação com o banco — verify: test (UC6)
-- [ ] Missão 7: infra — primeiro acesso à VPS já contratada: gerar a chave SSH no computador do usuário, cadastrá-la pela API da Hostinger, entrar, desligar a entrada por senha, fechar as portas menos as do site e do acesso remoto, ligar as atualizações de segurança automáticas e conferir a hora — verify: test (UC7)
-- [ ] Missão 8: infra — confirmar se o nome da Hostinger (`srv2286044.hstgr.cloud`) aceita certificado https: instalar o programa do endereço seguro e pedir o certificado com renovação automática; se for recusado, parar, anotar aqui e seguir pela saída "domínio próprio" — verify: test (UC8)
-- [ ] Missão 9: infra — instalar o Node, criar um usuário sem poderes de administrador para o app e baixar o repositório na máquina — verify: test (UC9)
+- [x] Missão 7: infra — primeiro acesso à VPS já contratada: gerar a chave SSH no computador do usuário, cadastrá-la pela API da Hostinger, entrar, desligar a entrada por senha, fechar as portas menos as do site e do acesso remoto, ligar as atualizações de segurança automáticas e conferir a hora — verify: test (UC7)
+- [x] Missão 8: infra — confirmar se o nome da Hostinger (`srv2286044.hstgr.cloud`) aceita certificado https: instalar o programa do endereço seguro e pedir o certificado com renovação automática; se for recusado, parar, anotar aqui e seguir pela saída "domínio próprio" — verify: test (UC8)
+- [x] Missão 9: infra — instalar o Node, criar um usuário sem poderes de administrador para o app e baixar o repositório na máquina — verify: test (UC9)
 - [ ] Missão 10: infra — criar na VPS o arquivo de variáveis com os mesmos valores do painel da Vercel, relógio desligado, leitura restrita ao usuário do app, e guardar uma cópia num cofre de senhas — verify: test (UC9)
 - [ ] Missão 11: infra — o usuário libera o IP da VPS no painel do Atlas; depois, ligar o servidor à mão uma vez para ver banco, FCM e avisos do navegador ativos — verify: test (UC9)
 - [ ] Missão 12: infra — registrar o servidor como serviço do sistema: liga com a máquina, volta sozinho se cair, e os registros ficam guardados com limite de tamanho — verify: test (UC10)

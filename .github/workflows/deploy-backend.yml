@@ -1,0 +1,52 @@
+name: Publicar servidor na VPS
+
+# A cada mudança do servidor no main: roda os testes e, se passarem, publica
+# na VPS. O script na VPS confere a saúde e volta à versão anterior se falhar.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'calendario-web/backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: calendario-web/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: calendario-web/backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+        env:
+          # Os testes usam banco em memória; isto só garante que nada aponte
+          # para o banco de produção.
+          MONGO_URI: mongodb://127.0.0.1:27999/test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar na VPS
+        env:
+          DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # A chave só consegue rodar o script de publicação na VPS.
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes deploy@"$HOST"
