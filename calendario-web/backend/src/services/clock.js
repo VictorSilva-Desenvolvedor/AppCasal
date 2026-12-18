@@ -1,5 +1,5 @@
-// Relógio do servidor: os despertadores que rodam sozinhos (lembretes,
-// sequências de hábito, virada das tarefas).
+// Relógio do servidor: os despertadores que rodam sozinhos (sequências de
+// hábito, virada das tarefas e a fila de avisos).
 //
 // Só liga quando CLOCK_ENABLED=true. Desligado por padrão para que um
 // computador de desenvolvimento, cujo .env aponta para o banco de produção,
@@ -11,17 +11,15 @@ function isClockEnabled(env = process.env) {
   return env.CLOCK_ENABLED === 'true';
 }
 
-// Os quatro despertadores de antes, mais a fila de avisos: a rodada a cada
-// minuto e o planejamento do dia logo depois da virada das tarefas.
+// A virada do dia (sequências e tarefas) e a fila de avisos: a rodada a cada
+// minuto e o planejamento do dia logo depois da virada das tarefas. Os
+// lembretes antigos (compromisso às 8h e hábito por minuto) saíram: agora são
+// tipos da fila (avisos-essenciais).
 function defaultJobs() {
   const queue = require('./notify/queue');
-  const { checkAndSendReminders } = require('./reminderService');
-  const { checkAndSendHabitReminders } = require('./habitReminderService');
   const { evaluateHabitStreaks } = require('./habitStreakService');
   const { resetTaskItems } = require('./taskItemResetService');
   return [
-    { name: 'lembretes-de-compromisso', cron: '0 8 * * *', run: checkAndSendReminders },
-    { name: 'lembretes-de-habito', cron: '* * * * *', run: checkAndSendHabitReminders },
     { name: 'sequencias-de-habito', cron: '5 0 * * *', run: evaluateHabitStreaks },
     { name: 'virada-das-tarefas', cron: '5 0 * * *', run: resetTaskItems },
     { name: 'fila-de-avisos', cron: '* * * * *', run: () => queue.runTick() },

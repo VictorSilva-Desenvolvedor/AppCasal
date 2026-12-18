@@ -1,6 +1,5 @@
 const Habit = require('../models/Habit');
 const HabitCheckin = require('../models/HabitCheckin');
-const HabitReminderLog = require('../models/HabitReminderLog');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
@@ -359,7 +358,6 @@ async function remove(req, res) {
 
   await Habit.findByIdAndDelete(habit._id);
   await HabitCheckin.deleteMany({ habit: habit._id });
-  await HabitReminderLog.deleteMany({ habit: habit._id });
 
   await logActivity({
     actor: req.userId,

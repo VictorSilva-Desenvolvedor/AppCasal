@@ -52,7 +52,7 @@ function groupUsersByTeam(users) {
 
 // Resolve, para lembrete/nudge, quem são os "alvos" desse hábito num dia e se
 // cada um já completou sua parte — evita duplicar a ramificação por tipo em
-// habitNudgeService/habitReminderService.
+// habitNudgeService e nos avisos de hábito da fila (services/notify/habitDay.js).
 async function resolveTargetUsersAndCompletion(habit, dayKey, users) {
   const checkins = await HabitCheckin.find({ habit: habit._id, day: dayKey });
 

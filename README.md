@@ -146,16 +146,7 @@ Copie `calendario-web/backend/.env.example` para `.env` e preencha:
 
 O app roda inteiro na Vercel: o frontend (build do Vite) é servido como site estático e o backend vira Serverless Functions sob `/api/*` (ver `vercel.json` e `api/index.js` na raiz do repo). O projeto está conectado ao GitHub — todo push na branch `main` dispara um novo deploy.
 
-Como o plano Hobby da Vercel só permite Cron Jobs 1x por dia, as tarefas agendadas do app foram divididas em duas categorias:
-
-- **Diárias** (`vercel.json` → `crons`): lembrete de evento (08:00) e avaliação de streak de hábito + reset de tarefas (00:05), ambas em `America/Sao_Paulo`. A Vercel chama esses endpoints sozinha e se autentica automaticamente via `CRON_SECRET`.
-- **A cada minuto** (`/api/cron/habit-reminders`): o lembrete de hábito depende do horário exato configurado em cada hábito, então precisa rodar minuto a minuto — frequência que o Hobby não permite via Vercel Cron. É necessário configurar um serviço externo gratuito, como o [cron-job.org](https://cron-job.org), pra chamar:
-
-  ```
-  https://<seu-domínio>.vercel.app/api/cron/habit-reminders?secret=<CRON_SECRET>
-  ```
-
-  a cada 1 minuto.
+Os avisos (compromisso, hábito, tarefas, resumos e o que o parceiro fez) não usam mais agendamentos da Vercel nem serviço externo: saem todos pela fila de avisos (`calendario-web/backend/src/services/notify/`), rodada a cada minuto pelo relógio do servidor na VPS (`services/clock.js`, ligado com `CLOCK_ENABLED=true`).
 
 ## 📱 Gerando o APK do app Android
 
