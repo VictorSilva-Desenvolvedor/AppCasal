@@ -59,6 +59,10 @@ function fieldOk(field, value, phrase) {
       return EMOTIONS.includes(value);
     case 'intensity':
       return Number.isInteger(value) && value >= 1 && value <= 5;
+    case 'months':
+      return Number.isInteger(value) && value > 0;
+    case 'financeCategory':
+      return typeof value === 'string' && value.trim().length > 0;
     case 'quantity':
     case 'amount':
       return typeof value === 'number' && value > 0;

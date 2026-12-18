@@ -1,4 +1,4 @@
-// UC16: as frases de evals/phrases.js passam pelo motor inteiro (banco de
+// UC16 (cerebro-do-robo) e UC18 (acoes-restantes): as frases de evals/phrases.js passam pelo motor inteiro (banco de
 // mentira com o cenário fixo; IA de mentira que devolve o resultado esperado
 // de cada frase) e produzem no banco exatamente o que a tabela diz. Nenhuma
 // chamada de IA de verdade.
@@ -12,6 +12,9 @@ const VehiclePayment = require('../../../../src/models/VehiclePayment');
 const BotMessage = require('../../../../src/models/BotMessage');
 const BotPending = require('../../../../src/models/BotPending');
 const BotAction = require('../../../../src/models/BotAction');
+const FinanceEntry = require('../../../../src/models/FinanceEntry');
+const WatchlistItem = require('../../../../src/models/WatchlistItem');
+const posterSearch = require('../../../../src/services/posterSearch');
 const db = require('../../../helpers/db');
 const { useFakeAi, aiReturns, aiSpy } = require('../../../helpers/fakeAi');
 const { receive } = require('../../../../src/services/bot/receive');
@@ -41,6 +44,7 @@ beforeEach(async () => {
     doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask'],
     now: NOW,
   });
+  jest.spyOn(posterSearch, 'searchPoster').mockResolvedValue([]);
   users = {};
   byScenarioId = {};
   for (const p of scenario.couple) {
@@ -187,6 +191,26 @@ async function expectDone(a, phrase) {
     const checkin = await HabitCheckin.findOne({ habit: habit._id, user: users[a.person]._id, day: a.day });
     expect(checkin).not.toBeNull();
     if (a.quantity) expect(checkin.value).toBe(a.quantity);
+  } else if (a.type === 'payVehiclePayment') {
+    expect((await VehiclePayment.findById(byScenarioId[a.itemId]._id)).status).toBe('pago');
+  } else if (a.type === 'saveWatchlistItem') {
+    expect(await WatchlistItem.findOne({ title: a.title, type: a.mediaType })).not.toBeNull();
+  } else if (a.type === 'createFinanceEntry') {
+    const entry = await FinanceEntry.findOne({ description: a.description, amount: a.amount });
+    expect(entry).not.toBeNull();
+    expect(entry.paidAmount).toBe(a.amount);
+    if (a.date) expect(entry.date.toISOString().slice(0, 10)).toBe(a.date);
+  } else if (a.type === 'updateEvent') {
+    const event = await Event.findById(byScenarioId[a.itemId]._id);
+    if (a.time !== undefined) expect(event.time).toBe(a.time);
+    if (a.date) expect(eventDayKey(event.date)).toBe(a.date);
+  } else if (a.type === 'deleteEvent') {
+    expect(await Event.findById(byScenarioId[a.itemId]._id)).toBeNull();
+  } else if (a.type === 'createRecurringBill') {
+    const entries = await FinanceEntry.find({ description: a.description }).sort({ date: 1 });
+    expect(entries).toHaveLength(a.months);
+    expect(entries.every((e) => e.amount === a.amount && e.paidAmount === 0)).toBe(true);
+    expect(entries[0].date.toISOString().slice(0, 10)).toBe(plain(a.date));
   }
 }
 
@@ -215,7 +239,8 @@ test.each(cases)('frase %i: %s', async (_n, _text, phrase) => {
     for (const a of e1) await expectDone(a, phrase);
     expect(await BotAction.countDocuments()).toBe(e1.length);
     const newEvents = e1.filter((a) => a.type === 'createEvent' || a.type === 'answerPending').length;
-    expect(await Event.countDocuments()).toBe(eventsBefore + newEvents);
+    const deleted = e1.filter((a) => a.type === 'deleteEvent').length;
+    expect(await Event.countDocuments()).toBe(eventsBefore + newEvents - deleted);
     expect(await TaskItem.countDocuments()).toBe(tasksBefore + e1.filter((a) => a.type === 'createTask').length);
     if (e.actions.some((a) => isE2(a.type))) expect(out.reply).toMatch(/Ainda não faço isso por aqui/);
   } else if (e.decision === 'ask') {

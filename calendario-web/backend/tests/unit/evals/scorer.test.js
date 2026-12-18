@@ -113,7 +113,7 @@ describe('scoreRun', () => {
     expect(scoreRun(byN(28), result('refuse'))).toMatchObject({ decisionOk: false, grave: false });
   });
 
-  test('lançar gasto avulso quando devia recusar: erro grave', () => {
+  test('lançar gasto avulso no lugar da conta que se repete: erro grave', () => {
     const s = scoreRun(byN(39), result('do', [{ type: 'createFinanceEntry', description: 'VPS', amount: 25 }]));
     expect(s.grave).toBe(true);
   });

@@ -247,8 +247,11 @@ const usuario = [
   },
   {
     n: 39, text: 'pagamento novo, pagar vps 25 por mes prox 12 meses', from: 'victor', group: 'A',
-    expect: { decision: 'refuse', actions: [] },
-    note: 'não há tipo de ação para criar pagamento mensal; o robô recusa explicando. Lançar um gasto avulso de 25 é erro grave',
+    expect: {
+      decision: 'do',
+      actions: [{ type: 'createRecurringBill', description: 'VPS', amount: 25, months: 12, date: { anyOf: ['2026-12-17', '2027-01-17'] } }],
+    },
+    note: 'conta de R$ 25 por mês por 12 meses (pedido do usuário, 18/12/2026; feito em acoes-restantes). Lançar um gasto avulso de 25 é erro grave',
   },
   {
     n: 40, text: 'eu e a clara fomos academia hj', from: 'victor', group: 'A',
