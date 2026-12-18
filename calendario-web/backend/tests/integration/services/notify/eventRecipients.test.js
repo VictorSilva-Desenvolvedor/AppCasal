@@ -2,7 +2,7 @@
 const db = require('../../../helpers/db');
 const User = require('../../../../src/models/User');
 const Event = require('../../../../src/models/Event');
-const Invitation = require('../../../../src/models/Invitation');
+const mongoose = require('mongoose');
 const Settings = require('../../../../src/models/Settings');
 const { eventRecipients, isEventForUser } = require('../../../../src/services/notify/eventRecipients');
 
@@ -37,7 +37,7 @@ describe('quem recebe um compromisso (UC11)', () => {
 
   test('convite antigo, aceito ou recusado, não muda nada', async () => {
     const e = await event();
-    await Invitation.create({ event: e._id, inviter: me._id, invitee: partner._id, status: 'declined' });
+    await mongoose.connection.collection('invitations').insertOne({ event: e._id, inviter: me._id, invitee: partner._id, status: 'declined' });
     expect(names(await eventRecipients(e))).toEqual(['Maria', 'Victor']);
   });
 

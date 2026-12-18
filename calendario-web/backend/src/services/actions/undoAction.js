@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const BotAction = require('../../models/BotAction');
 const Event = require('../../models/Event');
-const Invitation = require('../../models/Invitation');
 const TaskItem = require('../../models/TaskItem');
 const HabitCheckin = require('../../models/HabitCheckin');
 const Habit = require('../../models/Habit');
@@ -88,8 +87,6 @@ const HANDLERS = {
       changes: [`apaga o compromisso ${event.title} de ${eventDayLabel(event.date)}`],
       async apply(actor) {
         await Event.deleteOne({ _id: event._id });
-        // Como a rota de apagar: o convite vai junto, enquanto ele existir.
-        await Invitation.deleteMany({ event: event._id });
         await logActivity({
           actor: actor.userId,
           action: 'deleted',

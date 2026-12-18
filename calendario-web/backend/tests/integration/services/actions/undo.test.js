@@ -1,6 +1,6 @@
 const User = require('../../../../src/models/User');
 const Event = require('../../../../src/models/Event');
-const Invitation = require('../../../../src/models/Invitation');
+const mongoose = require('mongoose');
 const Habit = require('../../../../src/models/Habit');
 const HabitCheckin = require('../../../../src/models/HabitCheckin');
 const TaskItem = require('../../../../src/models/TaskItem');
@@ -50,15 +50,14 @@ function pendingTask(overrides = {}) {
 }
 
 describe('desfazer "criar compromisso" e "criar tarefa"', () => {
-  test('desfazer "criar compromisso" apaga o compromisso e os convites dele', async () => {
+  test('desfazer "criar compromisso" apaga o compromisso (convite antigo no banco não atrapalha)', async () => {
     const { event, botAction } = await createEvent(bot, { title: 'Dentista', date: '2026-12-22' });
-    await Invitation.create({ event: event._id, inviter: me._id, invitee: partner._id });
+    await mongoose.connection.collection('invitations').insertOne({ event: event._id, inviter: me._id, invitee: partner._id, status: 'pending' });
 
     const result = await undoAction(botAction._id, { actor: meActor });
 
     expect(result).toEqual({ status: 'undone', changes: ['apaga o compromisso Dentista de 22/12'] });
     expect(await Event.findById(event._id)).toBeNull();
-    expect(await Invitation.countDocuments({ event: event._id })).toBe(0);
     const saved = await BotAction.findById(botAction._id);
     expect(saved.undoneAt).not.toBeNull();
     expect(String(saved.undoneBy)).toBe(String(me._id));

@@ -1,5 +1,4 @@
 const Event = require('../models/Event');
-const Invitation = require('../models/Invitation');
 const { logActivity, buildUpdateDetails, formatDate } = require('../services/activityLogger');
 const { normalizeRule, getOccurrencesInRange, toUTCDateOnly } = require('../utils/recurrence');
 const { notifyPartner } = require('../services/notificationService');
@@ -117,8 +116,6 @@ async function remove(req, res) {
   if (!event) {
     return res.status(404).json({ message: 'Evento não encontrado' });
   }
-
-  await Invitation.deleteMany({ event: event._id });
 
   await logActivity({
     actor: req.userId,

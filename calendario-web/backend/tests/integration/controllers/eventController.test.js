@@ -2,7 +2,7 @@ const request = require('supertest');
 const app = require('../../../src/app');
 const User = require('../../../src/models/User');
 const Event = require('../../../src/models/Event');
-const Invitation = require('../../../src/models/Invitation');
+const mongoose = require('mongoose');
 const ActivityLog = require('../../../src/models/ActivityLog');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
@@ -158,15 +158,15 @@ describe('PUT /api/events/:id', () => {
 });
 
 describe('DELETE /api/events/:id', () => {
-  test('apaga o compromisso e leva os convites dele', async () => {
+  test('apaga o compromisso; um convite antigo no banco não atrapalha (UC11)', async () => {
     const event = await eventFor(me);
-    await Invitation.create({ event: event._id, inviter: me._id, invitee: partner._id });
+    // O convite saiu do app, mas os registros antigos ficam no banco.
+    await mongoose.connection.collection('invitations').insertOne({ event: event._id, inviter: me._id, invitee: partner._id, status: 'pending' });
 
     const res = await request(app).delete(`/api/events/${event._id}`).set(meAuth);
 
     expect(res.status).toBe(204);
     expect(await Event.findById(event._id)).toBeNull();
-    expect(await Invitation.countDocuments({ event: event._id })).toBe(0);
   });
 
   test('recusa o compromisso de outro espaço', async () => {
@@ -294,5 +294,34 @@ describe('"é só de fulano" (onlyFor)', () => {
 
     expect(mine.body).toHaveLength(1);
     expect(theirs.body).toHaveLength(1);
+  });
+});
+
+describe('sem convite (UC11)', () => {
+  test('as rotas de convite não existem mais', async () => {
+    const event = await eventFor(me);
+    const list = await request(app).get('/api/invitations').set(meAuth);
+    const create = await request(app)
+      .post('/api/invitations')
+      .set(meAuth)
+      .send({ eventId: String(event._id), inviteeId: String(partner._id) });
+
+    expect(list.status).toBe(404);
+    expect(create.status).toBe(404);
+  });
+
+  test('criar, editar e listar compromisso seguem funcionando com convite antigo no banco', async () => {
+    const created = await request(app)
+      .post('/api/events')
+      .set(meAuth)
+      .send({ title: 'Cinema', date: '2026-12-22T12:00:00.000Z' });
+    await mongoose.connection.collection('invitations').insertOne({ event: new mongoose.Types.ObjectId(created.body._id), inviter: me._id, invitee: partner._id, status: 'accepted' });
+
+    const edited = await request(app).put(`/api/events/${created.body._id}`).set(meAuth).send({ title: 'Cinema com pipoca' });
+    const list = await request(app).get('/api/events').set(meAuth);
+
+    expect(created.status).toBe(201);
+    expect(edited.status).toBe(200);
+    expect(list.body.map((e) => e.title)).toEqual(['Cinema com pipoca']);
   });
 });
