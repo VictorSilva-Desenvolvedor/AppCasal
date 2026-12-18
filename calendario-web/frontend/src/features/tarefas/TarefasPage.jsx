@@ -8,6 +8,7 @@ import { usePendingIds } from '../../hooks/usePendingIds.js';
 import { useSortableDrag } from '../../hooks/useSortableDrag.js';
 import { TarefaFormModal } from './TarefaFormModal.jsx';
 import { TarefaItemRow } from './TarefaItemRow.jsx';
+import { useItemHighlight } from '../../hooks/useItemHighlight.js';
 import { TarefaProgressRing } from './TarefaProgressRing.jsx';
 import {
   KIND_LABELS,
@@ -63,6 +64,17 @@ export function TarefasPage() {
   useEffect(() => {
     reload().finally(() => setLoading(false));
   }, [reload]);
+
+  // Aviso tocado (`?item=<id>`): destaca a tarefa, abrindo a aba da lista
+  // de quem ela é.
+  const highlightId = useItemHighlight('task', !loading);
+  useEffect(() => {
+    if (!highlightId) return;
+    const target = itemsRef.current.find((i) => i._id === highlightId);
+    if (!target) return;
+    const ownerId = target.belongsTo?._id ?? target.belongsTo;
+    setActiveTab(ownerId === me._id ? 'me' : 'partner');
+  }, [highlightId, me._id]);
 
   const applyMove = useCallback(
     async ({ itemId, toKind, toPeriod, toIndex }) => {
@@ -219,6 +231,7 @@ export function TarefasPage() {
         dragging={drag.isDragging(item._id)}
         dragOffset={drag.offset}
         onKeyboardMove={(direction) => handleKeyboardMove(item, direction)}
+        highlighted={item._id === highlightId}
       />
     );
   }

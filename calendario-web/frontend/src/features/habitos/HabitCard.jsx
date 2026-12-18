@@ -70,6 +70,7 @@ export function HabitCard({
   onViewHistory,
   onFrozen,
   onReacted,
+  highlighted = false,
 }) {
   const isArchived = !habit.active;
   const todayKey = toDayKey(new Date());
@@ -112,8 +113,9 @@ export function HabitCard({
 
   return (
     <div
-      className={`card habit-card${completedTogetherToday ? ' is-united' : ''}${isArchived ? ' is-archived' : ''}`}
+      className={`card habit-card${completedTogetherToday ? ' is-united' : ''}${isArchived ? ' is-archived' : ''}${highlighted ? ' is-highlighted' : ''}`}
       style={{ '--habit-color': habit.color }}
+      data-item-id={habit._id}
     >
       <div className="habit-card-main">
         <span className="habit-card-emoji">{habit.emoji}</span>

@@ -5,6 +5,7 @@ import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useToast } from '../../hooks/useToast.js';
 import { usePendingIds } from '../../hooks/usePendingIds.js';
+import { useItemHighlight } from '../../hooks/useItemHighlight.js';
 import { HabitCard } from './HabitCard.jsx';
 import { HabitForm } from './HabitForm.jsx';
 import { HabitCheckinForm } from './HabitCheckinForm.jsx';
@@ -53,6 +54,13 @@ export function HabitosPage() {
   useEffect(() => {
     reload().finally(() => setLoading(false));
   }, [reload]);
+
+  // Aviso tocado (`?item=<id>`): destaca o hábito. Se ele estiver escondido
+  // pelo filtro "meu"/"parceiro", volta para "ambos".
+  const highlightId = useItemHighlight('habit', !loading);
+  useEffect(() => {
+    if (highlightId) setViewScope('ambos');
+  }, [highlightId]);
 
   if (loading) {
     return (
@@ -264,6 +272,7 @@ export function HabitosPage() {
             onViewHistory={setHistoryHabit}
             onFrozen={reload}
             onReacted={reload}
+            highlighted={habit._id === highlightId}
           />
         ))}
       </div>

@@ -688,3 +688,27 @@
     animation: none;
   }
 }
+
+/* Item aberto por um aviso (useItemHighlight): anel na cor principal que
+   some sozinho depois de alguns segundos. */
+[data-item-id].is-highlighted {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  animation: itemHighlightPulse 1.1s var(--ease) 2;
+}
+
+@keyframes itemHighlightPulse {
+  0%,
+  100% {
+    outline-offset: 3px;
+  }
+  50% {
+    outline-offset: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-item-id].is-highlighted {
+    animation: none;
+  }
+}

@@ -13,6 +13,7 @@ export function TarefaItemRow({
   dragging = false,
   dragOffset,
   onKeyboardMove,
+  highlighted = false,
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(item.title);
@@ -62,8 +63,9 @@ export function TarefaItemRow({
 
   return (
     <div
-      className={`tarefa-item${item.completed ? ' is-completed' : ''}${dragging ? ' is-dragging' : ''}`}
+      className={`tarefa-item${item.completed ? ' is-completed' : ''}${dragging ? ' is-dragging' : ''}${highlighted ? ' is-highlighted' : ''}`}
       data-sortable-id={item._id}
+      data-item-id={item._id}
       style={dragging ? { transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` } : undefined}
     >
       {dragHandleProps && !editing && (
