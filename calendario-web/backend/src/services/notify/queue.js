@@ -13,7 +13,26 @@ const User = require('../../models/User');
 const catalog = require('./catalog');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./deliver');
-const { timeKeyFromDate, todayKeyInTimezone, dayKeyFromDate } = require('../../utils/dayKey');
+const { timeKeyFromDate, todayKeyInTimezone, dayKeyFromDate, zonedDateTime } = require('../../utils/dayKey');
+
+// Assinatura de um fato: tipo + fatos com as chaves em ordem.
+function stableStringify(value) {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  if (value && typeof value === 'object' && !(value instanceof Date)) {
+    return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+const factKeyOf = (type, facts) => `${type}:${stableStringify(facts)}`;
+
+// O mesmo fato com o mesmo valor já saiu para a pessoa? No mesmo dia de São
+// Paulo; o tipo de rodízio lento (`factRepeatDays`) espera mais.
+async function sameFactSent(def, job, factKey, now) {
+  const since = def.factRepeatDays
+    ? new Date(now.getTime() - def.factRepeatDays * 24 * 60 * 60 * 1000)
+    : zonedDateTime(dayKeyFromDate(now), '00:00');
+  return NotificationJob.exists({ user: job.user, factKey, status: 'sent', sentAt: { $gte: since }, _id: { $ne: job._id } });
+}
 
 function requireType(code) {
   const def = catalog.getType(code);
@@ -51,6 +70,7 @@ async function schedule(params) {
     notification: params.notification || null,
     snoozeCount: params.snoozeCount || 0,
   };
+  if (params.facts !== undefined) data.facts = params.facts;
 
   const updated = await NotificationJob.findOneAndUpdate(
     { key, status: { $in: ['pending', 'canceled'] } },
@@ -133,6 +153,13 @@ async function sendOne(def, job, now) {
   let buttons = [];
   try {
     text = await def.build(job, check.item, now);
+    if (text && text.facts) {
+      text.factKey = factKeyOf(job.type, text.facts);
+      if (await sameFactSent(def, job, text.factKey, now)) {
+        await setStatus(job, 'canceled', { reason: 'same-fact' });
+        return 'skip';
+      }
+    }
     buttons = await catalog.buttonsFor(def, job, check.item, now);
     result = await notify.deliver(job.user, {
       id: String(job._id),
@@ -158,6 +185,7 @@ async function sendOne(def, job, now) {
       bodySource: text.bodySource || 'fixed',
       link: text.link || job.link,
       actions: buttons.map((b) => b.code),
+      ...(text.facts ? { facts: text.facts, factKey: text.factKey } : {}),
     });
     return 'sent';
   }
@@ -328,6 +356,7 @@ async function itemChanged({ team, itemType, itemId, change, source, now = new D
 
 module.exports = {
   MIN_GAP_MS,
+  factKeyOf,
   schedule,
   cancelForItem,
   itemChanged,

@@ -46,6 +46,14 @@ const notificationJobSchema = new mongoose.Schema(
     bodySource: { type: String, enum: ['fixed', 'ai'], default: 'fixed' },
     via: { type: String, default: null },
 
+    // Fatos do aviso (catalogo-completo; costuras.md "NotificationJob.facts"):
+    // nomes, números e horas vindos do banco com que o texto foi montado. O
+    // aviso agrupado do parceiro guarda aqui a lista de ações. `factKey` é a
+    // assinatura (tipo + fatos): o mesmo fato com o mesmo valor não sai duas
+    // vezes no dia.
+    facts: { type: mongoose.Schema.Types.Mixed, default: null },
+    factKey: { type: String, default: null },
+
     // Registro do sino antigo (Notification) que corresponde a este aviso,
     // para a lista do sino mostrar uma linha só.
     notification: { type: mongoose.Schema.Types.ObjectId, ref: 'Notification', default: null },
@@ -71,6 +79,8 @@ const notificationJobSchema = new mongoose.Schema(
 notificationJobSchema.index({ status: 1, sendAt: 1 });
 // Lista do sino e distância mínima: enviados da pessoa, do mais novo ao mais antigo.
 notificationJobSchema.index({ user: 1, status: 1, sentAt: -1 });
+// Mesmo fato já enviado à pessoa.
+notificationJobSchema.index({ user: 1, factKey: 1, sentAt: -1 });
 // Cancelar os avisos de um item.
 notificationJobSchema.index({ itemType: 1, itemId: 1, status: 1 });
 
