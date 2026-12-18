@@ -8,7 +8,7 @@ jest.mock('@anthropic-ai/sdk', () => {
     return { messages: { create: mockCreate } };
   });
   return { __esModule: true, default: ctor, Anthropic: ctor };
-}, { virtual: true });
+});
 
 const { interpret } = require('../../../../src/services/bot/interpret');
 const { JSON_SCHEMA } = require('../../../../src/services/bot/responseFormat');
@@ -170,6 +170,63 @@ describe('Gemini', () => {
     expect(err.message).toBe('Gemini respondeu 429: quota');
     expect(err.provider).toBe('gemini');
     expect(typeof err.ms).toBe('number');
+  });
+});
+
+describe('Claude Haiku', () => {
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'chave-anthropic';
+  });
+
+  test('UC2: a resposta vira a mesma forma comum', async () => {
+    mockCreate.mockResolvedValue(claudeReply(JSON.stringify(goodResult)));
+    const out = await interpret({ message: 'oftalmo dia 22 às 9h', context, provider: 'claude' });
+
+    expect(out).toMatchObject(expectedCommon);
+    expect(out.provider).toBe('claude');
+    expect(out.model).toBe('claude-haiku-4-5');
+    expect(out.usage).toEqual({ inputTokens: 1500, outputTokens: 90 });
+    expect(typeof out.ms).toBe('number');
+
+    expect(mockAnthropicCtor).toHaveBeenCalledWith(expect.objectContaining({ apiKey: 'chave-anthropic' }));
+    const [params, options] = mockCreate.mock.calls[0];
+    expect(params.model).toBe('claude-haiku-4-5');
+    expect(params.system).toMatch(/robô do app de calendário/);
+    expect(params.messages).toEqual([{ role: 'user', content: expect.stringContaining('oftalmo dia 22 às 9h') }]);
+    expect(params.output_config).toEqual({ format: { type: 'json_schema', schema: JSON_SCHEMA } });
+    expect(params.max_tokens).toBeGreaterThan(0);
+    expect(params).not.toHaveProperty('temperature');
+    expect(options.signal).toBeDefined();
+  });
+
+  test('o modelo vem de BOT_CLAUDE_MODEL', async () => {
+    process.env.BOT_CLAUDE_MODEL = 'claude-outro';
+    mockCreate.mockResolvedValue(claudeReply(JSON.stringify(goodResult), { model: 'claude-outro' }));
+    const out = await interpret({ message: 'x', context, provider: 'claude' });
+    expect(mockCreate.mock.calls[0][0].model).toBe('claude-outro');
+    expect(out.model).toBe('claude-outro');
+  });
+
+  test.each([
+    ['texto que não é JSON', claudeReply('Claro! Vou marcar.')],
+    ['tipo desconhecido', claudeReply(JSON.stringify({ ...goodResult, actions: [{ ...goodResult.actions[0], type: 'x' }] }))],
+    ['hora fora do formato', claudeReply(JSON.stringify({ ...goodResult, actions: [{ ...goodResult.actions[0], time: '25:00' }] }))],
+    ['resposta cortada', claudeReply('{"decision":"do","act', { stop_reason: 'max_tokens' })],
+    ['recusa', claudeReply('', { stop_reason: 'refusal', content: [] })],
+  ])('UC3: %s vira AI_BAD_RESPONSE', async (_label, reply) => {
+    mockCreate.mockResolvedValue(reply);
+    const err = await interpret({ message: 'x', context, provider: 'claude' }).catch((e) => e);
+    expect(err.code).toBe('AI_BAD_RESPONSE');
+    expect(err.provider).toBe('claude');
+    expect(err.usage).toEqual({ inputTokens: 1500, outputTokens: 90 });
+  });
+
+  test('UC4: sem chave, AI_NOT_CONFIGURED e nenhuma chamada', async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    await expect(interpret({ message: 'x', context, provider: 'claude' })).rejects.toMatchObject({
+      code: 'AI_NOT_CONFIGURED',
+    });
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 });
 

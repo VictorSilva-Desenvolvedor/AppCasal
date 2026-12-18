@@ -34,6 +34,7 @@ async function interpret({ message, context, provider = defaultProvider(), timeo
   } catch (err) {
     err.provider = provider;
     err.ms = Date.now() - started;
+    if (err.raw === undefined) err.raw = null;
     throw err;
   }
   const ms = Date.now() - started;
