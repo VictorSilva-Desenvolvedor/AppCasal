@@ -272,4 +272,83 @@ async function unskipRoutineWeek(actor, { routineId, week, days } = {}, { now = 
   return { routine };
 }
 
-module.exports = { createRoutine, deleteRoutine, skipRoutineWeek, unskipRoutineWeek, weekLabel, findRoutineInTeam, dismantle, validateRule, daysLabel, eventFields, WEEKDAYS };
+const sameList = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+
+// Mudar a rotina sem mexer no passado (habito-tarefa). Nome: hábito, tarefa e
+// compromisso atual acompanham. Dia ou hora: o compromisso tem uma regra só,
+// então o atual termina ontem (as quartas passadas continuam às 15h) e nasce
+// um novo a partir de hoje, com a cor, a descrição e os anexos do antigo. As
+// marcações do hábito são por dia e não mudam; a sequência é refeita.
+async function updateRoutine(actor, { routineId, changes = {} } = {}, { now = new Date() } = {}) {
+  const routine = await findRoutineInTeam(routineId, actor.team);
+  const rule = validateRule({
+    name: changes.name ?? routine.name,
+    daysOfWeek: changes.daysOfWeek ?? routine.daysOfWeek,
+    time: changes.time ?? routine.time,
+  });
+  const today = dayKeyFromDate(now);
+  const ruleChanged = !sameList(rule.daysOfWeek, routine.daysOfWeek) || rule.time !== routine.time;
+  const renamed = rule.name !== routine.name;
+  if (!ruleChanged && !renamed) return { routine };
+
+  if (ruleChanged) {
+    const old = routine.event ? await Event.findById(routine.event) : null;
+    const fresh = await Event.create({
+      ...eventFields(routine, actor, rule, today),
+      description: old?.description || '',
+      attachments: old?.attachments || [],
+      category: old?.category || null,
+      color: old?.color || null,
+      // As semanas já puladas daqui para a frente continuam puladas.
+      skippedDates: [],
+    });
+    const ahead = routine.skippedWeeks.filter((w) => w >= mondayStartKey(today));
+    fresh.skippedDates = ahead.flatMap((w) => eventDaysInWeek(fresh, w)).sort();
+    await fresh.save();
+    if (old) {
+      // Começou hoje: não tem passado a guardar.
+      if (old.date.toISOString().slice(0, 10) >= today) {
+        await Event.deleteOne({ _id: old._id });
+      } else {
+        old.recurrenceRule.endDate = new Date(`${addDaysToKey(today, -1)}T00:00:00.000Z`);
+        await old.save();
+        routine.pastEvents = [...routine.pastEvents, old._id];
+      }
+    }
+    routine.event = fresh._id;
+  } else if (routine.event) {
+    await Event.updateOne({ _id: routine.event }, { title: rule.name });
+  }
+
+  routine.name = rule.name;
+  routine.daysOfWeek = rule.daysOfWeek;
+  routine.time = rule.time;
+  await routine.save();
+  if (routine.habit) {
+    await Habit.updateOne({ _id: routine.habit }, { name: rule.name, frequency: { kind: 'dias_semana', daysOfWeek: rule.daysOfWeek, timesPerWeek: null } });
+  }
+  if (routine.task) await TaskItem.updateOne({ _id: routine.task }, { title: rule.name });
+  if (ruleChanged) await refreshStreak(routine, today);
+
+  await logActivity({
+    actor: actor.userId,
+    action: 'updated',
+    module: 'habito',
+    itemTitle: routine.name,
+    details: `Mudou a rotina: ${daysLabel(routine.daysOfWeek)} às ${routine.time}`,
+    team: actor.team,
+  });
+  if (!isBot(actor)) {
+    notifyPartner({
+      actorId: actor.userId,
+      title: 'Rotina alterada',
+      body: `🔁 A rotina "${routine.name}" agora é ${daysLabel(routine.daysOfWeek)} às ${routine.time}.`,
+      link: '/app/habitos',
+      category: 'habit',
+    }).catch((err) => console.error('Falha ao notificar rotina alterada:', err.message));
+  }
+  await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'updated' });
+  return { routine };
+}
+
+module.exports = { createRoutine, updateRoutine, deleteRoutine, skipRoutineWeek, unskipRoutineWeek, weekLabel, findRoutineInTeam, dismantle, validateRule, daysLabel, eventFields, WEEKDAYS };

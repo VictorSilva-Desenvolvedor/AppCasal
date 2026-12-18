@@ -1,7 +1,7 @@
 const Routine = require('../models/Routine');
 const Habit = require('../models/Habit');
 const { appActor } = require('../services/actions/actor');
-const { createRoutine, deleteRoutine, skipRoutineWeek, unskipRoutineWeek } = require('../services/actions/routine');
+const { createRoutine, updateRoutine, deleteRoutine, skipRoutineWeek, unskipRoutineWeek } = require('../services/actions/routine');
 const { weekStates } = require('../services/routineState');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 
@@ -52,6 +52,14 @@ async function remove(req, res) {
   res.status(204).send();
 }
 
+// Mudar nome, dias ou hora: { name?, daysOfWeek?, time? }.
+async function update(req, res) {
+  const { name, daysOfWeek, time } = req.body || {};
+  const { routine } = await updateRoutine(appActor(req), { routineId: req.params.id, changes: { name, daysOfWeek, time } });
+  const [out] = await presentAll([routine]);
+  res.json(out);
+}
+
 // Pular uma semana: { day } opcional (padrão: esta semana).
 async function skip(req, res) {
   const { routine } = await skipRoutineWeek(appActor(req), { routineId: req.params.id, day: req.body?.day });
@@ -66,4 +74,4 @@ async function unskip(req, res) {
   res.json(out);
 }
 
-module.exports = { list, create, remove, skip, unskip, presentAll };
+module.exports = { list, create, update, remove, skip, unskip, presentAll };
