@@ -189,23 +189,23 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [x] Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build — escolha: nenhuma das três; a tela é construída pelo funcionamento e o visual é refeito depois (ver "Escolha do dono")
 - [x] Missão 7b: Imagem — rosto do robô em ponto-cruz, desenhado por código (grade de 32 por 32, até 8 cores do `DESIGN.md`, versões clara e escura), em três variações; o dono escolhe uma. Pode ser feita antes das outras missões desta tarefa, porque `botoes-no-aviso` usa o rosto nos ícones. Detalhes em `visual.md`, seção "O robô" — verify: build — refeita com o sapo-robô do dono (ver "Decisões tomadas na execução")
 - [x] Missão 7c: Imagem — as oito animações do robô desta entrega (parado, lendo, pensando, feito, perguntando, não entendi, erro, desfez): tira de quadros em PNG para o app e GIF para conferência, geradas por um programa guardado no repositório, dentro do peso combinado — verify: build
-- [ ] Missão 8: Frontend — esqueleto da tela inicial nova num endereço provisório, com cabeçalho, acesso aos módulos, tema e sair — verify: build
-- [ ] Missão 9: Frontend — faixa "hoje" carregada de `GET /api/today`, com estado de carregando, de vazio e de erro com "tentar de novo" — verify: build
-- [ ] Missão 10: Frontend — marcar tarefa e hábito com um toque na faixa, com ponto-cruz e trava contra toque duplo — verify: build
-- [ ] Missão 11: Frontend — conversa do casal: ler, atualizar de tempos em tempos e mostrar quem falou — verify: build
-- [ ] Missão 12: Frontend — enviar mensagem: aparecer na hora, mostrar a resposta do robô ou o X quando ele não entendeu ou deu erro, tentar de novo se falhar e atualizar a faixa — verify: build
-- [ ] Missão 12b: Frontend — componente do robô na conversa: troca de animação conforme a situação, volta para "parado" ao terminar, primeiro quadro fixo com "reduzir movimento", paleta do tema e texto para leitor de tela — verify: build
-- [ ] Missão 13: Frontend — desfazer dentro da fala do robô e no aviso rápido, botão "Desfazer último", e a confirmação com a lista do que vai mudar quando a ação tem mais de 3 dias — verify: build
-- [ ] Missão 14: Frontend — botões rápidos Compromisso e Tarefa abrindo os formulários que já existem, com "de quem é" no lugar do convite no formulário de compromisso — verify: build
-- [ ] Missão 15: Frontend — botões rápidos Gasto e Como estou abrindo os formulários que já existem — verify: build
-- [ ] Missão 16: Frontend — contador "confira" e a lista com "Está certo" e "Desfazer" — verify: build
-- [ ] Missão 16b: Frontend — tocar numa pergunta do robô abre a resposta ligada a ela (`replyTo`), inclusive quando a pergunta foi feita ao par — verify: build
-- [ ] Missão 17: Frontend — ordem de abertura, conta sem par e troca do endereço `/app` para a tela nova — verify: build
+- [x] Missão 8: Frontend — esqueleto da tela inicial nova num endereço provisório, com cabeçalho, acesso aos módulos, tema e sair — verify: build
+- [x] Missão 9: Frontend — faixa "hoje" carregada de `GET /api/today`, com estado de carregando, de vazio e de erro com "tentar de novo" — verify: build
+- [x] Missão 10: Frontend — marcar tarefa e hábito com um toque na faixa, com ponto-cruz e trava contra toque duplo — verify: build
+- [x] Missão 11: Frontend — conversa do casal: ler, atualizar de tempos em tempos e mostrar quem falou — verify: build
+- [x] Missão 12: Frontend — enviar mensagem: aparecer na hora, mostrar a resposta do robô ou o X quando ele não entendeu ou deu erro, tentar de novo se falhar e atualizar a faixa — verify: build
+- [x] Missão 12b: Frontend — componente do robô na conversa: troca de animação conforme a situação, volta para "parado" ao terminar, primeiro quadro fixo com "reduzir movimento", paleta do tema e texto para leitor de tela — verify: build
+- [x] Missão 13: Frontend — desfazer dentro da fala do robô e no aviso rápido, botão "Desfazer último", e a confirmação com a lista do que vai mudar quando a ação tem mais de 3 dias — verify: build
+- [x] Missão 14: Frontend — botões rápidos Compromisso e Tarefa abrindo os formulários que já existem, com "de quem é" no lugar do convite no formulário de compromisso — verify: build
+- [x] Missão 15: Frontend — botões rápidos Gasto e Como estou abrindo os formulários que já existem — verify: build
+- [x] Missão 16: Frontend — contador "confira" e a lista com "Está certo" e "Desfazer" — verify: build
+- [x] Missão 16b: Frontend — tocar numa pergunta do robô abre a resposta ligada a ela (`replyTo`), inclusive quando a pergunta foi feita ao par — verify: build
+- [x] Missão 17: Frontend — ordem de abertura, conta sem par e troca do endereço `/app` para a tela nova — verify: build
 - [ ] Missão 18: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build — **espera o redesenho com 5 opções de caminho visual**
-- [ ] Missão 19: Frontend — aba "Uso da IA" em Configurações — verify: build
-- [ ] Missão 20: Frontend — tirar o convite das telas: tela de Convites, item do menu, marcas no calendário, dados e chamadas — verify: build
-- [ ] Missão 21: Backend — tirar o convite do servidor: rotas, controller e modelo (os dados ficam no banco) — verify: test (UC11)
-- [ ] Missão 22: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+- [x] Missão 19: Frontend — aba "Uso da IA" em Configurações — verify: build
+- [x] Missão 20: Frontend — tirar o convite das telas: tela de Convites, item do menu, marcas no calendário, dados e chamadas — verify: build
+- [x] Missão 21: Backend — tirar o convite do servidor: rotas, controller e modelo (os dados ficam no banco) — verify: test (UC11)
+- [x] Missão 22: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
 
 ## Decisões tomadas na execução
 
@@ -227,6 +227,23 @@ Execução de 18/12/2026 (missões 1 a 7b), sem nenhuma chamada à IA e com banc
   - **As 8 animações** (tiras PNG 1x em `prototipo/rosto/animacoes/`, GIF 4x para conferir, `animacoes.json` com quadros, duração e laço; 13 KB as oito tiras, teto de 150 KB): mudam sobretudo a telinha (carinha, reticências, ?, ponto-cruz, linha reta, boca ondulada, língua) e um pouco o corpo (piscar os olhos de vidro, reflexo, balanço, braço, pulinho no "feito"). As animações lentas (perguntando, 180 ms) ficam abaixo de 8 quadros por segundo de propósito.
   - **A tela inicial usa as tiras a partir de `public/robo/`** (cópia gerada; o programa é a fonte).
 - **Cor de cada pessoa no protótipo** segue a ordem de cadastro (Victor azul, Maria rosa); a tela de hoje usa outra ordem (Victor rosa). A tela nova vai usar a mesma função da tela de hoje; a diferença é só do protótipo.
+
+Execução de 18/12/2026, depois da escolha do dono (missões 8 a 22, menos a 18), sem nenhuma chamada à IA (IA de mentira no servidor de teste) e com banco em memória.
+
+- **Tela inicial pelo funcionamento, estilo provisório** (`features/inicio/`, `styles/inicio.css` só com tokens): cabeçalho com o casal (toque abre "A casa"), sino, tema e menu; o dia; boas-vindas sem par; faixa "hoje"; quatro atalhos; e a conversa num painel que cresce ao abrir (estrutura da variação B). A aparência fica para o redesenho (Missão 18).
+- **Lobby antigo saiu** junto com o bastidor do mês, o "juntos há" e o "Hoje" com emoções: a tela nova não os repete até o redesenho. De `lobby.css` ficou só o modal de juntar o casal. `/app` abre a tela nova; `/app/inicio` (endereço provisório) não existe mais.
+- **Correção em `GET /api/today`**: compromisso gravado ao meio-dia (como o formulário do calendário grava) não entrava na faixa; a busca agora pega qualquer hora do dia (teste em `today.test.js`).
+- **O robô é o sapo do dono com as cores dele**, não a paleta do tema (a missão 12b falava em paleta do tema, que valia para o rosto em ponto-cruz). Tamanho 2x (96 px). Com "reduzir movimento" fica no primeiro quadro.
+- **A resposta do robô mora na fala da pessoa** (o servidor guarda `reply`, `question` e as ações na mensagem dela): a tela mostra a fala e, embaixo, a fala do robô com "Desfazer" (só para quem escreveu) e a pergunta tocável.
+- **Pergunta do robô**: tocar abre a resposta ligada (`replyTo`) para qualquer pergunta aberta da conversa, inclusive a feita ao par; "Cancelar" desliga.
+- **"Desfazer" do "confira" desfaz a mensagem inteira** que criou o item (a rota de desfazer é por mensagem).
+- **"Desfazer último"** fica no topo da conversa quando há fala minha com ação aberta.
+- **Hábito individual do par**: o toque não marca (o servidor recusa) e avisa "Esse é do seu par". Hábito dos dois e alternado abrem a tela de Hábitos. Hábito de quantidade abre o formulário de registro.
+- **Gasto com o mês fechado** abre um aviso com "Ir ao Financeiro", em vez de só um aviso rápido (dá para tocar sem pressa).
+- **"Uso da IA" é uma seção de Configurações**, não uma aba: a tela não tem abas. Mostra hoje, mês e dia a dia (chamadas, falhas e custo estimado).
+- **Convite**: saíram a tela, o item do menu, o coração de "compartilhado" no calendário, os dados do contexto, as chamadas, a preferência "notificar convite" e os estilos. No servidor saíram rotas, controller e modelo; os registros ficam no banco e o campo `notifyOnInvite` das configurações fica sem uso. O histórico de atividades continua sabendo mostrar a categoria "Convites" dos registros antigos.
+- **Conferido no navegador** (390 px, servidor em memória, IA de mentira): marcar e desmarcar, enviar com resposta, X de não entendi e de erro com "tentar de novo", pergunta e resposta ligada, confira com "Está certo", desfazer na fala e "Desfazer último", os quatro atalhos, "de quem é" levando o compromisso para o dia do par, a casa e a seção Uso da IA.
+- **Fica aberto**: Missão 18 (espera o redesenho com 5 opções) e o teste do teclado do Android num aparelho.
 
 ## Como saber que ficou pronto
 
