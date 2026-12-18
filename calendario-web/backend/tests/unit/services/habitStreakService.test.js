@@ -42,18 +42,6 @@ describe('isPeriodComplete', () => {
     });
   });
 
-  describe('habito alternado', () => {
-    test('completo com qualquer checkin no dia', () => {
-      const habit = baseHabit({ type: 'alternado' });
-      expect(isPeriodComplete(habit, '2026-07-20', [{ user: 'u1' }], [])).toBe(true);
-    });
-
-    test('incompleto sem checkin no dia', () => {
-      const habit = baseHabit({ type: 'alternado' });
-      expect(isPeriodComplete(habit, '2026-07-20', [], [])).toBe(false);
-    });
-  });
-
   describe('habito individual quantitativo', () => {
     test('completo quando a soma dos valores atinge a meta', () => {
       const habit = baseHabit({ type: 'individual', owner: 'u1', goalType: 'quantitativo', targetValue: 10 });

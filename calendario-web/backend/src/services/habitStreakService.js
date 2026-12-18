@@ -21,10 +21,6 @@ function isPeriodComplete(habit, dayKey, checkinsForDay, users) {
     return activeSubtaskIds.every((id) => checkinsForDay.some((c) => String(c.subtask) === id));
   }
 
-  if (habit.type === 'alternado') {
-    return checkinsForDay.length > 0;
-  }
-
   const targetUserIds = habit.type === 'individual' ? [String(habit.owner)] : users.map((u) => String(u._id));
 
   return targetUserIds.every((userId) => {
@@ -37,7 +33,7 @@ function isPeriodComplete(habit, dayKey, checkinsForDay, users) {
   });
 }
 
-// Agrupa usuários por equipe — hábitos "casal"/"colaborativo"/"alternado" só
+// Agrupa usuários por equipe — hábitos "casal"/"colaborativo"/"espelhado" só
 // podem avaliar/lembrar usuários da mesma equipe do hábito, senão um hábito
 // real passaria a exigir check-in da equipe de teste (e vice-versa).
 function groupUsersByTeam(users) {
@@ -55,11 +51,6 @@ function groupUsersByTeam(users) {
 // habitNudgeService e nos avisos de hábito da fila (services/notify/habitDay.js).
 async function resolveTargetUsersAndCompletion(habit, dayKey, users) {
   const checkins = await HabitCheckin.find({ habit: habit._id, day: dayKey });
-
-  if (habit.type === 'alternado') {
-    const turnUser = users.find((u) => String(u._id) === String(habit.currentTurnUserId));
-    return turnUser ? [{ user: turnUser, done: checkins.length > 0 }] : [];
-  }
 
   if (habit.type === 'colaborativo') {
     const done = isPeriodComplete(habit, dayKey, checkins, users);
