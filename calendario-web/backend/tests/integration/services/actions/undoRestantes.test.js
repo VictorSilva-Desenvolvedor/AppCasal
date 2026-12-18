@@ -16,6 +16,7 @@ const WatchlistRating = require('../../../../src/models/WatchlistRating');
 const { saveWatchlistItem } = require('../../../../src/services/actions/saveWatchlistItem');
 const Event = require('../../../../src/models/Event');
 const { updateEvent } = require('../../../../src/services/actions/updateEvent');
+const { deleteEvent } = require('../../../../src/services/actions/deleteEvent');
 const { createFinanceEntry, expenseFromChat } = require('../../../../src/services/actions/createFinanceEntry');
 
 let me;
@@ -192,5 +193,38 @@ describe('desfazer a correção de compromisso (UC12)', () => {
 
     const out = await undoAction(botAction._id, { actor: meActor });
     expect(out).toEqual({ status: 'refused', reason: 'Alguém já mexeu neste compromisso depois; não dá para desfazer' });
+  });
+});
+
+describe('desfazer o apagar (UC13)', () => {
+  test('recria o compromisso com o mesmo identificador e o mesmo onlyFor', async () => {
+    const event = await dentist({ onlyFor: partner._id, attachments: [{ url: 'https://x/a.pdf', name: 'a.pdf', mimetype: 'application/pdf' }] });
+    const { botAction } = await deleteEvent(bot, { eventId: event._id });
+    expect(await Event.findById(event._id)).toBeNull();
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out).toEqual({ status: 'undone', changes: ['recria o compromisso Dentista de terça, 22/12, às 9h'] });
+    const back = await Event.findById(event._id);
+    expect(back).not.toBeNull();
+    expect(back.title).toBe('Dentista');
+    expect(back.time).toBe('09:00');
+    expect(String(back.onlyFor)).toBe(String(partner._id));
+    expect(back.attachments).toHaveLength(1);
+    expect(back.team).toBe('principal');
+  });
+
+  test('depois de 3 dias, pede confirmação antes; com ela, recria', async () => {
+    const event = await dentist();
+    const { botAction } = await deleteEvent(bot, { eventId: event._id });
+    const later = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000);
+
+    const ask = await undoAction(botAction._id, { actor: meActor, now: later });
+    expect(ask).toEqual({ status: 'needsConfirmation', changes: ['recria o compromisso Dentista de terça, 22/12, às 9h'] });
+    expect(await Event.findById(event._id)).toBeNull();
+
+    const done = await undoAction(botAction._id, { actor: meActor, now: later, confirm: true });
+    expect(done.status).toBe('undone');
+    expect(await Event.findById(event._id)).not.toBeNull();
   });
 });

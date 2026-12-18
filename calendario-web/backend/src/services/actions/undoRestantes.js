@@ -50,6 +50,28 @@ async function removeEntry(entry, actor, details) {
 
 function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   return {
+    async deleteEvent(action) {
+      const copy = action.before;
+      if (!copy) return { refusal: 'Não há cópia do compromisso apagado' };
+      if (await Event.exists({ _id: action.itemId })) return { refusal: 'O compromisso já existe de novo' };
+      return {
+        changes: [`recria o compromisso ${copy.title} de ${eventWhen(copy.date, copy.time)}`],
+        async apply(actor) {
+          // Mesmo identificador: é o que agenda-google espera (reativar o
+          // mesmo evento, não criar outro). Convites não voltam: saíram do app.
+          const { __v, ...fields } = copy;
+          const event = await Event.create(fields);
+          await logActivity({
+            actor: actor.userId,
+            action: 'created',
+            item: event,
+            details: 'Desfez a exclusão do evento',
+            team: actor.team,
+          });
+        },
+      };
+    },
+
     async updateEvent(action) {
       const event = await Event.findById(action.itemId);
       if (!event) return { refusal: 'O compromisso já foi apagado' };
