@@ -73,3 +73,38 @@ test('sem resposta em 1 hora, nada muda e nada é gravado por palpite', async ()
   expect(await BotAction.countDocuments()).toBe(0);
   expect(await BotPending.countDocuments()).toBe(0);
 });
+
+describe('"Não fui" na rotina (UC28)', () => {
+  const Routine = require('../../../../src/models/Routine');
+  const { createRoutine } = require('../../../../src/services/actions/routine');
+  const { zonedDateTime } = require('../../../../src/utils/dayKey');
+  const catalog = require('../../../../src/services/notify/catalog');
+  require('../../../../src/services/notify/types');
+
+  let routine;
+  beforeEach(async () => {
+    await BotPending.deleteMany({});
+    const actor = makeActor({ userId: victor._id, team: 'principal' });
+    ({ routine } = await createRoutine(actor, { name: 'Psicólogo', daysOfWeek: [2], time: '15:00' }, { now: zonedDateTime('2026-12-21', '08:00') }));
+    await catalog.getType('A.rotina-foi').onAction.no({ job: { basis: { day: '2026-12-22' } }, item: routine, actor, now: NOW });
+  });
+
+  test('"pula" pula a semana da rotina', async () => {
+    aiReturns({ actions: [action('answerPending', { itemId: 'Q1' })] });
+
+    const out = await receive({ team: 'principal', authorId: victor._id, text: 'pula', clientId: 'r1', now: NOW });
+
+    expect(out.outcome).toBe('done');
+    expect((await Routine.findById(routine._id)).skippedWeeks).toEqual(['2026-12-21']);
+    expect(await BotPending.countDocuments()).toBe(0);
+  });
+
+  test('com outro dia, nada é pulado e a pergunta fecha', async () => {
+    aiReturns({ actions: [action('answerPending', { itemId: 'Q1', date: '2026-12-25' })] });
+
+    await receive({ team: 'principal', authorId: victor._id, text: 'vou na sexta', clientId: 'r2', now: NOW });
+
+    expect((await Routine.findById(routine._id)).skippedWeeks).toEqual([]);
+    expect(await BotPending.countDocuments()).toBe(0);
+  });
+});

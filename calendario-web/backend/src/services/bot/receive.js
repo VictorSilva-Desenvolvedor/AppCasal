@@ -187,13 +187,23 @@ async function answerByAi({ raw, target, refs, today, team, authorId, msg, now, 
   if (!checked.ok || !target) return;
   const base = target.guess || { ...(target.draft || {}), ids: {} };
   // Pergunta aberta pelo "Não fui" (habito-tarefa): o rascunho já diz qual
-  // compromisso remarcar, pelo identificador do banco.
-  if (!target.guess && target.draft && target.draft.eventId) {
-    base.ids = { itemId: target.draft.eventId, title: target.draft.title, day: target.draft.day };
+  // compromisso remarcar (ou qual rotina pular), pelo identificador do banco.
+  const missedId = !target.guess && target.draft && (target.draft.eventId || target.draft.routineId);
+  if (missedId) {
+    base.ids = { itemId: missedId, title: target.draft.title, day: target.draft.day };
   }
   const answer = Object.fromEntries(
     Object.entries(raw).filter(([k, v]) => !['type', 'itemId', 'confidence', 'ids'].includes(k) && v !== undefined)
   );
+  if (missedId && base.type === 'skipRoutineWeek') {
+    // "Vai em outro dia ou pula?": com dia ou hora, a pessoa vai em outro dia
+    // e marca quando for; a pergunta só fecha. Sem dia, pula a semana dela.
+    if (answer.date || answer.time) {
+      await BotPending.deleteOne({ _id: target._id });
+      return;
+    }
+    answer.date = target.draft.day;
+  }
   const merged = validateAction({ ...base, ...answer, type: base.type || 'createEvent', ids: { ...(base.ids || {}) } }, { refs, today });
   if (!merged.ok) return;
   const taken = await BotPending.findOneAndDelete({ _id: target._id });

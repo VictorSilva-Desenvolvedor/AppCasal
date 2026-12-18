@@ -54,7 +54,7 @@ describe('A.rotina-1h (UC12)', () => {
     await plan(partner);
 
     const mine = await jobsOf();
-    expect(mine.map((j) => j.type)).toEqual(['A.rotina-1h']);
+    expect(mine.map((j) => j.type)).toEqual(['A.rotina-1h', 'A.rotina-foi']);
     expect(mine[0].sendAt.toISOString()).toBe(sp('14:00').toISOString());
     expect(mine[0].itemType).toBe('Routine');
     expect(String(mine[0].itemId)).toBe(String(routine._id));
@@ -134,5 +134,79 @@ describe('resumos contam a rotina uma vez (UC12)', () => {
   test('o par não vê a rotina do outro no resumo', async () => {
     await psi();
     expect(await buildMorningSummary({ user: partner, dayKey: WEDNESDAY })).toBeNull();
+  });
+});
+
+describe('A.rotina-foi (UC28)', () => {
+  const foiJobs = () => NotificationJob.find({ user: me._id, type: 'A.rotina-foi' });
+  const BotPending = require('../../../../src/models/BotPending');
+  const TaskItem = require('../../../../src/models/TaskItem');
+  const { withRoutineState } = require('../../../../src/services/routineState');
+
+  test('planeja o "foi?" 1 hora depois do horário, só para o dono', async () => {
+    await psi();
+    await plan();
+    await plan(partner);
+
+    const [job, ...rest] = await foiJobs();
+    expect(rest).toHaveLength(0);
+    expect(job.sendAt.toISOString()).toBe(sp('16:00').toISOString());
+    expect(catalog.getType('A.rotina-foi').timed).toBe(false);
+    expect(await NotificationJob.countDocuments({ user: partner._id, type: 'A.rotina-foi' })).toBe(0);
+  });
+
+  test('só sai se a rotina não foi marcada até lá', async () => {
+    const routine = await psi();
+    await plan();
+    await HabitCheckin.create({ habit: routine.habit, user: me._id, day: WEDNESDAY, team: 'principal' });
+
+    await queue.runTick({ now: sp('16:00') });
+
+    expect(deliverSpy).not.toHaveBeenCalled();
+    const [job] = await foiJobs();
+    expect([job.status, job.reason]).toEqual(['canceled', 'done']);
+  });
+
+  test('sai com "Fui" e "Não fui"', async () => {
+    await psi();
+    await plan();
+
+    await queue.runTick({ now: sp('16:00') });
+
+    const notices = deliverSpy.mock.calls.map(([, n]) => n).filter((n) => n.title === 'Psicólogo: foi?');
+    expect(notices).toHaveLength(1);
+    expect(notices[0].buttons.map((b) => b.label)).toEqual(['Fui', 'Não fui']);
+  });
+
+  test('"Fui" marca o hábito do dia e a tarefa aparece feita', async () => {
+    const today = todayKeyInTimezone();
+    const routine = await psi({ daysOfWeek: [dayOfWeekFromKey(today)] });
+    const actor = makeActor({ userId: me._id, team: 'principal' });
+
+    const { message } = await catalog.getType('A.rotina-foi').onAction.done({ job: { basis: { day: today } }, item: routine, actor });
+
+    expect(message).toBe('Rotina marcada.');
+    expect(await HabitCheckin.countDocuments({ habit: routine.habit, user: me._id, day: today })).toBe(1);
+    const [task] = await withRoutineState(await TaskItem.find({ _id: routine.task }), today);
+    expect(task.completed).toBe(true);
+  });
+
+  test('"Não fui" não marca nem quebra, e pergunta outro dia ou pular', async () => {
+    const routine = await psi();
+    const actor = makeActor({ userId: me._id, team: 'principal' });
+
+    const { message } = await catalog
+      .getType('A.rotina-foi')
+      .onAction.no({ job: { basis: { day: WEDNESDAY } }, item: routine, actor, now: sp('16:05') });
+
+    expect(message).toBe('Anotado. Responda na conversa.');
+    expect(await HabitCheckin.countDocuments()).toBe(0);
+    const pending = await BotPending.findOne({ user: me._id });
+    expect(pending.question).toBe('Você não foi em Psicólogo (15h). Vai em outro dia desta semana ou pula a semana?');
+    expect(pending.draft.type).toBe('skipRoutineWeek');
+    expect(String(pending.draft.routineId)).toBe(String(routine._id));
+    expect(pending.guess).toBeNull();
+    const saved = await Routine.findById(routine._id);
+    expect(saved.skippedWeeks).toEqual([]);
   });
 });

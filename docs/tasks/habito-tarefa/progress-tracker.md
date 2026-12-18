@@ -264,7 +264,7 @@ Terceiro bloco (mudar e completar):
 - [x] Missão 27: Backend — tipo `A.foi` para compromisso comum com hora: 1 hora depois, para quem recebe o compromisso — verify: test (UC25)
 - [x] Missão 28: Backend — registro da resposta do "foi?" por compromisso, dia e pessoa, e os botões "Fui" e "Não fui" (código `no`) — verify: test (UC26)
 - [x] Missão 29: Backend — "Não fui" faz o robô perguntar se remarca, e a resposta muda o compromisso — verify: test (UC27)
-- [ ] Missão 30: Backend — "foi?" da rotina: só se não foi marcada; "Fui" marca o hábito; "Não fui" pergunta outro dia ou pular — verify: test (UC28)
+- [x] Missão 30: Backend — "foi?" da rotina: só se não foi marcada; "Fui" marca o hábito; "Não fui" pergunta outro dia ou pular — verify: test (UC28)
 - [ ] Missão 31: Backend — desfazer marcação de hábito de dia já julgado, refazendo a sequência (rotina e hábito comum) — verify: test (UC29)
 - [ ] Missão 32: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
 
