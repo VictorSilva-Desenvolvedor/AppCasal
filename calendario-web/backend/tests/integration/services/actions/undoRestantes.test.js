@@ -11,6 +11,9 @@ const { undoAction } = require('../../../../src/services/actions/undoAction');
 const FinanceEntry = require('../../../../src/models/FinanceEntry');
 const FinanceGoal = require('../../../../src/models/FinanceGoal');
 const FinanceMonth = require('../../../../src/models/FinanceMonth');
+const WatchlistItem = require('../../../../src/models/WatchlistItem');
+const WatchlistRating = require('../../../../src/models/WatchlistRating');
+const { saveWatchlistItem } = require('../../../../src/services/actions/saveWatchlistItem');
 const { createFinanceEntry, expenseFromChat } = require('../../../../src/services/actions/createFinanceEntry');
 
 let me;
@@ -115,5 +118,35 @@ describe('desfazer "lançar gasto" (UC7)', () => {
     const out = await undoAction(botAction._id, { actor: meActor });
     expect(out.status).toBe('refused');
     expect(out.reason).toBe('O mês deste lançamento já foi fechado no Financeiro; não dá para desfazer');
+  });
+});
+
+describe('desfazer "salvar filme" (UC10)', () => {
+  test('apaga o item', async () => {
+    const { item, botAction } = await saveWatchlistItem(bot, { title: 'Duna', type: 'filme' });
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out).toEqual({ status: 'undone', changes: ['tira Duna da lista de filmes e séries'] });
+    expect(await WatchlistItem.findById(item._id)).toBeNull();
+  });
+
+  test('item que já tem nota não se desfaz', async () => {
+    const { item, botAction } = await saveWatchlistItem(bot, { title: 'Duna', type: 'filme' });
+    await WatchlistRating.create({ item: item._id, user: partner._id, hearts: 4, team: 'principal' });
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out).toEqual({ status: 'refused', reason: 'Duna já tem nota; não dá para desfazer' });
+    expect(await WatchlistItem.findById(item._id)).not.toBeNull();
+  });
+
+  test('item que mudou de coluna não se desfaz', async () => {
+    const { item, botAction } = await saveWatchlistItem(bot, { title: 'Duna', type: 'filme' });
+    await WatchlistItem.updateOne({ _id: item._id }, { status: 'em_andamento' });
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out).toEqual({ status: 'refused', reason: 'Alguém já mexeu neste item da lista depois; não dá para desfazer' });
   });
 });

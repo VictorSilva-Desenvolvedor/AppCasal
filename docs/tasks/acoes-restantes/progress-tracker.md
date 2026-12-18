@@ -162,7 +162,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [x] Missão 9: Backend — parcela paga conversa com o Financeiro: marca a despesa correspondente ou lança uma nova — verify: test (UC8)
 - [x] Missão 10: Backend — desfazer a parcela desfaz também o lado do Financeiro — verify: test (UC8)
 - [x] Missão 11: Extração — levar "salvar filme" para `services/actions/`, sem repetir título e com a capa quando a busca responde — verify: test (UC3, UC9)
-- [ ] Missão 12: Backend — desfazer "salvar filme" — verify: test (UC10)
+- [x] Missão 12: Backend — desfazer "salvar filme" — verify: test (UC10)
 - [ ] Missão 13: Extração — levar "corrigir compromisso" para `services/actions/` como mudança parcial; a rota segue substituindo tudo — verify: test (UC4, UC11)
 - [ ] Missão 14: Backend — desfazer a correção de compromisso — verify: test (UC12)
 - [ ] Missão 15: Extração — levar "apagar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC4)

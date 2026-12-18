@@ -6,6 +6,8 @@ const VehiclePayment = require('../../models/VehiclePayment');
 const Vehicle = require('../../models/Vehicle');
 const FinanceEntry = require('../../models/FinanceEntry');
 const Reimbursement = require('../../models/Reimbursement');
+const WatchlistItem = require('../../models/WatchlistItem');
+const WatchlistRating = require('../../models/WatchlistRating');
 const { logActivity } = require('../activityLogger');
 const { isMonthClosed, unsyncLinkedGoal, brl } = require('./financeRules');
 
@@ -34,6 +36,27 @@ async function removeEntry(entry, actor, details) {
 
 function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   return {
+    async saveWatchlistItem(action) {
+      const item = await WatchlistItem.findById(action.itemId);
+      if (!item) return { refusal: 'O item já foi tirado da lista' };
+      if (await WatchlistRating.exists({ item: item._id })) return { refusal: `${item.title} já tem nota; não dá para desfazer` };
+      if (touchedSince('WatchlistItem', action.after, item)) return { refusal: SOMEONE_CHANGED.WatchlistItem };
+      return {
+        changes: [`tira ${item.title} da lista de filmes e séries`],
+        async apply(actor) {
+          await WatchlistItem.deleteOne({ _id: item._id });
+          await logActivity({
+            actor: actor.userId,
+            action: 'deleted',
+            module: 'watchlist',
+            itemTitle: item.title,
+            details: 'Desfez a inclusão na lista',
+            team: actor.team,
+          });
+        },
+      };
+    },
+
     async createFinanceEntry(action) {
       const entry = await FinanceEntry.findById(action.itemId);
       if (!entry) return { refusal: 'O lançamento já foi apagado' };
