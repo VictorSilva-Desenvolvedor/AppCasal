@@ -51,7 +51,7 @@
             android:name=".NoticeActionReceiver"
             android:exported="false" />
 
-        <!-- Ícone pequeno do aviso: a silhueta do sapo-robô (scripts/robo/icone-aviso.py). -->
+        <!-- Ícone pequeno do aviso: a silhueta do sapo-robô (scripts/robo/icones.py). -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_sapo" />
