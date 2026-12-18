@@ -6,6 +6,7 @@ const Invitation = require('../../../src/models/Invitation');
 const ActivityLog = require('../../../src/models/ActivityLog');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
+const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
 
 let me;
 let partner;
@@ -176,5 +177,37 @@ describe('DELETE /api/events/:id', () => {
     expect(res.status).toBe(404);
     expect(res.body.message).toBe('Evento não encontrado');
     expect(await Event.findById(event._id)).not.toBeNull();
+  });
+});
+
+describe('aviso ao par nas rotas de compromisso', () => {
+  test('criar avisa o par com "Novo evento" e não avisa quem criou', async () => {
+    await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
+
+    const notice = await waitForNotification({ recipient: partner._id, category: 'event' });
+    expect(notice.title).toBe('Novo evento');
+    expect(notice.body).toContain('"Dentista"');
+    expect(String(notice.actor)).toBe(String(me._id));
+    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
+  });
+
+  test('editar avisa o par com "Evento atualizado" e não avisa quem editou', async () => {
+    const event = await eventFor(me);
+
+    await request(app).put(`/api/events/${event._id}`).set(meAuth).send({ title: 'Dentista', date: '2026-12-23' });
+
+    const notice = await waitForNotification({ recipient: partner._id, category: 'event' });
+    expect(notice.title).toBe('Evento atualizado');
+    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
+  });
+
+  test('apagar avisa o par com "Evento excluído" e não avisa quem apagou', async () => {
+    const event = await eventFor(me);
+
+    await request(app).delete(`/api/events/${event._id}`).set(meAuth);
+
+    const notice = await waitForNotification({ recipient: partner._id, category: 'event' });
+    expect(notice.title).toBe('Evento excluído');
+    expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
   });
 });
