@@ -157,8 +157,21 @@ function occurrenceInstant(event, dayKey) {
   return zonedDateTime(dayKey, event.time);
 }
 
+// Compromissos entre dois dias (AAAA-MM-DD de São Paulo, inclusive): uma
+// entrada { event, day } por dia em que cada um cai, em ordem de dia e hora.
+// É a conta única do robô (cerebro-do-robo); as cópias antigas em
+// eventController.js e reminderService.js continuam como estão.
+function occurrencesBetween(events, fromKey, toKey) {
+  const list = [];
+  for (const event of events) {
+    for (const day of occurrenceDays(event, fromKey, toKey)) list.push({ event, day });
+  }
+  return list.sort((a, b) => `${a.day} ${a.event.time || ''}`.localeCompare(`${b.day} ${b.event.time || ''}`));
+}
+
 module.exports = {
   normalizeRule,
+  occurrencesBetween,
   getOccurrencesInRange,
   getNextOccurrence,
   toUTCDateOnly,

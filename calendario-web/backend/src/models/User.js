@@ -11,6 +11,9 @@ const userSchema = new mongoose.Schema(
     // Isola dados entre o casal principal e a equipe de teste — não tem
     // relação com includeInHabits (que só controla pareamento de hábitos).
     team: { type: String, default: 'principal' },
+    // Outros nomes pelos quais a pessoa é chamada nas mensagens ("Paulo",
+    // "Clara"). Vão no contexto do robô (cerebro-do-robo). Sem tela por ora.
+    aliases: { type: [String], default: [] },
   },
   { timestamps: true }
 );

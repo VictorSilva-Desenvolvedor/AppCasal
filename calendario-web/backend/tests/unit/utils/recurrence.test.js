@@ -124,3 +124,29 @@ describe('occurrenceDays / occursOn / occurrenceInstant', () => {
     expect(occurrenceInstant({ time: '' }, '2026-12-18')).toBeNull();
   });
 });
+
+describe('occurrencesBetween (compromissos entre dois dias, dia de São Paulo)', () => {
+  const { occurrencesBetween } = require('../../../src/utils/recurrence');
+
+  test('lista cada dia em que o compromisso cai, em ordem de dia e hora', () => {
+    const once = { _id: 'a', title: 'Dentista', date: new Date('2026-12-21T00:00:00Z'), time: '14:00' };
+    const weekly = {
+      _id: 'b',
+      title: 'Psicólogo',
+      date: new Date('2026-12-02T00:00:00Z'),
+      time: '15:00',
+      recurrenceRule: { frequency: 'weekly', daysOfWeek: [3] },
+    };
+    const early = { _id: 'c', title: 'Café', date: new Date('2026-12-23T00:00:00Z'), time: '08:00' };
+    const outside = { _id: 'd', title: 'Longe', date: new Date('2027-01-05T00:00:00Z'), time: '' };
+
+    const list = occurrencesBetween([once, weekly, early, outside], '2026-12-17', '2026-12-31');
+
+    expect(list.map((o) => [o.event.title, o.day])).toEqual([
+      ['Dentista', '2026-12-21'],
+      ['Café', '2026-12-23'],
+      ['Psicólogo', '2026-12-23'],
+      ['Psicólogo', '2026-12-30'],
+    ]);
+  });
+});

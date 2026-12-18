@@ -1,0 +1,146 @@
+// Monta, a partir do banco, o contexto que acompanha a mensagem no
+// `interpret` (forma em context.js). Os IDs do banco viram IDs curtos (H1,
+// T1, C1, V1, P1, Q1) e a tradução fica em `refs`, para o código conferir e
+// executar o que a IA devolveu. Só entra o que é do espaço do casal; nada de
+// senha, dinheiro de lançamentos ou humor.
+const User = require('../../models/User');
+const Habit = require('../../models/Habit');
+const TaskItem = require('../../models/TaskItem');
+const Event = require('../../models/Event');
+const Vehicle = require('../../models/Vehicle');
+const VehiclePayment = require('../../models/VehiclePayment');
+const BotPending = require('../../models/BotPending');
+const { dayKeyFromDate, addDaysToKey } = require('../../utils/dayKey');
+const { occurrencesBetween, eventDayKey } = require('../../utils/recurrence');
+const { nowFromDate } = require('./context');
+
+// Quantos dias de compromissos vão para a IA. Corte de custo previsto no
+// plano: baixar para 7.
+const EVENT_DAYS = 14;
+const PAYMENTS_PER_VEHICLE = 3;
+
+function slug(name) {
+  return String(name)
+    .split(/\s+/)[0]
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '') || 'pessoa';
+}
+
+// Pessoas do casal: o id curto é o primeiro nome sem acento ("victor").
+function peopleOf(users) {
+  const people = {};
+  const byUser = {};
+  const couple = users.map((u) => {
+    let id = slug(u.name);
+    for (let n = 2; people[id]; n += 1) id = `${slug(u.name)}${n}`;
+    people[id] = String(u._id);
+    byUser[String(u._id)] = id;
+    return { id, name: u.name, aliases: [...(u.aliases || [])] };
+  });
+  return { couple, people, byUser };
+}
+
+function openPendingQuery(team, userId, now) {
+  return BotPending.findOne({ team, user: userId, expiresAt: { $gt: now } });
+}
+
+// `pending`: a pergunta a que a mensagem responde, quando vem ligada a ela
+// (`replyTo`). Entra como se fosse de quem manda, porque é quem está
+// respondendo (a IA só responde pergunta de quem mandou).
+async function buildContext({ team, senderId, now = new Date(), pending } = {}) {
+  const today = dayKeyFromDate(now);
+  const users = await User.find({ team }).sort({ createdAt: 1 }).select('name aliases');
+  const { couple, people, byUser } = peopleOf(users);
+  const sender = byUser[String(senderId)];
+
+  const items = {};
+
+  const habits = (await Habit.find({ team, active: true }).sort({ createdAt: 1 })).map((h, i) => {
+    const id = `H${i + 1}`;
+    items[id] = {
+      model: 'Habit',
+      id: String(h._id),
+      name: h.name,
+      habitType: h.type,
+      owner: h.owner ? String(h.owner) : null,
+      quantity: h.goalType === 'quantitativo',
+    };
+    return {
+      id,
+      name: h.name,
+      owner: h.type === 'individual' && h.owner ? byUser[String(h.owner)] || null : null,
+      mode: h.goalType === 'quantitativo' ? 'quantity' : 'check',
+    };
+  });
+
+  const tasks = (await TaskItem.find({ team, completed: false }).sort({ kind: 1, period: 1, order: 1, createdAt: 1 })).map(
+    (t, i) => {
+      const id = `T${i + 1}`;
+      items[id] = { model: 'TaskItem', id: String(t._id), title: t.title };
+      return { id, title: t.title, kind: t.kind, period: t.period || 'dia-todo', owner: byUser[String(t.belongsTo)] || null };
+    }
+  );
+
+  const lastDay = addDaysToKey(today, EVENT_DAYS);
+  const candidates = await Event.find({
+    team,
+    date: { $lte: new Date(`${lastDay}T00:00:00Z`) },
+    $or: [
+      { date: { $gte: new Date(`${today}T00:00:00Z`) } },
+      { recurring: true },
+      { 'recurrenceRule.frequency': { $in: ['daily', 'weekly', 'monthly', 'yearly'] } },
+    ],
+  });
+  const events = occurrencesBetween(candidates, today, lastDay).map(({ event, day }, i) => {
+    const id = `C${i + 1}`;
+    items[id] = { model: 'Event', id: String(event._id), title: event.title, date: eventDayKey(event.date), day, time: event.time || '' };
+    return { id, title: event.title, date: day, time: event.time || '' };
+  });
+
+  const vehicles = [];
+  let paymentCount = 0;
+  const vehicleDocs = await Vehicle.find({ team }).sort({ createdAt: 1 }).select('name');
+  for (const [i, v] of vehicleDocs.entries()) {
+    const pendingPayments = await VehiclePayment.find({ team, vehicle: v._id, status: 'pendente' })
+      .sort({ dueDate: 1 })
+      .limit(PAYMENTS_PER_VEHICLE);
+    if (!pendingPayments.length) continue;
+    const vehicleId = `V${i + 1}`;
+    items[vehicleId] = { model: 'Vehicle', id: String(v._id), name: v.name };
+    vehicles.push({
+      id: vehicleId,
+      name: v.name,
+      payments: pendingPayments.map((p) => {
+        paymentCount += 1;
+        const id = `P${paymentCount}`;
+        items[id] = { model: 'VehiclePayment', id: String(p._id), label: p.description };
+        return { id, label: p.description, dueDate: p.dueDate.toISOString().slice(0, 10), amount: p.amount };
+      }),
+    });
+  }
+
+  const open = pending === undefined ? await openPendingQuery(team, senderId, now) : pending;
+  const refs = { items, people, byUser, sender: String(senderId), pending: {} };
+  let contextPending = null;
+  if (open) {
+    refs.pending.Q1 = String(open._id);
+    contextPending = { id: 'Q1', from: sender, question: open.question, draft: open.draft };
+  }
+
+  const context = {
+    now: nowFromDate(now),
+    sender,
+    couple,
+    habits,
+    tasks,
+    events,
+    vehicles,
+    watchlist: [],
+    pending: contextPending,
+  };
+  return { context, refs };
+}
+
+module.exports = { buildContext, EVENT_DAYS };
