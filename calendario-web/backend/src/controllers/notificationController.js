@@ -14,9 +14,16 @@ async function list(req, res) {
 }
 
 // Não lidos: o histórico antigo sem "lido" mais os avisos da fila ainda não vistos.
+// Ids do histórico antigo que já aparecem pela linha da fila (aviso ao parceiro
+// que saiu como E.direto): contados e listados uma vez só, pela fila.
+function linkedToSent(userId) {
+  return NotificationJob.distinct('notification', { user: userId, status: { $in: SENT }, notification: { $ne: null } });
+}
+
 async function unreadCount(req, res) {
+  const linked = await linkedToSent(req.userId);
   const [history, queue] = await Promise.all([
-    Notification.countDocuments({ recipient: req.userId, read: false }),
+    Notification.countDocuments({ recipient: req.userId, read: false, _id: { $nin: linked } }),
     NotificationJob.countDocuments({ user: req.userId, status: { $in: SENT }, seenAt: null }),
   ]);
   res.json({ count: history + queue });
@@ -45,7 +52,7 @@ async function feed(req, res) {
   const cursor = parseCursor(req.query.before);
   if (cursor === undefined) return res.status(400).json({ message: 'Cursor inválido' });
 
-  const linked = await NotificationJob.distinct('notification', { user: req.userId, notification: { $ne: null } });
+  const linked = await linkedToSent(req.userId);
   const [jobs, history] = await Promise.all([
     NotificationJob.find({ user: req.userId, status: { $in: SENT }, ...beforeCursor('sentAt', cursor) })
       .sort({ sentAt: -1, _id: -1 })

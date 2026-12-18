@@ -100,6 +100,22 @@ test('junta o histórico antigo; aviso do parceiro que está nos dois aparece um
   ]);
 });
 
+// avisos-essenciais: o aviso do parceiro que não saiu (venceu no silêncio da
+// noite, foi cancelado ou ainda espera) continua no sino pelo histórico.
+test('aviso do parceiro que não saiu pela fila continua aparecendo pelo histórico', async () => {
+  const expired = await oldNotice(me, 1);
+  const pending = await oldNotice(me, 2);
+  await sentJob(me, 1, { notification: expired._id, status: 'expired', sentAt: null });
+  await sentJob(me, 2, { notification: pending._id, status: 'pending', sentAt: null });
+
+  const res = await feed(me);
+
+  expect(res.body.items.map((i) => [i.source, i.body])).toEqual([
+    ['history', 'histórico 2'],
+    ['history', 'histórico 1'],
+  ]);
+});
+
 test('páginas misturando fila e histórico com a mesma hora não repetem nem pulam', async () => {
   for (let n = 1; n <= 20; n++) {
     await sentJob(me, n);
@@ -142,6 +158,15 @@ test('não lidos contam os dois; abrir o sino marca os da fila como vistos', asy
 
   const res = await feed(me);
   expect(res.body.items.find((i) => i.source === 'queue').read).toBe(true);
+});
+
+test('aviso do parceiro que saiu pela fila conta uma vez só nos não lidos', async () => {
+  const linked = await oldNotice(me, 1);
+  await sentJob(me, 1, { notification: linked._id });
+  const auth = { Authorization: `Bearer ${tokenFor(me)}` };
+
+  const count = await request(app).get('/api/notifications/unread-count').set(auth);
+  expect(count.body.count).toBe(1);
 });
 
 test('marcar todas como lidas também marca os da fila', async () => {
