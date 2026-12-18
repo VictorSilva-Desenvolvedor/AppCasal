@@ -7,3 +7,6 @@ whatsapp-qr.png
 
 # Respostas brutas da avaliação do robô (npm run eval:bot)
 evals/results/
+
+# Cópias de dados tiradas antes de migrações (dados pessoais)
+backups/
