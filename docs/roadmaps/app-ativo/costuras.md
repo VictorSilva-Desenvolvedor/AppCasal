@@ -72,6 +72,12 @@ Acrescentado depois dos planos de `frases-de-teste`, `acoes-do-robo`, `cerebro-d
 | `POST /api/bot/review/:actionId` | Confirmar um item "confira" | cerebro-do-robo |
 | `sweepExpiredPending` | Fecha as perguntas vencidas gravando o palpite; registrada no relógio | cerebro-do-robo |
 | `announce` | Fala iniciada pelo robô na conversa, sem mensagem de alguém antes | cerebro-do-robo |
+| `toReview`, `openPendingFor`, `reviewAction` em `services/bot/conversation.js` | A contagem e a lista curta "confira" do casal, a pergunta em aberto de uma pessoa e a confirmação de um "confira" (feito em 18/12/2026) | cerebro-do-robo (oferece), chat-inicio e catalogo-completo (usam) |
+| `actionTable.js` em `services/bot/` | A tabela de execução do robô (tipo de ação → conferência antes de gravar e função de `services/actions/`). Tipo da Entrega 2 sem linha aqui recebe "ainda não faço isso por aqui" | cerebro-do-robo (cria), acoes-restantes (acrescenta linhas) |
+| `occurrencesBetween` em `utils/recurrence.js` | Compromissos entre dois dias de São Paulo, uma entrada por dia em que cada um cai | cerebro-do-robo (cria), chat-inicio e avisos-essenciais (podem usar) |
+| `User.aliases` | Outros nomes da pessoa ("Paulo", "Clara"), que vão para a IA no contexto. Sem tela: preenchido direto no banco por ora | cerebro-do-robo |
+| `BotAction.confirmedBy`, `reviewedAt`, `reviewedBy` | Quem respondeu "sim" pela outra pessoa; quem confirmou o "confira" e quando | cerebro-do-robo |
+| `AiUsage` (campos) | `team`, `day` (São Paulo), `purpose` (`bot`; `texto-por-ia` usa outro), `provider`, `model`, `calls`, `failures`, `inputTokens`, `outputTokens`. Soma por `recordUsage` em `services/bot/usage.js` | cerebro-do-robo |
 | `getToday` | A função por trás de `GET /api/today`; devolve também a lista curta "confira" e a pergunta em aberto de quem abriu | chat-inicio |
 | `isDayExpected` | "Este hábito vale hoje?", exportada de `habitStreakService.js` (feito por `avisos-essenciais`, 18/12/2026) | chat-inicio |
 | `dayKeyFromDate` | Exportada de `utils/dayKey.js` (feito por `fila-de-avisos`, 18/12/2026) | fila-de-avisos |

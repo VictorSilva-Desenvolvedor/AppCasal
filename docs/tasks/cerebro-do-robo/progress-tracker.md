@@ -1,6 +1,6 @@
 # Tarefa: O motor do robô (só texto)
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: frases-de-teste, acoes-do-robo
+**Status**: Em execução (18/12/2026: missões 1 a 20 feitas com a IA de mentira, bateria 720 → 916 testes; falta a conferência com IA de verdade, na conta Teste, quando a cota do Gemini voltar — ver "Roteiro para conferir com a conta Teste") · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: frases-de-teste, acoes-do-robo
 
 ## Problema
 
@@ -176,27 +176,72 @@ Testes que já existem e precisam continuar passando: toda a pasta `calendario-w
 
 ## Missões
 
-- [ ] Missão 1: Backend — criar os registros `BotMessage` (identificador único por origem e espaço) e `BotPending` (um por pessoa, com prazo) — verify: test (UC1)
-- [ ] Missão 2: Backend — escrever as frases prontas de resposta, de pergunta e de recusa, com datas no formato do Brasil — verify: test (UC15)
-- [ ] Missão 3: Backend — montar o contexto do casal a partir do banco, com a função única de "compromissos entre dois dias" em horário de São Paulo — verify: test (UC2)
-- [ ] Missão 4: Backend — `receive` guarda a mensagem e devolve o resultado guardado quando ela chega repetida — verify: test (UC1)
-- [ ] Missão 5: Backend — caminho principal de `receive`: entender, executar a ação com confiança alta (compromisso dos dois, ou só de uma pessoa quando a frase diz), gravar e responder — verify: test (UC3)
-- [ ] Missão 6: Backend — conferir pelo código tudo o que a IA devolveu antes de gravar — verify: test (UC4)
-- [ ] Missão 7: Backend — faixas de confiança e perguntas obrigatórias: perguntar e guardar o rascunho por 1 hora, ou ignorar sem texto, deixando o desfecho "não entendeu" — verify: test (UC5)
-- [ ] Missão 8: Backend — responder à pergunta em aberto: "sim" e "não" sem IA, resposta longa com IA, "sim" solto e de outra pessoa ignorados — verify: test (UC6)
-- [ ] Missão 9: Backend — validade da pergunta: palpite com "confira", descarte sem palpite, troca de pergunta e varredura de passagem — verify: test (UC7, UC8)
-- [ ] Missão 10: Backend — duas ou mais coisas na mesma mensagem — verify: test (UC9)
-- [ ] Missão 11: Backend — tabela de tipos de ação, com "ainda não faço" para os da Entrega 2 e o aviso da rotina semanal — verify: test (UC10)
-- [ ] Missão 12: Backend — não criar compromisso que já existe — verify: test (UC11)
-- [ ] Missão 13: Backend — `undo` de uma mensagem inteira, por qualquer um dos dois, com o pedido de confirmação depois de 3 dias — verify: test (UC12)
-- [ ] Missão 14: Backend — falha da IA sem gravar nada, sem texto, com o desfecho "erro" e reenvio permitido — verify: test (UC13)
-- [ ] Missão 15: Backend — rotas `POST /api/bot/message` e `GET /api/bot/conversation`, atrás do login e separadas por casal — verify: test (UC14)
-- [ ] Missão 16: Backend — rotas `POST /api/bot/undo/:messageId` e de confirmar um "confira" — verify: test (UC14)
-- [ ] Missão 17: Backend — passar as frases da Entrega 1 pelo motor inteiro com a IA de mentira — verify: test (UC16)
-- [ ] Missão 18: Backend — fala iniciada pelo robô e varredura registrável no relógio de minuto — verify: test (UC7)
-- [ ] Missão 19: Backend — registro do uso da IA por dia e a rota `GET /api/bot/usage` — verify: test (UC17)
-- [ ] Missão 19b: Backend — `receive` aceita `replyTo`: o par responde a pergunta do outro quando a resposta vem ligada a ela — verify: test (UC6)
-- [ ] Missão 20: Backend — conferência final com a bateria inteira de testes — verify: build
+- [x] Missão 1: Backend — criar os registros `BotMessage` (identificador único por origem e espaço) e `BotPending` (um por pessoa, com prazo) — verify: test (UC1)
+- [x] Missão 2: Backend — escrever as frases prontas de resposta, de pergunta e de recusa, com datas no formato do Brasil — verify: test (UC15)
+- [x] Missão 3: Backend — montar o contexto do casal a partir do banco, com a função única de "compromissos entre dois dias" em horário de São Paulo — verify: test (UC2)
+- [x] Missão 4: Backend — `receive` guarda a mensagem e devolve o resultado guardado quando ela chega repetida — verify: test (UC1)
+- [x] Missão 5: Backend — caminho principal de `receive`: entender, executar a ação com confiança alta (compromisso dos dois, ou só de uma pessoa quando a frase diz), gravar e responder — verify: test (UC3)
+- [x] Missão 6: Backend — conferir pelo código tudo o que a IA devolveu antes de gravar — verify: test (UC4)
+- [x] Missão 7: Backend — faixas de confiança e perguntas obrigatórias: perguntar e guardar o rascunho por 1 hora, ou ignorar sem texto, deixando o desfecho "não entendeu" — verify: test (UC5)
+- [x] Missão 8: Backend — responder à pergunta em aberto: "sim" e "não" sem IA, resposta longa com IA, "sim" solto e de outra pessoa ignorados — verify: test (UC6)
+- [x] Missão 9: Backend — validade da pergunta: palpite com "confira", descarte sem palpite, troca de pergunta e varredura de passagem — verify: test (UC7, UC8)
+- [x] Missão 10: Backend — duas ou mais coisas na mesma mensagem — verify: test (UC9)
+- [x] Missão 11: Backend — tabela de tipos de ação, com "ainda não faço" para os da Entrega 2 e o aviso da rotina semanal — verify: test (UC10)
+- [x] Missão 12: Backend — não criar compromisso que já existe — verify: test (UC11)
+- [x] Missão 13: Backend — `undo` de uma mensagem inteira, por qualquer um dos dois, com o pedido de confirmação depois de 3 dias — verify: test (UC12)
+- [x] Missão 14: Backend — falha da IA sem gravar nada, sem texto, com o desfecho "erro" e reenvio permitido — verify: test (UC13)
+- [x] Missão 15: Backend — rotas `POST /api/bot/message` e `GET /api/bot/conversation`, atrás do login e separadas por casal — verify: test (UC14)
+- [x] Missão 16: Backend — rotas `POST /api/bot/undo/:messageId` e de confirmar um "confira" — verify: test (UC14)
+- [x] Missão 17: Backend — passar as frases da Entrega 1 pelo motor inteiro com a IA de mentira — verify: test (UC16)
+- [x] Missão 18: Backend — fala iniciada pelo robô e varredura registrável no relógio de minuto — verify: test (UC7)
+- [x] Missão 19: Backend — registro do uso da IA por dia e a rota `GET /api/bot/usage` — verify: test (UC17)
+- [x] Missão 19b: Backend — `receive` aceita `replyTo`: o par responde a pergunta do outro quando a resposta vem ligada a ela — verify: test (UC6)
+- [x] Missão 20: Backend — conferência final com a bateria inteira de testes — verify: build
+
+## Decisões tomadas na execução
+
+Execução de 18/12/2026, toda com a IA de mentira (nenhuma chamada de verdade: a cota gratuita do 3.5 Flash-Lite do dia já tinha acabado).
+
+### Chamadas à IA por mensagem
+
+- **Mensagem comum: 1 chamada** a `interpret`. Dentro dela, o modelo principal (`gemini-3.5-flash-lite`) e, **só quando a resposta vem inválida ou com alguma ação de confiança baixa**, mais 1 na reserva (`gemini-3.8-flash`). Logo: 1 no caso normal, 2 no pior caso.
+- **Novas tentativas em 503** ("modelo com muita demanda") ficam dentro do fornecedor Gemini, como `frases-de-teste` deixou: até 2 a mais por tentativa, com espera de 1,5 s e 4 s, todas dentro do limite de 20 s da tentativa. No pior caso absoluto (503 seguidos e reserva), 6 pedidos HTTP numa mensagem. O contador `AiUsage` registra cada tentativa (principal e reserva) como uma chamada; as novas tentativas em 503 não aparecem nele.
+- **Zero chamadas**: "sim" e "não" curtos (com ou sem pergunta em aberto), a mesma mensagem reenviada (mesmo `clientId`), a varredura das perguntas vencidas (de passagem e no relógio de minuto), ler a conversa, desfazer, confirmar "confira" e ler o uso.
+- **Nada chama a IA em laço**: não existe nova tentativa automática de mensagem que falhou (quem tenta de novo é a pessoa, reenviando); o relógio de minuto só chama a varredura, que não usa IA; o resultado de cada mensagem fica guardado e a repetição devolve o guardado. Testes: `failure.test.js` (uma chamada por mensagem, mesmo na falha), `conversation.test.js` (o relógio não chama a IA), `phrases.test.js` (cada frase: 1 chamada, ou 0 para "sim"/"não").
+- Com ~350 chamadas por dia no plano gratuito, o teto fica entre ~175 e ~350 mensagens por dia para o casal, conforme a reserva for usada.
+
+### Decisões
+
+- **Limite de cada tentativa na IA: 20 s, não 12 s.** O plano dizia 12 s, mas a medição das frases (18/12/2026) deu p90 de 13,4 s no 3.5 Flash-Lite: com 12 s, cerca de 1 em cada 10 mensagens daria erro e gastaria chamada à toa. Está em `AI_TIMEOUT_MS` (`services/bot/receive.js`).
+- **Faixas de confiança em rótulos, não em números.** A IA devolve `high`/`medium`/`low` (formato de `frases-de-teste`), então os 0,8 e 0,5 do plano viraram `CONFIDENCE_BANDS = { high: 'do', medium: 'ask', low: 'ignore' }`, num lugar só, em `receive.js`. Na decisão "ask" da IA, as ações "high" são feitas e as "medium" viram pergunta; se nenhuma vier "medium", todas viram pergunta (a regra "sempre perguntar" das instruções vale mais que o rótulo).
+- **Perguntas obrigatórias pelo código**: compromisso sem dia (sem palpite) e aniversário sem repetição dita (palpite "todo ano"; um "não" grava só este ano). "Falta a hora" não vira pergunta: sem hora é o dia todo, como nas frases (churrasco no sábado). Tarefa sem dono vai para quem mandou, como dizem as instruções.
+- **Contexto sem as últimas linhas da conversa.** Pô-las no pedido mudaria `instructions.js`, que pertence à Missão 14 aberta de `frases-de-teste`. Fica de fora (e economiza texto). Também fica de fora a lista de filmes (só a Entrega 2 usa); as parcelas pendentes de veículo entram (até 3 por veículo), para a IA reconhecer "paguei a moto" e o robô responder "ainda não faço".
+- **IDs das pessoas no contexto**: o primeiro nome sem acento ("victor", "maria"), como no cenário das frases; repetido ganha número.
+- **Nomes alternativos no banco**: campo novo `User.aliases` (lista), sem tela. Precisa ser preenchido direto no banco para "Clara" e "Paulo" funcionarem (ver roteiro).
+- **Pergunta respondida pelo par (`replyTo`)**: aceita o id da pergunta (`BotPending`) ou o id da mensagem que perguntou. Na resposta longa, a pergunta vai para a IA como se fosse de quem responde (a conferência por código só deixa responder pergunta de quem manda). A ação guarda `requestedBy` = dono da pergunta e o campo novo `BotAction.confirmedBy` = quem respondeu.
+- **"Sim" sem pergunta em aberto não chama a IA** (desfecho "não entendeu"), para poupar a cota.
+- **"Sim" a pergunta sem palpite** (falta o dia) repete a pergunta e a mantém. **"Não"** descarta o rascunho e responde "Tudo bem, não anotei X." com desfecho "fez" (não é X: a pessoa respondeu e foi atendida).
+- **A IA ignora dizendo que já existe** (decisão "ignore" com `reply`): desfecho "recusou com explicação", com a frase pronta "Isso já está anotado.". As instruções só usam `reply` no "ignore" para isso. Quando é o código que acha o compromisso repetido, a frase diz qual ("Dentista já está marcado para segunda, 21/12, às 14h.").
+- **A pergunta é frase pronta quando o que falta é conhecido** (dia, repetição, dono); fora disso vale a pergunta que a IA escreveu (por exemplo "compromisso na quarta ou tarefa do Victor?"), porque não há frase pronta que cubra.
+- **Ação recusada pelas regras do app** (check-in repetido, quantidade faltando) vira uma linha "Não deu para …" e não esconde as outras ações da mensagem.
+- **Checagem de hábito de outra pessoa**: o hábito é marcado em nome de quem fez (`person`), então "o Paulo foi na academia" dito pela Maria marca o hábito individual do Victor. `requestedBy` continua sendo quem mandou.
+- **Mensagem presa "em andamento"** (o servidor caiu no meio): pode ser reenviada depois de 2 minutos, se não fez nenhuma ação.
+- **Desfazer**: `undoAction.js` ganhou `previewUndo` (o plano sem aplicar), usado para listar o que muda antes da confirmação. Desfeita, a mensagem ganha `undoneAt` e o robô fala na conversa "Desfeito: …".
+- **Relógio**: a varredura entrou na lista de `services/clock.js` como `perguntas-vencidas`, a cada minuto (o relógio já existia; continua desligado fora da VPS).
+- **Rotas**: `POST /api/bot/undo/:messageId` responde 404 para mensagem de outro casal e 200 com `{ status, changes, refusals }` nos demais casos (`status`: `undone`, `needsConfirmation` ou `refused`). `GET /api/bot/usage` aceita `?month=AAAA-MM` (padrão: o mês de hoje em São Paulo).
+- **Ações da Entrega 2 e "meio cansado hoje"**: `createEmotionEntry` e as outras cinco recebem "Ainda não faço isso por aqui (…)." sem gravar. Conta a pagar recorrente (frase 39) recebe "Ainda não sei fazer isso por aqui.".
+
+### Roteiro para conferir com a conta Teste (IA de verdade; fica com o usuário)
+
+Nunca com o banco de produção apontado no `.env` sem querer: subir o backend com o `MONGO_URI` do ambiente de teste e porta 3100+ (a 3000 é de outro programa). Cada mensagem gasta 1 chamada (até 2); o roteiro inteiro, ~6 chamadas.
+
+1. `POST /api/bot/message` `{ "text": "oftalmo dia 22 às 9h", "clientId": "t1" }`: resposta "Marquei Oftalmo…" e o compromisso no Calendário.
+2. `{ "text": "aniversário da Ana amanhã", "clientId": "t2" }`: pergunta "é todo ano?". Depois `{ "text": "sim", "clientId": "t3" }` (sem gastar IA): compromisso anual.
+3. Repetir o passo 1 com o mesmo `clientId` "t1": continua um compromisso só, e `GET /api/bot/usage` não soma chamada.
+4. Entrando com a outra pessoa, `POST /api/bot/undo/<messageId do passo 1>`: o compromisso some e a conversa mostra "Desfeito: …".
+5. `{ "text": "kkk", "clientId": "t4" }`: sem resposta em texto, desfecho "not_understood".
+6. `GET /api/bot/conversation` com a outra pessoa: a mesma conversa. Com uma conta de outro casal: vazia.
+7. Para "Clara"/"Paulo" funcionarem: preencher `aliases` dos dois no registro `users` (ex.: `["Maria Clara", "Clara"]`).
 
 ## Como saber que ficou pronto
 
