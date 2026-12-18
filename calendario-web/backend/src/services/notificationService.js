@@ -1,12 +1,18 @@
 const User = require('../models/User');
 const Settings = require('../models/Settings');
 const Notification = require('../models/Notification');
-const { sendPushNotification } = require('./pushService');
-const { sendFcmPush } = require('./fcmService');
+// Pelo módulo (notify.deliver), não por desestruturação, para os testes
+// poderem observar a chamada.
+const notify = require('./notify/deliver');
 
 // Avisa o parceiro de uma ação feita por alguém no app. Sempre persiste a
 // notificação (histórico in-app completo); o Settings do destinatário só
-// controla se o aviso também é entregue por push/FCM.
+// controla se o aviso também é entregue no aparelho. A entrega é uma só, por
+// `deliver` (celular primeiro, navegador como reserva), com o registro do sino
+// como identificador do aviso.
+//
+// `tag` (etiqueta por item) e `soundGroup` são opcionais: avisos ao parceiro
+// saem no grupo `casal` salvo quando quem chama diz outro.
 async function notifyPartner({
   actorId,
   recipientId,
@@ -15,6 +21,8 @@ async function notifyPartner({
   link = '',
   category = 'general',
   settingsFlag = 'notifyOnPartnerActivity',
+  tag = '',
+  soundGroup = 'casal',
 }) {
   let recipient;
   if (recipientId) {
@@ -25,13 +33,12 @@ async function notifyPartner({
   }
   if (!recipient) return;
 
-  await Notification.create({ recipient: recipient._id, actor: actorId, title, body, link, category });
+  const record = await Notification.create({ recipient: recipient._id, actor: actorId, title, body, link, category });
 
   const settings = await Settings.findOne({ user: recipient._id });
   if (settings?.[settingsFlag] === false) return;
 
-  await sendPushNotification(recipient._id, { title, body });
-  await sendFcmPush(recipient._id, { title, body, link });
+  await notify.deliver(recipient._id, { id: record._id, type: category, title, body, link, tag, soundGroup });
 }
 
 module.exports = { notifyPartner };

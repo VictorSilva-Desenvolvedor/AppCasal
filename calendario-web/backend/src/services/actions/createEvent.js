@@ -6,6 +6,7 @@ const { resolveOnlyFor } = require('./eventRules');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
 const { isBot } = require('./actor');
+const { itemLink } = require('../notify/itemLink');
 
 const DEFAULT_REMINDER_OFFSETS = [5, 3, 1];
 
@@ -70,7 +71,7 @@ async function createEvent(actor, input = {}) {
       actorId: actor.userId,
       title: 'Novo evento',
       body: `📅 Novo evento criado: "${event.title}" (${formatDate(event.date)}).`,
-      link: '/app/calendario',
+      link: itemLink('event', event._id, event.date.toISOString().slice(0, 10)),
       category: 'event',
     }).catch((err) => console.error('Falha ao notificar novo evento:', err.message));
   }

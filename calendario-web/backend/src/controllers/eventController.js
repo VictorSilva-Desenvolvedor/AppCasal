@@ -6,6 +6,7 @@ const { notifyPartner } = require('../services/notificationService');
 const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/createEvent');
 const { appActor } = require('../services/actions/actor');
 const { resolveOnlyFor } = require('../services/actions/eventRules');
+const { itemLink } = require('../services/notify/itemLink');
 
 async function list(req, res) {
   const events = await Event.find({ team: req.userTeam }).populate('creator', 'name').sort({ date: 1 });
@@ -101,7 +102,7 @@ async function update(req, res) {
     actorId: req.userId,
     title: 'Evento atualizado',
     body: `📅 O evento "${event.title}" foi atualizado.`,
-    link: '/app/calendario',
+    link: itemLink('event', event._id, event.date.toISOString().slice(0, 10)),
     category: 'event',
   }).catch((err) => console.error('Falha ao notificar atualização de evento:', err.message));
 }

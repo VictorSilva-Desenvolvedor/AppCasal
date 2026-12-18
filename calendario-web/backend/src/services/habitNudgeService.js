@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const HabitCheckin = require('../models/HabitCheckin');
 const { notifyPartner } = require('./notificationService');
+const { itemLink } = require('./notify/itemLink');
 
 // Avisa o parceiro quando o usuário registra check-in num hábito de casal e
 // o parceiro ainda não fez o dele hoje. "Parceiro" = outro usuário marcado
@@ -19,9 +20,11 @@ async function notifyPartnerNudge(checkin, habit) {
     recipientId: partner._id,
     title: 'Empurrãozinho',
     body: `💪 ${author.name} já fez "${habit.name}" hoje. Sua vez!`,
-    link: '/app/habitos',
+    link: itemLink('habit', habit._id),
     category: 'habit-nudge',
     settingsFlag: 'notifyOnHabitNudge',
+    // Uma marcação nova do mesmo hábito substitui o aviso anterior na tela.
+    tag: `habit-nudge:${habit._id}`,
   });
 }
 
@@ -43,9 +46,11 @@ async function notifyCollaborativeNudge(checkin, habit) {
     recipientId: partner._id,
     title: 'Empurrãozinho',
     body: `💪 ${author.name} concluiu uma etapa de "${habit.name}". Faltam ${remaining.length}!`,
-    link: '/app/habitos',
+    link: itemLink('habit', habit._id),
     category: 'habit-nudge',
     settingsFlag: 'notifyOnHabitNudge',
+    // Uma marcação nova do mesmo hábito substitui o aviso anterior na tela.
+    tag: `habit-nudge:${habit._id}`,
   });
 }
 

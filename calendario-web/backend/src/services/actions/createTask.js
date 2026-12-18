@@ -7,6 +7,7 @@ const { actionError } = require('./errors');
 const { KINDS, normalizePeriod, TASK_POPULATE } = require('./taskRules');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
+const { itemLink } = require('../notify/itemLink');
 
 // Criar tarefa. Mesmas regras da rota POST /api/task-items: título, tipo e dono
 // obrigatórios, entra no fim da seção, nasce carimbada com o dia de hoje e só
@@ -66,7 +67,7 @@ async function createTask(actor, input = {}) {
       recipientId: owner._id,
       title: 'Nova tarefa',
       body: `✅ Uma tarefa foi adicionada à sua lista: "${item.title}".`,
-      link: '/app/tarefas',
+      link: itemLink('task', item._id),
       category: 'tarefa',
     }).catch((err) => console.error('Falha ao notificar nova tarefa:', err.message));
   }

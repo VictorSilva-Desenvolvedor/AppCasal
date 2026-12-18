@@ -114,7 +114,7 @@ Só em aparelho (não é teste automático): chegada com o app fechado, som por 
 - [x] Missão 2: Backend — regra "sem dobro": celular primeiro; navegador só quando nenhum celular recebeu — verify: test (UC1, UC2, UC3)
 - [x] Missão 3: Backend — validade: aviso vencido não sai, e o prazo viaja junto para o Firebase e para o push do navegador — verify: test (UC4, UC5)
 - [x] Missão 4: Backend — identificador, etiqueta por item, endereço do item e grupo de som viajam no aviso; no Android o canal é o grupo — verify: test (UC5)
-- [ ] Missão 5: Backend — o aviso ao parceiro (`notifyPartner`) passa a usar `deliver` — verify: test (UC6)
+- [x] Missão 5: Backend — o aviso ao parceiro (`notifyPartner`) passa a usar `deliver` — verify: test (UC6)
 - [ ] Missão 6: Backend — lembretes de compromisso e de hábito e o botão de teste passam a usar `deliver` — verify: test (UC7)
 - [ ] Missão 7: Frontend — o app cria os quatro canais de som no Android (`atencao`, `casal`, `conversa`, `sistema`) e mantém o antigo — verify: build
 - [ ] Missão 8: Frontend (extração) — o registro do aparelho e o ouvinte do toque sobem da moldura interna para a raiz das telas protegidas, valendo na tela inicial — verify: build
