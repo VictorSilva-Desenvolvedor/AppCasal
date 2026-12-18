@@ -1,6 +1,7 @@
 import { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon.jsx';
+import { useCloseOnBack } from '../../hooks/useCloseOnBack.js';
 
 // Quantos Modals estão abertos agora: o #root só volta a ser interativo quando
 // o último fechar (há telas que abrem um Modal por cima de outro).
@@ -19,6 +20,9 @@ export function Modal({ open, onClose, title, children }) {
   // o id do título precisa ser único — senão o aria-labelledby do modal aberto
   // aponta pro título de um modal fechado.
   const titleId = useId();
+
+  // Botão voltar do Android fecha o modal, não a tela.
+  useCloseOnBack(open, onClose);
 
   useEffect(() => {
     if (!open) return undefined;

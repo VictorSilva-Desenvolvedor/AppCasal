@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useCloseOnBack } from './useCloseOnBack.js';
 
 // Overlays da feature de emoções ficam sempre montados (só escondidos por
 // visibility/opacity, pra transição CSS funcionar). Isso resolve a animação mas
@@ -24,6 +25,9 @@ function focusableWithin(container) {
 export function useDialogFocus(open, onClose) {
   const containerRef = useRef(null);
   const previousFocusRef = useRef(null);
+
+  // Botão voltar do Android fecha o diálogo, não a tela.
+  useCloseOnBack(open, onClose);
 
   useEffect(() => {
     if (!open) return undefined;

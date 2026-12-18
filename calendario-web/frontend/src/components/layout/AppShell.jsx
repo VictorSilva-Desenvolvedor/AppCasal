@@ -4,9 +4,7 @@ import { Sidebar } from './Sidebar.jsx';
 import { Topbar } from './Topbar.jsx';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useTheme } from '../../hooks/useTheme.js';
-import { useHardwareBackButton } from '../../hooks/useHardwareBackButton.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
-import { CalendarDataProvider } from '../../context/CalendarDataContext.jsx';
 import { HeartLoader } from '../ui/HeartLoader.jsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.jsx';
 
@@ -40,8 +38,6 @@ export function AppShell() {
   const { sidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed, background } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useHardwareBackButton();
-
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
@@ -69,36 +65,34 @@ export function AppShell() {
   const backgroundImage = toCssBackgroundImage(background);
 
   return (
-    <CalendarDataProvider>
-      <div
-        className={`app-shell${backgroundImage ? ' has-custom-background' : ''}`}
-        style={backgroundImage ? { '--app-background-image': backgroundImage } : undefined}
-      >
-        {showSidebar && (
-          <>
-            <Sidebar
-              collapsed={collapsed}
-              mobileOpen={mobileOpen}
-              offscreen={isMobile && !mobileOpen}
-              onCloseMobile={() => setMobileOpen(false)}
-              onQuickNewEvent={handleQuickNewEvent}
-            />
-            <div
-              className={`sidebar-backdrop${mobileOpen ? ' is-visible' : ''}`}
-              onClick={() => setMobileOpen(false)}
-            />
-          </>
-        )}
-
-        <main className="main-content">
-          <Topbar
-            onToggleSidebar={handleToggleSidebar}
-            showFilterBar={showFilterBar}
-            showSidebarToggle={showSidebar}
+    <div
+      className={`app-shell${backgroundImage ? ' has-custom-background' : ''}`}
+      style={backgroundImage ? { '--app-background-image': backgroundImage } : undefined}
+    >
+      {showSidebar && (
+        <>
+          <Sidebar
+            collapsed={collapsed}
+            mobileOpen={mobileOpen}
+            offscreen={isMobile && !mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+            onQuickNewEvent={handleQuickNewEvent}
           />
-          <AppMainContent />
-        </main>
-      </div>
-    </CalendarDataProvider>
+          <div
+            className={`sidebar-backdrop${mobileOpen ? ' is-visible' : ''}`}
+            onClick={() => setMobileOpen(false)}
+          />
+        </>
+      )}
+
+      <main className="main-content">
+        <Topbar
+          onToggleSidebar={handleToggleSidebar}
+          showFilterBar={showFilterBar}
+          showSidebarToggle={showSidebar}
+        />
+        <AppMainContent />
+      </main>
+    </div>
   );
 }
