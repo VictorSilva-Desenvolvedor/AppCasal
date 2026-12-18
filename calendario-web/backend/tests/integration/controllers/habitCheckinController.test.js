@@ -88,6 +88,15 @@ describe('POST /api/habit-checkins — hábito simples', () => {
     expect(res.status).toBe(201);
   });
 
+  test('o par pode marcar o mesmo dia no hábito espelhado', async () => {
+    const habit = await habitFor({ type: 'espelhado' });
+    await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    const res = await checkin(partnerAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(201);
+  });
+
   test('recusa sem hábito ou sem dia', async () => {
     const habit = await habitFor();
 

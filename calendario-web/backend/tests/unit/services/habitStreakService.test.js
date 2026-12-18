@@ -83,6 +83,24 @@ describe('isPeriodComplete', () => {
       expect(isPeriodComplete(habit, '2026-07-20', checkins, users)).toBe(false);
     });
   });
+
+  describe('habito espelhado (binario)', () => {
+    test('completo somente quando os dois tem checkin', () => {
+      const habit = baseHabit({ type: 'espelhado' });
+      const users = [{ _id: 'u1' }, { _id: 'u2' }];
+      expect(isPeriodComplete(habit, '2026-07-20', [{ user: 'u1' }], users)).toBe(false);
+      expect(isPeriodComplete(habit, '2026-07-20', [{ user: 'u1' }, { user: 'u2' }], users)).toBe(true);
+    });
+  });
+
+  describe('habito individual (binario)', () => {
+    test('so a marcacao do dono conta', () => {
+      const habit = baseHabit({ type: 'individual', owner: 'u1' });
+      const users = [{ _id: 'u1' }, { _id: 'u2' }];
+      expect(isPeriodComplete(habit, '2026-07-20', [{ user: 'u2' }], users)).toBe(false);
+      expect(isPeriodComplete(habit, '2026-07-20', [{ user: 'u1' }], users)).toBe(true);
+    });
+  });
 });
 
 describe('groupUsersByTeam', () => {
