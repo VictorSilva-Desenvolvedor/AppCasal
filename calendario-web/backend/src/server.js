@@ -1,54 +1,55 @@
 require('dotenv').config();
 
-const cron = require('node-cron');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const app = require('./app');
-const { checkAndSendReminders } = require('./services/reminderService');
-const { checkAndSendHabitReminders } = require('./services/habitReminderService');
-const { evaluateHabitStreaks } = require('./services/habitStreakService');
-const { resetTaskItems } = require('./services/taskItemResetService');
+const { createClock, isClockEnabled, recoverMissedWork, setCurrentClock } = require('./services/clock');
 
 const PORT = process.env.PORT || 3000;
 
+// Ao receber a ordem de parar (reinício do serviço, publicação nova): deixa
+// de aceitar chamadas, espera a rodada do relógio em andamento e fecha a
+// ligação com o banco.
+function setupShutdown(server, clock) {
+  let shuttingDown = false;
+  async function shutdown(signal) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`Recebido ${signal}: desligando com ordem...`);
+    const force = setTimeout(() => process.exit(1), 25000);
+    force.unref();
+    try {
+      await new Promise((resolve) => server.close(resolve));
+      if (clock) await clock.stop();
+      await mongoose.connection.close();
+      process.exit(0);
+    } catch (err) {
+      console.error('Falha no desligamento:', err.message);
+      process.exit(1);
+    }
+  }
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
 connectDB()
   .then(() => {
-    app.listen(PORT, () => console.log(`Servidor rodando em http://localhost:${PORT}`));
+    const server = app.listen(PORT, () => console.log(`Servidor rodando em http://localhost:${PORT}`));
 
-    // Recupera o ciclo perdido se o processo estava fora do ar na hora do cron
-    // (deploy, restart, queda) — o reset é idempotente por dayKey.
-    resetTaskItems().catch((err) => console.error('Falha ao resetar tarefas no boot:', err.message));
+    let clock = null;
+    if (isClockEnabled()) {
+      // Recupera o que pode ter sido perdido com o processo fora do ar na
+      // hora dos despertadores (publicação, reinício, queda).
+      recoverMissedWork();
+      clock = createClock();
+      clock.start();
+      setCurrentClock(clock);
+      console.log('Relógio ligado (CLOCK_ENABLED=true).');
+    } else {
+      console.log('Relógio desligado: nenhum lembrete é enviado por este processo. Ligue com CLOCK_ENABLED=true.');
+    }
 
-    cron.schedule(
-      '0 8 * * *',
-      () => {
-        checkAndSendReminders().catch((err) => console.error('Falha ao verificar lembretes:', err.message));
-      },
-      { timezone: 'America/Sao_Paulo' }
-    );
-
-    cron.schedule(
-      '* * * * *',
-      () => {
-        checkAndSendHabitReminders().catch((err) => console.error('Falha ao verificar lembretes de hábito:', err.message));
-      },
-      { timezone: 'America/Sao_Paulo' }
-    );
-
-    cron.schedule(
-      '5 0 * * *',
-      () => {
-        evaluateHabitStreaks().catch((err) => console.error('Falha ao avaliar streaks de hábito:', err.message));
-      },
-      { timezone: 'America/Sao_Paulo' }
-    );
-
-    cron.schedule(
-      '5 0 * * *',
-      () => {
-        resetTaskItems().catch((err) => console.error('Falha ao resetar tarefas:', err.message));
-      },
-      { timezone: 'America/Sao_Paulo' }
-    );
+    setupShutdown(server, clock);
   })
   .catch((err) => {
     console.error('Falha ao conectar no MongoDB:', err.message);

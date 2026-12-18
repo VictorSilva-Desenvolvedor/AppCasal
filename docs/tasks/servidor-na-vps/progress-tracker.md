@@ -1,6 +1,6 @@
 # Tarefa: Servidor do app na VPS, com relógio de minuto
 
-**Status**: Brainstormed · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução (Missões 1 a 6 feitas no ramo `app-ativo`) · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 Palavras usadas neste plano:
 
@@ -298,12 +298,12 @@ só fecha com o resultado anotado neste arquivo):
 
 ## Missões
 
-- [ ] Missão 1: backend — extração: os quatro despertadores saem de `server.js` para um módulo próprio do relógio, com ligar e desligar, sem mudar horários nem o que cada um faz — verify: test (UC1)
-- [ ] Missão 2: backend — o relógio só liga quando a variável de ambiente manda; desligado por padrão, para um computador de desenvolvimento não mandar avisos de verdade — verify: test (UC2)
-- [ ] Missão 3: backend — rodada de minuto que ainda não terminou faz a seguinte ser pulada, e uma rodada com erro não derruba o servidor — verify: test (UC3)
-- [ ] Missão 4: backend — ao ligar, o servidor refaz a virada de tarefas e a avaliação de sequências que possa ter perdido enquanto estava desligado — verify: test (UC4)
-- [ ] Missão 5: backend — a rota de saúde passa a dizer se o relógio está ligado e quando rodou pela última vez — verify: test (UC5)
-- [ ] Missão 6: backend — desligamento ordenado: ao receber a ordem de parar, o servidor deixa de aceitar chamadas, espera a rodada em andamento e fecha a ligação com o banco — verify: test (UC6)
+- [x] Missão 1: backend — extração: os quatro despertadores saem de `server.js` para um módulo próprio do relógio, com ligar e desligar, sem mudar horários nem o que cada um faz — verify: test (UC1)
+- [x] Missão 2: backend — o relógio só liga quando a variável de ambiente manda; desligado por padrão, para um computador de desenvolvimento não mandar avisos de verdade — verify: test (UC2)
+- [x] Missão 3: backend — rodada de minuto que ainda não terminou faz a seguinte ser pulada, e uma rodada com erro não derruba o servidor — verify: test (UC3)
+- [x] Missão 4: backend — ao ligar, o servidor refaz a virada de tarefas e a avaliação de sequências que possa ter perdido enquanto estava desligado — verify: test (UC4)
+- [x] Missão 5: backend — a rota de saúde passa a dizer se o relógio está ligado e quando rodou pela última vez — verify: test (UC5)
+- [x] Missão 6: backend — desligamento ordenado: ao receber a ordem de parar, o servidor deixa de aceitar chamadas, espera a rodada em andamento e fecha a ligação com o banco — verify: test (UC6)
 - [ ] Missão 7: infra — primeiro acesso à VPS já contratada: gerar a chave SSH no computador do usuário, cadastrá-la pela API da Hostinger, entrar, desligar a entrada por senha, fechar as portas menos as do site e do acesso remoto, ligar as atualizações de segurança automáticas e conferir a hora — verify: test (UC7)
 - [ ] Missão 8: infra — confirmar se o nome da Hostinger (`srv2286044.hstgr.cloud`) aceita certificado https: instalar o programa do endereço seguro e pedir o certificado com renovação automática; se for recusado, parar, anotar aqui e seguir pela saída "domínio próprio" — verify: test (UC8)
 - [ ] Missão 9: infra — instalar o Node, criar um usuário sem poderes de administrador para o app e baixar o repositório na máquina — verify: test (UC9)

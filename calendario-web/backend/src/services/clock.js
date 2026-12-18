@@ -1,0 +1,128 @@
+// Relógio do servidor: os despertadores que rodam sozinhos (lembretes,
+// sequências de hábito, virada das tarefas).
+//
+// Só liga quando CLOCK_ENABLED=true. Desligado por padrão para que um
+// computador de desenvolvimento, cujo .env aponta para o banco de produção,
+// não mande avisos de verdade em dobro com a VPS.
+
+const TIMEZONE = 'America/Sao_Paulo';
+
+function isClockEnabled(env = process.env) {
+  return env.CLOCK_ENABLED === 'true';
+}
+
+// Os quatro despertadores de hoje, nos mesmos horários de antes.
+function defaultJobs() {
+  const { checkAndSendReminders } = require('./reminderService');
+  const { checkAndSendHabitReminders } = require('./habitReminderService');
+  const { evaluateHabitStreaks } = require('./habitStreakService');
+  const { resetTaskItems } = require('./taskItemResetService');
+  return [
+    { name: 'lembretes-de-compromisso', cron: '0 8 * * *', run: checkAndSendReminders },
+    { name: 'lembretes-de-habito', cron: '* * * * *', run: checkAndSendHabitReminders },
+    { name: 'sequencias-de-habito', cron: '5 0 * * *', run: evaluateHabitStreaks },
+    { name: 'virada-das-tarefas', cron: '5 0 * * *', run: resetTaskItems },
+  ];
+}
+
+// schedule: (expressão, função, opções) => tarefa com .stop(); por padrão o
+// node-cron. Passado de fora nos testes.
+function createClock({ jobs = defaultJobs(), schedule, logger = console, now = () => new Date() } = {}) {
+  const scheduleFn = schedule || require('node-cron').schedule;
+  const tasks = [];
+  const running = new Map(); // nome -> promessa da rodada em andamento
+  const lastRuns = {}; // nome -> { at, ok, error? }
+  let started = false;
+  let stopping = false;
+
+  // Uma rodada: se a anterior do mesmo despertador ainda não terminou, esta
+  // é pulada; erro é registrado e não derruba nada.
+  async function tick(job) {
+    if (stopping) return 'parado';
+    if (running.has(job.name)) {
+      logger.warn(`[relógio] ${job.name}: rodada anterior ainda em andamento, esta foi pulada`);
+      return 'pulada';
+    }
+    const promise = (async () => {
+      try {
+        await job.run();
+        lastRuns[job.name] = { at: now().toISOString(), ok: true };
+      } catch (err) {
+        lastRuns[job.name] = { at: now().toISOString(), ok: false, error: err.message };
+        logger.error(`[relógio] ${job.name} falhou:`, err.message);
+      }
+    })();
+    running.set(job.name, promise);
+    try {
+      await promise;
+    } finally {
+      running.delete(job.name);
+    }
+    return 'rodou';
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    stopping = false;
+    for (const job of jobs) {
+      tasks.push(scheduleFn(job.cron, () => tick(job), { timezone: TIMEZONE }));
+    }
+  }
+
+  // Para de armar rodadas e espera as que estão em andamento terminarem.
+  async function stop() {
+    stopping = true;
+    tasks.splice(0).forEach((task) => task.stop());
+    started = false;
+    await Promise.all([...running.values()]);
+  }
+
+  function status() {
+    const times = Object.values(lastRuns).map((r) => r.at).sort();
+    return {
+      enabled: started,
+      lastRunAt: times.length ? times[times.length - 1] : null,
+      jobs: { ...lastRuns },
+    };
+  }
+
+  return { start, stop, status, tick, jobs };
+}
+
+// Ao ligar: refaz o que pode ter sido perdido com o servidor desligado. As
+// duas funções guardam o último dia tratado, então repetir não muda nada.
+async function recoverMissedWork({ logger = console } = {}) {
+  const { resetTaskItems } = require('./taskItemResetService');
+  const { evaluateHabitStreaks } = require('./habitStreakService');
+  const steps = [
+    ['virada das tarefas', resetTaskItems],
+    ['sequências de hábito', evaluateHabitStreaks],
+  ];
+  for (const [label, run] of steps) {
+    try {
+      await run();
+    } catch (err) {
+      logger.error(`Falha ao recuperar ${label} no boot:`, err.message);
+    }
+  }
+}
+
+// O relógio em uso pelo processo (um só), para a rota de saúde ler.
+let current = null;
+function setCurrentClock(clock) {
+  current = clock;
+}
+function currentClockStatus() {
+  return current ? current.status() : { enabled: false, lastRunAt: null, jobs: {} };
+}
+
+module.exports = {
+  TIMEZONE,
+  isClockEnabled,
+  defaultJobs,
+  createClock,
+  recoverMissedWork,
+  setCurrentClock,
+  currentClockStatus,
+};

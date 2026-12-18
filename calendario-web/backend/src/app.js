@@ -33,6 +33,7 @@ const vehicleRoutes = require('./routes/vehicleRoutes');
 const vehicleMaintenanceRoutes = require('./routes/vehicleMaintenanceRoutes');
 const vehiclePaymentRoutes = require('./routes/vehiclePaymentRoutes');
 const { isFcmReady } = require('./services/fcmService');
+const { currentClockStatus } = require('./services/clock');
 
 const app = express();
 
@@ -82,7 +83,7 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/vehicle-maintenances', vehicleMaintenanceRoutes);
 app.use('/api/vehicle-payments', vehiclePaymentRoutes);
 
-app.get('/api/health', (req, res) => res.json({ ok: true, fcm: isFcmReady() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, fcm: isFcmReady(), clock: currentClockStatus() }));
 
 app.use((err, req, res, next) => {
   console.error(err);
