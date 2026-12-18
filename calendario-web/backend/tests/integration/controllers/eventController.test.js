@@ -79,6 +79,18 @@ describe('POST /api/events', () => {
     expect(res.body.reminderOffsets).toEqual([10, 2]);
   });
 
+  // habito-tarefa (UC4): lista vazia de verdade quer dizer "sem contagem".
+  test('lista vazia de lembretes grava vazia; sem informar, continua o padrão', async () => {
+    const empty = await request(app)
+      .post('/api/events')
+      .set(meAuth)
+      .send({ title: 'Psicólogo', date: '2026-12-16', reminderOffsets: [] });
+    const missing = await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-16' });
+
+    expect(empty.body.reminderOffsets).toEqual([]);
+    expect(missing.body.reminderOffsets).toEqual([10, 5, 3, 1]);
+  });
+
   test('registra no histórico de atividades', async () => {
     const res = await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
 

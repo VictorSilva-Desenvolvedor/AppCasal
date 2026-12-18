@@ -232,7 +232,7 @@ Primeiro corte (a rotina existe e funciona no dia):
 - [x] Missão 1: Testes — cobrir a avaliação de sequência de hoje para hábito de dias marcados e o caso quinzenal — verify: test (UC1)
 - [x] Missão 2: Testes — cobrir arquivar e apagar hábito como são hoje — verify: test (UC2)
 - [x] Missão 3: Backend — registro `Routine` e a referência à rotina no compromisso, no hábito e na tarefa — verify: test (UC3)
-- [ ] Missão 4: Backend — `createEvent` aceita criar compromisso sem os lembretes de 5, 3 e 1 dia — verify: test (UC4)
+- [x] Missão 4: Backend — `createEvent` aceita criar compromisso sem os lembretes de 5, 3 e 1 dia — verify: test (UC4)
 - [ ] Missão 5: Backend — `createRoutine`: cria os três ligados, de uma pessoa, no dia de São Paulo, sem deixar peça solta se falhar — verify: test (UC5)
 - [ ] Missão 6: Backend — a criação da rotina avisa o par uma vez, chama `itemChanged` uma vez e grava o `BotAction` quando vem do robô — verify: test (UC6)
 - [ ] Missão 7: Backend — a tarefa da rotina mostra "feita" lendo a marcação do hábito, e alternar a tarefa marca ou desmarca o hábito — verify: test (UC7)

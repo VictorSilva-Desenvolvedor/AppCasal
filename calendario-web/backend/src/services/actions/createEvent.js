@@ -11,7 +11,7 @@ const { itemLink } = require('../notify/itemLink');
 const { DEFAULT_REMINDER_OFFSETS } = Event;
 
 // Criar compromisso. Mesmas regras da rota POST /api/events: título e data
-// obrigatórios, lembretes padrão de 10, 5, 3 e 1 dia, histórico de atividades e
+// obrigatórios, lembretes padrão de 10, 5, 3 e 1 dia (lista vazia grava vazia), histórico de atividades e
 // aviso "Novo evento" ao par. Aceita `onlyFor` ("é só de fulano").
 async function createEvent(actor, input = {}) {
   const {
@@ -45,8 +45,9 @@ async function createEvent(actor, input = {}) {
     recurring: frequency !== 'none',
     category: category || null,
     color: color || null,
-    reminderOffsets:
-      Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : DEFAULT_REMINDER_OFFSETS,
+    // Lista vazia de verdade é "sem contagem regressiva" (a rotina nasce assim,
+    // habito-tarefa); sem informar, o padrão. A tela nunca manda vazia.
+    reminderOffsets: Array.isArray(reminderOffsets) ? reminderOffsets : DEFAULT_REMINDER_OFFSETS,
     hideWhenPast: Boolean(hideWhenPast),
     onlyFor: onlyForId,
     creator: actor.userId,
