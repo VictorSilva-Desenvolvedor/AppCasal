@@ -1,0 +1,147 @@
+const Routine = require('../../models/Routine');
+const Event = require('../../models/Event');
+const Habit = require('../../models/Habit');
+const TaskItem = require('../../models/TaskItem');
+const { logActivity } = require('../activityLogger');
+const { notifyPartner } = require('../notificationService');
+const { actionError } = require('./errors');
+const { resolveOnlyFor } = require('./eventRules');
+const { recordBotAction } = require('./botActionLog');
+const { announceItemChanged } = require('./announce');
+const { isBot } = require('./actor');
+const { dayKeyFromDate } = require('../../utils/dayKey');
+
+// A rotina conectada (habito-tarefa): um pedido só cria o compromisso semanal,
+// o hábito e a tarefa, ligados pela Routine. As três criações internas não
+// avisam ninguém; a rotina avisa uma vez.
+
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// "quarta", "segunda, quarta e sexta" (na ordem da semana, começando na segunda).
+function daysLabel(daysOfWeek) {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const names = order.filter((d) => daysOfWeek.includes(d)).map((d) => WEEKDAYS[d]);
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+}
+
+// Confere e normaliza nome, dias e hora. Usada ao criar e ao mudar a regra.
+function validateRule({ name, daysOfWeek, time }) {
+  const cleanName = typeof name === 'string' ? name.trim() : '';
+  if (!cleanName) throw actionError(400, 'Dê um nome à rotina');
+  const valid = Array.isArray(daysOfWeek) && daysOfWeek.length > 0 && daysOfWeek.every((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+  if (!valid) throw actionError(400, 'Escolha ao menos um dia da semana');
+  if (typeof time !== 'string' || !TIME.test(time)) throw actionError(400, 'Informe a hora da rotina (HH:MM)');
+  return { name: cleanName, daysOfWeek: [...new Set(daysOfWeek)].sort((a, b) => a - b), time };
+}
+
+// As peças nascem do jeito que a rotina pede: compromisso sem contagem
+// regressiva e só do dono; hábito individual sem horário de lembrete e sem
+// faltas toleradas (o que absorve imprevisto é outro dia da semana ou pular a
+// semana); tarefa semanal na lista do dono.
+function eventFields(routine, actor, { name, daysOfWeek, time }, fromDay) {
+  return {
+    title: name,
+    date: new Date(`${fromDay}T00:00:00.000Z`),
+    time,
+    recurring: true,
+    recurrenceRule: { frequency: 'weekly', interval: 1, daysOfWeek },
+    reminderOffsets: [],
+    onlyFor: routine.owner,
+    creator: actor.userId,
+    team: actor.team,
+    routine: routine._id,
+  };
+}
+
+async function removeQuietly(created) {
+  await Promise.all(
+    created.map(([Model, id]) => Model.deleteOne({ _id: id }).catch((err) => console.error('Falha ao limpar a rotina:', err.message)))
+  );
+}
+
+async function createRoutine(actor, input = {}, { now = new Date() } = {}) {
+  const rule = validateRule(input);
+  const owner = (await resolveOnlyFor(input.owner || actor.userId, actor.team)) || actor.userId;
+  const today = dayKeyFromDate(now);
+
+  // Não é uma operação só no banco: se uma peça falhar, as que já nasceram
+  // saem e o erro sobe.
+  const created = [];
+  let routine;
+  try {
+    routine = await Routine.create({
+      team: actor.team,
+      owner,
+      ...rule,
+      startDay: today,
+      createdBy: actor.userId,
+    });
+    created.push([Routine, routine._id]);
+
+    const event = await Event.create(eventFields(routine, actor, rule, today));
+    created.push([Event, event._id]);
+
+    const habit = await Habit.create({
+      name: rule.name,
+      type: 'individual',
+      owner,
+      frequency: { kind: 'dias_semana', daysOfWeek: rule.daysOfWeek },
+      reminderTime: null,
+      maxMissesPerWeek: 0,
+      createdBy: actor.userId,
+      team: actor.team,
+      routine: routine._id,
+    });
+    created.push([Habit, habit._id]);
+
+    const task = await TaskItem.create({
+      title: rule.name,
+      kind: 'semanal',
+      period: 'dia-todo',
+      belongsTo: owner,
+      createdBy: actor.userId,
+      lastResetKey: today,
+      team: actor.team,
+      routine: routine._id,
+    });
+    created.push([TaskItem, task._id]);
+
+    routine.event = event._id;
+    routine.habit = habit._id;
+    routine.task = task._id;
+    await routine.save();
+  } catch (err) {
+    await removeQuietly(created);
+    throw err;
+  }
+
+  await logActivity({
+    actor: actor.userId,
+    action: 'created',
+    module: 'habito',
+    item: routine,
+    itemTitle: routine.name,
+    details: `Criou a rotina: ${daysLabel(routine.daysOfWeek)} às ${routine.time}`,
+    team: actor.team,
+  });
+
+  // Um aviso ao par, não três. Pelo robô quem avisa é a fila (costuras.md).
+  if (!isBot(actor)) {
+    notifyPartner({
+      actorId: actor.userId,
+      title: 'Nova rotina',
+      body: `🔁 Nova rotina: "${routine.name}" (${daysLabel(routine.daysOfWeek)} às ${routine.time}).`,
+      link: '/app/habitos',
+      category: 'habit',
+    }).catch((err) => console.error('Falha ao notificar nova rotina:', err.message));
+  }
+
+  const botAction = await recordBotAction(actor, { kind: 'createRoutine', itemType: 'Routine', item: routine });
+  await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'created' });
+
+  return { routine, botAction };
+}
+
+module.exports = { createRoutine, validateRule, daysLabel, eventFields, WEEKDAYS };
