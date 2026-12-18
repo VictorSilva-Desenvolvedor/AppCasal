@@ -6,3 +6,6 @@ node_modules
 /env
 /env.*
 run/
+
+# chave de assinatura do APK (fica so neste computador e nos secrets do GitHub)
+.secrets-android/

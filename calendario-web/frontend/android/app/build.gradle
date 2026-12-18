@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+// Assinatura fixa (botoes-no-aviso, Missão 14): o fluxo do GitHub
+// (.github/workflows/build-android.yml) decodifica a chave dos secrets e
+// passa o caminho e as senhas por estas variáveis. Assim cada APK novo instala
+// por cima do anterior. Sem elas (build local), fica a chave de depuração.
+def fixedKeystore = System.getenv('ANDROID_KEYSTORE_PATH')
+
 android {
     namespace = "com.appcasal.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +13,10 @@ android {
         applicationId "com.appcasal.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // 2: o app monta o aviso sozinho e mostra botões; o servidor só manda
+        // "só dados" a partir desta versão (fcmService.js).
+        versionCode 2
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,7 +24,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (fixedKeystore) {
+            create('fixa') {
+                storeFile file(fixedKeystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (fixedKeystore) {
+                signingConfig signingConfigs.fixa
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
