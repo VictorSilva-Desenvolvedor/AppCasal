@@ -1,3 +1,5 @@
+const { zonedDateTime } = require('./dayKey');
+
 const DAY_MS = 86_400_000;
 const GUARD_MAX = 20000;
 
@@ -123,4 +125,45 @@ function getNextOccurrence(originalDate, rule, fromDate) {
   return found;
 }
 
-module.exports = { normalizeRule, getOccurrencesInRange, getNextOccurrence, toUTCDateOnly };
+// ---------------------------------------------------------------------------
+// Datas de um compromisso em dia de São Paulo (avisos-essenciais).
+//
+// A data do compromisso é gravada como meia-noite do horário universal do dia
+// escolhido. Lida no relógio de São Paulo ela viraria a noite anterior, por
+// isso o dia é lido pelos dígitos da data.
+
+function eventDayKey(date) {
+  return toUTCDateOnly(date).toISOString().slice(0, 10);
+}
+
+function keyToUTCDate(dayKey) {
+  return new Date(`${dayKey}T00:00:00.000Z`);
+}
+
+// Os dias (AAAA-MM-DD) em que o compromisso cai, de fromKey a toKey (inclusive).
+function occurrenceDays(event, fromKey, toKey) {
+  return getOccurrencesInRange(event.date, normalizeRule(event), keyToUTCDate(fromKey), keyToUTCDate(toKey)).map(
+    (d) => d.toISOString().slice(0, 10)
+  );
+}
+
+function occursOn(event, dayKey) {
+  return occurrenceDays(event, dayKey, dayKey).length > 0;
+}
+
+// O instante da hora marcada naquele dia, em São Paulo; sem hora (o dia todo), null.
+function occurrenceInstant(event, dayKey) {
+  if (!event.time) return null;
+  return zonedDateTime(dayKey, event.time);
+}
+
+module.exports = {
+  normalizeRule,
+  getOccurrencesInRange,
+  getNextOccurrence,
+  toUTCDateOnly,
+  eventDayKey,
+  occurrenceDays,
+  occursOn,
+  occurrenceInstant,
+};

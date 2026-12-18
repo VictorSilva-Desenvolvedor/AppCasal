@@ -85,3 +85,42 @@ describe('toUTCDateOnly', () => {
     expect(result.toISOString()).toBe('2026-06-15T00:00:00.000Z');
   });
 });
+
+// Datas de um compromisso em dia de São Paulo (avisos-essenciais, UC2).
+describe('occurrenceDays / occursOn / occurrenceInstant', () => {
+  const { occurrenceDays, occursOn, occurrenceInstant, eventDayKey } = require('../../../src/utils/recurrence');
+  const { dayKeyFromDate, daysBetweenKeys } = require('../../../src/utils/dayKey');
+
+  test('o dia do compromisso é lido pelos dígitos da data, não pelo relógio', () => {
+    expect(eventDayKey(new Date('2026-12-20T00:00:00Z'))).toBe('2026-12-20');
+  });
+
+  test('às 21h30 de São Paulo, o compromisso de depois de amanhã ainda está a 2 dias', () => {
+    const now = new Date('2026-12-19T00:30:00Z'); // 18/12 21h30 em São Paulo
+    const today = dayKeyFromDate(now);
+    const event = { date: new Date('2026-12-20T00:00:00Z'), time: '' };
+    const [day] = occurrenceDays(event, today, '2026-12-31');
+    expect(today).toBe('2026-12-18');
+    expect(daysBetweenKeys(today, day)).toBe(2);
+  });
+
+  test('compromisso que repete por semana devolve os dias dentro do intervalo', () => {
+    const event = {
+      date: new Date('2026-12-02T00:00:00Z'), // quarta
+      recurrenceRule: { frequency: 'weekly', interval: 1, daysOfWeek: [3] },
+    };
+    expect(occurrenceDays(event, '2026-12-14', '2026-12-31')).toEqual(['2026-12-16', '2026-12-23', '2026-12-30']);
+    expect(occursOn(event, '2026-12-16')).toBe(true);
+    expect(occursOn(event, '2026-12-17')).toBe(false);
+  });
+
+  test('aniversário antigo (recurring sem regra) cai todo ano', () => {
+    const event = { date: new Date('1990-12-20T00:00:00Z'), recurring: true };
+    expect(occurrenceDays(event, '2026-12-18', '2026-12-31')).toEqual(['2026-12-20']);
+  });
+
+  test('instante da hora marcada em São Paulo; sem hora, nada', () => {
+    expect(occurrenceInstant({ time: '15:00' }, '2026-12-18').toISOString()).toBe('2026-12-18T18:00:00.000Z');
+    expect(occurrenceInstant({ time: '' }, '2026-12-18')).toBeNull();
+  });
+});
