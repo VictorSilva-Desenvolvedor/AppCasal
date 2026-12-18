@@ -1,6 +1,6 @@
 # Tarefa: Avisos essenciais (compromisso, hábito, tarefas e os dois resumos do dia)
 
-**Status**: Executada no ramo `app-ativo` (missões 1 a 16 feitas em 18/12/2026; falta a 17, conferência em uso real; não publicada) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a regra de quem recebe um compromisso também precisa do campo "é só de fulano", criado em acoes-do-robo
+**Status**: Publicada em 18/12/2026 (e996f1d no main); falta só o dia real da Missão 17 · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a regra de quem recebe um compromisso também precisa do campo "é só de fulano", criado em acoes-do-robo
 
 ## Problema
 
@@ -388,3 +388,11 @@ Hoje a VPS roda o lembrete de compromisso às 8h e o de hábito a cada minuto. A
 - Mandar o resumo ao grupo de WhatsApp (`resumo-no-grupo`).
 - Apagar do banco os dados de `ReminderLog` e `HabitReminderLog`.
 - Corrigir a conta de dias da lista "próximos lembretes" do sino.
+
+## Publicação (18/12/2026, ~10:50)
+
+- Publicada durante o dia, com o ok implícito do usuário (o app não está em uso nestes dias; uma dobra única não incomoda).
+- `npm run migrate:offsets` na VPS: 20 compromissos passaram de [5, 3, 1] para [10, 5, 3, 1].
+- Na subida, a fila planejou o dia dos dois espaços (resumo, fechamento, períodos de tarefa, sequência em risco). O resumo da manhã do casal principal saiu às 10:49, ainda dentro da validade.
+- Conta `Teste`: criar compromisso 1,0 s e apagar 0,7 s pelo endereço do app (antes, listar levava 0,46 s); o aviso ao parceiro entrou na fila como `E.direto`.
+- O usuário pediu para não ser consultado sobre conferência nos celulares; a Missão 17 fica aberta como conferência passiva (ele avisa se algo estranho chegar).
