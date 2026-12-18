@@ -1,103 +1,73 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import { createRequest } from './http.js';
+import { createRefresher, createSessionEvents, createSessionStore } from './session.js';
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL || window.location.origin}/api`;
 
-const TOKEN_KEY = 'calendario_token';
-const USER_KEY = 'calendario_user';
+// Sessão (passe + pessoa) no navegador e, no Android, também na gaveta nativa
+// (Preferences), que o sistema não despeja. As regras moram em session.js.
+const nativeStorage = Capacitor.isNativePlatform()
+  ? {
+      get: async (key) => (await Preferences.get({ key })).value,
+      set: (key, value) => Preferences.set({ key, value }),
+      remove: (key) => Preferences.remove({ key }),
+    }
+  : null;
+
+const sessionStore = createSessionStore({ local: localStorage, native: nativeStorage });
+const sessionEvents = createSessionEvents();
+
+const request = createRequest({
+  baseUrl: API_BASE_URL,
+  store: sessionStore,
+  events: sessionEvents,
+  fetchImpl: (...args) => fetch(...args),
+});
 
 function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStore.getToken();
 }
 
 function getCurrentUser() {
-  const raw = localStorage.getItem(USER_KEY);
-  return raw ? JSON.parse(raw) : null;
+  return sessionStore.getCurrentUser();
 }
 
-function saveSession(token, user) {
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-
-  if (Capacitor.isNativePlatform()) {
-    Preferences.set({ key: TOKEN_KEY, value: token });
-    Preferences.set({ key: USER_KEY, value: JSON.stringify(user) });
-  }
+// Gravar uma sessão nova reativa o aviso de "sessão acabou" para a próxima.
+async function saveSession(token, user) {
+  await sessionStore.save(token, user);
+  sessionEvents.reset();
 }
 
 function logout() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-
-  if (Capacitor.isNativePlatform()) {
-    Preferences.remove({ key: TOKEN_KEY });
-    Preferences.remove({ key: USER_KEY });
-  }
+  return sessionStore.clear();
 }
 
-// No Android empacotado (Capacitor), o WebView carrega a URL remota do
-// servidor de produção — o localStorage dele fica sujeito a ser despejado
-// pelo sistema/WebView entre aberturas do app (pouco espaço, otimização de
-// bateria, atualização do WebView etc.). @capacitor/preferences grava em
-// armazenamento nativo (SharedPreferences), que não sofre esse despejo, e
-// serve de backup: se o localStorage vier vazio no boot, restauramos dele.
-async function bootstrapSession() {
-  if (!Capacitor.isNativePlatform() || getToken()) return;
-
-  const [{ value: token }, { value: userRaw }] = await Promise.all([
-    Preferences.get({ key: TOKEN_KEY }),
-    Preferences.get({ key: USER_KEY }),
-  ]);
-
-  if (token && userRaw) {
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, userRaw);
-  }
+// No Android, se o navegador embutido perdeu a memória, restaura a sessão da
+// gaveta nativa.
+function bootstrapSession() {
+  return sessionStore.bootstrap();
 }
 
-async function request(path, { method = 'GET', body, isForm = false } = {}) {
-  const headers = {};
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (!isForm && body !== undefined) headers['Content-Type'] = 'application/json';
+function onSessionExpired(listener) {
+  return sessionEvents.onExpired(listener);
+}
 
-  // fetch rejeita com "Failed to fetch"/"NetworkError" (texto do navegador, em
-  // inglês) quando o servidor está fora ou a rede caiu — esse texto chega cru
-  // aos avisos de erro das telas, então traduzimos aqui, na origem.
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      method,
-      headers,
-      body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new Error('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
-  }
+// Troca o passe por um novo quando ele já tem mais de 1 dia. Silencioso:
+// falha de rede mantém a sessão; recusa desloga pela função de chamadas.
+const refresher = createRefresher({
+  store: sessionStore,
+  call: () => request('/auth/refresh', { method: 'POST' }),
+});
 
-  if (response.status === 204) return null;
-
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    // 5xx sem mensagem da API vira texto pra gente: "Erro na requisição (500)"
-    // não dizia se tinha salvo nem o que fazer.
-    const fallback =
-      response.status >= 500
-        ? 'O servidor não respondeu agora e nada foi salvo. Tente de novo em instantes.'
-        : `Não foi possível concluir a ação (erro ${response.status}).`;
-    const error = new Error((data && data.message) || fallback);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
+function refreshSession() {
+  return refresher.refreshIfNeeded();
 }
 
 async function register({ name, password, coupleCode }) {
   const body = coupleCode ? { name, password, coupleCode } : { name, password };
   const data = await request('/auth/register', { method: 'POST', body });
-  saveSession(data.token, data.user);
+  await saveSession(data.token, data.user);
   return data;
 }
 
@@ -108,13 +78,13 @@ function createCoupleCode() {
 
 async function joinCouple(code) {
   const data = await request('/couple/join', { method: 'POST', body: { code } });
-  saveSession(data.token, data.user);
+  await saveSession(data.token, data.user);
   return data;
 }
 
 async function login({ name, password }) {
   const data = await request('/auth/login', { method: 'POST', body: { name, password } });
-  saveSession(data.token, data.user);
+  await saveSession(data.token, data.user);
   return data;
 }
 
@@ -165,9 +135,7 @@ function updateProfile(payload) {
 }
 
 function updateCurrentUser(patch) {
-  const user = { ...getCurrentUser(), ...patch };
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-  return user;
+  return sessionStore.updateUser(patch).user;
 }
 
 function getActivityLog(actorId) {
@@ -637,6 +605,8 @@ export const api = {
   getCurrentUser,
   getToken,
   bootstrapSession,
+  onSessionExpired,
+  refreshSession,
   getEvents,
   createEvent,
   updateEvent,

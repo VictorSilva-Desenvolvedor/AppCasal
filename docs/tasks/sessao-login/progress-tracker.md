@@ -187,14 +187,14 @@ Comandos: `npm test` em `calendario-web/backend` (jest); `npm test` e `npm run b
 - [x] Missão 2: backend — a validade do passe passa a sair de um ponto só (90 dias, decisão do usuário), ajustável por variável de ambiente para testes — verify: test (UC1)
 - [x] Missão 3: backend — toda recusa do porteiro leva o código fixo de sessão encerrada; senha errada no login continua sem ele — verify: test (UC2, UC3)
 - [x] Missão 4: backend — rota de renovação: quem apresenta um passe ainda válido recebe um passe novo e os próprios dados atualizados — verify: test (UC4, UC5)
-- [ ] Missão 5: frontend — extração: guardar, ler e apagar a sessão (navegador e gaveta nativa) sai de `api.js` para um módulo próprio, sem mudar o comportamento — verify: build
-- [ ] Missão 6: frontend — apagar a sessão espera a limpeza da gaveta nativa, e a troca de dados da pessoa passa a gravar nos dois lugares — verify: test (UC6)
-- [ ] Missão 7: frontend — regra simples "este passe precisa ser renovado?", lendo as datas que vêm dentro do passe — verify: test (UC7)
-- [ ] Missão 8: frontend — a função de chamadas reconhece a recusa de sessão, apaga a sessão e avisa uma vez só quem estiver escutando — verify: test (UC8)
-- [ ] Missão 9: frontend — o `AuthContext` escuta esse aviso e deixa de considerar a pessoa logada, o que leva as rotas protegidas para a tela de entrar — verify: build
-- [ ] Missão 10: frontend — a tela de entrar mostra "Sua sessão expirou. Entre de novo." quando veio de uma recusa e, depois do login, devolve a pessoa à tela onde estava — verify: build
-- [ ] Missão 11: frontend — renovação silenciosa: pede o passe novo, grava nos dois lugares, uma de cada vez, sem deslogar por falta de rede — verify: test (UC9)
-- [ ] Missão 12: frontend — ligar a renovação à abertura do app (no Android, depois de restaurar a sessão da gaveta nativa) e à volta do segundo plano, atualizando os dados da pessoa na tela — verify: build
+- [x] Missão 5: frontend — extração: guardar, ler e apagar a sessão (navegador e gaveta nativa) sai de `api.js` para um módulo próprio, sem mudar o comportamento — verify: build
+- [x] Missão 6: frontend — apagar a sessão espera a limpeza da gaveta nativa, e a troca de dados da pessoa passa a gravar nos dois lugares — verify: test (UC6)
+- [x] Missão 7: frontend — regra simples "este passe precisa ser renovado?", lendo as datas que vêm dentro do passe — verify: test (UC7)
+- [x] Missão 8: frontend — a função de chamadas reconhece a recusa de sessão, apaga a sessão e avisa uma vez só quem estiver escutando — verify: test (UC8)
+- [x] Missão 9: frontend — o `AuthContext` escuta esse aviso e deixa de considerar a pessoa logada, o que leva as rotas protegidas para a tela de entrar — verify: build
+- [x] Missão 10: frontend — a tela de entrar mostra "Sua sessão expirou. Entre de novo." quando veio de uma recusa e, depois do login, devolve a pessoa à tela onde estava — verify: build
+- [x] Missão 11: frontend — renovação silenciosa: pede o passe novo, grava nos dois lugares, uma de cada vez, sem deslogar por falta de rede — verify: test (UC9)
+- [x] Missão 12: frontend — ligar a renovação à abertura do app (no Android, depois de restaurar a sessão da gaveta nativa) e à volta do segundo plano, atualizando os dados da pessoa na tela — verify: build
 
 ## Como saber que ficou pronto
 

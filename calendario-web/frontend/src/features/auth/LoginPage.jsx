@@ -1,25 +1,34 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card, Field, Icon } from '../../components/ui/index.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useToast } from '../../hooks/useToast.js';
 import { AuthHeroPanel } from './AuthHeroPanel.jsx';
+import { returnPathFrom } from '../../services/session.js';
 
 export function LoginPage() {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, sessionExpired, clearSessionExpired } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Chegou aqui porque o servidor recusou a sessão: avisa uma vez.
+  useEffect(() => {
+    if (!sessionExpired) return;
+    showToast('Sua sessão expirou. Entre de novo.', 'warning');
+    clearSessionExpired();
+  }, [sessionExpired, clearSessionExpired, showToast]);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
     try {
       await login({ name: name.trim(), password });
-      navigate('/app', { replace: true });
+      navigate(returnPathFrom(location.state), { replace: true });
     } catch (err) {
       showToast(err.message, 'error');
       setLoading(false);
