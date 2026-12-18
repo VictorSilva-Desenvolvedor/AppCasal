@@ -18,7 +18,7 @@ const { hourLabel, weekdayDate, inLabel } = require('../wording');
 
 const MIN = 60 * 1000;
 const OFF_SWITCH = { field: 'remindersMuted', offWhen: true };
-const DEFAULT_OFFSETS = Event.DEFAULT_REMINDER_OFFSETS || [10, 5, 3, 1];
+const DEFAULT_OFFSETS = Event.DEFAULT_REMINDER_OFFSETS;
 
 function repeatsOften(event) {
   const { frequency } = normalizeRule(event);

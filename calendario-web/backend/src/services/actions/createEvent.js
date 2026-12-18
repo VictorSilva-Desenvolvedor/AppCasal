@@ -8,10 +8,10 @@ const { announceItemChanged } = require('./announce');
 const { isBot } = require('./actor');
 const { itemLink } = require('../notify/itemLink');
 
-const DEFAULT_REMINDER_OFFSETS = [5, 3, 1];
+const { DEFAULT_REMINDER_OFFSETS } = Event;
 
 // Criar compromisso. Mesmas regras da rota POST /api/events: título e data
-// obrigatórios, lembretes padrão de 5, 3 e 1 dia, histórico de atividades e
+// obrigatórios, lembretes padrão de 10, 5, 3 e 1 dia, histórico de atividades e
 // aviso "Novo evento" ao par. Aceita `onlyFor` ("é só de fulano").
 async function createEvent(actor, input = {}) {
   const {

@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "seed": "node src/seed.js",
     "migrate:teams": "node src/migrateTeams.js",
+    "migrate:offsets": "node src/migrateReminderOffsets.js",
     "test": "jest"
   },
   "keywords": [],

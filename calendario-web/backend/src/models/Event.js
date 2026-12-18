@@ -29,6 +29,10 @@ const recurrenceRuleSchema = new mongoose.Schema(
 
 const CATEGORIES = ['trabalho', 'pessoal', 'saude', 'aniversario', 'financeiro', 'outro'];
 
+// Contagem regressiva padrão: 10, 5, 3 e 1 dia (decisão do usuário, 17/12/2026).
+// O "1 dia" é a véspera (A.vespera); os maiores, a contagem (A.contagem).
+const DEFAULT_REMINDER_OFFSETS = [10, 5, 3, 1];
+
 const eventSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
@@ -48,7 +52,7 @@ const eventSchema = new mongoose.Schema(
     color: { type: String, default: null },
     reminderOffsets: {
       type: [Number],
-      default: [5, 3, 1],
+      default: () => [...DEFAULT_REMINDER_OFFSETS],
       validate: {
         validator: (arr) => arr.every((d) => Number.isInteger(d) && d >= 1 && d <= 90),
         message: 'reminderOffsets deve conter apenas inteiros entre 1 e 90 (dias)',
@@ -65,5 +69,6 @@ const eventSchema = new mongoose.Schema(
 );
 
 eventSchema.statics.CATEGORIES = CATEGORIES;
+eventSchema.statics.DEFAULT_REMINDER_OFFSETS = DEFAULT_REMINDER_OFFSETS;
 
 module.exports = mongoose.model('Event', eventSchema);

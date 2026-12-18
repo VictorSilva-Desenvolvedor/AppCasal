@@ -82,7 +82,7 @@ async function update(req, res) {
       recurring: frequency !== 'none',
       category: category || null,
       color: color || null,
-      reminderOffsets: Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : [5, 3, 1],
+      reminderOffsets: Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : DEFAULT_REMINDER_OFFSETS,
       hideWhenPast: Boolean(hideWhenPast),
       ...onlyForChange,
     },

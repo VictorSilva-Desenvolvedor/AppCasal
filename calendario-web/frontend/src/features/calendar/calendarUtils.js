@@ -223,7 +223,7 @@ export function buildMonthCells(viewDate) {
 
 // ---------- Lembretes: estado de formulário <-> array da API ----------
 
-export const DEFAULT_REMINDER_OFFSETS = [5, 3, 1];
+export const DEFAULT_REMINDER_OFFSETS = [10, 5, 3, 1];
 
 export function reminderOffsetsToString(offsets) {
   return (offsets?.length ? offsets : DEFAULT_REMINDER_OFFSETS).join(', ');
