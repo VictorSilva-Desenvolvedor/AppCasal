@@ -2,11 +2,16 @@ const Habit = require('../models/Habit');
 const HabitReminderLog = require('../models/HabitReminderLog');
 const Settings = require('../models/Settings');
 const User = require('../models/User');
-const { sendPushNotification } = require('./pushService');
+// Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
+const notify = require('./notify/deliver');
+const { itemLink } = require('./notify/itemLink');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 const { resolveTargetUsersAndCompletion, groupUsersByTeam } = require('./habitStreakService');
 
 const TIMEZONE = 'America/Sao_Paulo';
+
+// "Hora de X" perde o sentido depois de um tempo: o aviso vale 2 horas.
+const HABIT_REMINDER_VALIDITY_MS = 2 * 60 * 60 * 1000;
 
 // node-cron's `timezone` option só controla QUANDO o callback dispara, não o
 // que `new Date()` retorna dentro dele — por isso resolvemos a hora atual
@@ -56,7 +61,15 @@ async function checkAndSendHabitReminders() {
         }
 
         const text = `⏰ Hora de "${habit.name}"!`;
-        const { sent: delivered } = await sendPushNotification(targetUser._id, { title: 'Lembrete de hábito', body: text });
+        const { delivered } = await notify.deliver(targetUser._id, {
+          type: 'habit-reminder',
+          title: 'Lembrete de hábito',
+          body: text,
+          link: itemLink('habit', habit._id),
+          tag: `habit-reminder:${habit._id}`,
+          soundGroup: 'atencao',
+          expiresAt: new Date(Date.now() + HABIT_REMINDER_VALIDITY_MS),
+        });
 
         if (delivered) {
           sent++;

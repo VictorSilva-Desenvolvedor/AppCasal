@@ -2,13 +2,23 @@ const Event = require('../models/Event');
 const Invitation = require('../models/Invitation');
 const ReminderLog = require('../models/ReminderLog');
 const Settings = require('../models/Settings');
-const { sendPushNotification } = require('./pushService');
+// Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
+const notify = require('./notify/deliver');
+const { itemLink } = require('./notify/itemLink');
+const { todayKeyInTimezone } = require('../utils/dayKey');
 const { normalizeRule, getOccurrencesInRange, toUTCDateOnly } = require('../utils/recurrence');
 
 const DEFAULT_OFFSETS = [5, 3, 1];
 
 function diffInDays(a, b) {
   return Math.round((a.getTime() - b.getTime()) / 86400000);
+}
+
+// O lembrete diz "é em N dias": só vale no dia em que foi montado. Passou da
+// meia-noite de São Paulo, não é mais entregue (o mesmo artifício de
+// completeTask.js: São Paulo não tem horário de verão).
+function endOfTodayInSaoPaulo() {
+  return new Date(`${todayKeyInTimezone()}T23:59:59.999-03:00`);
 }
 
 function formatBR(date) {
@@ -73,6 +83,7 @@ async function checkAndSendReminders() {
 
       for (const { occurrence, diff } of qualifying) {
         const text = `🔔 Lembrete: "${event.title}" é em ${diff} dia${diff > 1 ? 's' : ''} (${formatBR(occurrence)}).`;
+        const day = occurrence.toISOString().slice(0, 10);
 
         for (const { user: recipient } of recipients) {
           const filter = { event: event._id, recipient: recipient._id, offsetDays: diff, occurrenceDate: occurrence };
@@ -87,9 +98,16 @@ async function checkAndSendReminders() {
             continue;
           }
 
-          const { sent: delivered } = await sendPushNotification(recipient._id, {
+          const { delivered } = await notify.deliver(recipient._id, {
+            type: 'event-reminder',
             title: 'Lembrete de evento',
             body: text,
+            link: itemLink('event', event._id, day),
+            // O lembrete novo do mesmo compromisso (no mesmo dia dele)
+            // substitui o anterior na tela.
+            tag: `event-reminder:${event._id}:${day}`,
+            soundGroup: 'atencao',
+            expiresAt: endOfTodayInSaoPaulo(),
           });
 
           if (delivered) {

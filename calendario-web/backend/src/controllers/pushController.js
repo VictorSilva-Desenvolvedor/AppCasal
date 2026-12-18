@@ -1,6 +1,9 @@
 const PushSubscription = require('../models/PushSubscription');
 const DeviceToken = require('../models/DeviceToken');
-const { isFcmReady, sendFcmPush } = require('../services/fcmService');
+const { isFcmReady } = require('../services/fcmService');
+const { isPushReady } = require('../services/pushService');
+// Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
+const notify = require('../services/notify/deliver');
 
 function getVapidPublicKey(req, res) {
   res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || null });
@@ -57,23 +60,36 @@ async function unregisterDeviceToken(req, res) {
   res.status(204).send();
 }
 
+// Testa pelo caminho real (deliver): celular primeiro, navegador como reserva.
+// Devolve também por onde chegou, para quem tem os dois saber onde olhar.
+const TEST_MESSAGES = {
+  android: 'Aviso enviado para o celular.',
+  web: 'Nenhum celular recebeu; o aviso foi para o navegador.',
+  'no-device': 'Nenhum aparelho registrado para esta conta. Abra o app no celular (ele se registra sozinho ao entrar) ou ative os avisos no navegador.',
+  failed: 'O envio falhou. Veja o registro do servidor para o motivo.',
+};
+
 async function testPush(req, res) {
-  if (!isFcmReady()) {
-    return res.json({ fcmReady: false, deviceCount: 0, sent: false, message: 'FCM não configurado no backend (FCM_SERVICE_ACCOUNT_JSON ausente ou inválida).' });
-  }
+  const fcmReady = isFcmReady();
+  const deviceCount = fcmReady ? await DeviceToken.countDocuments({ user: req.userId }) : 0;
+  const browserCount = isPushReady() ? await PushSubscription.countDocuments({ user: req.userId }) : 0;
 
-  const deviceCount = await DeviceToken.countDocuments({ user: req.userId });
-  if (deviceCount === 0) {
-    return res.json({ fcmReady: true, deviceCount: 0, sent: false, message: 'Nenhum dispositivo registrado para este usuário. Abra o app no celular (ele registra o token automaticamente ao iniciar).' });
-  }
-
-  const { sent } = await sendFcmPush(req.userId, {
+  const result = await notify.deliver(req.userId, {
+    type: 'test',
     title: 'Teste de notificação',
-    body: 'Se você está vendo isso, o push está funcionando!',
-    link: '/',
+    body: 'Se você está vendo isso, os avisos estão funcionando!',
+    link: '/app/configuracoes',
+    tag: 'test',
+    soundGroup: 'atencao',
+    expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
 
-  res.json({ fcmReady: true, deviceCount, sent, message: sent ? 'Push enviado.' : 'Envio falhou — veja o log do backend para o motivo.' });
+  let message = TEST_MESSAGES[result.delivered ? result.via : result.reason];
+  if (!result.delivered && result.reason === 'no-device' && !fcmReady && !isPushReady()) {
+    message = 'Avisos não configurados no servidor (chaves do Firebase e do push da web ausentes).';
+  }
+
+  res.json({ fcmReady, deviceCount, browserCount, sent: result.delivered, via: result.via, reason: result.reason, message });
 }
 
 module.exports = { getVapidPublicKey, subscribe, unsubscribe, registerDeviceToken, unregisterDeviceToken, testPush };
