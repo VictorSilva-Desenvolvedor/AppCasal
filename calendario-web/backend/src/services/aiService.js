@@ -1,5 +1,5 @@
 const GEMINI_MODEL = 'gemini-flash-latest';
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const SYSTEM_INSTRUCTION =
   'Você transforma pedidos curtos e informais de melhorias ou bugs em tarefas claras para um quadro kanban de um app pessoal de calendário. ' +
@@ -10,32 +10,31 @@ const SYSTEM_INSTRUCTION_SYNOPSIS =
   'Você resume descrições de jogos, originalmente em inglês, para um resumo simples e natural em português do Brasil. ' +
   'Use no máximo 200 caracteres. Não invente informação que não esteja no texto original.';
 
-async function generateTaskDraft(rawText) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    const err = new Error('GEMINI_API_KEY não configurada');
-    err.code = 'AI_NOT_CONFIGURED';
-    throw err;
-  }
+function notConfigured(keyName) {
+  const err = new Error(`${keyName} não configurada`);
+  err.code = 'AI_NOT_CONFIGURED';
+  return err;
+}
 
-  const response = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
+// A chamada única ao Gemini, com resposta estruturada. Devolve o objeto lido,
+// os tokens informados pelo próprio Gemini e o modelo usado. Usada pelas duas
+// funções abaixo e pelo fornecedor Gemini do `interpret` (services/bot/).
+async function callGemini({ system, user, schema, model = GEMINI_MODEL, signal }) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw notConfigured('GEMINI_API_KEY');
+
+  const response = await fetch(`${GEMINI_BASE_URL}/${model}:generateContent?key=${apiKey}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-      contents: [{ parts: [{ text: `Ideia do usuário: "${rawText}"` }] }],
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ parts: [{ text: user }] }],
       generationConfig: {
         responseMimeType: 'application/json',
-        responseSchema: {
-          type: 'OBJECT',
-          properties: {
-            title: { type: 'STRING' },
-            description: { type: 'STRING' },
-          },
-          required: ['title', 'description'],
-        },
+        responseSchema: schema,
       },
     }),
+    signal,
   });
 
   if (!response.ok) {
@@ -49,7 +48,31 @@ async function generateTaskDraft(rawText) {
     throw new Error('Resposta da IA veio vazia');
   }
 
-  const draft = JSON.parse(text);
+  return {
+    json: JSON.parse(text),
+    text,
+    usage: {
+      inputTokens: data.usageMetadata?.promptTokenCount ?? null,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? null,
+    },
+    model: data.modelVersion || model,
+  };
+}
+
+async function generateTaskDraft(rawText) {
+  const { json: draft } = await callGemini({
+    system: SYSTEM_INSTRUCTION,
+    user: `Ideia do usuário: "${rawText}"`,
+    schema: {
+      type: 'OBJECT',
+      properties: {
+        title: { type: 'STRING' },
+        description: { type: 'STRING' },
+      },
+      required: ['title', 'description'],
+    },
+  });
+
   if (!draft.title || !draft.description) {
     throw new Error('Resposta da IA sem título ou descrição');
   }
@@ -58,44 +81,18 @@ async function generateTaskDraft(rawText) {
 }
 
 async function summarizeGameSynopsis(rawText) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    const err = new Error('GEMINI_API_KEY não configurada');
-    err.code = 'AI_NOT_CONFIGURED';
-    throw err;
-  }
-
-  const response = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION_SYNOPSIS }] },
-      contents: [{ parts: [{ text: `Descrição original: "${rawText}"` }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: 'OBJECT',
-          properties: {
-            synopsis: { type: 'STRING' },
-          },
-          required: ['synopsis'],
-        },
+  const { json: draft } = await callGemini({
+    system: SYSTEM_INSTRUCTION_SYNOPSIS,
+    user: `Descrição original: "${rawText}"`,
+    schema: {
+      type: 'OBJECT',
+      properties: {
+        synopsis: { type: 'STRING' },
       },
-    }),
+      required: ['synopsis'],
+    },
   });
 
-  if (!response.ok) {
-    const errorBody = await response.text().catch(() => '');
-    throw new Error(`Gemini respondeu ${response.status}: ${errorBody}`);
-  }
-
-  const data = await response.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new Error('Resposta da IA veio vazia');
-  }
-
-  const draft = JSON.parse(text);
   if (!draft.synopsis) {
     throw new Error('Resposta da IA sem sinopse');
   }
@@ -103,4 +100,4 @@ async function summarizeGameSynopsis(rawText) {
   return draft.synopsis;
 }
 
-module.exports = { generateTaskDraft, summarizeGameSynopsis };
+module.exports = { generateTaskDraft, summarizeGameSynopsis, callGemini, notConfigured, GEMINI_MODEL };
