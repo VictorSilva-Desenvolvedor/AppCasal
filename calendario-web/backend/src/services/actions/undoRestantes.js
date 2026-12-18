@@ -8,7 +8,21 @@ const FinanceEntry = require('../../models/FinanceEntry');
 const Reimbursement = require('../../models/Reimbursement');
 const WatchlistItem = require('../../models/WatchlistItem');
 const WatchlistRating = require('../../models/WatchlistRating');
+const Event = require('../../models/Event');
+const User = require('../../models/User');
 const { logActivity } = require('../activityLogger');
+const { dayOfWeekFromKey } = require('../../utils/dayKey');
+
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+// "terça, 22/12, às 9h" (o dia é o gravado: meia-noite UTC do dia escolhido).
+function eventWhen(date, time) {
+  const key = new Date(date).toISOString().slice(0, 10);
+  const day = `${WEEKDAYS[dayOfWeekFromKey(key)]}, ${key.slice(8, 10)}/${key.slice(5, 7)}`;
+  if (!time) return day;
+  const [h, m] = time.split(':');
+  return `${day}, às ${Number(h)}h${m === '00' ? '' : m}`;
+}
 const { isMonthClosed, unsyncLinkedGoal, brl } = require('./financeRules');
 
 const MONTH_CLOSED_REFUSAL = 'O mês deste lançamento já foi fechado no Financeiro; não dá para desfazer';
@@ -36,6 +50,39 @@ async function removeEntry(entry, actor, details) {
 
 function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   return {
+    async updateEvent(action) {
+      const event = await Event.findById(action.itemId);
+      if (!event) return { refusal: 'O compromisso já foi apagado' };
+      if (touchedSince('Event', action.after, event)) return { refusal: SOMEONE_CHANGED.Event };
+      const before = action.before || {};
+      const keys = Object.keys(before);
+      const changes = [];
+      if (keys.includes('date') || keys.includes('time')) {
+        const date = keys.includes('date') ? before.date : event.date;
+        const time = keys.includes('time') ? before.time : event.time;
+        changes.push(`${before.title || event.title} volta para ${eventWhen(date, time)}`);
+      }
+      if (keys.includes('title')) changes.push(`o título volta a ser ${before.title}`);
+      if (keys.includes('onlyFor')) {
+        const owner = before.onlyFor ? await User.findById(before.onlyFor, 'name') : null;
+        changes.push(`${event.title} volta a ser ${owner ? `só de ${owner.name}` : 'dos dois'}`);
+      }
+      if (!changes.length) changes.push(`${event.title} volta a ser como era`);
+      return {
+        changes,
+        async apply(actor) {
+          await Event.updateOne({ _id: event._id }, { $set: before }, { runValidators: true });
+          await logActivity({
+            actor: actor.userId,
+            action: 'updated',
+            item: event,
+            details: 'Desfez a correção do evento',
+            team: actor.team,
+          });
+        },
+      };
+    },
+
     async saveWatchlistItem(action) {
       const item = await WatchlistItem.findById(action.itemId);
       if (!item) return { refusal: 'O item já foi tirado da lista' };
@@ -141,4 +188,4 @@ function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   };
 }
 
-module.exports = { buildHandlers, entryDayLabel, MONTH_CLOSED_REFUSAL };
+module.exports = { buildHandlers, eventWhen, entryDayLabel, MONTH_CLOSED_REFUSAL };

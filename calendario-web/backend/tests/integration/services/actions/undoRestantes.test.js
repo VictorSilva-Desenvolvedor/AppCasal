@@ -14,6 +14,8 @@ const FinanceMonth = require('../../../../src/models/FinanceMonth');
 const WatchlistItem = require('../../../../src/models/WatchlistItem');
 const WatchlistRating = require('../../../../src/models/WatchlistRating');
 const { saveWatchlistItem } = require('../../../../src/services/actions/saveWatchlistItem');
+const Event = require('../../../../src/models/Event');
+const { updateEvent } = require('../../../../src/services/actions/updateEvent');
 const { createFinanceEntry, expenseFromChat } = require('../../../../src/services/actions/createFinanceEntry');
 
 let me;
@@ -148,5 +150,47 @@ describe('desfazer "salvar filme" (UC10)', () => {
     const out = await undoAction(botAction._id, { actor: meActor });
 
     expect(out).toEqual({ status: 'refused', reason: 'Alguém já mexeu neste item da lista depois; não dá para desfazer' });
+  });
+});
+
+function dentist(overrides = {}) {
+  return Event.create({
+    title: 'Dentista',
+    date: new Date('2026-12-22T00:00:00.000Z'),
+    time: '09:00',
+    color: '#ff0000',
+    reminderOffsets: [7, 2],
+    creator: me._id,
+    team: 'principal',
+    ...overrides,
+  });
+}
+
+describe('desfazer a correção de compromisso (UC12)', () => {
+  test('volta exatamente os valores de antes', async () => {
+    const event = await dentist({ onlyFor: partner._id });
+    const { botAction } = await updateEvent(bot, {
+      eventId: event._id,
+      changes: { date: '2026-12-23', time: '16:00', onlyFor: null },
+    });
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out).toEqual({ status: 'undone', changes: ['Dentista volta para terça, 22/12, às 9h', 'Dentista volta a ser só de Maria'] });
+    const saved = await Event.findById(event._id);
+    expect(saved.date.toISOString()).toBe('2026-12-22T00:00:00.000Z');
+    expect(saved.time).toBe('09:00');
+    expect(String(saved.onlyFor)).toBe(String(partner._id));
+    expect(saved.color).toBe('#ff0000');
+    expect(saved.reminderOffsets).toEqual([7, 2]);
+  });
+
+  test('se alguém mexeu depois, recusa', async () => {
+    const event = await dentist();
+    const { botAction } = await updateEvent(bot, { eventId: event._id, changes: { time: '16:00' } });
+    await Event.updateOne({ _id: event._id }, { color: '#00ff00' });
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+    expect(out).toEqual({ status: 'refused', reason: 'Alguém já mexeu neste compromisso depois; não dá para desfazer' });
   });
 });

@@ -164,7 +164,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [x] Missão 11: Extração — levar "salvar filme" para `services/actions/`, sem repetir título e com a capa quando a busca responde — verify: test (UC3, UC9)
 - [x] Missão 12: Backend — desfazer "salvar filme" — verify: test (UC10)
 - [x] Missão 13: Extração — levar "corrigir compromisso" para `services/actions/` como mudança parcial; a rota segue substituindo tudo — verify: test (UC4, UC11)
-- [ ] Missão 14: Backend — desfazer a correção de compromisso — verify: test (UC12)
+- [x] Missão 14: Backend — desfazer a correção de compromisso — verify: test (UC12)
 - [ ] Missão 15: Extração — levar "apagar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC4)
 - [ ] Missão 16: Backend — desfazer o apagar, recriando o compromisso como era — verify: test (UC13)
 - [ ] Missão 17: Backend — recusas do desfazer nas cinco ações — verify: test (UC14)
