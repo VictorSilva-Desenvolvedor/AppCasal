@@ -75,4 +75,12 @@ async function login(req, res) {
   res.json({ token, user });
 }
 
-module.exports = { register, login };
+// Troca um passe ainda válido por um novo, com validade cheia, e devolve os
+// dados atuais da pessoa. O porteiro já recusou passe vencido ou de conta
+// apagada antes de chegar aqui.
+async function refresh(req, res) {
+  const user = await User.findById(req.userId);
+  res.json({ token: issueToken(user), user });
+}
+
+module.exports = { register, login, refresh };

@@ -184,9 +184,9 @@ Comandos: `npm test` em `calendario-web/backend` (jest); `npm test` e `npm run b
 ## Missões
 
 - [x] Missão 1: backend — extração: um lugar só para emitir o passe, usado pelo login, pelo cadastro, pelo "entrar no espaço do parceiro" e pelo ajudante dos testes, sem mudar a validade — verify: test (UC0)
-- [ ] Missão 2: backend — a validade do passe passa a sair de um ponto só (90 dias, decisão do usuário), ajustável por variável de ambiente para testes — verify: test (UC1)
-- [ ] Missão 3: backend — toda recusa do porteiro leva o código fixo de sessão encerrada; senha errada no login continua sem ele — verify: test (UC2, UC3)
-- [ ] Missão 4: backend — rota de renovação: quem apresenta um passe ainda válido recebe um passe novo e os próprios dados atualizados — verify: test (UC4, UC5)
+- [x] Missão 2: backend — a validade do passe passa a sair de um ponto só (90 dias, decisão do usuário), ajustável por variável de ambiente para testes — verify: test (UC1)
+- [x] Missão 3: backend — toda recusa do porteiro leva o código fixo de sessão encerrada; senha errada no login continua sem ele — verify: test (UC2, UC3)
+- [x] Missão 4: backend — rota de renovação: quem apresenta um passe ainda válido recebe um passe novo e os próprios dados atualizados — verify: test (UC4, UC5)
 - [ ] Missão 5: frontend — extração: guardar, ler e apagar a sessão (navegador e gaveta nativa) sai de `api.js` para um módulo próprio, sem mudar o comportamento — verify: build
 - [ ] Missão 6: frontend — apagar a sessão espera a limpeza da gaveta nativa, e a troca de dados da pessoa passa a gravar nos dois lugares — verify: test (UC6)
 - [ ] Missão 7: frontend — regra simples "este passe precisa ser renovado?", lendo as datas que vêm dentro do passe — verify: test (UC7)
