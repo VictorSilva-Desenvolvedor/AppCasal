@@ -57,11 +57,32 @@ function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
       const label = `${payment.description}${vehicle ? ` de ${vehicle.name}` : ''}`;
       const wasPaid = before.status === 'pago';
       const changes = wasPaid ? [] : [`a parcela ${label} volta a ficar pendente`];
+
+      // O lado do Financeiro, quando a parcela mexeu lá.
+      const finance = before.finance || {};
+      let entry = null;
+      if (finance.link) {
+        entry = await FinanceEntry.findById(finance.entryId);
+        if (entry) {
+          if (touchedSince('FinanceEntry', finance.after, entry)) {
+            return { refusal: 'Alguém já mexeu no lançamento do Financeiro depois; não dá para desfazer' };
+          }
+          if (await isMonthClosed(entry.date, entry.team)) return { refusal: MONTH_CLOSED_REFUSAL };
+          changes.push(
+            finance.link === 'lancou'
+              ? `apaga o gasto ${entry.description} de ${brl(entry.amount)} de ${entryDayLabel(entry.date)} no Financeiro`
+              : `a despesa ${entry.description} volta a ficar em aberto no Financeiro`
+          );
+        }
+      }
+
       return {
         changes,
         async apply(actor) {
           payment.status = before.status || 'pendente';
           payment.paidAt = before.paidAt ? new Date(before.paidAt) : null;
+          payment.financeEntry = before.financeEntry || null;
+          payment.financeLink = before.financeLink || null;
           await payment.save();
           await logActivity({
             actor: actor.userId,
@@ -70,6 +91,25 @@ function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
             item: payment,
             itemTitle: payment.description,
             details: 'Desfez: pagamento voltou a pendente',
+            team: actor.team,
+          });
+          if (!entry) return;
+          if (finance.link === 'lancou') {
+            await removeEntry(entry, actor, 'Desfez o lançamento da parcela de veículo');
+            return;
+          }
+          const previous = finance.previous || {};
+          await unsyncLinkedGoal(entry);
+          entry.paidAmount = previous.paidAmount || 0;
+          entry.paidAt = previous.paidAt ? new Date(previous.paidAt) : null;
+          await entry.save();
+          await logActivity({
+            actor: actor.userId,
+            action: 'updated',
+            module: 'financeiro',
+            item: entry,
+            itemTitle: entry.description,
+            details: 'Desfez: voltou a ficar em aberto',
             team: actor.team,
           });
         },

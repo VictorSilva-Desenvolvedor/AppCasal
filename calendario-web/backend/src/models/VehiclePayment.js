@@ -13,6 +13,11 @@ const vehiclePaymentSchema = new mongoose.Schema(
     dueDate: { type: Date, required: true },
     status: { type: String, enum: ['pendente', 'pago'], default: 'pendente' },
     paidAt: { type: Date, default: null },
+    // O lançamento do Financeiro que este pagamento marcou como pago
+    // ('marcou') ou lançou ('lancou'). Vazio quando o pagamento não mexeu no
+    // Financeiro (mês fechado, parcela ainda pendente). acoes-restantes.
+    financeEntry: { type: mongoose.Schema.Types.ObjectId, ref: 'FinanceEntry', default: null },
+    financeLink: { type: String, enum: ['marcou', 'lancou', null], default: null },
 
     creator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     team: { type: String, default: 'principal' },

@@ -5,6 +5,7 @@ const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
 const { isBot } = require('./actor');
+const { settleInFinance } = require('./vehicleFinance');
 
 async function findPaymentInTeam(paymentId, team) {
   const item = await VehiclePayment.findOne({ _id: paymentId, team });
@@ -16,10 +17,25 @@ async function findPaymentInTeam(paymentId, team) {
 // /api/vehicle-payments/:id/pay: estado "pago", hora do pagamento, histórico
 // e aviso "Pagamento de veículo quitado" ao par (só pelo app: ação do robô não
 // avisa o par direto, quem avisa é a fila).
+//
+// A mais que antes: a parcela pendente que fica paga conversa com o Financeiro
+// (vehicleFinance.js). Pagar de novo uma parcela já paga não mexe lá.
 async function payVehiclePayment(actor, { paymentId, now = new Date() } = {}) {
   const item = await findPaymentInTeam(paymentId, actor.team);
-  const before = { status: item.status, paidAt: item.paidAt || null };
+  const before = {
+    status: item.status,
+    paidAt: item.paidAt || null,
+    financeEntry: item.financeEntry || null,
+    financeLink: item.financeLink || null,
+    finance: null,
+  };
 
+  if (item.status !== 'pago') {
+    const finance = await settleInFinance(item, { userId: actor.userId, team: actor.team, now });
+    before.finance = finance;
+    item.financeEntry = finance.entryId;
+    item.financeLink = finance.link;
+  }
   item.status = 'pago';
   item.paidAt = now;
   await item.save();

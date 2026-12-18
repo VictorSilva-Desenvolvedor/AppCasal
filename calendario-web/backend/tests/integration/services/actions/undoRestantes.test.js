@@ -60,7 +60,8 @@ describe('desfazer "pagar parcela" (UC5)', () => {
 
     const out = await undoAction(botAction._id, { actor: partnerActor });
 
-    expect(out).toEqual({ status: 'undone', changes: ['a parcela Parcela 3/12 de Moto volta a ficar pendente'] });
+    expect(out.status).toBe('undone');
+    expect(out.changes[0]).toBe('a parcela Parcela 3/12 de Moto volta a ficar pendente');
     const saved = await VehiclePayment.findById(p._id);
     expect(saved.status).toBe('pendente');
     expect(saved.paidAt).toBeNull();
