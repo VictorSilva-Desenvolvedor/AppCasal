@@ -1,6 +1,6 @@
 # Tarefa: A tela inicial nova (hoje, conversa e botões rápidos)
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: cerebro-do-robo, sessao-login, entrega-de-avisos
+**Status**: Em execução (18/12/2026: missões 1 a 6 feitas; 7 e 7b esperando a escolha do dono) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: cerebro-do-robo, sessao-login, entrega-de-avisos
 
 ## Problema
 
@@ -186,8 +186,8 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [x] Missão 4: Frontend — subir o fornecedor de dados do calendário e o tratamento do botão voltar para a raiz das telas protegidas — verify: build
 - [x] Missão 5: Frontend — chamadas novas em `api.js`: ler o dia, enviar mensagem com identificador, ler a conversa, desfazer e confirmar "confira" — verify: build
 - [x] Missão 6: Frontend — regras puras da tela inicial em `inicioUtils.js` — verify: test (UC6, UC7, UC8, UC9, UC10, UC12, UC13, UC14)
-- [ ] Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build
-- [ ] Missão 7b: Imagem — rosto do robô em ponto-cruz, desenhado por código (grade de 32 por 32, até 8 cores do `DESIGN.md`, versões clara e escura), em três variações; o dono escolhe uma. Pode ser feita antes das outras missões desta tarefa, porque `botoes-no-aviso` usa o rosto nos ícones. Detalhes em `visual.md`, seção "O robô" — verify: build
+- [ ] Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build — **esperando a escolha do dono** (protótipo pronto: `docs/tasks/chat-inicio/prototipo/escolha.md`)
+- [ ] Missão 7b: Imagem — rosto do robô em ponto-cruz, desenhado por código (grade de 32 por 32, até 8 cores do `DESIGN.md`, versões clara e escura), em três variações; o dono escolhe uma. Pode ser feita antes das outras missões desta tarefa, porque `botoes-no-aviso` usa o rosto nos ícones. Detalhes em `visual.md`, seção "O robô" — verify: build — **esperando a escolha do dono** (rostos prontos: `docs/tasks/chat-inicio/prototipo/rosto/folha.png`)
 - [ ] Missão 7c: Imagem — as oito animações do robô desta entrega (parado, lendo, pensando, feito, perguntando, não entendi, erro, desfez): tira de quadros em PNG para o app e GIF para conferência, geradas por um programa guardado no repositório, dentro do peso combinado — verify: build
 - [ ] Missão 8: Frontend — esqueleto da tela inicial nova num endereço provisório, com cabeçalho, acesso aos módulos, tema e sair — verify: build
 - [ ] Missão 9: Frontend — faixa "hoje" carregada de `GET /api/today`, com estado de carregando, de vazio e de erro com "tentar de novo" — verify: build
@@ -206,6 +206,22 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [ ] Missão 20: Frontend — tirar o convite das telas: tela de Convites, item do menu, marcas no calendário, dados e chamadas — verify: build
 - [ ] Missão 21: Backend — tirar o convite do servidor: rotas, controller e modelo (os dados ficam no banco) — verify: test (UC11)
 - [ ] Missão 22: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+
+## Decisões tomadas na execução
+
+Execução de 18/12/2026 (missões 1 a 7b), sem nenhuma chamada à IA e com banco em memória.
+
+- **Missão 1 já estava feita.** `isDayExpected` e `dayKeyFromDate` já eram oferecidas por `habitStreakService.js` e `utils/dayKey.js` (feitas em `avisos-essenciais`/`fila-de-avisos`), com os testes de UC1 em `habitStreakService.test.js` e `dayKey.test.js`. Só marcada.
+- **UC3 em arquivo próprio** (`tests/integration/services/today-reset.test.js`), não em `today.test.js`: a conferência de virada (`ensureTaskItemsReset`) guarda em memória o dia em que já rodou, então só a primeira leitura do processo prova a virada. Mesmo motivo de `taskItemResetOnRead.test.js`.
+- **Formato de `GET /api/today`**: `{ day, me, people[{id,name}], events[{id,title,day,time,onlyFor,category}], habits[{id,name,emoji,type,goalType,targetValue,unit,frequency,owner,turnUser,people[{userId,done,value,checkinIds}]}], tasks[{id,title,kind,period,belongsTo,completed,completedBy,completedAt}], review{count,items}, pending }`. `checkinIds` é o que a tela precisa para desmarcar o hábito de sim ou não.
+- **Avulsa concluída hoje continua na faixa**, marcada, até a virada do dia (senão some no próximo recarregar logo depois do toque). As avulsas abertas de outros dias continuam; as concluídas em outro dia saem.
+- **Hábito "vezes por semana" aparece todo dia** na faixa (`isDayExpected` responde sim para ele; a unidade dele é a semana).
+- **A conversa passou a devolver o `clientId`** de cada fala (`services/bot/conversation.js`), para a tela juntar a fala "enviando" com a que voltou do servidor (UC7).
+- **Botão voltar**: além de subir para a raiz das telas protegidas, ganhou uma pilha (`hooks/backStack.js`, com teste) e `useCloseOnBack`. `Modal` e todo diálogo que usa `useDialogFocus` (folha de emoções, confirmações) já entram na pilha: o voltar do Android fecha o de cima antes de trocar de tela ou fechar o app.
+- **Regras puras da faixa** (`inicioUtils.js`): compromisso dos dois e hábito dos dois ficam entre os meus itens; individual do par e alternado na vez do par ficam na parte do par. Ordem: abertos antes dos feitos; dentro deles, compromissos (dia todo primeiro, depois por hora), hábitos, tarefas. O resumo "feitos de tantos" conta só minhas tarefas e hábitos. Compromisso que passou fica esmaecido mas não conta como feito. "Só do par" sem par cai para "dos dois".
+- **Protótipo (Missão 7)**: tela de verdade e descartável em `/app/prototipo-inicio` (pasta `features/inicio/prototipo/`, imagens em `public/prototipo-robo/`), lendo `GET /api/today` e a conversa de um banco em memória com o casal de exemplo (`docs/tasks/chat-inicio/prototipo/ferramentas/servidor.js`). Os estados 12 itens, vazio, sem par, "enviando", folha "A casa" e formulário de compromisso vêm por parâmetro no endereço. Capturas com Playwright (`ferramentas/capturas.py`), PNG de paleta reduzida (7 a 22 KB). As capturas "antes" entraram no repositório porque usam só os dados de exemplo (a regra de `visual.md` existe por causa dos dados pessoais).
+- **Rosto do robô (Missão 7b)**: o programa fica em `calendario-web/frontend/scripts/robo/rosto.py` (Pillow, sem IA de imagem), para a Missão 7c partir dele. Paleta por papel: contorno, pele, sombra, brilho, olhos, coral e mostarda; no escuro o desenho é o mesmo com a paleta noturna.
+- **Cor de cada pessoa no protótipo** segue a ordem de cadastro (Victor azul, Maria rosa); a tela de hoje usa outra ordem (Victor rosa). A tela nova vai usar a mesma função da tela de hoje; a diferença é só do protótipo.
 
 ## Como saber que ficou pronto
 
