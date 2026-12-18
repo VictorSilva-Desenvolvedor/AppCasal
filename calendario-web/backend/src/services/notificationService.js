@@ -1,18 +1,16 @@
 const User = require('../models/User');
 const Settings = require('../models/Settings');
 const Notification = require('../models/Notification');
-// Pelo módulo (notify.deliver), não por desestruturação, para os testes
-// poderem observar a chamada.
-const notify = require('./notify/deliver');
+const queue = require('./notify/queue');
 
 // Avisa o parceiro de uma ação feita por alguém no app. Sempre persiste a
 // notificação (histórico in-app completo); o Settings do destinatário só
-// controla se o aviso também é entregue no aparelho. A entrega é uma só, por
-// `deliver` (celular primeiro, navegador como reserva), com o registro do sino
-// como identificador do aviso.
+// controla se o aviso também vai para o aparelho. Nenhum aviso sai direto:
+// entra na fila como `E.direto` (grupo `casal`, vale 30 minutos), que respeita
+// silêncio, prioridade e distância (avisos-essenciais). `catalogo-completo`
+// troca esta passagem pelos tipos de verdade da família E.
 //
-// `tag` (etiqueta por item) e `soundGroup` são opcionais: avisos ao parceiro
-// saem no grupo `casal` salvo quando quem chama diz outro.
+// `tag` (etiqueta por item) é opcional.
 async function notifyPartner({
   actorId,
   recipientId,
@@ -22,7 +20,6 @@ async function notifyPartner({
   category = 'general',
   settingsFlag = 'notifyOnPartnerActivity',
   tag = '',
-  soundGroup = 'casal',
 }) {
   let recipient;
   if (recipientId) {
@@ -38,7 +35,16 @@ async function notifyPartner({
   const settings = await Settings.findOne({ user: recipient._id });
   if (settings?.[settingsFlag] === false) return;
 
-  await notify.deliver(recipient._id, { id: record._id, type: category, title, body, link, tag, soundGroup });
+  await queue.schedule({
+    type: 'E.direto',
+    team: recipient.team,
+    user: recipient._id,
+    key: `E.direto:${record._id}`,
+    sendAt: new Date(),
+    link,
+    tag: tag || `E.direto:${record._id}`,
+    notification: record._id,
+  });
 }
 
 module.exports = { notifyPartner };
