@@ -54,9 +54,10 @@ const habitSchema = new mongoose.Schema(
       },
     },
 
-    // Só usado quando type === 'alternado'. De quem é a vez agora — trocado
-    // pro outro usuário fixo a cada check-in (ver habitCheckinController).
-    currentTurnUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    // Resto do tipo "vez alternada", que saiu do app (sem-vez-alternada): nada
+    // grava nem lê mais este campo. Fica declarado, sem aparecer nas leituras,
+    // só até a limpeza final apagá-lo dos registros.
+    currentTurnUserId: { type: mongoose.Schema.Types.ObjectId, select: false },
 
     // Só usado quando type === 'colaborativo'. Nunca removida fisicamente
     // (soft-archive via active:false) pra não invalidar HabitCheckin.subtask

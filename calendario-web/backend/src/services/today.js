@@ -56,7 +56,6 @@ async function habitsOn(team, day, users) {
       unit: habit.unit,
       frequency: habit.frequency.kind,
       owner: habit.type === 'individual' ? idOf(habit.owner) : null,
-      turnUser: habit.type === 'alternado' ? idOf(habit.currentTurnUserId) : null,
       people: targets.map(({ user, done }) => {
         const own = mine.filter((c) => String(c.user) === String(user._id));
         return {

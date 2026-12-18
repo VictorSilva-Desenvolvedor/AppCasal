@@ -48,10 +48,56 @@ describe('POST /api/habits', () => {
     expect(res.body.type).toBe(type);
   });
 
+  test('ignora "quem começa"', async () => {
+    const res = await create({ name: 'Academia', type: 'casal', startingUserId: partner._id.toString() });
+
+    expect(res.status).toBe(201);
+    expect(res.body.currentTurnUserId ?? null).toBeNull();
+    expect((await Habit.collection.findOne({})).currentTurnUserId ?? null).toBeNull();
+  });
+
   test('tipo desconhecido continua recusado', async () => {
     const res = await create({ name: 'Academia', type: 'qualquer' });
 
     expect(res.status).toBe(400);
     expect(res.body.message).toBe('Tipo inválido');
+  });
+});
+
+describe('PUT /api/habits/:id', () => {
+  test('ignora "quem começa" e não grava vez', async () => {
+    const habit = await Habit.create({ name: 'Academia', type: 'casal', createdBy: me._id, team: 'principal' });
+
+    const res = await request(app)
+      .put(`/api/habits/${habit._id}`)
+      .set(meAuth)
+      .send({ name: 'Academia 2', startingUserId: partner._id.toString() });
+
+    expect(res.status).toBe(200);
+    expect(res.body.name).toBe('Academia 2');
+    expect((await Habit.collection.findOne({ _id: habit._id })).currentTurnUserId ?? null).toBeNull();
+  });
+});
+
+describe('GET /api/habits', () => {
+  test('a leitura não traz de quem é a vez, mesmo de um hábito antigo que ainda guarda o campo', async () => {
+    await Habit.collection.insertOne({
+      name: 'Louça',
+      type: 'casal',
+      owner: null,
+      currentTurnUserId: partner._id,
+      subtasks: [],
+      freezeDays: [],
+      createdBy: me._id,
+      active: true,
+      team: 'principal',
+      createdAt: new Date(),
+    });
+
+    const res = await request(app).get('/api/habits').set(meAuth);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0]).not.toHaveProperty('currentTurnUserId');
   });
 });

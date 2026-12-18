@@ -13,10 +13,9 @@ const habitChanged = (req, habit, change) =>
 const POPULATE = [
   { path: 'createdBy', select: 'name' },
   { path: 'owner', select: 'name' },
-  { path: 'currentTurnUserId', select: 'name' },
 ];
 
-const TYPES = ['casal', 'individual', 'espelhado', 'alternado', 'colaborativo'];
+const TYPES = ['casal', 'individual', 'espelhado', 'colaborativo'];
 const QUANTITATIVE_ALLOWED_TYPES = ['casal', 'individual', 'espelhado'];
 const FREQUENCY_KINDS = ['diario', 'dias_semana', 'vezes_por_semana', 'quinzenal'];
 
@@ -100,7 +99,6 @@ async function create(req, res) {
     name,
     type,
     owner,
-    startingUserId,
     subtasks,
     emoji,
     color,
@@ -143,7 +141,6 @@ async function create(req, res) {
     name,
     type,
     owner: type === 'individual' ? owner : null,
-    currentTurnUserId: type === 'alternado' ? startingUserId || req.userId : null,
     subtasks: type === 'colaborativo' ? validSubtasks.map((s, index) => ({ label: s.label.trim(), order: index })) : [],
     emoji: emoji || undefined,
     color: color || undefined,
@@ -207,7 +204,6 @@ async function update(req, res) {
     freezesPerMonth,
     subtasks,
     owner,
-    startingUserId,
     goalType,
     targetValue,
     unit,
@@ -236,9 +232,6 @@ async function update(req, res) {
       throw err;
     }
     patch.owner = owner;
-  }
-  if (startingUserId !== undefined && habit.type === 'alternado') {
-    patch.currentTurnUserId = startingUserId;
   }
   if (goalType !== undefined || frequency !== undefined || durationType !== undefined) {
     const resolved = resolveHabitConfig(habit.type, { goalType, targetValue, unit, frequency, durationType, challengeDays });
@@ -285,7 +278,7 @@ async function update(req, res) {
 
   // .save() (em vez de findByIdAndUpdate) garante que os validators do schema
   // (ex.: owner exigido só para type === 'individual') enxerguem o documento
-  // completo, já que agora o patch pode incluir owner/currentTurnUserId.
+  // completo, já que agora o patch pode incluir owner.
   Object.assign(habit, patch);
   await habit.save();
   await habit.populate(POPULATE);
