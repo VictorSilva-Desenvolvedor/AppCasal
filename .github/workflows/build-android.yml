@@ -58,7 +58,9 @@ jobs:
       - name: Confere a assinatura do APK
         run: |
           APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
-          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -E "Signer #1 certificate (DN|SHA-256)"
+          APK="$(find . -path '*apk/debug/app-debug.apk' | head -1)"
+          echo "APK: $APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | grep -iE "verifies|certificate (DN|SHA-256)|Verified using"
 
       - name: Apaga a chave do runner
         if: always()
