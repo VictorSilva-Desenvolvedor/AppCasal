@@ -44,18 +44,36 @@ function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
           team: actor.team,
         });
 
+      // A rotina nasceu de um compromisso que já existia: ele volta a ser
+      // compromisso comum, como era.
+      const fromEvent = action.before && action.before.fromEvent;
+      const restoreEvent = async () => {
+        if (!fromEvent) return;
+        await Event.updateOne(
+          { _id: fromEvent.id },
+          { routine: null, reminderOffsets: fromEvent.reminderOffsets, onlyFor: fromEvent.onlyFor }
+        );
+        routine.event = null;
+      };
+
       if (marked) {
         return {
           changes: [`apaga o compromisso e a tarefa da rotina ${routine.name}`, `o hábito ${routine.name} fica arquivado, com as marcações`],
           async apply(actor) {
+            await restoreEvent();
             await dismantle(routine);
             await log(actor);
           },
         };
       }
       return {
-        changes: [`apaga a rotina ${routine.name} (compromisso, hábito e tarefa)`],
+        changes: [
+          fromEvent
+            ? `apaga a rotina ${routine.name} (hábito e tarefa); o compromisso volta a ser comum`
+            : `apaga a rotina ${routine.name} (compromisso, hábito e tarefa)`,
+        ],
         async apply(actor) {
+          await restoreEvent();
           await Event.deleteMany({ _id: { $in: [routine.event, ...routine.pastEvents].filter(Boolean) } });
           await Habit.deleteOne({ _id: routine.habit });
           await TaskItem.deleteOne({ _id: routine.task });

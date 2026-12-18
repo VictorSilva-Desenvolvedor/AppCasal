@@ -62,10 +62,34 @@ async function removeQuietly(created) {
   );
 }
 
+// Um compromisso semanal que já existe vira rotina sem duplicar (UC23): a
+// regra vem dele, e ele passa a ser o compromisso da rotina.
+async function existingWeeklyEvent(eventId, team) {
+  const event = require('mongoose').isValidObjectId(eventId) ? await Event.findById(eventId) : null;
+  if (!event || String(event.team) !== team) throw actionError(404, 'Evento não encontrado');
+  const rule = event.recurrenceRule || {};
+  if (rule.frequency !== 'weekly' || (rule.interval || 1) !== 1 || !event.time) {
+    throw actionError(400, 'Só um compromisso que repete toda semana, com hora, vira rotina');
+  }
+  if (event.routine) throw actionError(409, 'Esse compromisso já é de uma rotina');
+  return event;
+}
+
 async function createRoutine(actor, input = {}, { now = new Date() } = {}) {
-  const rule = validateRule(input);
-  const owner = (await resolveOnlyFor(input.owner || actor.userId, actor.team)) || actor.userId;
+  const fromEvent = input.fromEvent ? await existingWeeklyEvent(input.fromEvent, actor.team) : null;
+  const rule = fromEvent
+    ? validateRule({
+        name: input.name || fromEvent.title,
+        daysOfWeek: fromEvent.recurrenceRule.daysOfWeek.length ? fromEvent.recurrenceRule.daysOfWeek : [fromEvent.date.getUTCDay()],
+        time: fromEvent.time,
+      })
+    : validateRule(input);
+  const owner = (await resolveOnlyFor(input.owner || fromEvent?.onlyFor || actor.userId, actor.team)) || actor.userId;
   const today = dayKeyFromDate(now);
+  // O que o compromisso que já existia era antes (para o desfazer devolver).
+  const eventBefore = fromEvent
+    ? { id: String(fromEvent._id), reminderOffsets: [...fromEvent.reminderOffsets], onlyFor: fromEvent.onlyFor ? String(fromEvent.onlyFor) : null }
+    : null;
 
   // Não é uma operação só no banco: se uma peça falhar, as que já nasceram
   // saem e o erro sobe.
@@ -81,8 +105,16 @@ async function createRoutine(actor, input = {}, { now = new Date() } = {}) {
     });
     created.push([Routine, routine._id]);
 
-    const event = await Event.create(eventFields(routine, actor, rule, today));
-    created.push([Event, event._id]);
+    let event;
+    if (fromEvent) {
+      fromEvent.routine = routine._id;
+      fromEvent.reminderOffsets = [];
+      fromEvent.onlyFor = owner;
+      event = await fromEvent.save();
+    } else {
+      event = await Event.create(eventFields(routine, actor, rule, today));
+      created.push([Event, event._id]);
+    }
 
     const habit = await Habit.create({
       name: rule.name,
@@ -115,6 +147,9 @@ async function createRoutine(actor, input = {}, { now = new Date() } = {}) {
     await routine.save();
   } catch (err) {
     await removeQuietly(created);
+    if (eventBefore) {
+      await Event.updateOne({ _id: eventBefore.id }, { routine: null, reminderOffsets: eventBefore.reminderOffsets, onlyFor: eventBefore.onlyFor });
+    }
     throw err;
   }
 
@@ -139,7 +174,12 @@ async function createRoutine(actor, input = {}, { now = new Date() } = {}) {
     }).catch((err) => console.error('Falha ao notificar nova rotina:', err.message));
   }
 
-  const botAction = await recordBotAction(actor, { kind: 'createRoutine', itemType: 'Routine', item: routine });
+  const botAction = await recordBotAction(actor, {
+    kind: 'createRoutine',
+    itemType: 'Routine',
+    item: routine,
+    before: eventBefore ? { fromEvent: eventBefore } : null,
+  });
   await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'created' });
 
   return { routine, botAction };

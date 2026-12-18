@@ -259,7 +259,7 @@ Segundo bloco (a semana):
 Terceiro bloco (mudar e completar):
 
 - [x] Missão 24: Backend — `updateRoutine`: mudar dia, hora ou nome sem mexer no passado — verify: test (UC22)
-- [ ] Missão 25: Backend — transformar em rotina um compromisso semanal que já existe — verify: test (UC23)
+- [x] Missão 25: Backend — transformar em rotina um compromisso semanal que já existe — verify: test (UC23)
 - [ ] Missão 26: Backend — o robô cria só o hábito quando o pedido não tem hora — verify: test (UC24)
 - [ ] Missão 27: Backend — tipo `A.foi` para compromisso comum com hora: 1 hora depois, para quem recebe o compromisso — verify: test (UC25)
 - [ ] Missão 28: Backend — registro da resposta do "foi?" por compromisso, dia e pessoa, e os botões "Fui" e "Não fui" (código `no`) — verify: test (UC26)

@@ -239,3 +239,69 @@ describe('deleteRoutine e as travas (UC8)', () => {
     expect(await TaskItem.findById(routine.task)).not.toBeNull();
   });
 });
+
+describe('transformar um compromisso semanal em rotina (UC23)', () => {
+  const { undoAction } = require('../../../../src/services/actions/undoAction');
+
+  function weekly(extra = {}) {
+    return Event.create({
+      title: 'Psicólogo',
+      date: new Date('2026-12-02T00:00:00Z'),
+      time: '15:00',
+      recurring: true,
+      recurrenceRule: { frequency: 'weekly', interval: 1, daysOfWeek: [3] },
+      color: '#00aa00',
+      creator: me._id,
+      team: 'principal',
+      ...extra,
+    });
+  }
+
+  test('usa o compromisso que já existe, sem duplicar', async () => {
+    const event = await weekly();
+
+    const { routine } = await createRoutine(app, { fromEvent: String(event._id) }, { now: NOW });
+
+    expect(await Event.countDocuments()).toBe(1);
+    expect(String(routine.event)).toBe(String(event._id));
+    expect(routine).toMatchObject({ name: 'Psicólogo', daysOfWeek: [3], time: '15:00' });
+    const saved = await Event.findById(event._id);
+    expect(String(saved.routine)).toBe(String(routine._id));
+    expect(saved.reminderOffsets).toEqual([]);
+    expect(saved.color).toBe('#00aa00');
+    expect(saved.date.toISOString()).toBe('2026-12-02T00:00:00.000Z');
+    expect(await Habit.countDocuments({ routine: routine._id })).toBe(1);
+    expect(await TaskItem.countDocuments({ routine: routine._id })).toBe(1);
+  });
+
+  test('compromisso que não é semanal com hora, ou que já é de rotina, é recusado', async () => {
+    const once = await Event.create({ title: 'Dentista', date: new Date('2026-12-22T00:00:00Z'), time: '10:00', creator: me._id, team: 'principal' });
+    const noTime = await weekly({ time: '' });
+    await expect(createRoutine(app, { fromEvent: String(once._id) }, { now: NOW })).rejects.toMatchObject({
+      status: 400,
+      message: 'Só um compromisso que repete toda semana, com hora, vira rotina',
+    });
+    await expect(createRoutine(app, { fromEvent: String(noTime._id) }, { now: NOW })).rejects.toMatchObject({ status: 400 });
+
+    const event = await weekly();
+    await createRoutine(app, { fromEvent: String(event._id) }, { now: NOW });
+    await expect(createRoutine(app, { fromEvent: String(event._id) }, { now: NOW })).rejects.toMatchObject({
+      status: 409,
+    });
+  });
+
+  test('desfazer devolve o compromisso como era', async () => {
+    const event = await weekly();
+    const { botAction } = await createRoutine(bot, { fromEvent: String(event._id) }, { now: NOW });
+
+    const out = await undoAction(botAction._id, { actor: app, now: NOW });
+
+    expect(out.status).toBe('undone');
+    const saved = await Event.findById(event._id);
+    expect(saved).not.toBeNull();
+    expect(saved.routine).toBeNull();
+    expect(saved.reminderOffsets).toEqual([10, 5, 3, 1]);
+    expect(saved.onlyFor).toBeNull();
+    expect(await Routine.countDocuments()).toBe(0);
+  });
+});
