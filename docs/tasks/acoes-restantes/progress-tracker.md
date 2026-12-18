@@ -167,7 +167,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [x] Missão 14: Backend — desfazer a correção de compromisso — verify: test (UC12)
 - [x] Missão 15: Extração — levar "apagar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC4)
 - [x] Missão 16: Backend — desfazer o apagar, recriando o compromisso como era — verify: test (UC13)
-- [ ] Missão 17: Backend — recusas do desfazer nas cinco ações — verify: test (UC14)
+- [x] Missão 17: Backend — recusas do desfazer nas cinco ações — verify: test (UC14)
 - [ ] Missão 18: Backend — os cinco tipos passam a executar no robô, com parcelas e categorias no contexto — verify: test (UC15)
 - [ ] Missão 19: Backend — conferência pelo código e perguntas: qual parcela, qual compromisso, e, antes de apagar um compromisso que se repete, a pergunta "só a próxima ou todas?" ("só a próxima" grava a data em `Event.skippedDates`; "todas" apaga a série; os dois se desfazem) — verify: test (UC16)
 - [ ] Missão 20: Backend — frases de resposta, de pergunta e de recusa das cinco ações — verify: test (UC17)

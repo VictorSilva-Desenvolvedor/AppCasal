@@ -228,3 +228,71 @@ describe('desfazer o apagar (UC13)', () => {
     expect(await Event.findById(event._id)).not.toBeNull();
   });
 });
+
+// UC14: as recusas valem nas cinco ações.
+describe('recusas do desfazer nas cinco ações (UC14)', () => {
+  const FIVE = {
+    async payVehiclePayment() {
+      const p = await payment();
+      const { botAction } = await payVehiclePayment(bot, { paymentId: p._id });
+      return { botAction, touch: () => VehiclePayment.updateOne({ _id: p._id }, { amount: 999 }) };
+    },
+    async createFinanceEntry() {
+      const { entry, botAction } = await createFinanceEntry(bot, expenseFromChat({ description: 'Mercado', amount: 10, date: '2026-12-17' }));
+      return { botAction, touch: () => FinanceEntry.updateOne({ _id: entry._id }, { amount: 11 }) };
+    },
+    async saveWatchlistItem() {
+      const { item, botAction } = await saveWatchlistItem(bot, { title: 'Duna', type: 'filme' });
+      return { botAction, touch: () => WatchlistItem.updateOne({ _id: item._id }, { note: 'no cinema' }) };
+    },
+    async updateEvent() {
+      const event = await dentist();
+      const { botAction } = await updateEvent(bot, { eventId: event._id, changes: { time: '16:00' } });
+      return { botAction, touch: () => Event.updateOne({ _id: event._id }, { title: 'Dentista 2' }) };
+    },
+    async deleteEvent() {
+      const event = await dentist();
+      const { botAction } = await deleteEvent(bot, { eventId: event._id });
+      // "Mexer" num compromisso apagado é ele voltar a existir por outro caminho.
+      return { botAction, touch: () => Event.create({ _id: event._id, title: 'Dentista', date: event.date, creator: me._id, team: 'principal' }) };
+    },
+  };
+
+  test.each(Object.keys(FIVE))('%s: alguém mexeu depois, recusa com mensagem clara', async (kind) => {
+    const { botAction, touch } = await FIVE[kind]();
+    await touch();
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out.status).toBe('refused');
+    expect(out.reason).toMatch(/não dá para desfazer|já existe de novo/);
+    expect((await BotAction.findById(botAction._id)).undoneAt).toBeNull();
+  });
+
+  test.each(Object.keys(FIVE))('%s: passado o prazo, pede confirmação e não muda nada', async (kind) => {
+    const { botAction } = await FIVE[kind]();
+    const later = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000);
+
+    const out = await undoAction(botAction._id, { actor: meActor, now: later });
+
+    expect(out.status).toBe('needsConfirmation');
+    expect(out.changes.length).toBeGreaterThan(0);
+    expect((await BotAction.findById(botAction._id)).undoneAt).toBeNull();
+  });
+
+  test.each(Object.keys(FIVE))('%s: já desfeita, recusa', async (kind) => {
+    const { botAction } = await FIVE[kind]();
+    await undoAction(botAction._id, { actor: meActor });
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+    expect(out).toEqual({ status: 'refused', reason: 'Esta ação já foi desfeita' });
+  });
+
+  test.each(Object.keys(FIVE))('%s: ação de outro casal responde como se não existisse', async (kind) => {
+    const { botAction } = await FIVE[kind]();
+    const stranger = makeActor({ userId: me._id, team: 'outro' });
+
+    const out = await undoAction(botAction._id, { actor: stranger });
+    expect(out).toEqual({ status: 'refused', reason: 'Ação não encontrada' });
+  });
+});
