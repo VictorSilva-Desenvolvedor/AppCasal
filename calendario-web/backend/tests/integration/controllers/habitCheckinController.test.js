@@ -7,6 +7,7 @@ const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
 const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
 const { todayKeyInTimezone, addDaysToKey } = require('../../../src/utils/dayKey');
+const { convertAlternado } = require('../../../src/services/habitAlternadoMigration');
 
 let me;
 let partner;
@@ -249,24 +250,41 @@ describe('POST /api/habit-checkins — por etapa (colaborativo)', () => {
   });
 });
 
-describe('POST /api/habit-checkins — vez alternada', () => {
-  test('fora da vez é recusado', async () => {
-    const habit = await habitFor({ type: 'alternado', currentTurnUserId: partner._id });
+describe('POST /api/habit-checkins — hábito que era de vez alternada', () => {
+  // Gravado direto na coleção, como ficou no banco antes da conversão.
+  async function convertedHabit() {
+    const { insertedId } = await Habit.collection.insertOne({
+      name: 'Louça',
+      type: 'alternado',
+      owner: null,
+      currentTurnUserId: partner._id,
+      subtasks: [],
+      freezeDays: [],
+      createdBy: me._id,
+      active: true,
+      team: 'principal',
+    });
+    await convertAlternado();
+    return insertedId.toString();
+  }
 
-    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+  test('depois da conversão, os dois marcam no mesmo dia e ninguém recebe "não é sua vez"', async () => {
+    const habit = await convertedHabit();
 
-    expect(res.status).toBe(403);
-    expect(res.body.message).toBe('Não é sua vez neste hábito');
+    const mine = await checkin(meAuth, { habit, day: today });
+    const theirs = await checkin(partnerAuth, { habit, day: today });
+
+    expect(mine.status).toBe(201);
+    expect(theirs.status).toBe(201);
+    expect(await HabitCheckin.countDocuments({ habit })).toBe(2);
   });
 
-  test('depois de marcar, a vez passa para o outro', async () => {
-    const habit = await habitFor({ type: 'alternado', currentTurnUserId: me._id });
+  test('marcar não mexe em nenhum campo de vez', async () => {
+    const habit = await convertedHabit();
 
-    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+    await checkin(meAuth, { habit, day: today });
 
-    expect(res.status).toBe(201);
-    const after = await Habit.findById(habit._id);
-    expect(String(after.currentTurnUserId)).toBe(String(partner._id));
+    expect((await Habit.collection.findOne({ name: 'Louça' })).currentTurnUserId ?? null).toBeNull();
   });
 });
 

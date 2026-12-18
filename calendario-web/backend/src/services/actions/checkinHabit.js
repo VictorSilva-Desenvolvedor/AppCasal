@@ -1,6 +1,5 @@
 const HabitCheckin = require('../../models/HabitCheckin');
 const Habit = require('../../models/Habit');
-const User = require('../../models/User');
 const { notifyPartnerNudge, notifyCollaborativeNudge } = require('../habitNudgeService');
 const { todayKeyInTimezone, addDaysToKey } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
@@ -13,8 +12,8 @@ const CHECKIN_POPULATE = [
 ];
 
 // Marcar hábito. Mesmas regras da rota POST /api/habit-checkins: só hoje ou
-// ontem; hábito ativo do mesmo espaço; individual só pelo dono; vez alternada
-// só por quem está na vez; três jeitos de marcar (etapa, quantidade, simples).
+// ontem; hábito ativo do mesmo espaço; individual só pelo dono; três jeitos de
+// marcar (etapa, quantidade, simples).
 // O empurrãozinho ao par sai igual, venha do app ou do robô.
 async function checkinHabit(actor, input = {}) {
   const { habit: habitId, day, note, emoji, subtask, value } = input;
@@ -43,9 +42,6 @@ async function checkinHabit(actor, input = {}) {
   if (habit.type === 'individual' && String(habit.owner) !== actor.userId) {
     throw actionError(403, 'Este hábito individual não é seu');
   }
-  if (habit.type === 'alternado' && String(habit.currentTurnUserId) !== actor.userId) {
-    throw actionError(403, 'Não é sua vez neste hábito');
-  }
 
   let subtaskId = null;
   if (habit.type === 'colaborativo') {
@@ -71,12 +67,6 @@ async function checkinHabit(actor, input = {}) {
     }
   }
 
-  // Para o desfazer: de quem era a vez antes e para quem ela passou.
-  const before = {
-    currentTurnUserId: habit.currentTurnUserId ? String(habit.currentTurnUserId) : null,
-    turnPassedTo: null,
-  };
-
   const checkin = await HabitCheckin.create({
     habit: habitId,
     day,
@@ -88,15 +78,8 @@ async function checkinHabit(actor, input = {}) {
     team: actor.team,
   });
 
-  if (habit.type === 'alternado') {
-    const otherUser = await User.findOne({ _id: { $ne: actor.userId }, includeInHabits: true, team: habit.team });
-    if (otherUser) {
-      await Habit.updateOne({ _id: habit._id }, { currentTurnUserId: otherUser._id });
-      before.turnPassedTo = String(otherUser._id);
-    }
-  }
-
-  const botAction = await recordBotAction(actor, { kind: 'checkinHabit', itemType: 'HabitCheckin', item: checkin, before });
+  // Desfazer só apaga a marcação: não há valor de antes a restaurar.
+  const botAction = await recordBotAction(actor, { kind: 'checkinHabit', itemType: 'HabitCheckin', item: checkin });
   await announceItemChanged(actor, { itemType: 'HabitCheckin', itemId: checkin._id, change: 'created' });
 
   const populated = await checkin.populate(CHECKIN_POPULATE);
@@ -107,7 +90,7 @@ async function checkinHabit(actor, input = {}) {
     notifyCollaborativeNudge(checkin, habit).catch((err) => console.error('Falha ao notificar parceiro:', err.message));
   }
 
-  return { checkin: populated, habit, before, botAction };
+  return { checkin: populated, habit, botAction };
 }
 
 module.exports = { checkinHabit, CHECKIN_POPULATE };

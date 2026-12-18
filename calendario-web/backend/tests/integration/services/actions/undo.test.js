@@ -102,23 +102,6 @@ describe('desfazer "concluir tarefa" e "marcar hábito"', () => {
     expect(await HabitCheckin.findById(checkin._id)).toBeNull();
   });
 
-  test('na vez alternada, desfazer a marcação devolve a vez', async () => {
-    const habit = await Habit.create({
-      name: 'Louça',
-      type: 'alternado',
-      currentTurnUserId: me._id,
-      createdBy: me._id,
-      team: 'principal',
-    });
-    const { botAction } = await checkinHabit(bot, { habit: habit._id.toString(), day: todayKeyInTimezone() });
-    expect(String((await Habit.findById(habit._id)).currentTurnUserId)).toBe(String(partner._id));
-
-    const result = await undoAction(botAction._id, { actor: meActor });
-
-    expect(result.status).toBe('undone');
-    expect(result.changes[1]).toBe('a vez do hábito Louça volta para Victor');
-    expect(String((await Habit.findById(habit._id)).currentTurnUserId)).toBe(String(me._id));
-  });
 });
 
 describe('desfazer recusado', () => {

@@ -83,21 +83,15 @@ describe('registro BotAction', () => {
     expect(botAction.after.completed).toBe(true);
   });
 
-  test('marcar hábito pelo robô grava o registro, com a vez de antes no alternado', async () => {
-    const habit = await Habit.create({
-      name: 'Louça',
-      type: 'alternado',
-      currentTurnUserId: me._id,
-      createdBy: me._id,
-      team: 'principal',
-    });
+  test('marcar hábito pelo robô grava o registro, sem valor de antes', async () => {
+    const habit = await Habit.create({ name: 'Louça', type: 'casal', createdBy: me._id, team: 'principal' });
 
     const { checkin, botAction } = await checkinHabit(bot, { habit: habit._id.toString(), day: todayKeyInTimezone() });
 
     expect(botAction.kind).toBe('checkinHabit');
     expect(botAction.itemType).toBe('HabitCheckin');
     expect(String(botAction.itemId)).toBe(String(checkin._id));
-    expect(botAction.before).toEqual({ currentTurnUserId: String(me._id), turnPassedTo: String(partner._id) });
+    expect(botAction.before).toBeNull();
   });
 
   test('ações vindas do app não gravam registro', async () => {
