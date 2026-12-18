@@ -1,0 +1,40 @@
+const mongoose = require('mongoose');
+
+// O que cada ação do robô criou ou mudou, com o valor de antes. É o que
+// permite desfazer (services/actions/undoAction.js). Ações vindas do app não
+// gravam este registro.
+const KINDS = ['createEvent', 'createTask', 'completeTask', 'checkinHabit'];
+const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin'];
+
+const botActionSchema = new mongoose.Schema(
+  {
+    team: { type: String, required: true },
+    // A mensagem do robô que originou a ação (registro BotMessage, criado em
+    // cerebro-do-robo). Pode faltar enquanto o robô não existe.
+    message: { type: mongoose.Schema.Types.ObjectId, default: null },
+    requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    kind: { type: String, enum: KINDS, required: true },
+    itemType: { type: String, enum: ITEM_TYPES, required: true },
+    itemId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    // Valor de antes, no que o desfazer precisa restaurar: nada ao criar; o
+    // estado de concluída ao concluir; a vez do hábito alternado ao marcar.
+    before: { type: mongoose.Schema.Types.Mixed, default: null },
+    // Foto do item logo depois da ação. O desfazer compara com o item de agora
+    // para saber se alguém já mexeu.
+    after: { type: mongoose.Schema.Types.Mixed, default: null },
+    undoneAt: { type: Date, default: null },
+    undoneBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    // Marca "confira": o robô agiu com dúvida e pede que alguém confira.
+    // Criada aqui; preenchida em cerebro-do-robo; contada em chat-inicio.
+    needsReview: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+botActionSchema.index({ team: 1, message: 1 });
+botActionSchema.index({ team: 1, needsReview: 1 });
+
+botActionSchema.statics.KINDS = KINDS;
+botActionSchema.statics.ITEM_TYPES = ITEM_TYPES;
+
+module.exports = mongoose.model('BotAction', botActionSchema);

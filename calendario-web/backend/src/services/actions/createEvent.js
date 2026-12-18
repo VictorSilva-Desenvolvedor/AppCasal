@@ -3,6 +3,7 @@ const { logActivity, formatDate } = require('../activityLogger');
 const { notifyPartner } = require('../notificationService');
 const { actionError } = require('./errors');
 const { resolveOnlyFor } = require('./eventRules');
+const { recordBotAction } = require('./botActionLog');
 
 const DEFAULT_REMINDER_OFFSETS = [5, 3, 1];
 
@@ -68,7 +69,9 @@ async function createEvent(actor, input = {}) {
     category: 'event',
   }).catch((err) => console.error('Falha ao notificar novo evento:', err.message));
 
-  return { event: populated };
+  const botAction = await recordBotAction(actor, { kind: 'createEvent', itemType: 'Event', item: event });
+
+  return { event: populated, botAction };
 }
 
 module.exports = { createEvent, DEFAULT_REMINDER_OFFSETS };

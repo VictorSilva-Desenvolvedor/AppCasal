@@ -4,6 +4,7 @@ const User = require('../../models/User');
 const { notifyPartnerNudge, notifyCollaborativeNudge } = require('../habitNudgeService');
 const { todayKeyInTimezone, addDaysToKey } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
+const { recordBotAction } = require('./botActionLog');
 
 const CHECKIN_POPULATE = [
   { path: 'user', select: 'name' },
@@ -69,7 +70,11 @@ async function checkinHabit(actor, input = {}) {
     }
   }
 
-  const before = { currentTurnUserId: habit.currentTurnUserId ? String(habit.currentTurnUserId) : null };
+  // Para o desfazer: de quem era a vez antes e para quem ela passou.
+  const before = {
+    currentTurnUserId: habit.currentTurnUserId ? String(habit.currentTurnUserId) : null,
+    turnPassedTo: null,
+  };
 
   const checkin = await HabitCheckin.create({
     habit: habitId,
@@ -86,8 +91,11 @@ async function checkinHabit(actor, input = {}) {
     const otherUser = await User.findOne({ _id: { $ne: actor.userId }, includeInHabits: true, team: habit.team });
     if (otherUser) {
       await Habit.updateOne({ _id: habit._id }, { currentTurnUserId: otherUser._id });
+      before.turnPassedTo = String(otherUser._id);
     }
   }
+
+  const botAction = await recordBotAction(actor, { kind: 'checkinHabit', itemType: 'HabitCheckin', item: checkin, before });
 
   const populated = await checkin.populate(CHECKIN_POPULATE);
 
@@ -97,7 +105,7 @@ async function checkinHabit(actor, input = {}) {
     notifyCollaborativeNudge(checkin, habit).catch((err) => console.error('Falha ao notificar parceiro:', err.message));
   }
 
-  return { checkin: populated, habit, before };
+  return { checkin: populated, habit, before, botAction };
 }
 
 module.exports = { checkinHabit, CHECKIN_POPULATE };
