@@ -1,0 +1,197 @@
+// Regras puras da tela inicial (faixa "hoje", conversa com o robô, aba "Uso
+// da IA" e "de quem é" do compromisso). Junto de services/api.js, é o único
+// lugar que conhece o formato de GET /api/today e das rotas /api/bot/*.
+
+const KIND_ORDER = { event: 0, habit: 1, task: 2 };
+
+function idOf(value) {
+  if (!value) return null;
+  return String(value._id || value.id || value);
+}
+
+function eventItem(e, nowTime) {
+  return {
+    key: `event:${e.id}`,
+    kind: 'event',
+    id: e.id,
+    title: e.title,
+    day: e.day,
+    time: e.time || '',
+    past: Boolean(e.time) && e.time < nowTime,
+    done: false,
+    doneBy: [],
+    markable: false,
+  };
+}
+
+function habitItem(h, me) {
+  const mine = h.people.find((p) => p.userId === me);
+  const viewer = mine || h.people[0] || { done: false, value: 0, checkinIds: [] };
+  return {
+    key: `habit:${h.id}`,
+    kind: 'habit',
+    id: h.id,
+    title: h.name,
+    emoji: h.emoji,
+    habitType: h.type,
+    quantity: h.goalType === 'quantitativo',
+    value: viewer.value,
+    target: h.targetValue,
+    unit: h.unit,
+    done: Boolean(viewer.done),
+    doneBy: h.people.filter((p) => p.done).map((p) => p.userId),
+    myCheckinIds: mine ? mine.checkinIds : [],
+    mineToMark: Boolean(mine),
+    markable: true,
+  };
+}
+
+function taskItem(t) {
+  return {
+    key: `task:${t.id}`,
+    kind: 'task',
+    id: t.id,
+    title: t.title,
+    taskKind: t.kind,
+    period: t.period,
+    done: Boolean(t.completed),
+    doneBy: t.completed && t.completedBy ? [t.completedBy] : [],
+    markable: true,
+  };
+}
+
+function habitBelongsToPartner(h, me) {
+  if (h.type === 'individual') return h.owner !== me;
+  if (h.type === 'alternado') return Boolean(h.turnUser) && h.turnUser !== me;
+  return false;
+}
+
+function compareItems(a, b) {
+  if (a.done !== b.done) return a.done ? 1 : -1;
+  if (a.kind !== b.kind) return KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+  if (a.kind === 'event') return (a.time || '').localeCompare(b.time || '');
+  return 0;
+}
+
+// A faixa "hoje" de quem está usando: meus itens e os do par, abertos antes
+// dos feitos, compromissos por hora (os de dia todo antes). `nowTime`: "HH:MM"
+// de São Paulo, para esmaecer o compromisso que já passou. O resumo conta só
+// as minhas tarefas e hábitos (compromisso não tem "feito").
+export function buildStrip(today, nowTime) {
+  const me = today.me;
+  const mine = [];
+  const partner = [];
+
+  for (const e of today.events) {
+    const owner = idOf(e.onlyFor);
+    (owner && owner !== me ? partner : mine).push(eventItem(e, nowTime));
+  }
+  for (const h of today.habits) {
+    (habitBelongsToPartner(h, me) ? partner : mine).push(habitItem(h, me));
+  }
+  for (const t of today.tasks) {
+    (idOf(t.belongsTo) === me ? mine : partner).push(taskItem(t));
+  }
+
+  mine.sort(compareItems);
+  partner.sort(compareItems);
+  const countable = mine.filter((i) => i.markable);
+  return { mine, partner, summary: { done: countable.filter((i) => i.done).length, total: countable.length } };
+}
+
+// O que um toque faz no item da faixa.
+export function tapAction(item, me) {
+  if (item.kind === 'event') return { type: 'openCalendar', day: item.day };
+  if (item.kind === 'task') return { type: 'toggleTask', id: item.id };
+  if (item.habitType === 'colaborativo' || item.habitType === 'alternado') {
+    return item.mineToMark || item.habitType === 'colaborativo' ? { type: 'openHabits' } : { type: 'none' };
+  }
+  if (!item.mineToMark) return { type: 'none' }; // individual do par: o servidor recusa
+  if (item.quantity) return { type: 'quantityForm', habitId: item.id };
+  if (item.done && item.myCheckinIds.length) return { type: 'uncheck', checkinId: item.myCheckinIds[0] };
+  return { type: 'checkin', habitId: item.id };
+}
+
+// A conversa do servidor com as falas ainda em envio (ou que falharam) desta
+// tela. A fala devolvida pelo servidor substitui a local de mesmo clientId.
+export function mergeConversation(serverMessages, localSends) {
+  const known = new Set(serverMessages.map((m) => m.clientId).filter(Boolean));
+  const pending = localSends
+    .filter((l) => !known.has(l.clientId))
+    .map((l) => ({
+      id: `local:${l.clientId}`,
+      clientId: l.clientId,
+      role: 'person',
+      author: { id: l.authorId },
+      text: l.text,
+      outcome: 'processing',
+      createdAt: l.createdAt,
+      actions: [],
+      local: true,
+      status: l.status,
+    }));
+  return [...serverMessages, ...pending].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+
+// A última fala de quem está usando que ainda tem o que desfazer.
+export function lastUndoable(messages, me) {
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const m = messages[i];
+    if (m.role !== 'person' || idOf(m.author) !== me || m.undoneAt || m.local) continue;
+    if ((m.actions || []).some((a) => !a.undoneAt)) return m;
+  }
+  return null;
+}
+
+export const POLL_MS = 10000;
+
+// Intervalo até a próxima leitura da conversa: parada com a tela escondida,
+// imediata ao voltar para o app, 10 s no resto.
+export function pollDelay({ visible, cameBack = false }) {
+  if (!visible) return null;
+  return cameBack ? 0 : POLL_MS;
+}
+
+// A marca ao lado da fala: X de "não entendi" (sem ação), X de erro (com
+// "tentar de novo") e "tentar de novo" de falha de rede antes do servidor.
+export function messageMark(message) {
+  if (message.local) return message.status === 'failed' ? 'retry' : 'none';
+  if (message.role !== 'person') return 'none';
+  if (message.outcome === 'not_understood') return 'x';
+  if (message.outcome === 'error') return 'x-retry';
+  return 'none';
+}
+
+function brl(value) {
+  const rounded = Math.round(value * 100) / 100;
+  return `R$ ${rounded.toFixed(2).replace('.', ',')}`;
+}
+
+// Os números da aba "Uso da IA" a partir de GET /api/bot/usage. O valor em
+// reais é estimativa (tabela de preços do servidor).
+export function usageSummary(usage, todayKey) {
+  const rate = usage.usdToBrl || 0;
+  const days = [...(usage.days || [])].sort((a, b) => b.day.localeCompare(a.day));
+  const todayRow = days.find((d) => d.day === todayKey);
+  const monthCalls = days.reduce((acc, d) => acc + d.calls, 0);
+  const monthUsd = days.reduce((acc, d) => acc + d.costUsd, 0);
+  return {
+    empty: days.length === 0,
+    today: { calls: todayRow ? todayRow.calls : 0, brl: brl(todayRow ? todayRow.costUsd * rate : 0) },
+    month: { calls: monthCalls, brl: brl(monthUsd * rate) },
+    days: days.map((d) => ({ day: d.day, calls: d.calls, failures: d.failures || 0, brl: brl(d.costUsd * rate) })),
+  };
+}
+
+// "De quem é" o compromisso: dos dois (padrão), só meu ou só do par.
+export function onlyForFromChoice(choice, me, partner) {
+  if (choice === 'me') return me;
+  if (choice === 'partner' && partner) return partner;
+  return '';
+}
+
+export function choiceFromOnlyFor(onlyFor, me) {
+  const id = idOf(onlyFor);
+  if (!id) return 'both';
+  return id === me ? 'me' : 'partner';
+}

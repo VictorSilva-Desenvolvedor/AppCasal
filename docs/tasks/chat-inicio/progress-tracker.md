@@ -185,7 +185,7 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [x] Missão 3: Backend — contador e lista "confira" e pergunta em aberto dentro de `getToday`, e a rota `GET /api/today` atrás do login — verify: test (UC4, UC5)
 - [x] Missão 4: Frontend — subir o fornecedor de dados do calendário e o tratamento do botão voltar para a raiz das telas protegidas — verify: build
 - [x] Missão 5: Frontend — chamadas novas em `api.js`: ler o dia, enviar mensagem com identificador, ler a conversa, desfazer e confirmar "confira" — verify: build
-- [ ] Missão 6: Frontend — regras puras da tela inicial em `inicioUtils.js` — verify: test (UC6, UC7, UC8, UC9, UC10, UC12, UC13, UC14)
+- [x] Missão 6: Frontend — regras puras da tela inicial em `inicioUtils.js` — verify: test (UC6, UC7, UC8, UC9, UC10, UC12, UC13, UC14)
 - [ ] Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build
 - [ ] Missão 7b: Imagem — rosto do robô em ponto-cruz, desenhado por código (grade de 32 por 32, até 8 cores do `DESIGN.md`, versões clara e escura), em três variações; o dono escolhe uma. Pode ser feita antes das outras missões desta tarefa, porque `botoes-no-aviso` usa o rosto nos ícones. Detalhes em `visual.md`, seção "O robô" — verify: build
 - [ ] Missão 7c: Imagem — as oito animações do robô desta entrega (parado, lendo, pensando, feito, perguntando, não entendi, erro, desfez): tira de quadros em PNG para o app e GIF para conferência, geradas por um programa guardado no repositório, dentro do peso combinado — verify: build

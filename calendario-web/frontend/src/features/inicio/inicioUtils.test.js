@@ -1,0 +1,315 @@
+import { describe, expect, test } from 'vitest';
+import {
+  buildStrip,
+  mergeConversation,
+  lastUndoable,
+  tapAction,
+  pollDelay,
+  messageMark,
+  usageSummary,
+  onlyForFromChoice,
+  choiceFromOnlyFor,
+} from './inicioUtils.js';
+
+const ME = 'victor';
+const PAR = 'maria';
+
+function today(overrides = {}) {
+  return {
+    day: '2026-12-18',
+    me: ME,
+    people: [
+      { id: ME, name: 'Victor' },
+      { id: PAR, name: 'Maria' },
+    ],
+    events: [],
+    habits: [],
+    tasks: [],
+    review: { count: 0, items: [] },
+    pending: null,
+    ...overrides,
+  };
+}
+
+const task = (o) => ({ id: o.title, kind: 'diaria', period: 'dia-todo', belongsTo: ME, completed: false, completedBy: null, ...o });
+const habit = (o) => ({
+  id: o.name,
+  type: 'casal',
+  goalType: 'binario',
+  targetValue: null,
+  owner: null,
+  turnUser: null,
+  people: [
+    { userId: ME, done: false, value: 0, checkinIds: [] },
+    { userId: PAR, done: false, value: 0, checkinIds: [] },
+  ],
+  ...o,
+});
+const event = (o) => ({ id: o.title, day: '2026-12-18', time: '', onlyFor: null, ...o });
+
+describe('UC6 — ordenar a faixa', () => {
+  test('meus itens antes dos do par', () => {
+    const strip = buildStrip(
+      today({
+        tasks: [task({ title: 'Lavar a louça', belongsTo: PAR }), task({ title: 'Levar o lixo' })],
+        events: [event({ title: 'Festa da mãe', onlyFor: PAR }), event({ title: 'Dentista', time: '14:00' })],
+      }),
+      '10:00'
+    );
+    expect(strip.mine.map((i) => i.title)).toEqual(['Dentista', 'Levar o lixo']);
+    expect(strip.partner.map((i) => i.title)).toEqual(['Festa da mãe', 'Lavar a louça']);
+  });
+
+  test('compromissos por hora, os de dia todo antes; depois hábitos e tarefas', () => {
+    const strip = buildStrip(
+      today({
+        tasks: [task({ title: 'Levar o lixo' })],
+        habits: [habit({ name: 'Academia' })],
+        events: [event({ title: 'Ceia', time: '23:30' }), event({ title: 'Psicólogo', time: '09:00' }), event({ title: 'Aniversário' })],
+      }),
+      '08:00'
+    );
+    expect(strip.mine.map((i) => i.title)).toEqual(['Aniversário', 'Psicólogo', 'Ceia', 'Academia', 'Levar o lixo']);
+  });
+
+  test('feitos depois dos abertos; compromisso que passou fica esmaecido, mas não conta como feito', () => {
+    const strip = buildStrip(
+      today({
+        tasks: [task({ title: 'Levar o lixo', completed: true, completedBy: PAR }), task({ title: 'Regar' })],
+        habits: [habit({ name: 'Academia', people: [{ userId: ME, done: true, value: 0, checkinIds: ['c1'] }, { userId: PAR, done: true, value: 0, checkinIds: ['c2'] }] })],
+        events: [event({ title: 'Dentista', time: '09:00' })],
+      }),
+      '10:00'
+    );
+    expect(strip.mine.map((i) => [i.title, i.done])).toEqual([
+      ['Dentista', false],
+      ['Regar', false],
+      ['Academia', true],
+      ['Levar o lixo', true],
+    ]);
+    expect(strip.mine[0].past).toBe(true);
+    expect(strip.mine.find((i) => i.title === 'Levar o lixo').doneBy).toEqual([PAR]);
+    expect(strip.mine.find((i) => i.title === 'Academia').doneBy).toEqual([ME, PAR]);
+  });
+
+  test('resumo "feitos de tantos" conta só tarefas e hábitos meus', () => {
+    const strip = buildStrip(
+      today({
+        tasks: [task({ title: 'A', completed: true }), task({ title: 'B' }), task({ title: 'C', belongsTo: PAR, completed: true })],
+        habits: [habit({ name: 'Academia' })],
+        events: [event({ title: 'Dentista', time: '09:00' })],
+      }),
+      '10:00'
+    );
+    expect(strip.summary).toEqual({ done: 1, total: 3 });
+  });
+
+  test('hábito individual do par fica na parte dele; o meu na minha; alternado na vez de quem', () => {
+    const strip = buildStrip(
+      today({
+        habits: [
+          habit({ name: 'Água', type: 'individual', owner: PAR, people: [{ userId: PAR, done: false, value: 0, checkinIds: [] }] }),
+          habit({ name: 'Ler', type: 'individual', owner: ME, people: [{ userId: ME, done: false, value: 0, checkinIds: [] }] }),
+          habit({ name: 'Lixo da semana', type: 'alternado', turnUser: PAR, people: [{ userId: PAR, done: false, value: 0, checkinIds: [] }] }),
+        ],
+      }),
+      '10:00'
+    );
+    expect(strip.mine.map((i) => i.title)).toEqual(['Ler']);
+    expect(strip.partner.map((i) => i.title)).toEqual(['Água', 'Lixo da semana']);
+  });
+
+  test('sem nada no dia: listas vazias e resumo zerado', () => {
+    expect(buildStrip(today(), '10:00')).toEqual({ mine: [], partner: [], summary: { done: 0, total: 0 } });
+  });
+});
+
+describe('UC7 — juntar a conversa', () => {
+  const server = (o) => ({ id: o.clientId, role: 'person', clientId: null, author: { id: ME }, outcome: 'done', createdAt: '2026-12-18T12:00:00Z', ...o });
+  const local = (o) => ({ clientId: o.clientId, text: 'x', authorId: ME, status: 'sending', createdAt: '2026-12-18T12:05:00Z', ...o });
+
+  test('fala em envio aparece uma vez só quando o servidor a devolve', () => {
+    const list = mergeConversation([server({ clientId: 'a' })], [local({ clientId: 'a' })]);
+    expect(list).toHaveLength(1);
+    expect(list[0].id).toBe('a');
+    expect(list[0].local).toBeUndefined();
+  });
+
+  test('fala em envio ainda não devolvida aparece como "enviando"', () => {
+    const list = mergeConversation([server({ clientId: 'a' })], [local({ clientId: 'b' })]);
+    expect(list.map((m) => [m.clientId, m.local && m.status])).toEqual([
+      ['a', undefined],
+      ['b', 'sending'],
+    ]);
+  });
+
+  test('fala que falhou continua na lista com "tentar de novo"', () => {
+    const list = mergeConversation([], [local({ clientId: 'b', status: 'failed' })]);
+    expect(list[0]).toMatchObject({ clientId: 'b', local: true, status: 'failed' });
+    expect(messageMark(list[0])).toBe('retry');
+  });
+
+  test('ordem por horário', () => {
+    const list = mergeConversation(
+      [server({ clientId: 'c', createdAt: '2026-12-18T12:10:00Z' }), server({ clientId: 'a', createdAt: '2026-12-18T12:00:00Z' })],
+      [local({ clientId: 'b', createdAt: '2026-12-18T12:05:00Z' })]
+    );
+    expect(list.map((m) => m.clientId)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('UC8 — última fala desfazível', () => {
+  const msg = (o) => ({
+    id: o.id,
+    role: 'person',
+    author: { id: ME },
+    outcome: 'done',
+    undoneAt: null,
+    actions: [{ id: `${o.id}-a`, undoneAt: null }],
+    ...o,
+  });
+
+  test('a mais recente de quem está usando, com ação ainda não desfeita', () => {
+    const list = [msg({ id: '1' }), msg({ id: '2' }), msg({ id: '3', author: { id: PAR } })];
+    expect(lastUndoable(list, ME).id).toBe('2');
+  });
+
+  test('pula a já desfeita, a sem ação e a fala do robô', () => {
+    const list = [
+      msg({ id: '1' }),
+      msg({ id: '2', undoneAt: '2026-12-18T12:00:00Z' }),
+      msg({ id: '3', actions: [] }),
+      msg({ id: '4', role: 'bot', author: null }),
+      msg({ id: '5', actions: [{ id: 'x', undoneAt: '2026-12-18T12:00:00Z' }] }),
+    ];
+    expect(lastUndoable(list, ME).id).toBe('1');
+  });
+
+  test('nenhuma quando não há', () => {
+    expect(lastUndoable([], ME)).toBeNull();
+    expect(lastUndoable([msg({ id: '1', author: { id: PAR } })], ME)).toBeNull();
+  });
+});
+
+describe('UC9 — o que um toque faz', () => {
+  const strip = (o) => buildStrip(today(o), '10:00');
+
+  test('tarefa inverte, minha ou do par', () => {
+    const s = strip({ tasks: [task({ title: 'A' }), task({ title: 'B', belongsTo: PAR })] });
+    expect(tapAction(s.mine[0], ME)).toEqual({ type: 'toggleTask', id: 'A' });
+    expect(tapAction(s.partner[0], ME)).toEqual({ type: 'toggleTask', id: 'B' });
+  });
+
+  test('hábito de sim ou não cria o registro, ou apaga o meu', () => {
+    const open = strip({ habits: [habit({ name: 'Academia' })] }).mine[0];
+    expect(tapAction(open, ME)).toEqual({ type: 'checkin', habitId: 'Academia' });
+    const done = strip({
+      habits: [habit({ name: 'Academia', people: [{ userId: ME, done: true, value: 0, checkinIds: ['c1'] }, { userId: PAR, done: false, value: 0, checkinIds: [] }] })],
+    }).mine[0];
+    expect(tapAction(done, ME)).toEqual({ type: 'uncheck', checkinId: 'c1' });
+  });
+
+  test('hábito de quantidade pede o formulário', () => {
+    const item = strip({ habits: [habit({ name: 'Água', goalType: 'quantitativo', targetValue: 8 })] }).mine[0];
+    expect(tapAction(item, ME)).toEqual({ type: 'quantityForm', habitId: 'Água' });
+  });
+
+  test('colaborativo e alternado levam para Hábitos; individual do par só se vê', () => {
+    const s = strip({
+      habits: [
+        habit({ name: 'Faxina', type: 'colaborativo' }),
+        habit({ name: 'Lixo', type: 'alternado', turnUser: ME, people: [{ userId: ME, done: false, value: 0, checkinIds: [] }] }),
+        habit({ name: 'Água', type: 'individual', owner: PAR, people: [{ userId: PAR, done: false, value: 0, checkinIds: [] }] }),
+      ],
+    });
+    expect(tapAction(s.mine.find((i) => i.title === 'Faxina'), ME)).toEqual({ type: 'openHabits' });
+    expect(tapAction(s.mine.find((i) => i.title === 'Lixo'), ME)).toEqual({ type: 'openHabits' });
+    expect(tapAction(s.partner[0], ME)).toEqual({ type: 'none' });
+  });
+
+  test('compromisso abre o Calendário no dia', () => {
+    const item = strip({ events: [event({ title: 'Dentista', time: '14:00' })] }).mine[0];
+    expect(tapAction(item, ME)).toEqual({ type: 'openCalendar', day: '2026-12-18' });
+  });
+});
+
+describe('UC10 — intervalo da consulta da conversa', () => {
+  test('10 segundos com a tela visível', () => {
+    expect(pollDelay({ visible: true })).toBe(10000);
+  });
+  test('parada com a tela escondida', () => {
+    expect(pollDelay({ visible: false })).toBeNull();
+  });
+  test('imediata ao voltar', () => {
+    expect(pollDelay({ visible: true, cameBack: true })).toBe(0);
+  });
+});
+
+describe('UC12 — marca de cada fala', () => {
+  test.each([
+    ['not_understood', 'x'],
+    ['error', 'x-retry'],
+    ['done', 'none'],
+    ['asked', 'none'],
+    ['refused', 'none'],
+    ['processing', 'none'],
+  ])('desfecho %s → %s', (outcome, mark) => {
+    expect(messageMark({ role: 'person', outcome })).toBe(mark);
+  });
+
+  test('fala do robô nunca leva X', () => {
+    expect(messageMark({ role: 'bot', outcome: 'error' })).toBe('none');
+  });
+});
+
+describe('UC13 — aba "Uso da IA"', () => {
+  const usage = {
+    month: '2026-12',
+    usdToBrl: 5,
+    days: [
+      { day: '2026-12-17', calls: 10, failures: 1, costUsd: 0.004 },
+      { day: '2026-12-18', calls: 3, failures: 0, costUsd: 0.0015 },
+    ],
+    total: { calls: 13, failures: 1, costUsd: 0.0055, costBrl: 0.0275 },
+  };
+
+  test('soma de hoje e do mês a partir da lista por dia', () => {
+    const s = usageSummary(usage, '2026-12-18');
+    expect(s.empty).toBe(false);
+    expect(s.today).toEqual({ calls: 3, brl: 'R$ 0,01' });
+    expect(s.month).toEqual({ calls: 13, brl: 'R$ 0,03' });
+    expect(s.days.map((d) => [d.day, d.calls, d.brl])).toEqual([
+      ['2026-12-18', 3, 'R$ 0,01'],
+      ['2026-12-17', 10, 'R$ 0,02'],
+    ]);
+  });
+
+  test('hoje sem chamadas ainda dá zero', () => {
+    expect(usageSummary(usage, '2026-12-19').today).toEqual({ calls: 0, brl: 'R$ 0,00' });
+  });
+
+  test('lista vazia vira estado vazio', () => {
+    const s = usageSummary({ month: '2026-12', usdToBrl: 5, days: [], total: { calls: 0, costUsd: 0 } }, '2026-12-18');
+    expect(s.empty).toBe(true);
+  });
+});
+
+describe('UC14 — "de quem é" o compromisso', () => {
+  test('o formulário manda onlyFor vazio, a própria pessoa ou o par', () => {
+    expect(onlyForFromChoice('both', ME, PAR)).toBe('');
+    expect(onlyForFromChoice('me', ME, PAR)).toBe(ME);
+    expect(onlyForFromChoice('partner', ME, PAR)).toBe(PAR);
+  });
+
+  test('sem par, "só do par" cai para "dos dois"', () => {
+    expect(onlyForFromChoice('partner', ME, null)).toBe('');
+  });
+
+  test('ao editar, mostra a opção certa para quem está editando', () => {
+    expect(choiceFromOnlyFor(null, ME)).toBe('both');
+    expect(choiceFromOnlyFor('', ME)).toBe('both');
+    expect(choiceFromOnlyFor(ME, ME)).toBe('me');
+    expect(choiceFromOnlyFor(PAR, ME)).toBe('partner');
+    expect(choiceFromOnlyFor({ _id: PAR }, ME)).toBe('partner');
+  });
+});
