@@ -1,7 +1,7 @@
 const Routine = require('../models/Routine');
 const Habit = require('../models/Habit');
 const { appActor } = require('../services/actions/actor');
-const { createRoutine, deleteRoutine } = require('../services/actions/routine');
+const { createRoutine, deleteRoutine, skipRoutineWeek, unskipRoutineWeek } = require('../services/actions/routine');
 const { weekStates } = require('../services/routineState');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 
@@ -52,4 +52,18 @@ async function remove(req, res) {
   res.status(204).send();
 }
 
-module.exports = { list, create, remove, presentAll };
+// Pular uma semana: { day } opcional (padrão: esta semana).
+async function skip(req, res) {
+  const { routine } = await skipRoutineWeek(appActor(req), { routineId: req.params.id, day: req.body?.day });
+  const [out] = await presentAll([routine]);
+  res.json(out);
+}
+
+// Desfazer o pulo: { week } (a segunda-feira, ou qualquer dia da semana).
+async function unskip(req, res) {
+  const { routine } = await unskipRoutineWeek(appActor(req), { routineId: req.params.id, week: req.body?.week });
+  const [out] = await presentAll([routine]);
+  res.json(out);
+}
+
+module.exports = { list, create, remove, skip, unskip, presentAll };

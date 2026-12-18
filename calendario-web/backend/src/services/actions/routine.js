@@ -9,7 +9,8 @@ const { resolveOnlyFor } = require('./eventRules');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
 const { isBot } = require('./actor');
-const { dayKeyFromDate } = require('../../utils/dayKey');
+const { dayKeyFromDate, mondayStartKey, addDaysToKey } = require('../../utils/dayKey');
+const { occurrenceDays } = require('../../utils/recurrence');
 
 // A rotina conectada (habito-tarefa): um pedido só cria o compromisso semanal,
 // o hábito e a tarefa, ligados pela Routine. As três criações internas não
@@ -187,4 +188,88 @@ async function deleteRoutine(actor, { routineId } = {}) {
   return { routine };
 }
 
-module.exports = { createRoutine, deleteRoutine, findRoutineInTeam, dismantle, validateRule, daysLabel, eventFields, WEEKDAYS };
+function weekLabel(week) {
+  return `${week.slice(8, 10)}/${week.slice(5, 7)}`;
+}
+
+// Os dias da semana em que o compromisso atual cairia, sem contar os pulos.
+function eventDaysInWeek(event, week) {
+  const plain = { ...event.toObject(), skippedDates: [] };
+  return occurrenceDays(plain, week, addDaysToKey(week, 6));
+}
+
+async function refreshStreak(routine, todayKey) {
+  const { recalcRoutineStreak } = require('../routineStreakRecalc');
+  if (routine.habit) await recalcRoutineStreak(routine.habit, { todayKey });
+}
+
+// Pular uma semana (habito-tarefa): não conta nem quebra a sequência. A semana
+// fica na rotina; os dias dela saem da repetição do compromisso (é o que o
+// calendário e o Google leem) e o aviso pendente cai.
+async function skipRoutineWeek(actor, { routineId, day } = {}, { now = new Date() } = {}) {
+  const routine = await findRoutineInTeam(routineId, actor.team);
+  const today = dayKeyFromDate(now);
+  const week = mondayStartKey(day || today);
+  if (week < mondayStartKey(today)) throw actionError(400, 'Só dá para pular esta semana ou uma das próximas');
+
+  const added = !routine.skippedWeeks.includes(week);
+  let addedDays = [];
+  if (added) {
+    routine.skippedWeeks = [...routine.skippedWeeks, week].sort();
+    await routine.save();
+    const event = routine.event ? await Event.findById(routine.event) : null;
+    if (event) {
+      addedDays = eventDaysInWeek(event, week).filter((d) => !event.skippedDates.includes(d));
+      event.skippedDates = [...event.skippedDates, ...addedDays].sort();
+      await event.save();
+    }
+    await refreshStreak(routine, today);
+    await logActivity({
+      actor: actor.userId,
+      action: 'updated',
+      module: 'habito',
+      itemTitle: routine.name,
+      details: `Pulou a semana de ${weekLabel(week)} da rotina`,
+      team: actor.team,
+    });
+  }
+
+  const botAction = await recordBotAction(actor, {
+    kind: 'skipRoutineWeek',
+    itemType: 'Routine',
+    item: routine,
+    before: { week, added, days: addedDays },
+  });
+  await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'updated' });
+  return { routine, week, added, botAction };
+}
+
+// Desfaz o pulo de uma semana: a semana volta a contar e os dias voltam ao
+// compromisso.
+async function unskipRoutineWeek(actor, { routineId, week, days } = {}, { now = new Date() } = {}) {
+  const routine = await findRoutineInTeam(routineId, actor.team);
+  const monday = week ? mondayStartKey(week) : null;
+  if (!monday || !routine.skippedWeeks.includes(monday)) throw actionError(400, 'Essa semana não está pulada');
+
+  routine.skippedWeeks = routine.skippedWeeks.filter((w) => w !== monday);
+  await routine.save();
+  const event = routine.event ? await Event.findById(routine.event) : null;
+  if (event) {
+    const back = new Set(days || eventDaysInWeek(event, monday));
+    event.skippedDates = event.skippedDates.filter((d) => !back.has(d));
+    await event.save();
+  }
+  await refreshStreak(routine, dayKeyFromDate(now));
+  await logActivity({
+    actor: actor.userId,
+    action: 'updated',
+    module: 'habito',
+    itemTitle: routine.name,
+    details: `A semana de ${weekLabel(monday)} da rotina voltou a valer`,
+    team: actor.team,
+  });
+  await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'updated' });
+  return { routine };
+}
+
+module.exports = { createRoutine, deleteRoutine, skipRoutineWeek, unskipRoutineWeek, weekLabel, findRoutineInTeam, dismantle, validateRule, daysLabel, eventFields, WEEKDAYS };

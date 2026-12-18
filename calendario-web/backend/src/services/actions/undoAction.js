@@ -104,6 +104,7 @@ const UNDO_CHANGE = {
   createRecurringBill: 'deleted',
   payFinanceEntry: 'updated',
   createRoutine: 'deleted',
+  skipRoutineWeek: 'updated',
 };
 
 const HANDLERS = {

@@ -9,6 +9,23 @@ const { logActivity } = require('../activityLogger');
 // a lista do que muda e a função que aplica, ou a recusa.
 function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   return {
+    // Desfazer o pulo: a semana volta a valer. Se o pulo não mudou nada (a
+    // semana já estava pulada), não há o que desfazer.
+    async skipRoutineWeek(action) {
+      const { unskipRoutineWeek, weekLabel } = require('./routine');
+      const routine = await Routine.findById(action.itemId);
+      if (!routine || routine.archived) return { refusal: 'A rotina já foi apagada' };
+      const { week, added, days } = action.before || {};
+      if (!added) return { changes: [], apply: async () => {} };
+      if (!routine.skippedWeeks.includes(week)) return { refusal: 'Essa semana já voltou a valer' };
+      return {
+        changes: [`a rotina ${routine.name} volta a valer na semana de ${weekLabel(week)}`],
+        async apply(actor) {
+          await unskipRoutineWeek(actor, { routineId: routine._id, week, days });
+        },
+      };
+    },
+
     async createRoutine(action) {
       const { dismantle } = require('./routine');
       const routine = await Routine.findById(action.itemId);

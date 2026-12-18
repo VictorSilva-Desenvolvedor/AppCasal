@@ -8,5 +8,7 @@ router.use(auth);
 router.get('/', controller.list);
 router.post('/', controller.create);
 router.delete('/:id', controller.remove);
+router.post('/:id/skip', controller.skip);
+router.post('/:id/unskip', controller.unskip);
 
 module.exports = router;

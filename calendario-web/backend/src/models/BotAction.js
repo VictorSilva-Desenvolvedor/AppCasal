@@ -19,6 +19,7 @@ const KINDS = [
   'payFinanceEntry',
   // Rotina conectada (habito-tarefa).
   'createRoutine',
+  'skipRoutineWeek',
 ];
 const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin', 'VehiclePayment', 'FinanceEntry', 'WatchlistItem', 'Routine'];
 
