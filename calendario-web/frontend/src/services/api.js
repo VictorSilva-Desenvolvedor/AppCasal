@@ -537,6 +537,46 @@ function deleteTaskItem(id) {
   return request(`/task-items/${id}`, { method: 'DELETE' });
 }
 
+// Tela inicial (chat-inicio). Só aqui e em features/inicio/inicioUtils.js se
+// conhece o formato das rotas do robô e do dia.
+
+// O dia de hoje do casal: compromissos, hábitos, tarefas, "confira" e a
+// pergunta em aberto de quem abriu.
+function getToday() {
+  return request('/today');
+}
+
+// `clientId` é gerado pela tela a cada envio e reenviado igual em caso de
+// falha de rede, para o robô não fazer a mesma coisa duas vezes.
+function sendBotMessage({ text, clientId, replyTo }) {
+  const body = replyTo ? { text, clientId, replyTo } : { text, clientId };
+  return request('/bot/message', { method: 'POST', body });
+}
+
+// A conversa em páginas, da mais nova para trás (`before`: id da mais antiga
+// já mostrada).
+function getBotConversation({ before, limit } = {}) {
+  const query = new URLSearchParams(
+    Object.entries({ before, limit }).filter(([, value]) => value !== undefined && value !== null && value !== '')
+  ).toString();
+  return request(`/bot/conversation${query ? `?${query}` : ''}`);
+}
+
+// Desfaz tudo o que uma mensagem fez. Com mais de 3 dias, a primeira chamada
+// devolve { status: 'needsConfirmation', changes } e a segunda leva confirm.
+function undoBotMessage(messageId, { confirm = false } = {}) {
+  return request(`/bot/undo/${messageId}`, { method: 'POST', body: confirm ? { confirm: true } : {} });
+}
+
+// "Está certo" num item "confira".
+function confirmBotReview(actionId) {
+  return request(`/bot/review/${actionId}`, { method: 'POST' });
+}
+
+function getBotUsage(month) {
+  return request(`/bot/usage${month ? `?month=${encodeURIComponent(month)}` : ''}`);
+}
+
 function getWeeklySummary() {
   return request('/weekly-summary');
 }
@@ -723,6 +763,12 @@ export const api = {
   toggleTaskItem,
   deleteTaskItem,
   getWeeklySummary,
+  getToday,
+  sendBotMessage,
+  getBotConversation,
+  undoBotMessage,
+  confirmBotReview,
+  getBotUsage,
   getVehicles,
   createVehicle,
   updateVehicle,
