@@ -17,7 +17,14 @@ const DAY_SECONDS = 24 * 60 * 60;
 // local: { getItem, setItem, removeItem } (síncrono, como o localStorage).
 // native: { get(key), set(key, value), remove(key) } assíncrono, ou null
 // quando não há gaveta nativa (navegador comum).
-export function createSessionStore({ local, native = null }) {
+// shared: { set(token), clear() } assíncrono, ou null: uma cópia do passe num
+// lugar que o programa do navegador (sw.js) consegue ler, para os botões do
+// aviso agirem sem abrir o app (botoes-no-aviso). Falha nela nunca impede
+// ninguém de entrar ou sair.
+export function createSessionStore({ local, native = null, shared = null }) {
+  const copyToShared = (token) => (shared ? Promise.resolve().then(() => shared.set(token)).catch(() => {}) : Promise.resolve());
+  const clearShared = () => (shared ? Promise.resolve().then(() => shared.clear()).catch(() => {}) : Promise.resolve());
+
   function getToken() {
     return local.getItem(TOKEN_KEY);
   }
@@ -39,6 +46,7 @@ export function createSessionStore({ local, native = null }) {
     if (native) {
       await Promise.all([native.set(TOKEN_KEY, token), native.set(USER_KEY, userRaw)]);
     }
+    await copyToShared(token);
   }
 
   // Só termina depois de a gaveta nativa ser limpa: se a tela mudasse antes,
@@ -49,6 +57,7 @@ export function createSessionStore({ local, native = null }) {
     if (native) {
       await Promise.all([native.remove(TOKEN_KEY), native.remove(USER_KEY)]);
     }
+    await clearShared();
   }
 
   // Atualiza os dados da pessoa nos dois lugares. Devolve na hora os dados
@@ -72,7 +81,13 @@ export function createSessionStore({ local, native = null }) {
     }
   }
 
-  return { getToken, getCurrentUser, save, clear, updateUser, bootstrap };
+  // Quem já estava logado antes da cópia existir ganha a cópia ao abrir o app.
+  function syncShared() {
+    const token = getToken();
+    return token ? copyToShared(token) : Promise.resolve();
+  }
+
+  return { getToken, getCurrentUser, save, clear, updateUser, bootstrap, syncShared };
 }
 
 // Lê as datas de dentro do passe sem conferir a assinatura (isso é papel do

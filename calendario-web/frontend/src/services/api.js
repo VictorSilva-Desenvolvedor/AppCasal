@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { createRequest } from './http.js';
 import { createRefresher, createSessionEvents, createSessionStore } from './session.js';
+import { createSharedSession } from './sharedSession.js';
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL || window.location.origin}/api`;
 
@@ -15,7 +16,14 @@ const nativeStorage = Capacitor.isNativePlatform()
     }
   : null;
 
-const sessionStore = createSessionStore({ local: localStorage, native: nativeStorage });
+// Cópia do passe para o programa do navegador (botões do aviso).
+const sharedSession = createSharedSession({
+  cacheStorage: typeof caches === 'undefined' ? null : caches,
+  apiBase: API_BASE_URL,
+});
+
+const sessionStore = createSessionStore({ local: localStorage, native: nativeStorage, shared: sharedSession });
+sessionStore.syncShared();
 const sessionEvents = createSessionEvents();
 
 const request = createRequest({
@@ -381,8 +389,10 @@ function unsubscribePush(endpoint) {
   return request('/push/unsubscribe', { method: 'POST', body: { endpoint } });
 }
 
-function registerDeviceToken(token) {
-  return request('/push/device-token', { method: 'POST', body: { token } });
+// appVersion: versão do app instalado (versionCode do Android); a partir da 2
+// o servidor manda os avisos com botões.
+function registerDeviceToken(token, appVersion) {
+  return request('/push/device-token', { method: 'POST', body: { token, ...(appVersion ? { appVersion } : {}) } });
 }
 
 function unregisterDeviceToken(token) {

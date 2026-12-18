@@ -237,6 +237,60 @@ describe('renovação silenciosa (UC9)', () => {
   });
 });
 
+// Cópia da sessão que o programa do navegador (sw.js) lê para os botões do
+// aviso (botoes-no-aviso, UC10).
+function fakeShared() {
+  const shared = { token: null, set: vi.fn(async (token) => { shared.token = token; }), clear: vi.fn(async () => { shared.token = null; }) };
+  return shared;
+}
+
+describe('cópia da sessão para o programa do navegador (UC10)', () => {
+  const now = 1_800_000_000;
+
+  it('gravar a sessão grava a cópia', async () => {
+    const shared = fakeShared();
+    const store = createSessionStore({ local: fakeLocal(), shared });
+    await store.save('passe-1', { name: 'Maria' });
+    expect(shared.token).toBe('passe-1');
+  });
+
+  it('renovar o passe atualiza a cópia', async () => {
+    const shared = fakeShared();
+    const store = createSessionStore({ local: fakeLocal(), shared });
+    await store.save(tokenWith(now - 2 * DAY, now + 88 * DAY), { name: 'Maria' });
+    const call = vi.fn().mockResolvedValue({ token: 'passe-novo', user: { name: 'Maria' } });
+
+    await createRefresher({ store, call, now: () => now }).refreshIfNeeded();
+
+    expect(shared.token).toBe('passe-novo');
+  });
+
+  it('apagar a sessão apaga a cópia', async () => {
+    const shared = fakeShared();
+    const store = createSessionStore({ local: fakeLocal(), shared });
+    await store.save('passe-1', { name: 'Maria' });
+    await store.clear();
+    expect(shared.token).toBeNull();
+  });
+
+  it('quem já estava logado ganha a cópia ao abrir o app', async () => {
+    const local = fakeLocal();
+    local.setItem(TOKEN_KEY, 'passe-antigo');
+    const shared = fakeShared();
+    await createSessionStore({ local, shared }).syncShared();
+    expect(shared.token).toBe('passe-antigo');
+  });
+
+  it('falha na cópia não impede de entrar nem de sair', async () => {
+    const shared = { set: vi.fn().mockRejectedValue(new Error('sem espaço')), clear: vi.fn().mockRejectedValue(new Error('x')) };
+    const store = createSessionStore({ local: fakeLocal(), shared });
+    await store.save('passe-1', { name: 'Maria' });
+    expect(store.getToken()).toBe('passe-1');
+    await store.clear();
+    expect(store.getToken()).toBeNull();
+  });
+});
+
 describe('voltar para onde estava', () => {
   it('devolve a tela do app de onde a pessoa veio', async () => {
     const { returnPathFrom } = await import('./session.js');

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
+import { App } from '@capacitor/app';
 import { api } from '../services/api.js';
 import { useAuth } from './useAuth.js';
 import { channelOptions } from '../lib/notifyChannels.js';
@@ -43,9 +44,15 @@ export function useFcmRegistration() {
         await PushNotifications.createChannel(channel);
       }
 
+      // Versão instalada (versionCode): a partir da 2 o app monta o aviso
+      // com botões, e o servidor passa a mandar "só dados" (botoes-no-aviso).
+      const appVersion = await App.getInfo()
+        .then((info) => Number(info.build) || null)
+        .catch(() => null);
+
       registrationListener = await PushNotifications.addListener('registration', (token) => {
         rememberDeviceToken(token.value);
-        api.registerDeviceToken(token.value).catch((err) => console.error('Falha ao registrar token FCM:', err.message));
+        api.registerDeviceToken(token.value, appVersion).catch((err) => console.error('Falha ao registrar token FCM:', err.message));
       });
 
       actionListener = await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
