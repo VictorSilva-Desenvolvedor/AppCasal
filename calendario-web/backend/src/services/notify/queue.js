@@ -9,10 +9,11 @@
 // A fila não conhece os itens: pergunta ao tipo, no catalog.js.
 const NotificationJob = require('../../models/NotificationJob');
 const Settings = require('../../models/Settings');
+const User = require('../../models/User');
 const catalog = require('./catalog');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./deliver');
-const { timeKeyFromDate } = require('../../utils/dayKey');
+const { timeKeyFromDate, todayKeyInTimezone } = require('../../utils/dayKey');
 
 function requireType(code) {
   const def = catalog.getType(code);
@@ -258,17 +259,59 @@ async function queueStatus() {
   return { lastTickAt: lastTick ? lastTick.at : null, lastTickMs: lastTick ? lastTick.ms : null, pending };
 }
 
+// ---------------------------------------------------------------------------
+// Planejamento: de onde vêm os avisos de coisas que repetem.
+
+// Pergunta a cada tipo do catalog "o que esta pessoa tem para este dia?" e
+// agenda. Como a chave é única, rodar duas vezes não duplica. Um tipo que
+// falha não impede os outros.
+async function planDay({ user, dayKey = todayKeyInTimezone(), now = new Date() } = {}) {
+  const person = user && user._id && user.team ? user : await User.findById(user);
+  if (!person) return 0;
+  let planned = 0;
+  for (const def of catalog.listTypes()) {
+    if (!def.planDay) continue;
+    try {
+      const entries = (await def.planDay({ user: person, dayKey, now })) || [];
+      for (const entry of entries) {
+        await schedule({ day: dayKey, ...entry, team: person.team, user: person._id, type: def.code });
+        planned++;
+      }
+    } catch (err) {
+      console.error(`[fila] planejar ${def.code} para ${person._id} falhou:`, err.message);
+    }
+  }
+  return planned;
+}
+
+// planDay para todas as pessoas (filtro opcional, ex.: { team }).
+async function planDayForAll({ dayKey = todayKeyInTimezone(), now = new Date(), filter = {} } = {}) {
+  const users = await User.find(filter);
+  let planned = 0;
+  for (const user of users) planned += await planDay({ user, dayKey, now });
+  return planned;
+}
+
+// Um item mudou (criado, editado, feito ou apagado). Cancela os pendentes do
+// item e replaneja o dia do casal: o que ainda vale volta (mesma chave, com a
+// base nova); o que perdeu o sentido fica cancelado.
+//
 // Recebe: { team, itemType ('Event' | 'TaskItem' | 'HabitCheckin'), itemId,
 // change ('created' | 'updated' | 'deleted'), source ('app' | 'bot') }.
 // Contrato em tests/integration/services/actions/itemChanged.test.js.
 // eslint-disable-next-line no-unused-vars
-async function itemChanged({ team, itemType, itemId, change, source }) {}
+async function itemChanged({ team, itemType, itemId, change, source }) {
+  if (itemType && itemId) await cancelForItem({ itemType, itemId, reason: `item-${change}` });
+  if (team) await planDayForAll({ filter: { team } });
+}
 
 module.exports = {
   MIN_GAP_MS,
   schedule,
   cancelForItem,
   itemChanged,
+  planDay,
+  planDayForAll,
   runTick,
   queueStatus,
   isQuiet,
