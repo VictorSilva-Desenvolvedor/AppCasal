@@ -5,20 +5,9 @@ const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { ensureTaskItemsReset } = require('../services/taskItemResetService');
 const { todayKeyInTimezone } = require('../utils/dayKey');
-
-const KINDS = ['diaria', 'semanal', 'mensal', 'unica'];
-const PERIODS = ['manha', 'tarde', 'noite', 'dia-todo'];
-
-// Período só organiza as diárias; nos outros tipos o campo é sempre 'dia-todo'
-// pra não abrir uma dimensão que a tela não mostra.
-function normalizePeriod(period, kind) {
-  if (kind !== 'diaria') return 'dia-todo';
-  return PERIODS.includes(period) ? period : 'dia-todo';
-}
-const POPULATE = [
-  { path: 'belongsTo', select: 'name' },
-  { path: 'createdBy', select: 'name' },
-];
+const { KINDS, normalizePeriod, TASK_POPULATE: POPULATE } = require('../services/actions/taskRules');
+const { createTask } = require('../services/actions/createTask');
+const { appActor } = require('../services/actions/actor');
 
 // O dono da lista manda sempre. Quem só adicionou (createdBy) mexe enquanto o
 // item não foi concluído — o suficiente pra desfazer um item colocado na lista
@@ -56,66 +45,8 @@ async function list(req, res) {
 }
 
 async function create(req, res) {
-  const { title, kind, belongsTo, period } = req.body;
-
-  if (!title || !title.trim()) {
-    return res.status(400).json({ message: 'Título é obrigatório' });
-  }
-  if (!KINDS.includes(kind)) {
-    return res.status(400).json({ message: 'Tipo de tarefa inválido' });
-  }
-  if (!belongsTo) {
-    return res.status(400).json({ message: 'Selecione de quem é a lista' });
-  }
-
-  const owner = await User.findById(belongsTo);
-  if (!owner || String(owner.team) !== req.userTeam) {
-    return res.status(400).json({ message: 'Usuário inválido para essa equipe' });
-  }
-
-  // Entra no fim da seção a que pertence, não no topo.
-  const itemPeriod = normalizePeriod(period, kind);
-  const last = await TaskItem.findOne({ team: req.userTeam, belongsTo, kind, period: itemPeriod })
-    .sort({ order: -1 })
-    .select('order');
-
-  const item = await TaskItem.create({
-    title: title.trim(),
-    kind,
-    period: itemPeriod,
-    order: (last?.order ?? -1) + 1,
-    belongsTo,
-    createdBy: req.userId,
-    team: req.userTeam,
-    // Já nasce com o dia de hoje pra não ser desmarcado pelo reset de hoje —
-    // ver o passe de baseline em taskItemResetService.
-    lastResetKey: todayKeyInTimezone(),
-  });
-  const populated = await item.populate(POPULATE);
-
-  await logActivity({
-    actor: req.userId,
-    action: 'created',
-    module: 'tarefa',
-    item,
-    itemTitle: item.title,
-    team: req.userTeam,
-  });
-
-  res.status(201).json(populated);
-
-  // Só notifica se o item foi adicionado à lista do OUTRO usuário — não faz
-  // sentido notificar alguém que acabou de adicionar na própria lista.
-  if (String(belongsTo) !== req.userId) {
-    notifyPartner({
-      actorId: req.userId,
-      recipientId: belongsTo,
-      title: 'Nova tarefa',
-      body: `✅ Uma tarefa foi adicionada à sua lista: "${item.title}".`,
-      link: '/app/tarefas',
-      category: 'tarefa',
-    }).catch((err) => console.error('Falha ao notificar nova tarefa:', err.message));
-  }
+  const { task } = await createTask(appActor(req), req.body);
+  res.status(201).json(task);
 }
 
 async function update(req, res) {
