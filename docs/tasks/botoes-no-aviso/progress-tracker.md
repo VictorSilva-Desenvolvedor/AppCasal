@@ -74,8 +74,8 @@ Botão exige a segunda forma, porque só o app sabe desenhar o botão e o que fa
 - **Sessão no navegador.** O programa do navegador (`sw.js`) não enxerga o lugar onde a sessão fica guardada hoje. `session.js` passa a guardar uma cópia num lugar que ele lê. É uma extensão do módulo de `sessao-login` e não está em `costuras.md`.
 - **Botões no navegador não existem em todo lugar.** Chrome e Edge mostram até dois; o campo de resposta só existe no Chrome; Firefox e Safari não mostram botões. Onde não há botão, o toque abre o item, como em `entrega-de-avisos`.
 - **"Verify: build" nas missões de Android** quer dizer gerar o APK: o comando `./gradlew assembleDebug` em `calendario-web/frontend/android`, o mesmo do fluxo `.github/workflows/build-android.yml`. O `npm run build` do frontend não compila código nativo. Se a máquina de trabalho não tiver o Android instalado, a verificação é rodar o fluxo no GitHub.
-- **Assinatura do APK.** Um APK de depuração gerado numa máquina nova a cada vez tende a ter assinatura diferente, e o Android recusa instalar por cima de um app com outra assinatura: seria preciso desinstalar, perdendo a sessão e o registro do aparelho. Como o APK atual foi instalado: a confirmar com o usuário (ver pergunta 1).
-- **Economia de bateria.** "Só dados" depende de o Android deixar o app acordar. Celulares com economia agressiva (comum em Xiaomi e Samsung) podem segurar essas mensagens com o app encerrado. Marca e versão do Android dos dois celulares: informar antes do teste.
+- **Assinatura do APK.** Um APK de depuração gerado numa máquina nova a cada vez tende a ter assinatura diferente, e o Android recusa instalar por cima de um app com outra assinatura: seria preciso desinstalar, perdendo a sessão e o registro do aparelho. Como o APK chega aos celulares (resposta do usuário em 18/12/2026): o assistente gera o APK e o usuário manda o arquivo pelo WhatsApp ou por e-mail; os dois celulares aceitam instalar APK. A primeira instalação com a assinatura fixa exige desinstalar o app atual uma vez.
+- **Economia de bateria.** "Só dados" depende de o Android deixar o app acordar. Celulares com economia agressiva (comum em Xiaomi e Samsung) podem segurar essas mensagens com o app encerrado. Os celulares são um Xiaomi e um Samsung (resposta do usuário em 18/12/2026); versão do Android de cada um: a conferir na hora do teste. No Xiaomi, o teste é feito com "início automático" liberado e bateria "sem restrições" para o app; no Samsung, com o app fora da lista de apps em suspensão.
 - **Android 13 ou mais novo** pede permissão para mostrar avisos; o plugin já trata o pedido (`PushNotificationsPlugin.java:29` e `:90-98`). A confirmar numa instalação limpa.
 - **Medição**: a rota grava a hora da resposta no aviso. "Foi tocado" e "virou feito em 30 minutos" são de `medir-avisos`.
 
@@ -166,7 +166,8 @@ Só em aparelho Android real (verificação manual, Missão 16):
 - "Feito" em modo avião: o aviso diz que ainda não registrou; ao desligar o modo avião, o hábito aparece marcado sem ninguém tocar em nada, e o aviso some;
 - "Feito" em modo avião num aviso que vence antes de a internet voltar: nada é marcado e o aviso diz que não vale mais;
 - toque no corpo do aviso abrindo o item, com o app totalmente fechado;
-- instalar o APK novo por cima do anterior, sem perder a sessão.
+- instalar o APK novo por cima do anterior, sem perder a sessão, recebido pelo WhatsApp ou por e-mail;
+- tudo acima nos dois aparelhos: no Xiaomi (com início automático liberado) e no Samsung, com o app fechado há mais de uma hora.
 
 Só em navegador real: botões no Chrome do computador e no Chrome do Android; comportamento sem botões no Firefox.
 

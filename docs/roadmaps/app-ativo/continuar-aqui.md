@@ -58,11 +58,11 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 
 ## Pendências com o usuário
 
-- **Decidir a enquete de tarefas:** ela exige que a Evolution guarde as mensagens do grupo na
-  VPS (hoje o plano `whatsapp-na-vps` manda não guardar). Opções: aceitar guardar por 7 dias
-  (recomendada), trocar por reação com emoji, ou tarefas no grupo só como texto. Detalhes em
-  `docs/tasks/resumo-no-grupo/pesquisa.md`.
-- Informar marca e versão do Android dos dois celulares e como o app atual foi instalado.
+- ~~Decidir a enquete de tarefas.~~ Respondido em 18/12/2026: guarda por 24 horas, enquete nova
+  a cada dia. Aplicado em `whatsapp-na-vps` e `resumo-no-grupo`.
+- ~~Marca dos celulares e instalação.~~ Respondido em 18/12/2026: um Xiaomi e um Samsung; o
+  assistente gera o APK e o usuário manda por WhatsApp ou e-mail. Aplicado em `botoes-no-aviso`.
+- **Validar os planos da Entrega 1** (passo 5 acima): é o que falta para a execução começar.
 - Revisar a lista de frases de teste (cerca de 10 frases do jeito do casal).
 - ~~Liberar o IP da VPS no MongoDB Atlas.~~ Não precisa: conferido em 17/12/2026, o Atlas já aceita qualquer endereço (`0.0.0.0/0`).
 

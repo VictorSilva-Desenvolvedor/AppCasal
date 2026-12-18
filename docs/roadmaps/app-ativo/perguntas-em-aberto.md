@@ -84,6 +84,14 @@ Surgiram ao aplicar as respostas nos planos. Cada plano segue pelo valor provis�
 
 **Ainda sem acordo entre planos:** quem pode responder uma pergunta do robô. Em `cerebro-do-robo`, só o dono da pergunta; em `robo-no-grupo`, quem citar a pergunta.
 
+## Respostas da terceira rodada (18/12/2026)
+
+| Plano | Pergunta | Resposta |
+|---|---|---|
+| resumo-no-grupo, whatsapp-na-vps | Enquete de tarefas exige guardar mensagens | **Guarda por 24 horas e manda uma enquete nova no outro dia** (resposta escrita; nenhuma das três opções). A confirmar na pesquisa da Evolution se dá para guardar só o grupo |
+| botoes-no-aviso | Marca dos celulares | Um Xiaomi e um Samsung; os dois aceitam APK |
+| botoes-no-aviso | Como o app foi instalado | O assistente gera o APK; o usuário manda pelo WhatsApp ou por e-mail |
+
 ## Respostas da segunda rodada (17/12/2026)
 
 Dadas pelo usuário pela ferramenta de perguntas. Regra que ele deu junto: **não separar as
