@@ -41,7 +41,6 @@ const habit = (o) => ({
   goalType: 'binario',
   targetValue: null,
   owner: null,
-  turnUser: null,
   people: [
     { userId: ME, done: false, value: 0, checkinIds: [] },
     { userId: PAR, done: false, value: 0, checkinIds: [] },
@@ -107,19 +106,18 @@ describe('UC6 — ordenar a faixa', () => {
     expect(strip.summary).toEqual({ done: 1, total: 3 });
   });
 
-  test('hábito individual do par fica na parte dele; o meu na minha; alternado na vez de quem', () => {
+  test('hábito individual do par fica na parte dele; o meu na minha', () => {
     const strip = buildStrip(
       today({
         habits: [
           habit({ name: 'Água', type: 'individual', owner: PAR, people: [{ userId: PAR, done: false, value: 0, checkinIds: [] }] }),
           habit({ name: 'Ler', type: 'individual', owner: ME, people: [{ userId: ME, done: false, value: 0, checkinIds: [] }] }),
-          habit({ name: 'Lixo da semana', type: 'alternado', turnUser: PAR, people: [{ userId: PAR, done: false, value: 0, checkinIds: [] }] }),
         ],
       }),
       '10:00'
     );
     expect(strip.mine.map((i) => i.title)).toEqual(['Ler']);
-    expect(strip.partner.map((i) => i.title)).toEqual(['Água', 'Lixo da semana']);
+    expect(strip.partner.map((i) => i.title)).toEqual(['Água']);
   });
 
   test('sem nada no dia: listas vazias e resumo zerado', () => {
@@ -217,16 +215,16 @@ describe('UC9 — o que um toque faz', () => {
     expect(tapAction(item, ME)).toEqual({ type: 'quantityForm', habitId: 'Água' });
   });
 
-  test('colaborativo e alternado levam para Hábitos; individual do par só se vê', () => {
+  test('colaborativo leva para Hábitos; Sincronizado (o antigo alternado) marca com um toque; individual do par só se vê', () => {
     const s = strip({
       habits: [
         habit({ name: 'Faxina', type: 'colaborativo' }),
-        habit({ name: 'Lixo', type: 'alternado', turnUser: ME, people: [{ userId: ME, done: false, value: 0, checkinIds: [] }] }),
+        habit({ name: 'Lixo', type: 'casal' }),
         habit({ name: 'Água', type: 'individual', owner: PAR, people: [{ userId: PAR, done: false, value: 0, checkinIds: [] }] }),
       ],
     });
     expect(tapAction(s.mine.find((i) => i.title === 'Faxina'), ME)).toEqual({ type: 'openHabits' });
-    expect(tapAction(s.mine.find((i) => i.title === 'Lixo'), ME)).toEqual({ type: 'openHabits' });
+    expect(tapAction(s.mine.find((i) => i.title === 'Lixo'), ME)).toEqual({ type: 'checkin', habitId: 'Lixo' });
     expect(tapAction(s.partner[0], ME)).toEqual({ type: 'none' });
   });
 

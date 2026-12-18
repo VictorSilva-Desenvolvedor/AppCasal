@@ -61,9 +61,7 @@ function taskItem(t) {
 }
 
 function habitBelongsToPartner(h, me) {
-  if (h.type === 'individual') return h.owner !== me;
-  if (h.type === 'alternado') return Boolean(h.turnUser) && h.turnUser !== me;
-  return false;
+  return h.type === 'individual' && h.owner !== me;
 }
 
 function compareItems(a, b) {
@@ -103,9 +101,7 @@ export function buildStrip(today, nowTime) {
 export function tapAction(item, me) {
   if (item.kind === 'event') return { type: 'openCalendar', day: item.day };
   if (item.kind === 'task') return { type: 'toggleTask', id: item.id };
-  if (item.habitType === 'colaborativo' || item.habitType === 'alternado') {
-    return item.mineToMark || item.habitType === 'colaborativo' ? { type: 'openHabits' } : { type: 'none' };
-  }
+  if (item.habitType === 'colaborativo') return { type: 'openHabits' };
   if (!item.mineToMark) return { type: 'none' }; // individual do par: o servidor recusa
   if (item.quantity) return { type: 'quantityForm', habitId: item.id };
   if (item.done && item.myCheckinIds.length) return { type: 'uncheck', checkinId: item.myCheckinIds[0] };
