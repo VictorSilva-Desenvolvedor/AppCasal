@@ -207,6 +207,8 @@ async function expectDone(a, phrase) {
     if (a.date) expect(eventDayKey(event.date)).toBe(a.date);
   } else if (a.type === 'deleteEvent') {
     expect(await Event.findById(byScenarioId[a.itemId]._id)).toBeNull();
+  } else if (a.type === 'createHabit') {
+    expect(await Habit.findOne({ name: a.title, routine: null })).not.toBeNull();
   } else if (a.type === 'createRoutine') {
     // Rotina (habito-tarefa): "casal" cria uma para cada.
     const owners = a.owner === 'casal' ? ['victor', 'maria'] : [a.owner];

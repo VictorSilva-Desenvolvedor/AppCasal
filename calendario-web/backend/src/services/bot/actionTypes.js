@@ -41,6 +41,9 @@ const ACTION_TYPES = {
   // Rotina conectada (habito-tarefa): compromisso semanal, hábito e tarefa
   // ligados. owner: a pessoa, ou "casal" ("nós dois"), que cria uma para cada.
   createRoutine: { label: 'criar rotina', fields: ['title', 'daysOfWeek', 'time', 'owner'] },
+  // Hábito sem hora ("beber água todo dia"): só o hábito. owner: a pessoa ou
+  // "casal"; daysOfWeek vazio = todo dia.
+  createHabit: { label: 'criar hábito', fields: ['title', 'daysOfWeek', 'owner'] },
   // itemId: a rotina (R1); date: um dia da semana a pular (hoje, se não disser).
   skipRoutineWeek: { label: 'pular a semana da rotina', fields: ['itemId', 'date'] },
   // Registrar como a pessoa está (EmotionEntry). Pedido do usuário na revisão

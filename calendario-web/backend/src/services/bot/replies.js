@@ -71,6 +71,10 @@ const done = {
     const whose = both ? ' para cada um de vocês' : ownerName ? ` de ${ownerName}` : '';
     return `Criei a rotina ${title}${whose}: ${everyDays(daysOfWeek)} às ${timeLabel(time)}, com compromisso, hábito e tarefa ligados.`;
   },
+  createHabit({ title, daysOfWeek, both, ownerName }) {
+    const whose = both ? ' para vocês dois' : ownerName ? ` de ${ownerName}` : '';
+    return `Criei o hábito ${title}${whose}: ${daysOfWeek && daysOfWeek.length ? everyDays(daysOfWeek) : 'todo dia'}.`;
+  },
   skipRoutineWeek: ({ title, week }) => `Pulei a semana de ${week} de ${title}: ela não conta nem quebra a sequência.`,
   createEvent({ title, date, time, recurrence, daysOfWeek, onlyForName, onlyForSelf }) {
     if (onlyForSelf || onlyForName) {

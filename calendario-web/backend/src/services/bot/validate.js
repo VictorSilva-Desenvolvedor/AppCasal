@@ -57,7 +57,7 @@ function validateAction(input, { refs, today }) {
   }
 
   // "Nós dois" numa rotina: uma para cada (habito-tarefa).
-  if (action.type === 'createRoutine' && action.owner === 'casal') {
+  if ((action.type === 'createRoutine' || action.type === 'createHabit') && action.owner === 'casal') {
     delete action.owner;
     ids.bothOwners = true;
   }
@@ -123,6 +123,10 @@ function validateAction(input, { refs, today }) {
   }
   if (action.type === 'updateEvent') {
     if (action.onlyFor) ids.onlyForUserId = person(refs, action.onlyFor);
+  }
+  if (action.type === 'createHabit') {
+    if (!action.title) return fail('hábito sem nome');
+    if (!ids.bothOwners) ids.ownerUserId = action.owner ? person(refs, action.owner) : refs.sender;
   }
   if (action.type === 'createRoutine') {
     if (!action.title || !Array.isArray(action.daysOfWeek) || !action.daysOfWeek.length) return fail('rotina sem nome ou sem dias');

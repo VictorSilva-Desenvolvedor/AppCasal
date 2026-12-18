@@ -9,6 +9,28 @@ const { logActivity } = require('../activityLogger');
 // a lista do que muda e a função que aplica, ou a recusa.
 function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   return {
+    // Desfazer "criar hábito": apaga, se ainda não tem marcação.
+    async createHabit(action) {
+      const habit = await Habit.findById(action.itemId);
+      if (!habit) return { refusal: 'O hábito já foi apagado' };
+      if (touchedSince('Habit', action.after, habit)) return { refusal: SOMEONE_CHANGED.Habit };
+      if (await HabitCheckin.exists({ habit: habit._id })) return { refusal: 'O hábito já tem marcação; arquive pela tela de Hábitos' };
+      return {
+        changes: [`apaga o hábito ${habit.name}`],
+        async apply(actor) {
+          await Habit.deleteOne({ _id: habit._id });
+          await logActivity({
+            actor: actor.userId,
+            action: 'deleted',
+            module: 'habito',
+            itemTitle: habit.name,
+            details: 'Desfez a criação do hábito',
+            team: actor.team,
+          });
+        },
+      };
+    },
+
     // Desfazer o pulo: a semana volta a valer. Se o pulo não mudou nada (a
     // semana já estava pulada), não há o que desfazer.
     async skipRoutineWeek(action) {

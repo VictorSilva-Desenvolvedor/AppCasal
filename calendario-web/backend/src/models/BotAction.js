@@ -20,8 +20,9 @@ const KINDS = [
   // Rotina conectada (habito-tarefa).
   'createRoutine',
   'skipRoutineWeek',
+  'createHabit',
 ];
-const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin', 'VehiclePayment', 'FinanceEntry', 'WatchlistItem', 'Routine'];
+const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin', 'VehiclePayment', 'FinanceEntry', 'WatchlistItem', 'Routine', 'Habit'];
 
 const botActionSchema = new mongoose.Schema(
   {

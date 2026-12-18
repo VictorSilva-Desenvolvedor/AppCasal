@@ -192,3 +192,35 @@ describe('pular a semana e marcar um dia que passou (UC20)', () => {
     expect(await HabitCheckin.countDocuments({ habit: routine.habit, day: '2026-12-14' })).toBe(1);
   });
 });
+
+describe('só o hábito, quando não tem hora (UC24)', () => {
+  test('"beber água todo dia" cria só o hábito diário de quem mandou; o desfazer apaga', async () => {
+    aiReturns(({ context }) => ({ actions: [action('createHabit', { title: 'Beber água', owner: personId(context, victor) })] }));
+
+    const out = await send('beber água todo dia');
+
+    expect(out.reply).toBe('Criei o hábito Beber água: todo dia.');
+    const habit = await Habit.findOne();
+    expect(habit).toMatchObject({ name: 'Beber água', type: 'individual', routine: null, reminderTime: null });
+    expect(habit.frequency.kind).toBe('diario');
+    expect(String(habit.owner)).toBe(String(victor._id));
+    expect(await Event.countDocuments()).toBe(0);
+    expect(await TaskItem.countDocuments()).toBe(0);
+    expect(await Routine.countDocuments()).toBe(0);
+
+    const result = await undo({ team: 'principal', userId: victor._id, messageId: out.messageId, now: NOW });
+    expect(result.status).toBe('undone');
+    expect(await Habit.countDocuments()).toBe(0);
+  });
+
+  test('com dias, é de dias marcados; "nós dois", do casal', async () => {
+    aiReturns({ actions: [action('createHabit', { title: 'Meditar', daysOfWeek: [1, 3], owner: 'casal' })] });
+
+    const out = await send('nós dois vamos meditar seg e qua');
+
+    expect(out.reply).toBe('Criei o hábito Meditar para vocês dois: toda segunda e quarta.');
+    const habit = await Habit.findOne();
+    expect(habit).toMatchObject({ type: 'casal', owner: null });
+    expect(habit.frequency).toMatchObject({ kind: 'dias_semana', daysOfWeek: [1, 3] });
+  });
+});

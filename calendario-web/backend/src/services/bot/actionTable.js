@@ -156,6 +156,24 @@ ACTION_TABLE.createRoutine = {
   },
 };
 
+ACTION_TABLE.createHabit = {
+  async run(actor, a, { requesterId, nameOf }) {
+    const { createHabit } = require('../actions/createHabit');
+    const owner = a.ids.bothOwners ? 'casal' : a.ids.ownerUserId || requesterId;
+    const { habit, botAction } = await createHabit(actor, { name: a.title, owner, daysOfWeek: a.daysOfWeek });
+    const days = habit.frequency.kind === 'dias_semana' ? habit.frequency.daysOfWeek : [];
+    return {
+      botAction,
+      line: replies.done.createHabit({
+        title: habit.name,
+        daysOfWeek: days,
+        both: a.ids.bothOwners,
+        ownerName: !a.ids.bothOwners && owner !== requesterId ? nameOf(owner) : null,
+      }),
+    };
+  },
+};
+
 ACTION_TABLE.skipRoutineWeek = {
   async run(actor, a, { today }) {
     const { zonedDateTime } = require('../../utils/dayKey');

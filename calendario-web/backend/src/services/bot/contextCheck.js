@@ -37,7 +37,7 @@ function checkAgainstContext(result, context) {
       // "casal" desfaz o "é só de fulano" ao corrigir um compromisso.
       if (field === 'onlyFor' && action.type === 'updateEvent' && action[field] === 'casal') continue;
       // "casal" numa rotina: uma para cada (habito-tarefa).
-      if (field === 'owner' && action.type === 'createRoutine' && action[field] === 'casal') continue;
+      if (field === 'owner' && ['createRoutine', 'createHabit'].includes(action.type) && action[field] === 'casal') continue;
       if (action[field] !== undefined && !people.has(action[field])) {
         throw badResponse(`${where}: ${field} ${action[field]} não é do casal`);
       }

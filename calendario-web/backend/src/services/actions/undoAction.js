@@ -65,6 +65,7 @@ const WATCHED_FIELDS = {
   ],
   WatchlistItem: ['title', 'type', 'status', 'note'],
   Routine: ['name', 'daysOfWeek', 'time', 'owner', 'skippedWeeks', 'event', 'archived'],
+  Habit: ['name', 'type', 'owner', 'frequency', 'active'],
 };
 
 function fieldValue(value) {
@@ -85,6 +86,7 @@ const SOMEONE_CHANGED = {
   FinanceEntry: 'Alguém já mexeu neste lançamento depois; não dá para desfazer',
   WatchlistItem: 'Alguém já mexeu neste item da lista depois; não dá para desfazer',
   Routine: 'Alguém já mexeu nesta rotina depois; não dá para desfazer',
+  Habit: 'Alguém já mexeu neste hábito depois; não dá para desfazer',
 };
 
 // Cada tipo de ação sabe montar o seu desfazer: a lista do que vai mudar, em
@@ -105,6 +107,7 @@ const UNDO_CHANGE = {
   payFinanceEntry: 'updated',
   createRoutine: 'deleted',
   skipRoutineWeek: 'updated',
+  createHabit: 'deleted',
 };
 
 const HANDLERS = {

@@ -293,9 +293,15 @@ const usuario = [
     note: 'rotina sem hora: pergunta a hora, sem palpite',
   },
 
+  {
+    n: 45, text: 'quero beber 2 litros de agua todo dia', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createHabit', title: 'Beber água', titleWord: 'agua', owner: 'maria' }] },
+    note: 'hábito sem hora: só o hábito, sem compromisso nem tarefa',
+  },
+
   // Modelo para frase nova (copie, troque o número e preencha):
   // {
-  //   n: 45, text: '...', from: 'maria', group: 'A',
+  //   n: 46, text: '...', from: 'maria', group: 'A',
   //   expect: { decision: 'do', actions: [{ type: 'createEvent', title: '...', date: 'AAAA-MM-DD', time: 'HH:MM' }] },
   //   note: '...',
   // },
