@@ -49,6 +49,21 @@ const WATCHED_FIELDS = {
   ],
   TaskItem: ['title', 'kind', 'period', 'belongsTo', 'completed'],
   HabitCheckin: ['habit', 'user', 'day', 'note', 'emoji', 'subtask', 'value', 'reactions'],
+  VehiclePayment: ['description', 'category', 'amount', 'dueDate', 'status', 'paidAt'],
+  FinanceEntry: [
+    'type',
+    'description',
+    'amount',
+    'category',
+    'date',
+    'paidAmount',
+    'nature',
+    'wishType',
+    'linkedGoal',
+    'sharedWith',
+    'splitAmount',
+  ],
+  WatchlistItem: ['title', 'type', 'status', 'note'],
 };
 
 function fieldValue(value) {
@@ -65,6 +80,9 @@ const SOMEONE_CHANGED = {
   Event: 'Alguém já mexeu neste compromisso depois; não dá para desfazer',
   TaskItem: 'Alguém já mexeu nesta tarefa depois; não dá para desfazer',
   HabitCheckin: 'Alguém já mexeu nesta marcação depois; não dá para desfazer',
+  VehiclePayment: 'Alguém já mexeu nesta parcela depois; não dá para desfazer',
+  FinanceEntry: 'Alguém já mexeu neste lançamento depois; não dá para desfazer',
+  WatchlistItem: 'Alguém já mexeu neste item da lista depois; não dá para desfazer',
 };
 
 // Cada tipo de ação sabe montar o seu desfazer: a lista do que vai mudar, em
@@ -75,6 +93,14 @@ const UNDO_CHANGE = {
   createTask: 'deleted',
   completeTask: 'updated',
   checkinHabit: 'deleted',
+  payVehiclePayment: 'updated',
+  createFinanceEntry: 'deleted',
+  saveWatchlistItem: 'deleted',
+  updateEvent: 'updated',
+  deleteEvent: 'created',
+  skipEventDate: 'updated',
+  createRecurringBill: 'deleted',
+  payFinanceEntry: 'updated',
 };
 
 const HANDLERS = {
@@ -180,6 +206,9 @@ const HANDLERS = {
 // Devolve { status: 'undone', changes }, { status: 'needsConfirmation', changes }
 // (passado o prazo, sem confirmação) ou { status: 'refused', reason }. A regra
 // "alguém já mexeu" vale antes e depois do prazo.
+const helpers = { touchedSince, SOMEONE_CHANGED, eventDayLabel, dayKeyLabel };
+Object.assign(HANDLERS, require('./undoRestantes').buildHandlers(helpers));
+
 async function loadPlan(actionId, actor) {
   const action = mongoose.isValidObjectId(actionId) ? await BotAction.findById(actionId) : null;
   // A ação de outro casal responde igual a uma que não existe.
