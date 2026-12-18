@@ -14,6 +14,7 @@ const ITEM_MODEL = {
   deleteEvent: ['Event'],
   payVehiclePayment: ['VehiclePayment', 'Vehicle'],
   payFinanceEntry: ['FinanceEntry'],
+  skipRoutineWeek: ['Routine'],
 };
 
 const MAX_MONTHS = 60;
@@ -76,6 +77,7 @@ function validateAction(input, { refs, today }) {
     if (ref.vehicleId) ids.vehicleId = ref.vehicleId;
     if (ref.title) ids.title = ref.title;
     if (ref.label) ids.label = ref.label;
+    if (model === 'Routine') ids.routineName = ref.name;
     if (model === 'Event') {
       ids.day = ref.day;
       ids.time = ref.time;

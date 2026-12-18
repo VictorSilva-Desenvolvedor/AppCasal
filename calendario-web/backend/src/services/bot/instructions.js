@@ -43,6 +43,7 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 - createFinanceEntry (lançar um gasto avulso já feito): description, amount, paidBy, date, financeCategory.
 - createRecurringBill (criar uma conta a pagar que se repete todo mês por um tempo, como uma assinatura ou mensalidade): description, amount (valor de cada mês), date (primeiro vencimento; hoje, se não disser), months (quantos meses), financeCategory.
 - payFinanceEntry (pagar uma conta que já existe em "Contas em aberto"): itemId.
+- skipRoutineWeek (pular uma semana de uma rotina que já existe em "Rotinas": "essa semana não vou na terapia"): itemId (a rotina, R1…), date (um dia da semana pulada; hoje, se não disser).
 - createRoutine (rotina: algo que a pessoa FAZ toda semana, em dias certos e com hora, como "terapia toda quinta às 18h" ou "natação ter/qui 6h"; cria o compromisso, o hábito e a tarefa ligados): title, daysOfWeek, time, owner.
 - updateEvent (corrigir compromisso que já existe): itemId e os campos que mudam (title, date, time, onlyFor); repita a data da ocorrência se ela não muda. onlyFor = id da pessoa ("é só meu") ou "casal" ("é dos dois").
 - deleteEvent (apagar ou cancelar compromisso): itemId.
@@ -59,6 +60,7 @@ REGRAS DOS CAMPOS:
 - Aniversário: category = "aniversario".
 - Tarefa nova vai para a lista de quem mandou (owner = id de quem mandou), a não ser que a mensagem fale com a outra pessoa ("fulano, compra pão" vai para a lista de fulano). Tarefa única: taskKind "unica"; "todo dia" é "diaria", com period ("manha", "tarde", "noite", "dia-todo").
 - Relato no passado de algo que existe no contexto ("lavei a louça", "fui correr", "comi 3 frutas", "paguei a parcela do carro") é concluir a tarefa, marcar o hábito ou pagar a parcela correspondente. Use só os ids listados no contexto. Relato de algo que não existe no contexto: pergunte, com palpite.
+- Hábito de rotina (com "routine" no contexto): vale marcar qualquer dia desta semana (de segunda até hoje), não só hoje e ontem. "Não vou essa semana" é skipRoutineWeek, nunca apagar.
 - Hábito: person é quem fez. Só marque um hábito que vale para a pessoa (do casal ou dela); hábito só de uma pessoa não pode ser marcado para a outra. "Ontem" vale; antes de ontem, não. "eu e ela fomos…" gera uma ação para cada pessoa.
 - Uma atividade feita vira UMA marcação por pessoa. Se dois hábitos com o mesmo nome valem para a pessoa (um do casal e um só dela), marque só um deles, de preferência o do casal; nunca os dois.
 - Carinho, despedida ou brincadeira junto de um relato não mudam nada: anote o relato e ignore o resto. Carinho não é sentimento.
@@ -104,7 +106,11 @@ function buildUserPrompt(message, context) {
   });
 
   const habits = (context.habits || []).map(
-    (h) => `${h.id} "${h.name}" — ${ownerLabel(context, h.owner)}, ${h.mode === 'quantity' ? 'por quantidade' : 'de marcar feito'}`
+    (h) =>
+      `${h.id} "${h.name}" — ${ownerLabel(context, h.owner)}, ${h.mode === 'quantity' ? 'por quantidade' : 'de marcar feito'}${h.routine ? `, da rotina ${h.routine}` : ''}`
+  );
+  const routines = (context.routines || []).map(
+    (r) => `${r.id} "${r.name}" — de ${personName(context, r.owner)}, ${r.daysOfWeek.map((d) => WEEKDAYS[d]).join(', ')} às ${r.time}`
   );
   const tasks = (context.tasks || []).map(
     (t) =>
@@ -134,6 +140,7 @@ function buildUserPrompt(message, context) {
     `Quem mandou: ${personName(context, context.sender)} (id ${context.sender}).`,
     `Casal:\n${list(people)}`,
     `Hábitos ativos:\n${list(habits)}`,
+    `Rotinas:\n${list(routines, 'nenhuma')}`,
     `Tarefas abertas:\n${list(tasks, 'nenhuma')}`,
     `Compromissos próximos:\n${list(events)}`,
     `Parcelas de veículo pendentes:\n${list(payments, 'nenhuma')}`,

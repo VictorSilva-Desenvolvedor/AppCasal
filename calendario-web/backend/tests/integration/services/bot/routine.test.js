@@ -143,3 +143,52 @@ describe('criar rotina pelo robô (UC13)', () => {
     expect(await Event.countDocuments()).toBe(1);
   });
 });
+
+describe('pular a semana e marcar um dia que passou (UC20)', () => {
+  const HabitCheckin = require('../../../../src/models/HabitCheckin');
+  const { makeActor } = require('../../../../src/services/actions/actor');
+  const { createRoutine } = require('../../../../src/services/actions/routine');
+
+  async function psi() {
+    const actor = makeActor({ userId: victor._id, team: 'principal' });
+    const { routine } = await createRoutine(actor, { name: 'Psicólogo', daysOfWeek: [3], time: '15:00' }, { now: new Date('2026-12-01T13:00:00Z') });
+    return routine;
+  }
+
+  test('o contexto lista a rotina e marca o hábito dela como de rotina', async () => {
+    await psi();
+    let seen;
+    aiReturns(({ context }) => {
+      seen = context;
+      return { decision: 'ignore', actions: [] };
+    });
+
+    await send('oi');
+
+    expect(seen.routines).toEqual([{ id: 'R1', name: 'Psicólogo', owner: personId(seen, victor), daysOfWeek: [3], time: '15:00' }]);
+    expect(seen.habits[0]).toMatchObject({ name: 'Psicólogo', routine: 'R1' });
+  });
+
+  test('"essa semana não vou no psicólogo" pula a semana', async () => {
+    const routine = await psi();
+    aiReturns({ actions: [action('skipRoutineWeek', { itemId: 'R1', date: '2026-12-17' })] });
+
+    const out = await send('essa semana não vou no psicólogo');
+
+    expect(out.reply).toBe('Pulei a semana de 14/12 de Psicólogo: ela não conta nem quebra a sequência.');
+    expect((await Routine.findById(routine._id)).skippedWeeks).toEqual(['2026-12-14']);
+    expect(out.actions[0]).toMatchObject({ kind: 'skipRoutineWeek' });
+  });
+
+  test('"fui no psicólogo segunda" marca a segunda, dentro da semana', async () => {
+    const routine = await psi();
+    aiReturns(({ context }) => ({
+      actions: [action('checkinHabit', { itemId: context.habits[0].id, person: personId(context, victor), day: '2026-12-14' })],
+    }));
+
+    const out = await send('fui no psicólogo segunda');
+
+    expect(out.reply).toBe('Marquei o hábito Psicólogo para você no dia 14/12.');
+    expect(await HabitCheckin.countDocuments({ habit: routine.habit, day: '2026-12-14' })).toBe(1);
+  });
+});

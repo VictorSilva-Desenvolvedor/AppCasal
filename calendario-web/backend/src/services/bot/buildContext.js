@@ -5,6 +5,7 @@
 // senha, dinheiro de lançamentos ou humor.
 const User = require('../../models/User');
 const Habit = require('../../models/Habit');
+const Routine = require('../../models/Routine');
 const TaskItem = require('../../models/TaskItem');
 const Event = require('../../models/Event');
 const Vehicle = require('../../models/Vehicle');
@@ -64,6 +65,16 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
 
   const items = {};
 
+  // Rotinas vivas (habito-tarefa): R1, R2… O hábito de cada uma aponta para ela.
+  const routineDocs = await Routine.find({ team, archived: false }).sort({ createdAt: 1 });
+  const routineIdOf = {};
+  const routines = routineDocs.map((r, i) => {
+    const id = `R${i + 1}`;
+    items[id] = { model: 'Routine', id: String(r._id), name: r.name, owner: String(r.owner) };
+    if (r.habit) routineIdOf[String(r.habit)] = id;
+    return { id, name: r.name, owner: byUser[String(r.owner)] || null, daysOfWeek: r.daysOfWeek, time: r.time };
+  });
+
   const habits = (await Habit.find({ team, active: true }).sort({ createdAt: 1 })).map((h, i) => {
     const id = `H${i + 1}`;
     items[id] = {
@@ -74,12 +85,15 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
       owner: h.owner ? String(h.owner) : null,
       quantity: h.goalType === 'quantitativo',
     };
-    return {
+    const entry = {
       id,
       name: h.name,
       owner: h.type === 'individual' && h.owner ? byUser[String(h.owner)] || null : null,
       mode: h.goalType === 'quantitativo' ? 'quantity' : 'check',
     };
+    // Hábito de rotina: marca qualquer dia desta semana até hoje.
+    if (routineIdOf[String(h._id)]) entry.routine = routineIdOf[String(h._id)];
+    return entry;
   });
 
   const tasks = (await TaskItem.find({ team, completed: false }).sort({ kind: 1, period: 1, order: 1, createdAt: 1 })).map(
@@ -169,6 +183,7 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
     sender,
     couple,
     habits,
+    routines,
     tasks,
     events,
     vehicles,

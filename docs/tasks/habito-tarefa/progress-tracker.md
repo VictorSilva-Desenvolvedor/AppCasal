@@ -253,7 +253,7 @@ Segundo bloco (a semana):
 - [x] Missão 19: Backend — `skipRoutineWeek` e o desfazer do pulo, com a data fora da repetição do compromisso e o aviso cancelado — verify: test (UC17)
 - [ ] Missão 20: Frontend — a repetição das telas respeita as datas puladas — verify: test (UC18)
 - [ ] Missão 21: Frontend — semana da rotina no cartão do hábito, com marcar outro dia e "Pular esta semana", e a sequência sem a soma da tela — verify: test (UC19)
-- [ ] Missão 22: Backend — o robô pula a semana e marca um dia que passou, dentro da semana — verify: test (UC20)
+- [x] Missão 22: Backend — o robô pula a semana e marca um dia que passou, dentro da semana — verify: test (UC20)
 - [ ] Missão 23: Backend — o resumo da semana conta a rotina uma vez — verify: test (UC21)
 
 Terceiro bloco (mudar e completar):

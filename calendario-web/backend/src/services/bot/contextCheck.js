@@ -13,6 +13,7 @@ function idsOf(context) {
       (context.vehicles || []).flatMap((v) => [v.id, ...(v.payments || []).map((p) => p.id)])
     ),
     payFinanceEntry: new Set((context.bills || []).map((b) => b.id)),
+    skipRoutineWeek: new Set((context.routines || []).map((r) => r.id)),
     answerPending: new Set(context.pending && context.pending.from === context.sender ? [context.pending.id] : []),
   };
 }
@@ -35,6 +36,8 @@ function checkAgainstContext(result, context) {
     for (const field of PERSON_FIELDS) {
       // "casal" desfaz o "é só de fulano" ao corrigir um compromisso.
       if (field === 'onlyFor' && action.type === 'updateEvent' && action[field] === 'casal') continue;
+      // "casal" numa rotina: uma para cada (habito-tarefa).
+      if (field === 'owner' && action.type === 'createRoutine' && action[field] === 'casal') continue;
       if (action[field] !== undefined && !people.has(action[field])) {
         throw badResponse(`${where}: ${field} ${action[field]} não é do casal`);
       }

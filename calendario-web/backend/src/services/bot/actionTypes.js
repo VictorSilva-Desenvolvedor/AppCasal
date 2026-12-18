@@ -41,6 +41,8 @@ const ACTION_TYPES = {
   // Rotina conectada (habito-tarefa): compromisso semanal, hábito e tarefa
   // ligados. owner: a pessoa, ou "casal" ("nós dois"), que cria uma para cada.
   createRoutine: { label: 'criar rotina', fields: ['title', 'daysOfWeek', 'time', 'owner'] },
+  // itemId: a rotina (R1); date: um dia da semana a pular (hoje, se não disser).
+  skipRoutineWeek: { label: 'pular a semana da rotina', fields: ['itemId', 'date'] },
   // Registrar como a pessoa está (EmotionEntry). Pedido do usuário na revisão
   // das frases (18/12/2026); nenhuma tarefa do roadmap previa o nome. Ainda não
   // existe a ação em services/actions/: até lá o robô responde que não faz.

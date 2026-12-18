@@ -109,18 +109,21 @@ const ACTION_TABLE = {
     // Quem marca é a pessoa que fez (pode ser o par de quem mandou).
     actorUserId: (a) => a.ids.personUserId,
     async run(actor, a, { requesterId, nameOf, today }) {
-      const { habit, botAction } = await checkinHabit(actor, {
-        habit: a.ids.itemId,
-        day: a.day,
-        value: a.ids.quantityHabit ? a.quantity : undefined,
-      });
+      const { zonedDateTime, addDaysToKey } = require('../../utils/dayKey');
+      const { habit, botAction } = await checkinHabit(
+        actor,
+        { habit: a.ids.itemId, day: a.day, value: a.ids.quantityHabit ? a.quantity : undefined },
+        { now: zonedDateTime(today, '12:00') }
+      );
+      // Rotina: pode ser outro dia desta semana (habito-tarefa).
+      const when = a.day === today ? 'hoje' : a.day === addDaysToKey(today, -1) ? 'ontem' : `no dia ${a.day.slice(8, 10)}/${a.day.slice(5, 7)}`;
       const person = a.ids.personUserId;
       return {
         botAction,
         line: replies.done.checkinHabit({
           name: habit.name,
           personName: person !== requesterId ? nameOf(person) : null,
-          when: a.day === today ? 'hoje' : 'ontem',
+          when,
           quantity: a.ids.quantityHabit ? a.quantity : undefined,
         }),
       };
@@ -150,6 +153,19 @@ ACTION_TABLE.createRoutine = {
       ownerName: owners.length === 1 && owner !== requesterId ? nameOf(owner) : null,
     });
     return { botAction: actions[0], moreBotActions: actions.slice(1), line };
+  },
+};
+
+ACTION_TABLE.skipRoutineWeek = {
+  async run(actor, a, { today }) {
+    const { zonedDateTime } = require('../../utils/dayKey');
+    const { skipRoutineWeek, weekLabel } = require('../actions/routine');
+    const { routine, week, botAction } = await skipRoutineWeek(
+      actor,
+      { routineId: a.ids.itemId, day: a.date || today },
+      { now: zonedDateTime(today, '12:00') }
+    );
+    return { botAction, line: replies.done.skipRoutineWeek({ title: routine.name, week: weekLabel(week) }) };
   },
 };
 
