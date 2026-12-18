@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
@@ -12,6 +12,12 @@ import { channelOptions } from '../lib/notifyChannels.js';
 export function useFcmRegistration() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  // useNavigate muda a cada troca de tela; guardado numa referência, o
+  // registro roda uma vez por sessão e não a cada navegação.
+  const navigateRef = useRef(navigate);
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     if (!isAuthenticated || !Capacitor.isNativePlatform()) return;
@@ -42,7 +48,9 @@ export function useFcmRegistration() {
 
       actionListener = await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
         const link = action.notification?.data?.link;
-        if (link) navigate(link);
+        // `fromNotice` é o sinal "o app abriu por um aviso" (costuras.md),
+        // para telas que não devem se intrometer nesse caso.
+        if (link) navigateRef.current(link, { state: { fromNotice: true } });
       });
 
       await PushNotifications.register();
@@ -55,5 +63,5 @@ export function useFcmRegistration() {
       registrationListener?.remove();
       actionListener?.remove();
     };
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated]);
 }

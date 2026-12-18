@@ -4,7 +4,6 @@ import { Sidebar } from './Sidebar.jsx';
 import { Topbar } from './Topbar.jsx';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useTheme } from '../../hooks/useTheme.js';
-import { useFcmRegistration } from '../../hooks/useFcmRegistration.js';
 import { useHardwareBackButton } from '../../hooks/useHardwareBackButton.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { CalendarDataProvider } from '../../context/CalendarDataContext.jsx';
@@ -41,7 +40,6 @@ export function AppShell() {
   const { sidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed, background } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useFcmRegistration();
   useHardwareBackButton();
 
   useEffect(() => {
