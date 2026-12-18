@@ -8,7 +8,11 @@
 //
 // A fila não conhece os itens: pergunta ao tipo, no catalog.js.
 const NotificationJob = require('../../models/NotificationJob');
+const Settings = require('../../models/Settings');
 const catalog = require('./catalog');
+// Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
+const notify = require('./deliver');
+const { timeKeyFromDate } = require('../../utils/dayKey');
 
 function requireType(code) {
   const def = catalog.getType(code);
@@ -69,10 +73,203 @@ async function cancelForItem({ itemType, itemId, reason = 'canceled', user } = {
   return res.modifiedCount;
 }
 
+// ---------------------------------------------------------------------------
+// A rodada
+
+// Distância mínima entre dois avisos para a mesma pessoa (hora marcada não espera).
+const MIN_GAP_MS = 5 * 60 * 1000;
+// Reserva mais velha que isso é de uma rodada que caiu no meio: pode ser retomada.
+const STALE_CLAIM_MS = 2 * 60 * 1000;
+const DEFAULT_QUIET = { quietStart: '22:00', quietEnd: '04:30' };
+
+// Silêncio de quietStart (inclusive) a quietEnd (exclusive), em hora de São Paulo.
+function isQuiet(now, settings) {
+  const start = settings?.quietStart || DEFAULT_QUIET.quietStart;
+  const end = settings?.quietEnd || DEFAULT_QUIET.quietEnd;
+  if (start === end) return false;
+  const t = timeKeyFromDate(now);
+  return start < end ? t >= start && t < end : t >= start || t < end;
+}
+
+function isPaused(now, settings) {
+  return Boolean(settings?.pausedUntil && new Date(settings.pausedUntil).getTime() > now.getTime());
+}
+
+// Relê o item antes de enviar. Devolve { ok, item } ou { ok: false, reason }.
+async function recheck(def, job) {
+  if (!job.itemId || !def.load) return { ok: true, item: null };
+  const item = await def.load(job);
+  if (!item) return { ok: false, reason: 'deleted' };
+  if (def.isDone && (await def.isDone(item, job))) return { ok: false, reason: 'done' };
+  if (def.basisOf && job.basis !== null && job.basis !== undefined) {
+    const now = await def.basisOf(item, job);
+    if (JSON.stringify(now) !== JSON.stringify(job.basis)) return { ok: false, reason: 'changed' };
+  }
+  return { ok: true, item };
+}
+
+const setStatus = (job, status, extra = {}) =>
+  NotificationJob.updateOne({ _id: job._id }, { $set: { status, claimedAt: null, ...extra } });
+
+let ticking = null;
+let lastTick = null; // { at, ms, sent }
+
+// Tenta enviar um aviso já reservado. Devolve 'sent', 'skip' (não saiu, mas a
+// pessoa pode receber outro nesta rodada) ou 'stop' (erro passageiro: tenta na
+// próxima rodada).
+async function sendOne(def, job, now) {
+  const check = await recheck(def, job);
+  if (!check.ok) {
+    await setStatus(job, 'canceled', { reason: check.reason });
+    return 'skip';
+  }
+
+  let result;
+  let text;
+  try {
+    text = await def.build(job, check.item, now);
+    result = await notify.deliver(job.user, {
+      id: String(job._id),
+      type: job.type,
+      title: text.title,
+      body: text.body,
+      link: text.link || job.link,
+      tag: job.tag,
+      soundGroup: job.soundGroup,
+      expiresAt: job.expiresAt,
+    });
+  } catch (err) {
+    result = { delivered: false, reason: 'failed', error: err.message };
+  }
+
+  if (result.delivered) {
+    await setStatus(job, 'sent', {
+      sentAt: now,
+      via: result.via,
+      title: text.title,
+      body: text.body,
+      bodySource: text.bodySource || 'fixed',
+      link: text.link || job.link,
+    });
+    return 'sent';
+  }
+  if (result.reason === 'expired') {
+    await setStatus(job, 'expired', { reason: 'expired' });
+    return 'skip';
+  }
+  if (result.reason === 'no-device') {
+    await setStatus(job, 'canceled', { reason: 'no-device' });
+    return 'skip';
+  }
+  await NotificationJob.updateOne(
+    { _id: job._id },
+    { $set: { claimedAt: null, lastError: result.error || 'envio falhou' }, $inc: { attempts: 1 } }
+  );
+  return 'stop';
+}
+
+async function tickOnce(now) {
+  const stats = { sent: 0, expired: 0, canceled: 0 };
+
+  const expired = await NotificationJob.updateMany(
+    { status: 'pending', expiresAt: { $lte: now } },
+    { $set: { status: 'expired', reason: 'expired', claimedAt: null } }
+  );
+  stats.expired = expired.modifiedCount;
+
+  const staleBefore = new Date(now.getTime() - STALE_CLAIM_MS);
+  const due = await NotificationJob.find({
+    status: 'pending',
+    sendAt: { $lte: now },
+    $or: [{ claimedAt: null }, { claimedAt: { $lt: staleBefore } }],
+  }).sort({ priority: 1, sendAt: 1, _id: 1 });
+
+  const byUser = new Map();
+  for (const job of due) {
+    const k = String(job.user);
+    if (!byUser.has(k)) byUser.set(k, []);
+    byUser.get(k).push(job);
+  }
+
+  for (const [userId, jobs] of byUser) {
+    const settings = await Settings.findOne({ user: userId }).lean();
+    const quiet = isQuiet(now, settings);
+    const paused = isPaused(now, settings);
+    const last = await NotificationJob.findOne({ user: userId, sentAt: { $ne: null } })
+      .sort({ sentAt: -1 })
+      .select('sentAt')
+      .lean();
+    const gapOk = !last || now.getTime() - new Date(last.sentAt).getTime() >= MIN_GAP_MS;
+
+    for (const job of jobs) {
+      const def = catalog.getType(job.type);
+      if (!def) {
+        await setStatus(job, 'canceled', { reason: 'unknown-type' });
+        stats.canceled++;
+        continue;
+      }
+      if (catalog.isMutedBy(def, settings)) {
+        await setStatus(job, 'canceled', { reason: 'muted' });
+        stats.canceled++;
+        continue;
+      }
+      if (paused) continue;
+      if (quiet && !def.timed) continue;
+      if (!gapOk && !def.timed) continue;
+
+      const claimed = await NotificationJob.findOneAndUpdate(
+        { _id: job._id, status: 'pending', claimedAt: job.claimedAt },
+        { $set: { claimedAt: now } },
+        { returnDocument: 'after' }
+      );
+      if (!claimed) continue;
+
+      const outcome = await sendOne(def, claimed, now);
+      if (outcome === 'sent') {
+        stats.sent++;
+        break;
+      }
+      if (outcome === 'stop') break;
+      stats.canceled++;
+    }
+  }
+  return stats;
+}
+
+// A rodada do relógio de minuto. Pega tudo que está pendente e já passou da
+// hora (não só o deste minuto): uma rodada perdida não perde aviso. Uma rodada
+// não começa enquanto a anterior não terminou.
+async function runTick({ now = new Date() } = {}) {
+  if (ticking) return { skipped: true };
+  const started = Date.now();
+  ticking = tickOnce(now);
+  try {
+    const stats = await ticking;
+    lastTick = { at: now.toISOString(), ms: Date.now() - started, ...stats };
+    if (lastTick.ms > 5000) console.warn(`[fila] rodada demorou ${lastTick.ms} ms`);
+    return stats;
+  } finally {
+    ticking = null;
+  }
+}
+
+async function queueStatus() {
+  const pending = await NotificationJob.countDocuments({ status: 'pending' });
+  return { lastTickAt: lastTick ? lastTick.at : null, lastTickMs: lastTick ? lastTick.ms : null, pending };
+}
+
 // Recebe: { team, itemType ('Event' | 'TaskItem' | 'HabitCheckin'), itemId,
 // change ('created' | 'updated' | 'deleted'), source ('app' | 'bot') }.
 // Contrato em tests/integration/services/actions/itemChanged.test.js.
 // eslint-disable-next-line no-unused-vars
 async function itemChanged({ team, itemType, itemId, change, source }) {}
 
-module.exports = { schedule, cancelForItem, itemChanged };
+module.exports = {
+  MIN_GAP_MS,
+  schedule,
+  cancelForItem,
+  itemChanged,
+  runTick,
+  queueStatus,
+  isQuiet,
+};

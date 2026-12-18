@@ -17,6 +17,11 @@ const settingsSchema = new mongoose.Schema(
     habitRemindersMuted: { type: Boolean, default: false },
     notifyOnHabitNudge: { type: Boolean, default: true },
     notifyOnPartnerActivity: { type: Boolean, default: true },
+    // Silêncio à noite e pausa (fila-de-avisos). Hora "HH:MM" de São Paulo;
+    // o início vale inclusive e o fim, exclusive. A tela é de ajustes-de-avisos.
+    quietStart: { type: String, default: '22:00', match: /^([01]\d|2[0-3]):[0-5]\d$/ },
+    quietEnd: { type: String, default: '04:30', match: /^([01]\d|2[0-3]):[0-5]\d$/ },
+    pausedUntil: { type: Date, default: null },
     hidePastEventsByDefault: { type: Boolean, default: false },
     financeDefaultScope: { type: String, enum: ['self', 'partner'], default: 'self' },
     activityLogLimit: { type: Number, enum: [50, 100, 200, 500], default: 200 },
