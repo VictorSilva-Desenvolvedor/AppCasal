@@ -151,3 +151,25 @@ describe('GET /api/weekly-summary', () => {
     expect(res.status).toBe(401);
   });
 });
+
+// habito-tarefa (UC21): a ida da rotina aparece nos hábitos e não nas tarefas.
+describe('rotina no resumo da semana', () => {
+  const { makeActor } = require('../../../src/services/actions/actor');
+  const { createRoutine } = require('../../../src/services/actions/routine');
+
+  test('conta a rotina uma vez, pelo hábito', async () => {
+    mockDate('2026-12-18T15:00:00.000Z'); // sexta
+    const me = await User.create({ name: 'Victor', password: 'senha123', team: 'principal', includeInHabits: true });
+    const actor = makeActor({ userId: me._id, team: 'principal' });
+    const { routine } = await createRoutine(actor, { name: 'Psicólogo', daysOfWeek: [3], time: '15:00' }, { now: new Date('2026-12-14T15:00:00Z') });
+    await HabitCheckin.create({ habit: routine.habit, user: me._id, day: '2026-12-16', team: 'principal' });
+
+    const res = await request(app).get('/api/weekly-summary').set('Authorization', `Bearer ${tokenFor(me)}`);
+
+    expect(res.status).toBe(200);
+    const psi = res.body.habits.items.filter((h) => h.name === 'Psicólogo');
+    expect(psi).toHaveLength(1);
+    expect(psi[0].completedDaysThisWeek).toBe(1);
+    expect(res.body.tasks).toEqual({ completedThisWeek: 0, totalActive: 0 });
+  });
+});

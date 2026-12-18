@@ -77,9 +77,10 @@ async function summarizeTasks(team, weekStart, weekEnd) {
   const rangeStart = new Date(`${weekStart}T00:00:00.000-03:00`);
   const rangeEnd = new Date(`${weekEnd}T23:59:59.999-03:00`);
 
+  // A tarefa de uma rotina fica de fora: a ida já conta pelo hábito (habito-tarefa).
   const [completedThisWeek, totalActive] = await Promise.all([
-    TaskItem.countDocuments({ team, completed: true, completedAt: { $gte: rangeStart, $lte: rangeEnd } }),
-    TaskItem.countDocuments({ team, completed: false }),
+    TaskItem.countDocuments({ team, routine: null, completed: true, completedAt: { $gte: rangeStart, $lte: rangeEnd } }),
+    TaskItem.countDocuments({ team, routine: null, completed: false }),
   ]);
 
   return { completedThisWeek, totalActive };
