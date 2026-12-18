@@ -1,0 +1,75 @@
+// Os dois resumos do dia (avisos-essenciais): `buildMorningSummary` e
+// `buildNightSummary`. Devolvem as linhas separadas, cada uma com o assunto,
+// para `catalogo-completo` acrescentar as suas (contas) e `resumo-no-grupo`
+// tirar o que é pessoal. Sem nada para dizer, devolvem null.
+const TaskItem = require('../../models/TaskItem');
+const { occursOn } = require('../../utils/recurrence');
+const { ensureTaskItemsReset } = require('../taskItemResetService');
+const { habitsForUserOnDay } = require('./habitDay');
+const { hourLabel, joinList, plural } = require('./wording');
+
+async function dailyTasks(user) {
+  await ensureTaskItemsReset().catch((err) => console.error('[avisos] virada das tarefas falhou:', err.message));
+  return TaskItem.find({ team: user.team, belongsTo: user._id, kind: 'diaria' }).sort({ order: 1, createdAt: 1 });
+}
+
+// Compromissos do dia da pessoa: com hora primeiro, em ordem; depois os do dia todo.
+async function eventsOfDay(user, dayKey) {
+  // Exigido aqui: types/events registra tipos no catalog, que exige os tipos.
+  const { eventsFor } = require('./types/events');
+  const events = (await eventsFor(user)).filter((e) => occursOn(e, dayKey));
+  return events.sort((a, b) => {
+    if (!a.time !== !b.time) return a.time ? -1 : 1;
+    return (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title);
+  });
+}
+
+async function buildMorningSummary({ user, dayKey }) {
+  const events = await eventsOfDay(user, dayKey);
+  const habits = await habitsForUserOnDay(user, dayKey);
+  const tasks = (await dailyTasks(user)).filter((t) => !t.completed);
+
+  const counts = { events: events.length, habits: habits.length, tasks: tasks.length };
+  const parts = [
+    counts.events && plural(counts.events, 'compromisso', 'compromissos'),
+    counts.habits && plural(counts.habits, 'hábito', 'hábitos'),
+    counts.tasks && plural(counts.tasks, 'tarefa', 'tarefas'),
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+
+  const lines = [];
+  if (events.length) {
+    lines.push({ subject: 'events', text: events.map((e) => (e.time ? `${hourLabel(e.time)} ${e.title}` : e.title)).join(' · ') });
+  }
+  if (habits.length) lines.push({ subject: 'habits', text: joinList(habits.map((h) => h.habit.name)) });
+  if (tasks.length) lines.push({ subject: 'tasks', text: joinList(tasks.map((t) => t.title)) });
+
+  return { counts, lines, title: `Hoje: ${parts.join(', ')}`, body: `${lines[0].text}.` };
+}
+
+async function buildNightSummary({ user, dayKey }) {
+  const habits = await habitsForUserOnDay(user, dayKey);
+  const tasks = await dailyTasks(user);
+  if (habits.length === 0 && tasks.length === 0) return null;
+
+  const tasksDone = tasks.filter((t) => t.completed).length;
+  const habitsDone = habits.filter((h) => h.done).length;
+  const parts = [
+    tasks.length && `${tasksDone} de ${plural(tasks.length, 'tarefa', 'tarefas')}`,
+    habits.length && `${habitsDone} de ${plural(habits.length, 'hábito', 'hábitos')}`,
+  ].filter(Boolean);
+  const open = [...tasks.filter((t) => !t.completed).map((t) => t.title), ...habits.filter((h) => !h.done).map((h) => h.habit.name)];
+  const lines = [
+    { subject: 'tasks', text: `${tasksDone} de ${tasks.length}` },
+    { subject: 'habits', text: `${habitsDone} de ${habits.length}` },
+    { subject: 'open', text: open.length ? `Ficou aberto: ${joinList(open)}` : 'Tudo feito' },
+  ];
+  return {
+    counts: { tasks: tasks.length, tasksDone, habits: habits.length, habitsDone, open: open.length },
+    lines,
+    title: `Hoje: ${parts.join(', ')}`,
+    body: `${lines[2].text}.`,
+  };
+}
+
+module.exports = { buildMorningSummary, buildNightSummary };

@@ -3,3 +3,4 @@
 require('./events');
 require('./habits');
 require('./tasks');
+require('./summaries');
