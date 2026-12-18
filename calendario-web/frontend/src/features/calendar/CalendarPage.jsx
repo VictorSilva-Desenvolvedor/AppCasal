@@ -10,12 +10,13 @@ import { AgendaView } from './AgendaView.jsx';
 import { MobileMonthList } from './MobileMonthList.jsx';
 import { EventModal } from './EventModal.jsx';
 import { Icon } from '../../components/ui/index.js';
-import { dateOnlyKey, toDateKey } from './calendarUtils.js';
+import { dateOnlyKey, parseDateOnly, toDateKey } from './calendarUtils.js';
+import { readItemLink, withoutItemLink } from '../../lib/itemLink.js';
 
 const MOBILE_QUERY = '(max-width: 768px)';
 
 export function CalendarPage() {
-  const { filters } = useCalendarData();
+  const { filters, events } = useCalendarData();
   const isMobile = useMediaQuery(MOBILE_QUERY);
 
   const [viewDate, setViewDate] = useState(new Date());
@@ -51,6 +52,25 @@ export function CalendarPage() {
     }
 
     navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
+  // Aviso tocado (endereço `?item=<id>&dia=<AAAA-MM-DD>`): abre o dia do
+  // compromisso. Sem `dia`, usa a data gravada do compromisso. Depois tira o
+  // item do endereço, para não abrir de novo ao recarregar.
+  useEffect(() => {
+    const link = readItemLink(location.pathname, location.search);
+    if (!link) return;
+
+    const event = events.find((e) => e._id === link.id);
+    const dayKey = link.day || (event ? dateOnlyKey(event.date) : null);
+    if (dayKey) {
+      setViewDate(parseDateOnly(`${dayKey}T00:00:00.000Z`));
+      setMobileListActive(false);
+      openDayModal(dayKey);
+    }
+
+    navigate(`${location.pathname}${withoutItemLink(location.search)}`, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
