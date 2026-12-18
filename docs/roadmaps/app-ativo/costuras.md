@@ -217,3 +217,18 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `createSessionStore`, `needsRefresh`, `createRefresher`, `returnPathFrom` | Sessão no aparelho e regras puras | `frontend/src/services/session.js` |
 | `createRequest` | Função de chamadas; trata a recusa sozinha | `frontend/src/services/http.js` |
 | `api.onSessionExpired`, `api.refreshSession` | Aviso de sessão encerrada e renovação | `frontend/src/services/api.js` |
+
+## Avisos, como ficou no código (entrega-de-avisos, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `deliver(userId, notice)` | Caminho único de envio. Celular primeiro; navegador só se nenhum celular recebeu. Recusa o vencido. Devolve `{ delivered, via, reason }` (`via`: `android`, `web` ou nulo; `reason`: `expired`, `no-device`, `failed` ou nulo). Não grava sino, não olha preferências | `backend/src/services/notify/deliver.js` |
+| Campos do aviso | `id`, `type`, `title`, `body`, `link`, `tag`, `soundGroup`, `expiresAt` (os botões entram em `botoes-no-aviso`). Sem grupo, sai em `atencao` | `notify/deliver.js` (`normalizeNotice`) |
+| Grupos de som | `SOUND_GROUPS`, `DEFAULT_SOUND_GROUP`, `resolveSoundGroup`, `hasSound`. O canal Android tem o mesmo nome do grupo | `backend/src/services/notify/soundGroups.js` e `frontend/src/lib/notifyChannels.js` (os dois precisam bater) |
+| `itemLink(kind, id, day)` | Monta o endereço do item (`event`, `habit`, `task`) | `backend/src/services/notify/itemLink.js` |
+| `readItemLink`, `withoutItemLink` | Lê e tira o item do endereço no app | `frontend/src/lib/itemLink.js` |
+| `useItemHighlight(kind, ready)` | Tela que destaca o item vindo do aviso (elemento com `data-item-id`) | `frontend/src/hooks/useItemHighlight.js` |
+| `DeviceNotifications` | Registro do aparelho, ouvinte do toque e convite do navegador, na raiz das telas protegidas | `frontend/src/components/layout/DeviceNotifications.jsx` (dentro de `ProtectedRoute`) |
+| Sinal "o app abriu por um aviso" | No Android, `location.state.fromNotice === true` na tela aberta pelo toque | `frontend/src/hooks/useFcmRegistration.js` |
+| `forgetThisDevice` | Desregistra celular e navegador ao sair da conta | `frontend/src/services/deviceRegistration.js` |
+| Payload do navegador | `sw.js` lê `title`, `body`, `link`, `tag`, `silent` (e guarda `id`) | `frontend/public/sw.js` |

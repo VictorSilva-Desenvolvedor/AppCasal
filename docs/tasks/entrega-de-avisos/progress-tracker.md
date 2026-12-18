@@ -1,6 +1,6 @@
 # Tarefa: Entrega de avisos (um caminho só para avisar a pessoa)
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Missões 1 a 13 feitas (18/12/2026); falta a 14, em aparelho, depois da publicação · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 ## Problema
 
@@ -72,6 +72,20 @@ Outros pontos lidos:
 - **Recomendação**: A agora; C quando `ajustes-de-avisos` chegar.
 - **Decisão**: A.
 
+**Decisões tomadas na execução (18/12/2026), sem perguntar, para registro:**
+
+2. **Grupo padrão.** Aviso sem `soundGroup` (ou com um nome desconhecido) sai em `atencao`, com som, para não silenciar nada que hoje toca. `notifyPartner` usa `casal` por padrão; lembretes de compromisso e de hábito e o botão de teste usam `atencao`.
+3. **Resposta de `deliver`.** `{ delivered, via, reason }`, com `via` = `android` | `web` | `null` e `reason` = `expired` | `no-device` | `failed` | `null`. Celular cujo token o Firebase diz não existir é apagado e não conta como aparelho: se não sobrar nenhum, o motivo é `no-device`. `sendFcmPush` e `sendPushNotification` passaram a devolver `{ devices, sent }` em vez de verdadeiro/falso; só `deliver` os chama.
+4. **Validade dos lembretes antigos.** Lembrete de compromisso vale até o fim do dia em São Paulo (diz "é em N dias"); lembrete de hábito vale 2 horas; o teste vale 10 minutos. Os avisos ao parceiro seguem sem validade, como hoje (o plano não pedia uma; a fila decide depois).
+5. **Endereço do item nos avisos que já existem.** Passaram a levar o item: empurrãozinho (`/app/habitos?item=`, etiqueta `habit-nudge:<hábito>`), novo evento e evento atualizado (`/app/calendario?item=&dia=`), nova tarefa (`/app/tarefas?item=`), lembrete de compromisso (com `dia` da ocorrência, etiqueta `event-reminder:<compromisso>:<dia>`) e lembrete de hábito (etiqueta `habit-reminder:<hábito>`). Avisos de item apagado e os demais continuam só com a tela. O `dia` vai em todo compromisso, não só nos que repetem (o formato permite, e o calendário não precisa procurar a data). O endereço novo também fica no histórico do sino, que abre o mesmo lugar.
+6. **Botão de teste** devolve também `via`, `reason` e `browserCount`, e a mensagem diz por onde chegou.
+7. **Sinal "o app abriu por um aviso"** (costuras.md): no Android o toque navega com `state.fromNotice = true`. No navegador não há sinal (o toque recarrega a aba no endereço do item); fica para quem precisar.
+8. **Convite do navegador** aparece no rodapé, só no navegador (nunca no app Android), só quando a permissão ainda não foi respondida; "Agora não" esconde por 14 dias. Permissão negada não é pedida de novo.
+9. **Sair da conta** espera no máximo 4 segundos pelo desregistro; sem internet, sai assim mesmo. No Android também apaga o token no próprio celular (`PushNotifications.unregister()`), então o aparelho deixa de receber mesmo se o servidor não tiver sido avisado. Saída forçada por sessão recusada não desregistra (não há sessão para pedir).
+10. **Registro do aparelho** roda uma vez por sessão (antes rodava de novo a cada troca de tela, porque `useNavigate` muda a cada navegação).
+11. **Toque no navegador** foca a aba do app já aberta e a leva ao endereço (recarregando a página nele); sem aba, abre uma nova.
+12. **Missão 14 fica para depois da publicação**: depende dos dois celulares e das telas e do servidor publicados (ordem: telas primeiro, abrir o app uma vez, servidor depois). Também não foram feitas as capturas "antes/depois" da seção Aparência; o convite e o destaque usam o acabamento do toast e a cor principal.
+
 ## Onde cada coisa mora
 
 - **Envio único (Android + navegador)** — extrair: nasce `backend/src/services/notify/deliver.js`, que passa a ser o único lugar a chamar `sendFcmPush` (`services/fcmService.js`) e `sendPushNotification` (`services/pushService.js`).
@@ -123,7 +137,7 @@ Só em aparelho (não é teste automático): chegada com o app fechado, som por 
 - [x] Missão 11: Frontend — função que lê o item do endereço, e o calendário abre o compromisso no dia certo — verify: test (UC8)
 - [x] Missão 12: Frontend — telas de hábitos e de tarefas destacam o item vindo do endereço — verify: build
 - [x] Missão 13: Frontend — sair da conta desregistra o celular e a inscrição do navegador — verify: build
-- [ ] Missão 14: Verificação em aparelho — rodar o roteiro de "Como saber que ficou pronto" nos dois celulares e anotar o que divergiu — verify: build
+- [ ] Missão 14: Verificação em aparelho — rodar o roteiro de "Como saber que ficou pronto" nos dois celulares e anotar o que divergiu — verify: build — **fica para depois da publicação** (precisa dos aparelhos e de telas e servidor publicados; ver decisão 12)
 
 ## Como saber que ficou pronto
 
