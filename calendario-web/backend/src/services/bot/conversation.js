@@ -33,6 +33,7 @@ function messageView(m, actions, openPendingIds) {
     id: String(m._id),
     role: m.role,
     source: m.source,
+    clientId: m.clientId || null,
     author: m.author ? { id: String(m.author._id || m.author), name: m.author.name || null } : null,
     text: m.text,
     outcome: m.outcome,

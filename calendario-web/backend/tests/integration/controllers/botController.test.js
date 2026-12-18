@@ -105,6 +105,8 @@ describe('GET /api/bot/conversation', () => {
       ['Maria', 'kkk', 'not_understood', null],
     ]);
     expect(asMaria.body.messages[0].actions).toEqual([expect.objectContaining({ kind: 'createEvent', needsReview: false })]);
+    // A tela junta a fala "enviando" com a que voltou do servidor pelo clientId.
+    expect(asMaria.body.messages.map((m) => m.clientId)).toEqual(['a', 'b']);
 
     const asVictor = await request(app).get('/api/bot/conversation').set(victorAuth);
     expect(asVictor.body.messages).toHaveLength(2);
