@@ -180,8 +180,8 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 
 ## Missões
 
-- [ ] Missão 1: Backend — oferecer para fora a regra "este hábito é esperado neste dia" (`isDayExpected`) e a conversão de data em dia de São Paulo — verify: test (UC1)
-- [ ] Missão 2: Backend — `getToday`: compromissos, hábitos e tarefas do dia de um casal, com a virada do dia conferida — verify: test (UC2, UC3)
+- [x] Missão 1: Backend — oferecer para fora a regra "este hábito é esperado neste dia" (`isDayExpected`) e a conversão de data em dia de São Paulo — verify: test (UC1)
+- [x] Missão 2: Backend — `getToday`: compromissos, hábitos e tarefas do dia de um casal, com a virada do dia conferida — verify: test (UC2, UC3)
 - [ ] Missão 3: Backend — contador e lista "confira" e pergunta em aberto dentro de `getToday`, e a rota `GET /api/today` atrás do login — verify: test (UC4, UC5)
 - [ ] Missão 4: Frontend — subir o fornecedor de dados do calendário e o tratamento do botão voltar para a raiz das telas protegidas — verify: build
 - [ ] Missão 5: Frontend — chamadas novas em `api.js`: ler o dia, enviar mensagem com identificador, ler a conversa, desfazer e confirmar "confira" — verify: build

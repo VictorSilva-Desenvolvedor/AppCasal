@@ -1,0 +1,110 @@
+// O dia de hoje de um casal numa chamada só: compromissos, hábitos e tarefas
+// (faixa "hoje" da tela inicial, chat-inicio). Fica separada da rota para o
+// resumo da manhã (catalogo-completo) poder usar a mesma conta.
+// Todo "hoje" é o dia de São Paulo.
+const User = require('../models/User');
+const Habit = require('../models/Habit');
+const HabitCheckin = require('../models/HabitCheckin');
+const TaskItem = require('../models/TaskItem');
+const Event = require('../models/Event');
+const { dayKeyFromDate } = require('../utils/dayKey');
+const { occurrencesBetween } = require('../utils/recurrence');
+const { isDayExpected, resolveTargetUsersAndCompletion } = require('./habitStreakService');
+const { ensureTaskItemsReset } = require('./taskItemResetService');
+
+const idOf = (v) => (v ? String(v._id || v) : null);
+
+async function eventsOn(team, day) {
+  const candidates = await Event.find({
+    team,
+    date: { $lte: new Date(`${day}T00:00:00Z`) },
+    $or: [
+      { date: { $gte: new Date(`${day}T00:00:00Z`) } },
+      { recurring: true },
+      { 'recurrenceRule.frequency': { $in: ['daily', 'weekly', 'monthly', 'yearly'] } },
+    ],
+  });
+  return occurrencesBetween(candidates, day, day).map(({ event }) => ({
+    id: String(event._id),
+    title: event.title,
+    day,
+    time: event.time || '',
+    onlyFor: idOf(event.onlyFor),
+    category: event.category || null,
+  }));
+}
+
+async function habitsOn(team, day, users) {
+  const habits = (await Habit.find({ team, active: true }).sort({ createdAt: 1 })).filter((h) => isDayExpected(h, day));
+  if (!habits.length) return [];
+  const checkins = await HabitCheckin.find({ habit: { $in: habits.map((h) => h._id) }, day }).sort({ createdAt: 1 });
+
+  const out = [];
+  for (const habit of habits) {
+    const mine = checkins.filter((c) => String(c.habit) === String(habit._id));
+    const targets = await resolveTargetUsersAndCompletion(habit, day, users);
+    out.push({
+      id: String(habit._id),
+      name: habit.name,
+      emoji: habit.emoji,
+      type: habit.type,
+      goalType: habit.goalType,
+      targetValue: habit.targetValue,
+      unit: habit.unit,
+      frequency: habit.frequency.kind,
+      owner: habit.type === 'individual' ? idOf(habit.owner) : null,
+      turnUser: habit.type === 'alternado' ? idOf(habit.currentTurnUserId) : null,
+      people: targets.map(({ user, done }) => {
+        const own = mine.filter((c) => String(c.user) === String(user._id));
+        return {
+          userId: String(user._id),
+          done,
+          value: own.reduce((acc, c) => acc + (c.value || 0), 0),
+          checkinIds: own.map((c) => String(c._id)),
+        };
+      }),
+    });
+  }
+  return out;
+}
+
+// As diárias (feitas ou não) e as avulsas abertas ou concluídas hoje; a
+// avulsa concluída hoje fica para a pessoa ver o ponto-cruz até amanhã.
+async function tasksOn(team, day) {
+  const tasks = await TaskItem.find({ team, kind: { $in: ['diaria', 'unica'] } }).sort({ kind: 1, period: 1, order: 1, createdAt: 1 });
+  return tasks
+    .filter((t) => t.kind === 'diaria' || !t.completed || (t.completedAt && dayKeyFromDate(t.completedAt) === day))
+    .map((t) => ({
+      id: String(t._id),
+      title: t.title,
+      kind: t.kind,
+      period: t.period || 'dia-todo',
+      belongsTo: idOf(t.belongsTo),
+      completed: Boolean(t.completed),
+      completedBy: idOf(t.completedBy),
+      completedAt: t.completedAt || null,
+    }));
+}
+
+async function getToday({ team, userId, now = new Date() }) {
+  // Sem isto, quem abre o app antes de alguém abrir a tela de Tarefas veria a
+  // diária de ontem ainda feita.
+  await ensureTaskItemsReset().catch((err) => console.error('[hoje] virada das tarefas falhou:', err.message));
+
+  const day = dayKeyFromDate(now);
+  const users = await User.find({ team }).sort({ createdAt: 1 }).select('name includeInHabits');
+  const habitUsers = users.filter((u) => u.includeInHabits !== false);
+
+  const [events, habits, tasks] = await Promise.all([eventsOn(team, day), habitsOn(team, day, habitUsers), tasksOn(team, day)]);
+
+  return {
+    day,
+    me: idOf(userId),
+    people: users.map((u) => ({ id: String(u._id), name: u.name })),
+    events,
+    habits,
+    tasks,
+  };
+}
+
+module.exports = { getToday };
