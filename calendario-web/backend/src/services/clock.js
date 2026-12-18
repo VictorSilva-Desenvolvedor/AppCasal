@@ -1,5 +1,5 @@
 // Relógio do servidor: os despertadores que rodam sozinhos (sequências de
-// hábito, virada das tarefas e a fila de avisos).
+// hábito, virada das tarefas, a fila de avisos e as perguntas vencidas do robô).
 //
 // Só liga quando CLOCK_ENABLED=true. Desligado por padrão para que um
 // computador de desenvolvimento, cujo .env aponta para o banco de produção,
@@ -24,6 +24,9 @@ function defaultJobs() {
     { name: 'virada-das-tarefas', cron: '5 0 * * *', run: resetTaskItems },
     { name: 'fila-de-avisos', cron: '* * * * *', run: () => queue.runTick() },
     { name: 'planejar-o-dia', cron: '10 0 * * *', run: () => queue.planDayForAll() },
+    // Perguntas do robô vencidas: grava o palpite com "confira" (cerebro-do-robo).
+    // Não chama a IA.
+    { name: 'perguntas-vencidas', cron: '* * * * *', run: () => require('./bot/pending').sweepExpiredPending() },
   ];
 }
 

@@ -29,13 +29,14 @@ describe('despertadores (UC1)', () => {
     expect(TIMEZONE).toBe('America/Sao_Paulo');
   });
 
-  it('a lista padrão tem a virada do dia, a rodada da fila a cada minuto e o planejamento depois da virada; os lembretes antigos saíram (avisos-essenciais)', () => {
+  it('a lista padrão tem a virada do dia, a rodada da fila a cada minuto e o planejamento depois da virada; os lembretes antigos saíram (avisos-essenciais); as perguntas vencidas do robô a cada minuto (cerebro-do-robo)', () => {
     const { defaultJobs } = require('../../../src/services/clock');
     expect(defaultJobs().map((j) => [j.name, j.cron])).toEqual([
       ['sequencias-de-habito', '5 0 * * *'],
       ['virada-das-tarefas', '5 0 * * *'],
       ['fila-de-avisos', '* * * * *'],
       ['planejar-o-dia', '10 0 * * *'],
+      ['perguntas-vencidas', '* * * * *'],
     ]);
   });
 });
