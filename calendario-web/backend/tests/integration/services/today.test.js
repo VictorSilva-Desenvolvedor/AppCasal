@@ -182,3 +182,44 @@ describe('UC2 — o dia pelo horário de São Paulo', () => {
     expect(out.tasks.map((t) => [t.title, t.completed])).toEqual([['Comprar ração', true]]);
   });
 });
+
+describe('UC4 — "confira" e a pergunta em aberto', () => {
+  async function botMessage(author) {
+    return BotMessage.create({ team: 'principal', role: 'person', source: 'app', author, text: 'oi', clientId: String(Math.random()) });
+  }
+
+  test('contador e lista curta dos itens "confira" do casal, sem os desfeitos, confirmados e de outro casal', async () => {
+    const msg = await botMessage(victor._id);
+    const base = { team: 'principal', message: msg._id, requestedBy: victor._id, kind: 'createEvent', itemType: 'Event' };
+    const a = await BotAction.create({ ...base, itemId: msg._id, needsReview: true, after: { title: 'Oftalmo' } });
+    await BotAction.create({ ...base, itemId: msg._id, needsReview: true, undoneAt: NOW });
+    await BotAction.create({ ...base, itemId: msg._id, needsReview: false });
+    await BotAction.create({ ...base, team: 'teste', itemId: msg._id, needsReview: true });
+
+    const out = await today();
+
+    expect(out.review.count).toBe(1);
+    expect(out.review.items.map((i) => i.id)).toEqual([String(a._id)]);
+  });
+
+  test('a pergunta em aberto de quem pediu aparece; a do par não', async () => {
+    const mine = await botMessage(victor._id);
+    const hers = await botMessage(maria._id);
+    const future = new Date(NOW.getTime() + 30 * 60000);
+    await BotPending.create({ team: 'principal', user: victor._id, message: mine._id, question: 'É todo ano?', expiresAt: future });
+    await BotPending.create({ team: 'principal', user: maria._id, message: hers._id, question: 'Que horas?', expiresAt: future });
+
+    const asVictor = await today(victor._id);
+    expect(asVictor.pending).toMatchObject({ question: 'É todo ano?', message: String(mine._id) });
+
+    await BotPending.deleteMany({ user: maria._id });
+    const asMaria = await today(maria._id);
+    expect(asMaria.pending).toBeNull();
+  });
+
+  test('sem nada para conferir: contador zero e sem pergunta', async () => {
+    const out = await today();
+    expect(out.review).toEqual({ count: 0, items: [] });
+    expect(out.pending).toBeNull();
+  });
+});

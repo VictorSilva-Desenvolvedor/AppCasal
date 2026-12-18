@@ -11,6 +11,7 @@ const { dayKeyFromDate } = require('../utils/dayKey');
 const { occurrencesBetween } = require('../utils/recurrence');
 const { isDayExpected, resolveTargetUsersAndCompletion } = require('./habitStreakService');
 const { ensureTaskItemsReset } = require('./taskItemResetService');
+const { toReview, openPendingFor } = require('./bot/conversation');
 
 const idOf = (v) => (v ? String(v._id || v) : null);
 
@@ -95,7 +96,15 @@ async function getToday({ team, userId, now = new Date() }) {
   const users = await User.find({ team }).sort({ createdAt: 1 }).select('name includeInHabits');
   const habitUsers = users.filter((u) => u.includeInHabits !== false);
 
-  const [events, habits, tasks] = await Promise.all([eventsOn(team, day), habitsOn(team, day, habitUsers), tasksOn(team, day)]);
+  const [events, habits, tasks, review, pending] = await Promise.all([
+    eventsOn(team, day),
+    habitsOn(team, day, habitUsers),
+    tasksOn(team, day),
+    // O contador "confira" do casal e a pergunta em aberto de quem abriu
+    // (a do par não aparece aqui; ela está na conversa).
+    toReview({ team }),
+    openPendingFor({ team, userId, now }),
+  ]);
 
   return {
     day,
@@ -104,6 +113,8 @@ async function getToday({ team, userId, now = new Date() }) {
     events,
     habits,
     tasks,
+    review,
+    pending,
   };
 }
 
