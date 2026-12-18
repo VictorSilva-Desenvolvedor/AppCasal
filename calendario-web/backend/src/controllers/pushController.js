@@ -4,6 +4,8 @@ const { isFcmReady } = require('../services/fcmService');
 const { isPushReady } = require('../services/pushService');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('../services/notify/deliver');
+const queue = require('../services/notify/queue');
+const User = require('../models/User');
 
 function getVapidPublicKey(req, res) {
   res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || null });
@@ -92,4 +94,32 @@ async function testPush(req, res) {
   res.json({ fcmReady, deviceCount, browserCount, sent: result.delivered, via: result.via, reason: result.reason, message });
 }
 
-module.exports = { getVapidPublicKey, subscribe, unsubscribe, registerDeviceToken, unregisterDeviceToken, testPush };
+// "Aviso de teste em 1 minuto": prova o caminho inteiro (fila, relógio,
+// entrega). Cada toque agenda um aviso novo; a fila espaça os envios.
+async function testQueuedPush(req, res) {
+  const user = await User.findById(req.userId).select('team');
+  if (!user) return res.status(404).json({ message: 'Usuário não encontrado' });
+  const sendAt = new Date(Date.now() + 60 * 1000);
+  const job = await queue.schedule({
+    team: user.team,
+    user: user._id,
+    type: 'G.teste',
+    key: `G.teste:${user._id}:${sendAt.getTime()}:${Math.random().toString(36).slice(2, 8)}`,
+    sendAt,
+  });
+  res.status(201).json({
+    id: String(job._id),
+    sendAt: job.sendAt.toISOString(),
+    message: 'Aviso de teste agendado para daqui a 1 minuto. Pode fechar o app.',
+  });
+}
+
+module.exports = {
+  getVapidPublicKey,
+  subscribe,
+  unsubscribe,
+  registerDeviceToken,
+  unregisterDeviceToken,
+  testPush,
+  testQueuedPush,
+};

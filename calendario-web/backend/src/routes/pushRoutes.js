@@ -6,6 +6,7 @@ const {
   registerDeviceToken,
   unregisterDeviceToken,
   testPush,
+  testQueuedPush,
 } = require('../controllers/pushController');
 const auth = require('../middleware/auth');
 
@@ -19,5 +20,6 @@ router.post('/unsubscribe', unsubscribe);
 router.post('/device-token', registerDeviceToken);
 router.delete('/device-token', unregisterDeviceToken);
 router.post('/test', testPush);
+router.post('/test-queued', testQueuedPush);
 
 module.exports = router;
