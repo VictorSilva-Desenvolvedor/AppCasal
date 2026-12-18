@@ -197,8 +197,8 @@ export function choiceFromOnlyFor(onlyFor, me) {
 }
 
 // ---------------------------------------------------------------------------
-// O robô na conversa (Missão 12b). As animações vêm de
-// scripts/robo/rosto.py (tiras em public/robo/, dados em robo-animacoes.json).
+// O robô na conversa (Missão 12b): o nome da situação; a expressão e o
+// movimento de cada uma ficam em components/sapo/sapoDesenho.js.
 
 const READING_MS = 1500;
 const EVENT_ANIMATION = {

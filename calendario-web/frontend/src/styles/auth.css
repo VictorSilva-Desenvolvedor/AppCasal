@@ -148,3 +148,9 @@
   width: 18px;
   height: 18px;
 }
+
+/* O sapo-robô no topo do cartão de entrar. */
+.sapo.auth-sapo {
+  display: block;
+  margin: 0 auto 8px;
+}

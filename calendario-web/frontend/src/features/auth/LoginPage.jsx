@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card, Field, Icon } from '../../components/ui/index.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useToast } from '../../hooks/useToast.js';
+import { Sapo } from '../../components/sapo/Sapo.jsx';
 import { AuthHeroPanel } from './AuthHeroPanel.jsx';
 import { returnPathFrom } from '../../services/session.js';
 
@@ -45,6 +46,7 @@ export function LoginPage() {
 
         <div className="auth-form-side">
           <Card className="auth-card fade-in">
+            <Sapo name="parado" size={160} className="auth-sapo" />
             <h2>Bem-vindo de volta</h2>
             <p>Entre para ver o calendário de nós dois</p>
 

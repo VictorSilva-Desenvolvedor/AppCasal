@@ -1,4 +1,5 @@
 import { Button, Icon } from '../../components/ui/index.js';
+import { Sapo } from '../../components/sapo/Sapo.jsx';
 
 function itemMeta(item) {
   if (item.kind === 'event') return item.time || 'dia todo';
@@ -76,7 +77,14 @@ export function HojeStrip({ state, strip, partnerName, isPending, onTap, onRetry
   }
   if (!strip) return null;
   const empty = !strip.mine.length && !strip.partner.length;
-  if (empty) return <p className="inicio-muted">Nada para hoje. Conte ao robô o que vem por aí.</p>;
+  if (empty) {
+    return (
+      <div className="inicio-strip-empty">
+        <Sapo name="parado" size={160} />
+        <p className="inicio-muted">Nada para hoje. Conte ao robô o que vem por aí.</p>
+      </div>
+    );
+  }
   return (
     <div className="inicio-strip">
       {strip.summary.total > 0 && (

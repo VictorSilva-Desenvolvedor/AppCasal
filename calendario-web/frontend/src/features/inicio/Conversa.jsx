@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/index.js';
-import { messageMark } from './inicioUtils.js';
-import { RobotSprite } from './RobotSprite.jsx';
+import { Sapo } from '../../components/sapo/Sapo.jsx';
+import { messageMark, robotLabel } from './inicioUtils.js';
 
 function hourOf(iso) {
   if (!iso) return '';
@@ -40,11 +40,27 @@ function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
   const openActions = (message.actions || []).filter((a) => !a.undoneAt);
   const canUndo = message.role === 'person' && message.author?.id === me && openActions.length > 0 && !message.undoneAt;
   const question = message.question && message.questionOpen ? message.question : null;
-  if (!text && !question && !message.undoneAt) return null;
+  // No "não entendi" e no erro (o servidor não manda texto), o sapo aparece
+  // com a cara da situação e uma frase curta.
+  const face =
+    message.role === 'person' && message.outcome === 'not_understood'
+      ? 'nao-entendi'
+      : message.role === 'person' && message.outcome === 'error'
+        ? 'erro'
+        : null;
+  if (!text && !question && !message.undoneAt && !face) return null;
   return (
     <li className="inicio-msg is-bot">
-      <span className="inicio-msg-who">Robô</span>
+      {face ? (
+        <span className="inicio-msg-who inicio-msg-who-sapo">
+          <Sapo name={face} size={40} />
+          Robô
+        </span>
+      ) : (
+        <span className="inicio-msg-who">Robô</span>
+      )}
       {text && <p className="inicio-msg-text">{text}</p>}
+      {!text && face && <p className="inicio-msg-text">{face === 'erro' ? 'Deu erro aqui. Tente de novo.' : 'Não entendi.'}</p>}
       {question && (
         <button
           type="button"
@@ -109,7 +125,7 @@ export function Conversa({
   return (
     <section className={`inicio-conversa${open ? ' is-open' : ''}`} aria-label="Conversa com o robô">
       <div className="inicio-conversa-head">
-        <RobotSprite name={robot} onEnd={onRobotEnd} />
+        <Sapo name={robot} size={48} label={robotLabel(robot)} onEnd={onRobotEnd} />
         <button type="button" className="inicio-conversa-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? 'Recolher conversa' : 'Abrir conversa'}
         </button>

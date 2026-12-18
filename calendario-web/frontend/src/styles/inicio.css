@@ -80,6 +80,10 @@
   @apply text-sm text-text-muted m-0;
 }
 
+.inicio-strip-empty {
+  @apply flex flex-col items-center gap-2 py-2 text-center;
+}
+
 /* ---------- Faixa "hoje" ---------- */
 
 .inicio-strip {
@@ -162,12 +166,6 @@
   @apply flex items-center gap-2;
 }
 
-.robo-sprite {
-  @apply shrink-0;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-}
-
 .inicio-conversa-toggle {
   @apply flex-1 text-left text-sm font-bold text-primary bg-transparent border-none cursor-pointer;
   min-height: 44px;
@@ -196,6 +194,10 @@
 .inicio-msg-who,
 .inicio-msg-status {
   @apply text-xs text-text-muted;
+}
+
+.inicio-msg-who-sapo {
+  @apply flex items-center gap-2;
 }
 
 .inicio-msg-text {
