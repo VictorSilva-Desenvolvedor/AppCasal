@@ -1,0 +1,42 @@
+// Conferência por código do que a IA devolveu contra o contexto da mensagem:
+// item do tipo certo e existente, pessoa do casal, hábito nunca em dia futuro.
+// Falhou, é AI_BAD_RESPONSE (o `interpret` pode tentar a reserva) e nada é gravado.
+const { badResponse } = require('./responseFormat');
+
+function idsOf(context) {
+  return {
+    checkinHabit: new Set((context.habits || []).map((h) => h.id)),
+    completeTask: new Set((context.tasks || []).map((t) => t.id)),
+    updateEvent: new Set((context.events || []).map((e) => e.id)),
+    deleteEvent: new Set((context.events || []).map((e) => e.id)),
+    payVehiclePayment: new Set((context.vehicles || []).flatMap((v) => (v.payments || []).map((p) => p.id))),
+    answerPending: new Set(context.pending && context.pending.from === context.sender ? [context.pending.id] : []),
+  };
+}
+
+const PERSON_FIELDS = ['person', 'owner', 'paidBy', 'onlyFor'];
+
+function checkAgainstContext(result, context) {
+  const ids = idsOf(context);
+  const people = new Set((context.couple || []).map((p) => p.id));
+  const today = String(context.now || '').slice(0, 10);
+
+  result.actions.forEach((action, i) => {
+    const where = `actions[${i}] (${action.type})`;
+    const allowed = ids[action.type];
+    if (allowed && !allowed.has(action.itemId)) {
+      throw badResponse(`${where}: item ${action.itemId} não existe no contexto para esse tipo`);
+    }
+    for (const field of PERSON_FIELDS) {
+      if (action[field] !== undefined && !people.has(action[field])) {
+        throw badResponse(`${where}: ${field} ${action[field]} não é do casal`);
+      }
+    }
+    if (action.type === 'checkinHabit' && today && action.day && action.day > today) {
+      throw badResponse(`${where}: hábito em dia futuro (${action.day})`);
+    }
+  });
+  return result;
+}
+
+module.exports = { checkAgainstContext };

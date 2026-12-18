@@ -5,6 +5,7 @@
 // ou nenhum, se for da rede) e com provider, ms, e raw/usage quando houver.
 const { buildPrompt } = require('./instructions');
 const { parseResult } = require('./responseFormat');
+const { checkAgainstContext } = require('./contextCheck');
 
 const PROVIDERS = {
   gemini: () => require('./providers/gemini'),
@@ -18,7 +19,7 @@ function defaultProvider() {
 }
 
 // Uma tentativa num modelo: devolve { ok: resultado } ou { error }.
-async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs) {
+async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs, context) {
   const started = Date.now();
   let reply;
   try {
@@ -37,7 +38,7 @@ async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs) 
   }
   const meta = { provider, model: reply.model, usage: reply.usage, ms: Date.now() - started, raw: reply.text };
   try {
-    return { ok: { ...parseResult(reply.text), ...meta } };
+    return { ok: { ...checkAgainstContext(parseResult(reply.text), context), ...meta } };
   } catch (err) {
     Object.assign(err, meta);
     return { error: err };
@@ -88,7 +89,7 @@ async function interpret({
   const impl = load();
   const prompt = buildPrompt(message, context);
 
-  const first = await attempt(impl, provider, prompt, timeoutMs, undefined, retryDelaysMs);
+  const first = await attempt(impl, provider, prompt, timeoutMs, undefined, retryDelaysMs, context);
   const reserveModel = fallback && impl.fallbackModel ? impl.fallbackModel() : null;
 
   if (!reserveModel || !needsFallback(first)) {
@@ -96,7 +97,7 @@ async function interpret({
     return { ...first.ok, fallbackUsed: false, attempts: [describeAttempt(first)] };
   }
 
-  const second = await attempt(impl, provider, prompt, timeoutMs, reserveModel, retryDelaysMs);
+  const second = await attempt(impl, provider, prompt, timeoutMs, reserveModel, retryDelaysMs, context);
   const attempts = [describeAttempt(first), describeAttempt(second)];
   const firstSrc = first.ok || first.error;
   const secondSrc = second.ok || second.error;

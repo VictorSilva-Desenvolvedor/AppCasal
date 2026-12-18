@@ -342,6 +342,44 @@ describe('Claude Haiku', () => {
   });
 });
 
+describe('conferência contra o contexto', () => {
+  beforeEach(() => {
+    process.env.GEMINI_API_KEY = 'chave-gemini';
+  });
+
+  const blank = goodResult.actions[0];
+  function withAction(fields) {
+    return JSON.stringify({ ...goodResult, actions: [{ ...blank, title: null, date: null, time: null, recurrence: null, ...fields }] });
+  }
+
+  test.each([
+    ['tarefa marcada como hábito', { type: 'checkinHabit', itemId: 'T4', person: 'victor', day: '2026-12-17' }],
+    ['hábito que não existe', { type: 'checkinHabit', itemId: 'H9', person: 'victor', day: '2026-12-17' }],
+    ['hábito em dia futuro', { type: 'checkinHabit', itemId: 'H1', person: 'victor', day: '2026-12-18' }],
+    ['concluir um hábito como tarefa', { type: 'completeTask', itemId: 'H1' }],
+    ['apagar compromisso que não existe', { type: 'deleteEvent', itemId: 'C9' }],
+    ['pessoa de fora do casal', { type: 'checkinHabit', itemId: 'H1', person: 'ana', day: '2026-12-17' }],
+    ['responder pergunta que não existe', { type: 'answerPending', itemId: 'Q1' }],
+  ])('%s vira AI_BAD_RESPONSE', async (_label, fields) => {
+    global.fetch.mockResolvedValue(geminiReply(withAction(fields)));
+    const err = await interpret({ message: 'x', context, provider: 'gemini', fallback: false }).catch((e) => e);
+    expect(err.code).toBe('AI_BAD_RESPONSE');
+  });
+
+  test('item, pessoa e dia válidos passam', async () => {
+    global.fetch.mockResolvedValue(geminiReply(withAction({ type: 'checkinHabit', itemId: 'H2', person: 'maria', day: '2026-12-16', quantity: 2 })));
+    const out = await interpret({ message: 'x', context, provider: 'gemini', fallback: false });
+    expect(out.actions[0]).toMatchObject({ itemId: 'H2', person: 'maria' });
+  });
+
+  test('resposta à pergunta em aberto da própria pessoa passa', async () => {
+    const pending = { id: 'Q1', from: 'victor', question: '?', draft: { type: 'createEvent', title: 'X' } };
+    global.fetch.mockResolvedValue(geminiReply(withAction({ type: 'answerPending', itemId: 'Q1' })));
+    const out = await interpret({ message: 'sim', context: { ...context, pending }, provider: 'gemini', fallback: false });
+    expect(out.actions[0].type).toBe('answerPending');
+  });
+});
+
 test('fornecedor desconhecido', async () => {
   await expect(interpret({ message: 'x', context, provider: 'outro' })).rejects.toMatchObject({
     code: 'AI_UNKNOWN_PROVIDER',
