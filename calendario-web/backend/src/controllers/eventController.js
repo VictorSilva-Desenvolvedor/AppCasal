@@ -3,8 +3,8 @@ const Invitation = require('../models/Invitation');
 const { logActivity, buildUpdateDetails, formatDate } = require('../services/activityLogger');
 const { normalizeRule, getOccurrencesInRange, toUTCDateOnly } = require('../utils/recurrence');
 const { notifyPartner } = require('../services/notificationService');
-
-const DEFAULT_REMINDER_OFFSETS = [5, 3, 1];
+const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/createEvent');
+const { appActor } = require('../services/actions/actor');
 
 async function list(req, res) {
   const events = await Event.find({ team: req.userTeam }).populate('creator', 'name').sort({ date: 1 });
@@ -45,49 +45,8 @@ async function upcomingReminders(req, res) {
 }
 
 async function create(req, res) {
-  const { title, description, date, time, attachments, recurrenceRule, category, color, reminderOffsets, hideWhenPast } =
-    req.body;
-
-  if (!title || !date) {
-    return res.status(400).json({ message: 'Título e data são obrigatórios' });
-  }
-
-  const frequency = recurrenceRule?.frequency || 'none';
-
-  const event = await Event.create({
-    title,
-    description,
-    date,
-    time: time || '',
-    attachments: Array.isArray(attachments) ? attachments : [],
-    recurrenceRule,
-    recurring: frequency !== 'none',
-    category: category || null,
-    color: color || null,
-    reminderOffsets: Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : [5, 3, 1],
-    hideWhenPast: Boolean(hideWhenPast),
-    creator: req.userId,
-    team: req.userTeam,
-  });
-
-  await logActivity({
-    actor: req.userId,
-    action: 'created',
-    item: event,
-    details: `Criou o evento para ${formatDate(event.date)}`,
-    team: req.userTeam,
-  });
-
-  const populated = await event.populate('creator', 'name');
-  res.status(201).json(populated);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Novo evento',
-    body: `📅 Novo evento criado: "${event.title}" (${formatDate(event.date)}).`,
-    link: '/app/calendario',
-    category: 'event',
-  }).catch((err) => console.error('Falha ao notificar novo evento:', err.message));
+  const { event } = await createEvent(appActor(req), req.body);
+  res.status(201).json(event);
 }
 
 async function update(req, res) {

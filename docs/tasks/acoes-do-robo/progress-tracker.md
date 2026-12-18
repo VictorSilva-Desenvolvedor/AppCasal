@@ -175,7 +175,7 @@ Testes que já existem e precisam continuar passando sem alteração:
 - [x] Missão 4: Testes — cobrir marcar por quantidade, por etapa e na vez alternada — verify: test (UC4)
 - [x] Missão 5: Testes — cobrir o empurrão ao par e a remoção de marcação — verify: test (UC5)
 - [x] Missão 6: Testes — cobrir os avisos de criar e concluir tarefa, incluindo "dia completo" uma vez só — verify: test (UC6)
-- [ ] Missão 7: Extração — levar "criar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC1, UC2)
+- [x] Missão 7: Extração — levar "criar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC1, UC2)
 - [ ] Missão 8: Extração — levar "criar tarefa" para `services/actions/` e fazer a rota chamar a função — verify: test (UC6)
 - [ ] Missão 9: Extração — levar "concluir tarefa" para `services/actions/` recebendo o estado desejado; a rota segue alternando — verify: test (UC6, UC7)
 - [ ] Missão 10: Extração — levar "marcar hábito" para `services/actions/` e fazer a rota chamar a função — verify: test (UC3, UC4, UC5)
