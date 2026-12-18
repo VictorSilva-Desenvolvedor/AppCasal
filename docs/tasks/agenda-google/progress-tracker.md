@@ -216,6 +216,10 @@ Nenhuma tarefa deste roadmap depende desta. Ela deixa pronto, e propõe acrescen
 
 Conferido com `costuras.md`: usa `Event.skippedDates`, `updateEvent`, `deleteEvent`, `PATCH /api/events/:id`, `services/actions/`, `services/clock.js`, `services/notify/queue` e `catalog` com os nomes de lá. `dayKeyFromDate` já tem dono em `costuras.md` (`chat-inicio` ou `fila-de-avisos`); aqui só falta exportar o nome do fuso.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só as do padrão. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Trazer para o app o que for criado ou editado no Google (decisão do roadmap).

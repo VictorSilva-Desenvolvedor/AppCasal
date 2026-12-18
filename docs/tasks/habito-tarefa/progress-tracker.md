@@ -308,6 +308,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Para `calendario-enxuto`: o compromisso com selo "rotina" abre a rotina, não a edição simples; a lista de datas puladas serve para "apagar só este dia".
 - Para `catalogo-completo` e `medir-avisos`: a rotina entra uma vez no "o que o parceiro fez" e uma vez nos placares.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `motion-design` (ponto-cruz do "feito"). A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Rotina de casal (um hábito Sincronizado ligado a um compromisso).

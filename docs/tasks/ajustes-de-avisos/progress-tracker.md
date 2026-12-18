@@ -237,6 +237,10 @@ Só à mão, no aparelho: o som de cada grupo no Android; o estado dos canais li
 - **Nomes a acrescentar em `costuras.md`**: a área `notify` de `Settings` com seus campos; `services/notify/preferences`; o campo de nível e o nome para a tela em cada tipo do catálogo; a rota da página nova.
 - **O que contraria `costuras.md` e os planos anteriores**: "cada pessoa pode trocar o que toca" é feito trocando o grupo em que o aviso sai, não o som do canal; os níveis usam um campo próprio, não a prioridade; a "chave que desliga" de cada tipo, criada em `fila-de-avisos`, deixa de existir depois da Missão 5.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `design-tokens` (interruptor e seletor nos três temas). A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Escolher, aparelho por aparelho, qual recebe avisos (a opção C do plano de `entrega-de-avisos`).

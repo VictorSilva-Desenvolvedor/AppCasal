@@ -150,6 +150,10 @@ Só em aparelho (não é teste automático): chegada com o app fechado, som por 
 - Registro do aparelho na raiz das telas protegidas: `chat-inicio` troca a tela inicial sem precisar pensar em avisos.
 - Nota para `ajustes-de-avisos`: o som de um canal Android não pode ser mudado pelo app depois de criado.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `interface-taste`. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - A fila, os horários, o silêncio à noite e a prioridade (`fila-de-avisos`).

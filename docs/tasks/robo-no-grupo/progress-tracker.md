@@ -238,6 +238,10 @@ Não estão em `costuras.md` e precisam entrar:
 
 Para `resumo-no-grupo`: os tetos de mensagens do robô e o disjuntor já existem e contam também as mensagens automáticas; as respostas ao resumo ("paguei o aluguel") entram pelo caminho normal desta tarefa.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só as do padrão. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Ler a conversa privada do casal ou qualquer outro grupo.

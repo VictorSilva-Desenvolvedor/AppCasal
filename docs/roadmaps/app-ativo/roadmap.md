@@ -264,9 +264,11 @@ As demais respostas da segunda rodada estão em
 
 ## Planos das tarefas
 
+A aparência de cada tarefa segue o [plano de aparência](visual.md), que diz as skills de visual e a ordem delas.
+
 Cada tarefa tem um plano em `docs/tasks/<tarefa>/progress-tracker.md`, com: o problema, como
 funciona hoje, o resultado, onde cada coisa mora, o plano de testes, as missões em ordem, como
-saber que ficou pronto, os riscos e as perguntas em aberto. São 452 missões no total. Os nomes
+saber que ficou pronto, os riscos e as perguntas em aberto. São 455 missões no total. Os nomes
 que as tarefas compartilham estão em [costuras.md](costuras.md); as perguntas que só o usuário
 pode responder, com o valor provisório que cada plano assumiu, em
 [perguntas-em-aberto.md](perguntas-em-aberto.md).
@@ -277,7 +279,7 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | 1 | avisos-essenciais | 19 | [plano](../../tasks/avisos-essenciais/progress-tracker.md) |
 | 1 | botoes-no-aviso | 16 | [plano](../../tasks/botoes-no-aviso/progress-tracker.md) |
 | 1 | cerebro-do-robo | 21 | [plano](../../tasks/cerebro-do-robo/progress-tracker.md) |
-| 1 | chat-inicio | 23 | [plano](../../tasks/chat-inicio/progress-tracker.md) |
+| 1 | chat-inicio | 26 | [plano](../../tasks/chat-inicio/progress-tracker.md) |
 | 1 | entrega-de-avisos | 14 | [plano](../../tasks/entrega-de-avisos/progress-tracker.md) |
 | 1 | fila-de-avisos | 16 | [plano](../../tasks/fila-de-avisos/progress-tracker.md) |
 | 1 | frases-de-teste | 14 | [plano](../../tasks/frases-de-teste/progress-tracker.md) |

@@ -256,6 +256,10 @@ Nenhum destes nomes está em `costuras.md`; todos são novos e precisam ser acre
 - Para `servidor-na-vps`: a chave `JWT_SECRET` precisa ser a mesma na máquina nova; a variável
   `JWT_EXPIRES_IN` é opcional.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só a revisão final, na tela de entrar. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Dois passes (um curto e um longo), lista de passes cancelados e "sair de todos os aparelhos".

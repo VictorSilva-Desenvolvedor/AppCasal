@@ -212,6 +212,10 @@ Só à mão, no aparelho: relato de mostrado e dispensado com o app fechado e co
 - **Nomes a acrescentar em `costuras.md`**: as marcas novas do `NotificationJob` (mostrado, dispensado, feito depois, app aberto depois); `POST /api/notifications/:id/event` com `shown`, `opened` e `dismissed`; `NotifyDailyStat`; `NotifyAdjustment`; `services/notify/metrics` e `services/notify/tuning`; os campos de estado em `DeviceToken`; a janela de horário de cada tipo flexível no catálogo.
 - **O que contraria `costuras.md`**: nada é desfeito. As marcas de medição lá são três (enviado, aberto, respondido) e aqui passam a ser sete; a rota de ação fica só para os botões, e o relato ganha rota própria.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só as do padrão. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Ler o modo "não perturbe" do celular.

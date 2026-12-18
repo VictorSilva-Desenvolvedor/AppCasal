@@ -1,0 +1,16 @@
+This skill includes material from aseprite-mcp
+(https://github.com/mattt/aseprite-mcp, commit 0cd6aac4420a603ec10d19c9fe49a1bb5f6bff8b),
+by Mattt, licensed under the Apache License, Version 2.0
+(see LICENSE-mattt-aseprite-mcp.txt).
+
+Files derived from it:
+- reference/aseprite-lua.md (from .agents/skills/aseprite-lua/SKILL.md; frontmatter
+  moved into a leading comment, links "references/" changed to "aseprite-lua/")
+- reference/aseprite-lua/{animation,core-api,drawing,export,headless}.md (unchanged
+  copies of .agents/skills/aseprite-lua/references/)
+- scripts/build_sprite.lua (new example written for this skill following the same
+  one-script workflow)
+- The "Whole-sprite Lua mode" section of SKILL.md summarises that workflow.
+
+The upstream repository ships no NOTICE file. Aseprite is separate software under its
+own license and is not included.

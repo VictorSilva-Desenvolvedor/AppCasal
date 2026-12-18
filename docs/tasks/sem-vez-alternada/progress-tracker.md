@@ -177,6 +177,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Os avisos de hábito (`B.na-hora`, `B.sequencia-em-risco`) deixam de ter o caso "só quem está na vez".
 - Faltou em `costuras.md` (não é nome compartilhado, só registro): os dois comandos de cópia e de conversão não têm lugar combinado; este plano os põe em `calendario-web/backend/src/`, ao lado de `seed.js` e `migrateTeams.js`.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só a revisão final. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Mudar qualquer outro tipo de hábito, ou juntar Sincronizado e Espelhado (hoje têm a mesma regra).

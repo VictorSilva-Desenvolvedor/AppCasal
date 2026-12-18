@@ -194,6 +194,10 @@ Só em servidor real: o relógio rodando sozinho a cada minuto e sobrevivendo a 
 - `GET /api/notifications/feed` e o sino lendo a fila: `chat-inicio` usa o mesmo sino na tela inicial; `medir-avisos`, ao decidir por quanto tempo guardar os avisos, decide também até onde o "listar mais" alcança.
 - Campos de medição no registro (enviado, aberto, respondido), vazios, para `medir-avisos` e `botoes-no-aviso`.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só as do padrão. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Os tipos de aviso de verdade e seus textos (`avisos-essenciais`, `catalogo-completo`).

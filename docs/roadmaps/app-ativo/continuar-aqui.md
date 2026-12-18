@@ -24,7 +24,8 @@ Nota de passagem para retomar o trabalho em outro computador. Escrita em 17/12/2
 1. [roadmap.md](roadmap.md) — plano geral, decisões e índice das 25 tarefas.
 2. [costuras.md](costuras.md) — nomes que mais de uma tarefa usa.
 3. [perguntas-em-aberto.md](perguntas-em-aberto.md) — respostas da Entrega 1 e perguntas que faltam.
-4. O plano da tarefa em que for trabalhar.
+4. [visual.md](visual.md) — quais skills de aparência entram em cada tarefa, e em que ordem.
+5. O plano da tarefa em que for trabalhar.
 
 ## Próximos passos, em ordem
 

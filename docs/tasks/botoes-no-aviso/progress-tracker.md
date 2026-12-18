@@ -224,6 +224,10 @@ Só em navegador real: botões no Chrome do computador e no Chrome do Android; c
 - Hora da resposta gravada no `NotificationJob`, para `medir-avisos`.
 - Fluxo de APK com versão e assinatura fixa, para qualquer tarefa futura com código nativo.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `web-asset-generator`, `pixel-art-in-code` (ícone pequeno do aviso e ícone do app, que é refeito a partir do rosto do robô por decisão do dono em 18/12/2026; dependem do rosto do robô, que é a Missão 7b de `chat-inicio` adiantada para o Passo 0 de `visual.md`); teste nos dois aparelhos. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Quais avisos existem e seus textos (`avisos-essenciais`, `catalogo-completo`).

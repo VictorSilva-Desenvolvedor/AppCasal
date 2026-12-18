@@ -209,6 +209,10 @@ Não estão em `costuras.md` e precisam entrar (nomes propostos):
 
 Para a ideia do Hermes no PC, depois do roadmap: os limites e o disjuntor daqui valem para qualquer coisa nova que escreva no grupo.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só a revisão final. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Avisos pessoais no grupo ou em conversa privada do WhatsApp.

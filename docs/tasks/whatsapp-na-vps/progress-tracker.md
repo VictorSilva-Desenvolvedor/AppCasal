@@ -200,6 +200,10 @@ Não estão em `costuras.md` e precisam entrar (nomes propostos):
 
 Para `robo-no-grupo`: o filtro já entrega "é do grupo" com o conteúdo do aviso; `sendToGroup` já aplica prefixo, marca e trava de destino e guarda o identificador do que enviou; `WhatsappLink` já diz quem é cada participante e quem é o dono. Para `resumo-no-grupo`: `isGroupActive` e `sendToGroup`.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `runtime-ux-audit`. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Ler e responder as mensagens do grupo (`robo-no-grupo`).

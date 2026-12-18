@@ -205,6 +205,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Para `enxugar-modulos`: o módulo Emoções já saiu da lista e das rotas; restam, para quem rodar por último, `useEmotionJarPhysics.js` e `useDeviceTilt.js`. O resumo da semana continua lendo Emoções.
 - Para `texto-por-ia` e `medir-avisos`: mais registros de humor por dia, com a faixa certa.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `motion-design`, `runtime-ux-audit`. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - O aviso de humor do par dizendo qual foi, e o aviso "Como você está?" (`catalogo-completo`).

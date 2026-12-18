@@ -203,6 +203,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Para `enxugar-modulos`: as fotos dos compromissos continuam visíveis no Calendário depois que a Galeria sair.
 - Para `catalogo-completo` e `botoes-no-aviso`: o toque num aviso de compromisso tem destino pronto.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `ui-craft`. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Hora de fim do compromisso (pergunta 2 do plano de `agenda-google`).

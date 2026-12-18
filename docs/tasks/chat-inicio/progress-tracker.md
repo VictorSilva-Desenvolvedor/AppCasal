@@ -187,11 +187,14 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [ ] Missão 5: Frontend — chamadas novas em `api.js`: ler o dia, enviar mensagem com identificador, ler a conversa, desfazer e confirmar "confira" — verify: build
 - [ ] Missão 6: Frontend — regras puras da tela inicial em `inicioUtils.js` — verify: test (UC6, UC7, UC8, UC9, UC10, UC12, UC13, UC14)
 - [ ] Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build
+- [ ] Missão 7b: Imagem — rosto do robô em ponto-cruz, desenhado por código (grade de 32 por 32, até 8 cores do `DESIGN.md`, versões clara e escura), em três variações; o dono escolhe uma. Pode ser feita antes das outras missões desta tarefa, porque `botoes-no-aviso` usa o rosto nos ícones. Detalhes em `visual.md`, seção "O robô" — verify: build
+- [ ] Missão 7c: Imagem — as oito animações do robô desta entrega (parado, lendo, pensando, feito, perguntando, não entendi, erro, desfez): tira de quadros em PNG para o app e GIF para conferência, geradas por um programa guardado no repositório, dentro do peso combinado — verify: build
 - [ ] Missão 8: Frontend — esqueleto da tela inicial nova num endereço provisório, com cabeçalho, acesso aos módulos, tema e sair — verify: build
 - [ ] Missão 9: Frontend — faixa "hoje" carregada de `GET /api/today`, com estado de carregando, de vazio e de erro com "tentar de novo" — verify: build
 - [ ] Missão 10: Frontend — marcar tarefa e hábito com um toque na faixa, com ponto-cruz e trava contra toque duplo — verify: build
 - [ ] Missão 11: Frontend — conversa do casal: ler, atualizar de tempos em tempos e mostrar quem falou — verify: build
 - [ ] Missão 12: Frontend — enviar mensagem: aparecer na hora, mostrar a resposta do robô ou o X quando ele não entendeu ou deu erro, tentar de novo se falhar e atualizar a faixa — verify: build
+- [ ] Missão 12b: Frontend — componente do robô na conversa: troca de animação conforme a situação, volta para "parado" ao terminar, primeiro quadro fixo com "reduzir movimento", paleta do tema e texto para leitor de tela — verify: build
 - [ ] Missão 13: Frontend — desfazer dentro da fala do robô e no aviso rápido, botão "Desfazer último", e a confirmação com a lista do que vai mudar quando a ação tem mais de 3 dias — verify: build
 - [ ] Missão 14: Frontend — botões rápidos Compromisso e Tarefa abrindo os formulários que já existem, com "de quem é" no lugar do convite no formulário de compromisso — verify: build
 - [ ] Missão 15: Frontend — botões rápidos Gasto e Como estou abrindo os formulários que já existem — verify: build
@@ -242,6 +245,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - `LobbyPage.jsx` deixa de ser usada; apagar o arquivo e o que sobrar de `lobby.css` fica para `enxugar-modulos`.
 - O convite não existe mais: `enxugar-modulos` não precisa levar Convites para Configurações; `acoes-restantes` não guarda convites na "foto de antes" ao apagar compromisso; `agenda-google` e `resumo-no-grupo` leem `onlyFor` para saber de quem é o compromisso.
 - A aba "Uso da IA" em Configurações: `texto-por-ia` passa a aparecer nela ao somar no mesmo contador; `ajustes-de-avisos` mexe na mesma tela de Configurações.
+
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `ui-craft` (conversa com robô), `motion-design`, `runtime-ux-audit`; o robô e suas animações seguem a seção "O robô" (Missões 7b, 7c e 12b). A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
 
 ## Fora do escopo
 

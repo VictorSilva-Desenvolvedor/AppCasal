@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sample form</title></head>
+<body>
+  <h1>Sample form</h1>
+  <nav><a href="#dashboard">Dashboard</a> <a href="https://example.com/help">Help</a></nav>
+  <button id="reveal" onclick="document.getElementById('f').hidden=false; console.log('form revealed')">Click Me</button>
+  <form id="f" hidden onsubmit="event.preventDefault(); document.getElementById('out').textContent='Thanks, '+this.name.value; console.warn('submitted');">
+    <label>Name <input id="name" name="name" required></label>
+    <label>Email <input id="email" name="email" type="email" required></label>
+    <button type="submit">Send</button>
+  </form>
+  <p id="out" role="status"></p>
+</body>
+</html>

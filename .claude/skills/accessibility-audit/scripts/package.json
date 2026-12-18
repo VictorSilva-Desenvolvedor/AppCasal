@@ -1,0 +1,14 @@
+{
+  "name": "accessibility-audit-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Runtime dependencies of a11y-audit.mjs. Install with `npm install` here, then `npx playwright install chromium`.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "playwright": "1.63.0"
+  },
+  "scripts": {
+    "test": "node --test test_a11y_audit.mjs"
+  }
+}

@@ -160,6 +160,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - `saveWatchlistItem` (nome proposto em `acoes-restantes`, não está em `costuras.md`) passa a ser usada também quando o pedido vem da tela sem capa.
 - `enxugar-modulos`: `MoveControls` fica sem uso assim que as duas tarefas terminarem; quem rodar por último apaga.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: só as do padrão. A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Dar nota, mover ou apagar item pela conversa.

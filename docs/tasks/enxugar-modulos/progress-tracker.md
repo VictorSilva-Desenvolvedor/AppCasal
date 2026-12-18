@@ -277,6 +277,10 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Para `emocoes-popup` e `watchlist-enxuta`: o combinado sobre as peças compartilhadas (`MoveControls.jsx` só é apagado por quem rodar por último; `useEmotionJarPhysics.js` e `useDeviceTilt.js` ficam, porque o pote de emoções continua).
 - Para `calendario-enxuto`: a Galeria saiu; as fotos só aparecem dentro do Calendário.
 
+## Aparência
+
+Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "antes", protótipo, construção, movimento, acabamento e revisão final. Skills além do padrão nesta tarefa: `design-tokens` (apagar estilo sem uso). A tarefa só fica pronta com as capturas "depois" e sem achado que bloqueie.
+
 ## Fora do escopo
 
 - Mexer na tela de Emoções (ela continua; ver `emocoes-popup`).
