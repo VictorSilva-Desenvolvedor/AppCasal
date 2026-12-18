@@ -50,6 +50,28 @@ async function removeEntry(entry, actor, details) {
 
 function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   return {
+    async skipEventDate(action) {
+      const event = await Event.findById(action.itemId);
+      if (!event) return { refusal: 'O compromisso já foi apagado' };
+      if (touchedSince('Event', action.after, event)) return { refusal: SOMEONE_CHANGED.Event };
+      const { day, added } = action.before || {};
+      const changes = added ? [`${event.title} volta a acontecer em ${day.slice(8, 10)}/${day.slice(5, 7)}`] : [];
+      return {
+        changes,
+        async apply(actor) {
+          if (!added) return;
+          await Event.updateOne({ _id: event._id }, { $pull: { skippedDates: day } });
+          await logActivity({
+            actor: actor.userId,
+            action: 'updated',
+            item: event,
+            details: 'Desfez o dia pulado',
+            team: actor.team,
+          });
+        },
+      };
+    },
+
     async deleteEvent(action) {
       const copy = action.before;
       if (!copy) return { refusal: 'Não há cópia do compromisso apagado' };

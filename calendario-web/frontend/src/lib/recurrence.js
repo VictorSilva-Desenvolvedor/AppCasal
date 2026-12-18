@@ -125,3 +125,9 @@ export function getNextOccurrence(originalDate, rule, fromDate) {
 
   return found;
 }
+
+// Dias em que um compromisso que se repete não acontece ("só a próxima não
+// tem", pedido ao robô): lista de AAAA-MM-DD em event.skippedDates.
+export function isSkippedDay(event, dateKey) {
+  return Array.isArray(event?.skippedDates) && event.skippedDates.includes(dateKey);
+}

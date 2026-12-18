@@ -141,10 +141,12 @@ function keyToUTCDate(dayKey) {
 }
 
 // Os dias (AAAA-MM-DD) em que o compromisso cai, de fromKey a toKey (inclusive).
+// Os dias pulados ("só a próxima não tem", Event.skippedDates) ficam de fora.
 function occurrenceDays(event, fromKey, toKey) {
-  return getOccurrencesInRange(event.date, normalizeRule(event), keyToUTCDate(fromKey), keyToUTCDate(toKey)).map(
-    (d) => d.toISOString().slice(0, 10)
-  );
+  const skipped = new Set(event.skippedDates || []);
+  return getOccurrencesInRange(event.date, normalizeRule(event), keyToUTCDate(fromKey), keyToUTCDate(toKey))
+    .map((d) => d.toISOString().slice(0, 10))
+    .filter((day) => !skipped.has(day));
 }
 
 function occursOn(event, dayKey) {

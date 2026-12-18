@@ -17,6 +17,7 @@ const { saveWatchlistItem } = require('../../../../src/services/actions/saveWatc
 const Event = require('../../../../src/models/Event');
 const { updateEvent } = require('../../../../src/services/actions/updateEvent');
 const { deleteEvent } = require('../../../../src/services/actions/deleteEvent');
+const { skipEventDate } = require('../../../../src/services/actions/skipEventDate');
 const { createFinanceEntry, expenseFromChat } = require('../../../../src/services/actions/createFinanceEntry');
 
 let me;
@@ -294,5 +295,30 @@ describe('recusas do desfazer nas cinco ações (UC14)', () => {
 
     const out = await undoAction(botAction._id, { actor: stranger });
     expect(out).toEqual({ status: 'refused', reason: 'Ação não encontrada' });
+  });
+});
+
+describe('pular um dia de compromisso que se repete e desfazer (missão 19)', () => {
+  function weekly() {
+    return dentist({ title: 'Psicólogo', recurring: true, recurrenceRule: { frequency: 'weekly', daysOfWeek: [2] } });
+  }
+
+  test('pula só aquele dia; o desfazer o devolve', async () => {
+    const event = await weekly();
+    const { botAction } = await skipEventDate(bot, { eventId: event._id, day: '2026-12-29' });
+    expect((await Event.findById(event._id)).skippedDates).toEqual(['2026-12-29']);
+
+    const out = await undoAction(botAction._id, { actor: meActor });
+
+    expect(out).toEqual({ status: 'undone', changes: ['Psicólogo volta a acontecer em 29/12'] });
+    expect((await Event.findById(event._id)).skippedDates).toEqual([]);
+  });
+
+  test('dia em que o compromisso não acontece é recusado', async () => {
+    const event = await weekly();
+    await expect(skipEventDate(bot, { eventId: event._id, day: '2026-12-30' })).rejects.toMatchObject({
+      status: 400,
+      message: 'O compromisso não acontece nesse dia',
+    });
   });
 });

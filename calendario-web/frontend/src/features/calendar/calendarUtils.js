@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '../../services/api.js';
-import { getOccurrencesInRange, normalizeRule } from '../../lib/recurrence.js';
+import { getOccurrencesInRange, isSkippedDay, normalizeRule } from '../../lib/recurrence.js';
 import { compareDateOnly, dateOnlyKey, localDateKey, parseDateOnly } from '../../lib/dateOnly.js';
 import { CATEGORIES } from '../../constants/categories.js';
 import { readableTextOn } from '../../lib/contrast.js';
@@ -98,13 +98,20 @@ export function filteredEvents(events, filters) {
   return events.filter((event) => matchesFilters(event, filters)).filter((event) => !isHiddenPastEvent(event));
 }
 
+// Os dias pulados de um compromisso que se repete ficam de fora.
+function occurrencesOf(event, rangeStart, rangeEnd) {
+  return getOccurrencesInRange(parseDateOnly(event.date), normalizeRule(event), rangeStart, rangeEnd).filter(
+    (occurrence) => !isSkippedDay(event, toDateKey(occurrence))
+  );
+}
+
 // Expande as ocorrências de cada evento dentro do intervalo [rangeStart, rangeEnd]
 // e agrupa por dateKey, para não recalcular a recorrência por célula do grid.
 export function buildOccurrenceMap(events, rangeStart, rangeEnd) {
   const map = new Map();
 
   events.forEach((event) => {
-    getOccurrencesInRange(parseDateOnly(event.date), normalizeRule(event), rangeStart, rangeEnd).forEach((occurrence) => {
+    occurrencesOf(event, rangeStart, rangeEnd).forEach((occurrence) => {
       const key = toDateKey(occurrence);
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(event);
@@ -118,13 +125,13 @@ export function matchesDateKey(event, dateKey) {
   if (!dateKey) return false;
   const [y, m, d] = dateKey.split('-').map(Number);
   const target = new Date(y, m - 1, d, 12, 0, 0);
-  return getOccurrencesInRange(parseDateOnly(event.date), normalizeRule(event), target, target).length > 0;
+  return occurrencesOf(event, target, target).length > 0;
 }
 
 export function nextOccurrenceDate(event) {
   const today = new Date();
   const horizon = new Date(today.getFullYear() + 5, today.getMonth(), today.getDate());
-  const occurrences = getOccurrencesInRange(parseDateOnly(event.date), normalizeRule(event), today, horizon);
+  const occurrences = occurrencesOf(event, today, horizon);
   return occurrences[0] || parseDateOnly(event.date);
 }
 

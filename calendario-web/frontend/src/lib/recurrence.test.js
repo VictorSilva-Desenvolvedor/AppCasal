@@ -67,3 +67,18 @@ describe('aritmetica em horario LOCAL (diferente da versao backend, que usa UTC)
     expect(occurrence.getDate()).toBe(1);
   });
 });
+
+describe('isSkippedDay (dias pulados)', () => {
+  test('o dia da lista é pulado; os outros, não', async () => {
+    const { isSkippedDay } = await import('./recurrence.js');
+    const event = { skippedDates: ['2026-12-22'] };
+    expect(isSkippedDay(event, '2026-12-22')).toBe(true);
+    expect(isSkippedDay(event, '2026-12-29')).toBe(false);
+  });
+
+  test('compromisso sem a lista nunca pula', async () => {
+    const { isSkippedDay } = await import('./recurrence.js');
+    expect(isSkippedDay({}, '2026-12-22')).toBe(false);
+    expect(isSkippedDay({ skippedDates: null }, '2026-12-22')).toBe(false);
+  });
+});

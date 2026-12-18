@@ -150,3 +150,24 @@ describe('occurrencesBetween (compromissos entre dois dias, dia de São Paulo)',
     ]);
   });
 });
+
+describe('datas puladas (Event.skippedDates, acoes-restantes)', () => {
+  const { occurrenceDays, occursOn } = require('../../../src/utils/recurrence');
+  const weekly = {
+    date: new Date('2026-12-01T00:00:00.000Z'),
+    recurring: true,
+    recurrenceRule: { frequency: 'weekly', daysOfWeek: [2] },
+    skippedDates: ['2026-12-22'],
+  };
+
+  test('o dia pulado some das ocorrências; os outros ficam', () => {
+    expect(occurrenceDays(weekly, '2026-12-14', '2026-12-31')).toEqual(['2026-12-15', '2026-12-29']);
+    expect(occursOn(weekly, '2026-12-22')).toBe(false);
+    expect(occursOn(weekly, '2026-12-29')).toBe(true);
+  });
+
+  test('compromisso sem a lista segue igual', () => {
+    const { skippedDates, ...plain } = weekly;
+    expect(occurrenceDays(plain, '2026-12-14', '2026-12-31')).toEqual(['2026-12-15', '2026-12-22', '2026-12-29']);
+  });
+});

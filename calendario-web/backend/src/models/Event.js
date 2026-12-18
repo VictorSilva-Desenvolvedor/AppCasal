@@ -63,6 +63,17 @@ const eventSchema = new mongoose.Schema(
     // que é o normal. Não esconde o compromisso de ninguém no calendário; só
     // decide quem recebe os avisos dele (tarefa avisos-essenciais).
     onlyFor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    // Dias (AAAA-MM-DD) em que um compromisso que se repete NÃO acontece ("só
+    // a próxima não tem"). A série continua igual nos outros dias. É a lista
+    // que o Google Agenda vai ler (costuras.md). Criada em acoes-restantes.
+    skippedDates: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: (arr) => arr.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
+        message: 'skippedDates deve conter apenas datas AAAA-MM-DD',
+      },
+    },
     team: { type: String, default: 'principal' },
   },
   { timestamps: true }
