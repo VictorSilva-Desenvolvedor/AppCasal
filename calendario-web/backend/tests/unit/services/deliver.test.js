@@ -202,7 +202,19 @@ describe('deliver — campos do aviso', () => {
       tag: 'habit-nudge:abc',
       soundGroup: 'conversa',
       silent: true,
+      expiresAt: null,
+      buttons: [],
     });
+  });
+
+  test('no navegador vão também os botões e a validade (botoes-no-aviso)', async () => {
+    await giveBrowser();
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+    await deliver(userId, { ...full, expiresAt, buttons: [{ code: 'done', label: 'Feito' }] });
+
+    const [, body] = webpush.sendNotification.mock.calls[0];
+    expect(JSON.parse(body)).toMatchObject({ expiresAt: expiresAt.getTime(), buttons: [{ code: 'done', label: 'Feito' }] });
   });
 
   test('grupo silencioso no Android: canal do grupo e sem som padrão', async () => {

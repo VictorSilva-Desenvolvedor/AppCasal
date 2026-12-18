@@ -33,6 +33,70 @@ function ttlMs(expiresAt, now = Date.now()) {
   return Math.max(0, new Date(expiresAt).getTime() - now);
 }
 
+// A partir desta versão o app monta o aviso sozinho (NoticeMessagingService)
+// e mostra os botões (botoes-no-aviso).
+const DATA_ONLY_FROM_VERSION = 2;
+
+// "Aviso pronto": o Android desenha sozinho, mesmo com o app fechado, sem
+// botões. É o que o app antigo entende.
+function readyMessage(token, payload) {
+  return {
+    token,
+    notification: { title: payload.title, body: payload.body },
+    // Dados do Firebase só aceitam texto.
+    data: {
+      id: payload.id || '',
+      type: payload.type || '',
+      link: payload.link || '',
+      tag: payload.tag || '',
+      soundGroup: payload.soundGroup || '',
+    },
+    android: {
+      priority: 'high',
+      ...(payload.expiresAt ? { ttl: ttlMs(payload.expiresAt) } : {}),
+      notification: {
+        // O canal é o grupo de som; o som de verdade é o do canal criado
+        // no celular (Android 8+), defaultSound só vale nos mais antigos.
+        channelId: payload.soundGroup || ANDROID_CHANNEL_ID,
+        ...(payload.tag ? { tag: payload.tag } : {}),
+        priority: 'high',
+        defaultSound: !payload.silent,
+        visibility: 'public',
+      },
+    },
+  };
+}
+
+// "Só dados": o Android acorda o app, que monta o aviso com os botões, a
+// etiqueta e o canal, e descarta o que já venceu. Tudo em texto.
+function dataOnlyMessage(token, payload) {
+  return {
+    token,
+    data: {
+      id: payload.id || '',
+      type: payload.type || '',
+      title: payload.title || '',
+      body: payload.body || '',
+      link: payload.link || '',
+      tag: payload.tag || '',
+      soundGroup: payload.soundGroup || '',
+      silent: payload.silent ? '1' : '0',
+      expiresAt: payload.expiresAt ? String(new Date(payload.expiresAt).getTime()) : '',
+      buttons: JSON.stringify(payload.buttons || []),
+    },
+    android: {
+      priority: 'high',
+      ...(payload.expiresAt ? { ttl: ttlMs(payload.expiresAt) } : {}),
+    },
+  };
+}
+
+function messageFor(deviceToken, payload) {
+  return (deviceToken.appVersion || 0) >= DATA_ONLY_FROM_VERSION
+    ? dataOnlyMessage(deviceToken.token, payload)
+    : readyMessage(deviceToken.token, payload);
+}
+
 function isFcmReady() {
   return fcmReady;
 }
@@ -51,31 +115,7 @@ async function sendFcmPush(userId, payload) {
 
   for (const deviceToken of tokens) {
     try {
-      await getMessaging().send({
-        token: deviceToken.token,
-        notification: { title: payload.title, body: payload.body },
-        // Dados do Firebase só aceitam texto.
-        data: {
-          id: payload.id || '',
-          type: payload.type || '',
-          link: payload.link || '',
-          tag: payload.tag || '',
-          soundGroup: payload.soundGroup || '',
-        },
-        android: {
-          priority: 'high',
-          ...(payload.expiresAt ? { ttl: ttlMs(payload.expiresAt) } : {}),
-          notification: {
-            // O canal é o grupo de som; o som de verdade é o do canal criado
-            // no celular (Android 8+), defaultSound só vale nos mais antigos.
-            channelId: payload.soundGroup || ANDROID_CHANNEL_ID,
-            ...(payload.tag ? { tag: payload.tag } : {}),
-            priority: 'high',
-            defaultSound: !payload.silent,
-            visibility: 'public',
-          },
-        },
-      });
+      await getMessaging().send(messageFor(deviceToken, payload));
       sentAny = true;
     } catch (err) {
       if (

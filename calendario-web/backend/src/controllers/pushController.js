@@ -37,6 +37,12 @@ async function unsubscribe(req, res) {
   res.status(204).send();
 }
 
+// Versão do app: inteiro positivo, ou null (app antigo não manda).
+function parseAppVersion(raw) {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
 async function registerDeviceToken(req, res) {
   const { token } = req.body;
   if (!token) {
@@ -45,7 +51,7 @@ async function registerDeviceToken(req, res) {
 
   await DeviceToken.findOneAndUpdate(
     { token },
-    { token, user: req.userId, platform: 'android' },
+    { token, user: req.userId, platform: 'android', appVersion: parseAppVersion(req.body.appVersion) },
     { upsert: true, new: true, setDefaultsOnInsert: true }
   );
 

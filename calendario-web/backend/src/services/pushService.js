@@ -50,6 +50,10 @@ async function sendPushNotification(userId, payload) {
           tag: payload.tag || '',
           soundGroup: payload.soundGroup || '',
           silent: Boolean(payload.silent),
+          // Botões e validade (botoes-no-aviso): o sw.js mostra até dois e,
+          // na nova tentativa sem internet, não insiste depois da validade.
+          expiresAt: payload.expiresAt ? new Date(payload.expiresAt).getTime() : null,
+          buttons: payload.buttons || [],
         }),
         payload.expiresAt ? { TTL: ttlSeconds(payload.expiresAt) } : {}
       );
