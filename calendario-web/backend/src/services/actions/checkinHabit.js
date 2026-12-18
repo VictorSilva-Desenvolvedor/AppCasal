@@ -1,7 +1,7 @@
 const HabitCheckin = require('../../models/HabitCheckin');
 const Habit = require('../../models/Habit');
 const { notifyPartnerNudge, notifyCollaborativeNudge } = require('../habitNudgeService');
-const { todayKeyInTimezone, addDaysToKey } = require('../../utils/dayKey');
+const { dayKeyFromDate, addDaysToKey, mondayStartKey } = require('../../utils/dayKey');
 const { actionError } = require('./errors');
 const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
@@ -12,10 +12,12 @@ const CHECKIN_POPULATE = [
 ];
 
 // Marcar hábito. Mesmas regras da rota POST /api/habit-checkins: só hoje ou
-// ontem; hábito ativo do mesmo espaço; individual só pelo dono; três jeitos de
+// ontem (rotina: a semana corrente); hábito ativo do mesmo espaço; individual só pelo dono; três jeitos de
 // marcar (etapa, quantidade, simples).
 // O empurrãozinho ao par sai igual, venha do app ou do robô.
-async function checkinHabit(actor, input = {}) {
+// Hábito de rotina (habito-tarefa): vale qualquer dia da semana corrente
+// (segunda a domingo) até hoje, além de ontem, como todo hábito.
+async function checkinHabit(actor, input = {}, { now = new Date() } = {}) {
   const { habit: habitId, day, note, emoji, subtask, value } = input;
 
   if (!habitId || !day) {
@@ -25,14 +27,9 @@ async function checkinHabit(actor, input = {}) {
     throw actionError(400, 'Dia inválido');
   }
 
-  // Check-in retroativo: só hoje ou ontem.
-  const todayKey = todayKeyInTimezone();
-  const minDay = addDaysToKey(todayKey, -1);
+  const todayKey = dayKeyFromDate(now);
   if (day > todayKey) {
     throw actionError(400, 'Não é possível fazer check-in de um dia futuro');
-  }
-  if (day < minDay) {
-    throw actionError(400, 'Check-in retroativo só é permitido para hoje ou ontem');
   }
 
   const habit = await Habit.findById(habitId);
@@ -41,6 +38,13 @@ async function checkinHabit(actor, input = {}) {
   }
   if (habit.type === 'individual' && String(habit.owner) !== actor.userId) {
     throw actionError(403, 'Este hábito individual não é seu');
+  }
+
+  // Check-in retroativo: só hoje ou ontem (na rotina, a semana toda).
+  const yesterday = addDaysToKey(todayKey, -1);
+  if (day < yesterday) {
+    if (!habit.routine) throw actionError(400, 'Check-in retroativo só é permitido para hoje ou ontem');
+    if (day < mondayStartKey(todayKey)) throw actionError(400, 'Na rotina, dá para marcar qualquer dia desta semana até hoje');
   }
 
   let subtaskId = null;

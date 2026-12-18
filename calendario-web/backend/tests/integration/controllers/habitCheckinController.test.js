@@ -351,3 +351,42 @@ describe('DELETE /api/habit-checkins/:id', () => {
     expect(await HabitCheckin.findById(theirs._id)).not.toBeNull();
   });
 });
+
+// habito-tarefa (UC15): na rotina, vale qualquer dia da semana corrente até
+// hoje; o hábito comum continua só hoje e ontem.
+describe('marcar dia que passou em hábito de rotina', () => {
+  const { makeActor } = require('../../../src/services/actions/actor');
+  const { createRoutine } = require('../../../src/services/actions/routine');
+  const { checkinHabit } = require('../../../src/services/actions/checkinHabit');
+  const FRIDAY = new Date('2026-12-18T15:00:00Z'); // sexta, 12h em São Paulo
+
+  async function routineHabit() {
+    const actor = makeActor({ userId: me._id, team: 'principal' });
+    const { routine } = await createRoutine(actor, { name: 'Psicólogo', daysOfWeek: [3], time: '15:00' }, { now: new Date('2026-12-01T15:00:00Z') });
+    return { actor, habitId: String(routine.habit) };
+  }
+
+  test('aceita a segunda desta semana numa sexta', async () => {
+    const { actor, habitId } = await routineHabit();
+    const { checkin } = await checkinHabit(actor, { habit: habitId, day: '2026-12-14' }, { now: FRIDAY });
+    expect(checkin.day).toBe('2026-12-14');
+  });
+
+  test('recusa dia futuro e dia da semana passada', async () => {
+    const { actor, habitId } = await routineHabit();
+    await expect(checkinHabit(actor, { habit: habitId, day: '2026-12-19' }, { now: FRIDAY })).rejects.toMatchObject({ status: 400 });
+    await expect(checkinHabit(actor, { habit: habitId, day: '2026-12-13' }, { now: FRIDAY })).rejects.toMatchObject({
+      status: 400,
+      message: 'Na rotina, dá para marcar qualquer dia desta semana até hoje',
+    });
+  });
+
+  test('hábito comum continua só hoje e ontem', async () => {
+    const actor = makeActor({ userId: me._id, team: 'principal' });
+    const habit = await Habit.create({ name: 'Ler', type: 'individual', owner: me._id, createdBy: me._id, team: 'principal' });
+    await expect(checkinHabit(actor, { habit: String(habit._id), day: '2026-12-16' }, { now: FRIDAY })).rejects.toMatchObject({
+      message: 'Check-in retroativo só é permitido para hoje ou ontem',
+    });
+    await expect(checkinHabit(actor, { habit: String(habit._id), day: '2026-12-17' }, { now: FRIDAY })).resolves.toBeTruthy();
+  });
+});
