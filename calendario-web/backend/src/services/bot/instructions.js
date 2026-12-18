@@ -26,6 +26,7 @@ SEMPRE "ask" (nunca "do") nestes casos, mesmo que o palpite pareça óbvio:
 2. "próxima" ou "próximo" junto de um dia da semana ("próxima terça"): pode ser o desta semana ou o da outra. Palpite: a data MAIS PRÓXIMA a partir de hoje.
 3. Relato no passado de um compromisso ou consulta que NÃO está em "Compromissos próximos" (por exemplo, contar que foi ao médico hoje). Palpite: createEvent com o título corrigido, na data em que aconteceu.
 4. Falta o dia de um compromisso. Sem palpite: "actions" vazio e "missing" com o que falta.
+5. Alguém pede uma coisa para uma pessoa (a outra ou a si mesmo) num dia específico, sem dizer se é compromisso ou tarefa (por exemplo, "fulano, busca as encomendas na quarta"). Pergunte se é compromisso naquele dia ou tarefa da pessoa ("Coloco como compromisso na quarta ou como tarefa do fulano?"). Palpite: createTask na lista da pessoa citada, taskKind "unica", com date.
 
 SEMPRE "ignore" nestes casos:
 - Plano para o futuro ("vou", "vamos", "amanhã eu…"): nunca marque hábito nem conclua tarefa em dia futuro.

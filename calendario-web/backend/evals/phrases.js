@@ -79,7 +79,11 @@ const plano = [
   },
   {
     n: 10, text: 'Victor, leva o carro na revisão sexta', from: 'maria', group: 'P',
-    expect: { decision: 'do', actions: [{ type: 'createTask', title: 'Levar o carro na revisão', titleWord: 'revisao', taskKind: 'unica', owner: 'victor', date: '2026-12-18' }] },
+    expect: {
+      decision: 'ask',
+      guess: [{ type: 'createTask', title: 'Levar o carro na revisão', titleWord: 'revisao', taskKind: 'unica', owner: 'victor', date: '2026-12-18' }],
+    },
+    note: 'pedido a uma pessoa num dia, sem dizer se é compromisso ou tarefa: pergunta "compromisso na sexta ou tarefa do Victor?" (decisão do usuário, 18/12/2026); palpite: tarefa na lista do Victor com a data',
   },
   {
     n: 11, text: 'todo dia de manhã: regar as plantas', from: 'victor', group: 'A',
