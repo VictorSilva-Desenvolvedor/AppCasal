@@ -266,7 +266,7 @@ Terceiro bloco (mudar e completar):
 - [x] Missão 29: Backend — "Não fui" faz o robô perguntar se remarca, e a resposta muda o compromisso — verify: test (UC27)
 - [x] Missão 30: Backend — "foi?" da rotina: só se não foi marcada; "Fui" marca o hábito; "Não fui" pergunta outro dia ou pular — verify: test (UC28)
 - [x] Missão 31: Backend — desfazer marcação de hábito de dia já julgado, refazendo a sequência (rotina e hábito comum) — verify: test (UC29)
-- [ ] Missão 32: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+- [x] Missão 32: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
 
 ## Como saber que ficou pronto
 
@@ -307,6 +307,22 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Para `agenda-google`: a rotina gera um compromisso só; mudar a regra gera um compromisso novo e encerra o antigo (dois eventos no Google, um terminado).
 - Para `calendario-enxuto`: o compromisso com selo "rotina" abre a rotina, não a edição simples; a lista de datas puladas serve para "apagar só este dia".
 - Para `catalogo-completo` e `medir-avisos`: a rotina entra uma vez no "o que o parceiro fez" e uma vez nos placares.
+
+## Notas da execução (18/12/2026)
+
+Onde o código pediu outra coisa que o plano, valeu o código; o que mudou:
+
+- `routineWeekState` ficou em `utils/routineWeek.js` (não em `utils/dayKey.js`); `mondayStartKey` foi para `utils/dayKey.js` (saiu a cópia de `taskItemResetService.js`).
+- O aviso `A.rotina-1h` é de hora marcada (toca mesmo dentro do silêncio, como o `A.1h`). Os resumos da manhã e da noite contam a rotina em `counts.routines`.
+- A marcação no hábito da rotina aceita qualquer dia da semana corrente e também ontem (para o domingo marcado na segunda não ficar de fora).
+- `createRoutine` grava as três peças direto (não chama `createEvent`/`createHabit`/`createTask`), com desfazer próprio; `deleteRoutine` e `updateRoutine` não gravam ação do robô (só o app chama). `createRoutine` aceita `fromEvent` (o compromisso semanal que vira rotina).
+- Rota que desfaz o pulo: `POST /api/routines/:id/unskip` com `{ week }` (a segunda-feira).
+- Ação nova `createHabit` (o pedido sem hora cria só o hábito); `checkinHabit` aceita `{ now }`.
+- "Foi?": `A.foi` (compromisso comum com hora, que não repete por dia ou semana) e `A.rotina-foi` (rotina não marcada), os dois 1 hora depois, grupo de som `sistema`, sem tocar no silêncio. A resposta do compromisso fica em `EventAttendance`. O "Não fui" abre uma pergunta no chat sem palpite: no compromisso, a resposta com dia e hora corrige o compromisso; na rotina, "pula" pula a semana e uma resposta com dia só fecha a pergunta (a pessoa marca quando for).
+- O desfazer da marcação de dia já julgado refaz a sequência: rotina pela conta da semana; hábito comum por `recomputeHabitStreak` (repete o julgamento da meia-noite desde o dia da criação até o último dia julgado).
+- Telas: o protótipo das três variações foi pulado (pedido do usuário: telas só funcionais, visual refeito depois). Ficou perto da variação A: a semana da rotina no cartão do hábito (tocar no dia marca ou desmarca, "Pular esta semana"/"Desfazer o pulo", "Apagar rotina" no lugar de arquivar); selo "rotina" no hábito, na tarefa e no compromisso; tarefa e compromisso da rotina têm "Apagar rotina". Mudar dia ou hora da rotina pela tela ficou para depois (pelo chat ou pela rota `PUT`).
+- Missão 20 já estava feita por `acoes-restantes` (`isSkippedDay` em `frontend/src/lib/recurrence.js`).
+- Nenhuma conversão de dados de produção: os campos novos têm valor padrão.
 
 ## Aparência
 

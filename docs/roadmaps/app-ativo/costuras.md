@@ -316,3 +316,21 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | Contexto novo | `bills: [{ id: 'B1', label, dueDate }]` (contas em aberto, sem valor) e `financeCategories: [nome]` | `services/bot/buildContext.js`, `context.js` |
 | `actionTableRestantes.js` | As linhas da tabela de execução das ações da Entrega 2 | `services/bot/` |
 | `NEVER_BY_GUESS`, `parseScope` | Apagar nunca vai por palpite; "só a próxima"/"todas" lidos pelo código | `services/bot/receive.js` |
+
+## Rotina, como ficou no código (habito-tarefa, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `Routine` | Nome, dono, `daysOfWeek`, `time`, `startDay`, `skippedWeeks` (segundas), `event`, `pastEvents`, `habit`, `task`, `archived` | `models/Routine.js` |
+| `Event.routine`, `Habit.routine`, `TaskItem.routine` | A rotina de que a peça faz parte (`null` nas comuns). Nome, dia e hora só mudam pela rotina (409) | `models/`, `services/actions/routineLock.js` |
+| `GET/POST /api/routines`, `PUT/DELETE /api/routines/:id`, `POST /api/routines/:id/skip` (`{ day? }`), `POST /api/routines/:id/unskip` (`{ week }`) | Rotas da rotina | `routes/routineRoutes.js`, `controllers/routineController.js` |
+| `createRoutine`, `updateRoutine`, `deleteRoutine`, `skipRoutineWeek`, `unskipRoutineWeek` | Ações da rotina; `createRoutine` aceita `fromEvent` | `services/actions/routine.js` |
+| `createHabit` | Criar hábito (o robô usa quando o pedido não tem hora) | `services/actions/createHabit.js` |
+| `mondayStartKey`, `routineWeekState` | Segunda-feira da semana; estado da rotina na semana | `utils/dayKey.js`, `utils/routineWeek.js` |
+| `routineStreak`, `recalcRoutineStreak`, `recomputeHabitStreak` | Sequência por semanas cheias, refeita das marcações; refazer a sequência de hábito comum | `services/routineStreak.js`, `routineStreakRecalc.js`, `habitStreakService.js` |
+| `withRoutineState`, `weekStates` | A tarefa da rotina "feita" lendo o hábito | `services/routineState.js` |
+| `today.routines` | `[{ id, name, time, owner, habitId, taskId, eventId, streak, done, checkinId, week }]` na faixa "hoje"; as peças ficam fora de `events`/`habits`/`tasks` | `services/today.js` |
+| `A.rotina-1h`, `A.rotina-foi` | Aviso 1 hora antes (botão Feito) e "foi?" 1 hora depois se não marcou (Fui/Não fui). Provisórios | `services/notify/types/routines.js` |
+| `A.foi`, `EventAttendance` | "Foi?" do compromisso comum; resposta por compromisso, dia e pessoa (`fui`/`nao-fui`) | `services/notify/types/attendance.js`, `models/EventAttendance.js`, `services/attendance.js` |
+| Tipos de ação do robô | `createRoutine` (`owner: 'casal'` faz duas), `skipRoutineWeek`, `createHabit`; contexto ganha `routines: [{ id: 'R1', ... }]` | `services/bot/actionTypes.js`, `buildContext.js` |
+
