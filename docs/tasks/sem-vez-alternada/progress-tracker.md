@@ -1,6 +1,6 @@
 # Tarefa: Tirar o tipo de hábito "vez alternada"
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`; os casos de teste citados daquele plano continuam com os mesmos números de UC depois da atualização de 17/12/2026)
+**Status**: Em execução (missões 1-4 e 6-11 feitas; 5, 12 e 13 pendentes) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`; os casos de teste citados daquele plano continuam com os mesmos números de UC depois da atualização de 17/12/2026)
 
 ## Problema
 
@@ -134,19 +134,35 @@ Testes que já existem e precisam continuar passando:
 
 ## Missões
 
-- [ ] Missão 1: Testes — garantir que marcar hábito, dia completo e alvo do lembrete dos quatro tipos que ficam estão cobertos, completando o que faltar — verify: test (UC4, UC5)
-- [ ] Missão 2: Backend — comando de cópia: grava num arquivo os hábitos de vez alternada e as marcações deles, e lista nome, sequência e de quem é a vez — verify: test (UC1)
-- [ ] Missão 3: Backend — comando de conversão: cada hábito alternado vira o tipo escolhido na pergunta 1, sem perder marcações nem sequência, podendo ser repetido — verify: test (UC2)
-- [ ] Missão 4: Backend — o servidor passa a recusar a criação de hábitos novos de vez alternada (os antigos continuam funcionando até a conversão) — verify: test (UC3)
-- [ ] Missão 5: Operação — o dono roda a cópia no banco de verdade, guarda o arquivo, roda a conversão e confere: zero hábitos alternados, mesma quantidade de marcações e mesma sequência do arquivo — verify: build
-- [ ] Missão 6: Backend — tirar da regra de marcar hábito a recusa "não é sua vez" e a passagem da vez — verify: test (UC4)
-- [ ] Missão 7: Backend — tirar o caso alternado da regra de dia completo e de alvo do lembrete, e apagar os dois testes antigos — verify: test (UC5)
-- [ ] Missão 8: Backend — tirar "quem começa" e "de quem é a vez" de criar, editar e ler hábito — verify: test (UC3)
-- [ ] Missão 9: Backend — tirar do desfazer a devolução da vez e, do robô, a resposta especial para hábito alternado — verify: test (UC6)
-- [ ] Missão 10: Frontend — tirar o tipo do formulário, do cartão, das regras puras e do estilo da tela de Hábitos — verify: test (UC8)
-- [ ] Missão 11: Frontend — tirar o caso alternado da faixa "hoje" — verify: test (UC9)
-- [ ] Missão 12: Backend — por último: tirar "alternado" da lista de tipos do banco, apagar o campo da vez do código e limpá-lo dos registros, com a função de conferência — verify: test (UC7)
-- [ ] Missão 13: Operação — o dono roda a limpeza no banco de verdade e a conferência final; testes e build das duas pastas passando — verify: build
+- [x] Missão 1: Testes — garantir que marcar hábito, dia completo e alvo do lembrete dos quatro tipos que ficam estão cobertos, completando o que faltar — verify: test (UC4, UC5)
+- [x] Missão 2: Backend — comando de cópia: grava num arquivo os hábitos de vez alternada e as marcações deles, e lista nome, sequência e de quem é a vez — verify: test (UC1)
+- [x] Missão 3: Backend — comando de conversão: cada hábito alternado vira o tipo escolhido na pergunta 1, sem perder marcações nem sequência, podendo ser repetido — verify: test (UC2)
+- [x] Missão 4: Backend — o servidor passa a recusar a criação de hábitos novos de vez alternada (os antigos continuam funcionando até a conversão) — verify: test (UC3)
+- [ ] Missão 5 (PENDENTE, operação do dono): Operação — o dono roda a cópia no banco de verdade, guarda o arquivo, roda a conversão e confere: zero hábitos alternados, mesma quantidade de marcações e mesma sequência do arquivo — verify: build
+- [x] Missão 6: Backend — tirar da regra de marcar hábito a recusa "não é sua vez" e a passagem da vez — verify: test (UC4)
+- [x] Missão 7: Backend — tirar o caso alternado da regra de dia completo e de alvo do lembrete, e apagar os dois testes antigos — verify: test (UC5)
+- [x] Missão 8: Backend — tirar "quem começa" e "de quem é a vez" de criar, editar e ler hábito — verify: test (UC3)
+- [x] Missão 9: Backend — tirar do desfazer a devolução da vez e, do robô, a resposta especial para hábito alternado — verify: test (UC6)
+- [x] Missão 10: Frontend — tirar o tipo do formulário, do cartão, das regras puras e do estilo da tela de Hábitos — verify: test (UC8)
+- [x] Missão 11: Frontend — tirar o caso alternado da faixa "hoje" — verify: test (UC9)
+- [ ] Missão 12 (PENDENTE, espera a missão 5): Backend — por último: tirar "alternado" da lista de tipos do banco, apagar o campo da vez do código e limpá-lo dos registros, com a função de conferência — verify: test (UC7)
+- [ ] Missão 13 (PENDENTE, operação do dono): Operação — o dono roda a limpeza no banco de verdade e a conferência final; testes e build das duas pastas passando — verify: build
+
+### Registro da execução (18/12/2026)
+
+- **Missão 1.** Novos: `tests/integration/services/habitTargets.test.js` (alvo do lembrete dos quatro tipos), casos de Espelhado e Individual em `habitStreakService.test.js`, e "o par marca o mesmo dia no Espelhado" em `habitCheckinController.test.js`. De passagem, `tests/helpers/db.js` passou a esperar até 60 s o banco em memória subir (neste computador o mongod leva ~20 s e o padrão de 10 s derrubava suítes inteiras); rodar o jest com `--testTimeout=120000`.
+- **Missões 2 e 3.** Regras em `src/services/habitAlternadoMigration.js` (`collectAlternado`, `convertAlternado`; leem e gravam direto na coleção, para continuarem achando o tipo antigo depois da missão 12). Comando em `src/migrateAlternado.js`, que **não lê o `.env`**: o endereço vai em `--banco=`. A cópia vai para `calendario-web/backend/backups/` (pasta posta no `.gitignore`: tem dados pessoais e o repositório é público).
+- **Missão 4.** Criar com `type: 'alternado'` responde 400 "O tipo de hábito \"Alternado\" não existe mais".
+- **Missão 6.** `checkinHabit` sem recusa de vez nem passagem da vez; o registro do robô (`BotAction.before`) de marcar hábito passa a ser vazio.
+- **Missão 8.** `startingUserId` é ignorado; o campo `currentTurnUserId` ficou no modelo só como `select: false` (sem valor padrão), para as leituras não trazerem a vez até a limpeza da missão 12. `getToday` não manda mais `turnUser`. A lista `TYPES` do controller já não tem `alternado`.
+- **Missão 9.** Desfazer marcação só apaga a marcação, mesmo em registros antigos que ainda guardam a vez; o robô passa a marcar qualquer hábito que não seja colaborativo.
+- **Missão 5 (pendente, do dono).** Na VPS, com o endereço do banco informado na hora:
+  1. `node src/migrateAlternado.js copiar --banco=<endereço>` e guardar o arquivo de `backups/`;
+  2. `node src/migrateAlternado.js converter --banco=<endereço>` (só mostra) e, conferido, o mesmo com `--confirmar`;
+  3. conferir que a saída diz "Alternados restantes: 0" e que as sequências e quantidades de marcações batem com o arquivo.
+  **Ordem com a publicação:** rodar a conversão junto com a publicação deste ramo. Até lá, um hábito alternado que sobrar se comporta como Sincronizado no servidor, mas aparece sem nome de tipo na tela.
+- **Missões 12 e 13 (pendentes).** O plano manda a missão 12 só depois da conferência da missão 5 (Riscos, primeiro item): tirar `alternado` do `enum` do modelo antes da conversão quebraria a avaliação da meia-noite dos hábitos que sobrarem. Ficaram para depois da operação.
+- **Aparência.** As telas só perderam o que era da vez; capturas "antes/depois" e a revisão final ficam para o refazer visual.
 
 ## Como saber que ficou pronto
 
