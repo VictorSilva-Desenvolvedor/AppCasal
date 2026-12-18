@@ -112,6 +112,7 @@ const habitSchema = new mongoose.Schema(
     // ---- Streak persistida (calculada por backend/src/services/habitStreakService.js) ----
     currentStreak: { type: Number, default: 0 },
     bestStreak: { type: Number, default: 0 },
+    currentStreakStartDay: { type: String, default: null }, // início da sequência atual (vai para o histórico ao quebrar)
     lastEvaluatedDay: { type: String, default: null }, // idempotência do cron noturno
     missesThisWeek: { type: Number, default: 0 },
     missesWeekKey: { type: String, default: null }, // domingo da semana corrente (tolerância)
@@ -128,6 +129,9 @@ const habitSchema = new mongoose.Schema(
 
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     active: { type: Boolean, default: true },
+    // A rotina a que o hábito pertence (habito-tarefa). Nome e dias só mudam
+    // pela rotina; a sequência é a conta por semana (services/routineStreak.js).
+    routine: { type: mongoose.Schema.Types.ObjectId, ref: 'Routine', default: null },
     team: { type: String, default: 'principal' },
   },
   { timestamps: true }

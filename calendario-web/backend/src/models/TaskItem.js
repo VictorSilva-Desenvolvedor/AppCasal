@@ -41,6 +41,10 @@ const taskItemSchema = new mongoose.Schema(
     // (mesmo espírito de Habit.lastEvaluatedDay). 'unica' nunca seta isso.
     lastResetKey: { type: String, default: null },
 
+    // A rotina a que a tarefa pertence (habito-tarefa). O "feita" dela não é
+    // gravado aqui: é lido das marcações do hábito da rotina na semana.
+    routine: { type: mongoose.Schema.Types.ObjectId, ref: 'Routine', default: null },
+
     team: { type: String, default: 'principal' },
   },
   { timestamps: true }
