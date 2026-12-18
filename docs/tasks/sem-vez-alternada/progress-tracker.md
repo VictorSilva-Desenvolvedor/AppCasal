@@ -1,6 +1,6 @@
 # Tarefa: Tirar o tipo de hábito "vez alternada"
 
-**Status**: Em execução (missões 1-4 e 6-11 feitas; 5, 12 e 13 pendentes) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`; os casos de teste citados daquele plano continuam com os mesmos números de UC depois da atualização de 17/12/2026)
+**Status**: Em execução (missões 1-12 feitas; 13 pendente, operação do dono) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: nenhuma (ver a nota sobre a ordem com `acoes-do-robo`; os casos de teste citados daquele plano continuam com os mesmos números de UC depois da atualização de 17/12/2026)
 
 ## Problema
 
@@ -138,14 +138,14 @@ Testes que já existem e precisam continuar passando:
 - [x] Missão 2: Backend — comando de cópia: grava num arquivo os hábitos de vez alternada e as marcações deles, e lista nome, sequência e de quem é a vez — verify: test (UC1)
 - [x] Missão 3: Backend — comando de conversão: cada hábito alternado vira o tipo escolhido na pergunta 1, sem perder marcações nem sequência, podendo ser repetido — verify: test (UC2)
 - [x] Missão 4: Backend — o servidor passa a recusar a criação de hábitos novos de vez alternada (os antigos continuam funcionando até a conversão) — verify: test (UC3)
-- [ ] Missão 5 (PENDENTE, operação do dono): Operação — o dono roda a cópia no banco de verdade, guarda o arquivo, roda a conversão e confere: zero hábitos alternados, mesma quantidade de marcações e mesma sequência do arquivo — verify: build
+- [x] Missão 5 (feita em 18/12/2026 na VPS: 0 alternados na produção): Operação — o dono roda a cópia no banco de verdade, guarda o arquivo, roda a conversão e confere: zero hábitos alternados, mesma quantidade de marcações e mesma sequência do arquivo — verify: build
 - [x] Missão 6: Backend — tirar da regra de marcar hábito a recusa "não é sua vez" e a passagem da vez — verify: test (UC4)
 - [x] Missão 7: Backend — tirar o caso alternado da regra de dia completo e de alvo do lembrete, e apagar os dois testes antigos — verify: test (UC5)
 - [x] Missão 8: Backend — tirar "quem começa" e "de quem é a vez" de criar, editar e ler hábito — verify: test (UC3)
 - [x] Missão 9: Backend — tirar do desfazer a devolução da vez e, do robô, a resposta especial para hábito alternado — verify: test (UC6)
 - [x] Missão 10: Frontend — tirar o tipo do formulário, do cartão, das regras puras e do estilo da tela de Hábitos — verify: test (UC8)
 - [x] Missão 11: Frontend — tirar o caso alternado da faixa "hoje" — verify: test (UC9)
-- [ ] Missão 12 (PENDENTE, espera a missão 5): Backend — por último: tirar "alternado" da lista de tipos do banco, apagar o campo da vez do código e limpá-lo dos registros, com a função de conferência — verify: test (UC7)
+- [x] Missão 12: Backend — por último: tirar "alternado" da lista de tipos do banco, apagar o campo da vez do código e limpá-lo dos registros, com a função de conferência — verify: test (UC7)
 - [ ] Missão 13 (PENDENTE, operação do dono): Operação — o dono roda a limpeza no banco de verdade e a conferência final; testes e build das duas pastas passando — verify: build
 
 ### Registro da execução (18/12/2026)
@@ -161,7 +161,9 @@ Testes que já existem e precisam continuar passando:
   2. `node src/migrateAlternado.js converter --banco=<endereço>` (só mostra) e, conferido, o mesmo com `--confirmar`;
   3. conferir que a saída diz "Alternados restantes: 0" e que as sequências e quantidades de marcações batem com o arquivo.
   **Ordem com a publicação:** rodar a conversão junto com a publicação deste ramo. Até lá, um hábito alternado que sobrar se comporta como Sincronizado no servidor, mas aparece sem nome de tipo na tela.
-- **Missões 12 e 13 (pendentes).** O plano manda a missão 12 só depois da conferência da missão 5 (Riscos, primeiro item): tirar `alternado` do `enum` do modelo antes da conversão quebraria a avaliação da meia-noite dos hábitos que sobrarem. Ficaram para depois da operação.
+- **Missão 5 (feita em 18/12/2026).** Rodada pelo dono na VPS depois da publicação (e9c7603): `copiar` gerou o arquivo com 0 hábitos e 0 marcações; `converter` sem confirmar disse 0 alternados. Não havia hábito alternado na produção; nada a converter.
+- **Missão 12.** `alternado` saiu do `enum` do modelo e `currentTurnUserId` saiu do modelo e do código (só os comandos de `habitAlternadoMigration.js` ainda o citam, lendo a coleção direto). Novas: `cleanupTurnField` (apaga o campo de todos os hábitos) e `checkAlternadoGone` (conta alternados e hábitos com o campo). O comando ganhou `limpar` (sem `--confirmar` só mostra; recusa se ainda houver alternado) e `conferir` (termina com erro se algo não for zero). A recusa com mensagem clara ao criar `alternado` ficou, para aparelho com a tela antiga.
+- **Missão 13 (pendente, do dono).** Na VPS: `node src/migrateAlternado.js limpar --banco=<endereço>` (só mostra), depois o mesmo com `--confirmar`, e por fim `node src/migrateAlternado.js conferir --banco=<endereço>`, que deve dizer "alternados 0, campo da vez 0. OK". Até a limpeza, hábitos antigos com o campo vazio o devolvem na leitura; a tela ignora.
 - **Aparência.** As telas só perderam o que era da vez; capturas "antes/depois" e a revisão final ficam para o refazer visual.
 
 ## Como saber que ficou pronto
