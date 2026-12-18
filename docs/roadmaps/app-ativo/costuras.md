@@ -229,7 +229,7 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | Nome | O que é | Onde |
 |---|---|---|
 | `deliver(userId, notice)` | Caminho único de envio. Celular primeiro; navegador só se nenhum celular recebeu. Recusa o vencido. Devolve `{ delivered, via, reason }` (`via`: `android`, `web` ou nulo; `reason`: `expired`, `no-device`, `failed` ou nulo). Não grava sino, não olha preferências | `backend/src/services/notify/deliver.js` |
-| Campos do aviso | `id`, `type`, `title`, `body`, `link`, `tag`, `soundGroup`, `expiresAt` (os botões entram em `botoes-no-aviso`). Sem grupo, sai em `atencao` | `notify/deliver.js` (`normalizeNotice`) |
+| Campos do aviso | `id`, `type`, `title`, `body`, `link`, `tag`, `soundGroup`, `expiresAt` e `buttons` (até três `{ code, label }`, de `catalog.buttonsFor`; feito em `botoes-no-aviso`, 18/12/2026). Sem grupo, sai em `atencao` | `notify/deliver.js` (`normalizeNotice`) |
 | Grupos de som | `SOUND_GROUPS`, `DEFAULT_SOUND_GROUP`, `resolveSoundGroup`, `hasSound`. O canal Android tem o mesmo nome do grupo | `backend/src/services/notify/soundGroups.js` e `frontend/src/lib/notifyChannels.js` (os dois precisam bater) |
 | `itemLink(kind, id, day)` | Monta o endereço do item (`event`, `habit`, `task`) | `backend/src/services/notify/itemLink.js` |
 | `readItemLink`, `withoutItemLink` | Lê e tira o item do endereço no app | `frontend/src/lib/itemLink.js` |

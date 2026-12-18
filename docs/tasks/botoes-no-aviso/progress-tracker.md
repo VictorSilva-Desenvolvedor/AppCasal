@@ -1,6 +1,6 @@
 # Tarefa: Botões no aviso ("Feito", "Adiar 1h", "Responder")
 
-**Status**: Brainstormed · **Tipo**: Full-stack (servidor, telas e código nativo do Android) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a Missão 15 também precisa de avisos-essenciais e acoes-do-robo (ver Restrições)
+**Status**: Missões 1 a 15 feitas; falta a 16 (aparelho), e o APK ainda não foi compilado (sem Android na máquina: compila no GitHub depois dos secrets) · **Tipo**: Full-stack (servidor, telas e código nativo do Android) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a Missão 15 também precisa de avisos-essenciais e acoes-do-robo (ver Restrições)
 
 ## Problema
 
@@ -173,22 +173,33 @@ Só em navegador real: botões no Chrome do computador e no Chrome do Android; c
 
 ## Missões
 
-- [ ] Missão 1: Backend — cada tipo de aviso declara seus botões no `catalog`, e os botões viajam no aviso por `deliver` — verify: test (UC1)
-- [ ] Missão 2: Backend — rota `POST /api/notifications/:id/action`: sessão, dono do aviso e "esse aviso não vale mais" — verify: test (UC2, UC5)
-- [ ] Missão 3: Backend — "Feito": conclui a tarefa ou marca o hábito pelas ações, marca o aviso como respondido, e repetir não desfaz — verify: test (UC3, UC4)
-- [ ] Missão 4: Backend — "Adiar 1h": o aviso volta em 60 minutos, com os limites do tipo, do silêncio e de três vezes — verify: test (UC6)
-- [ ] Missão 5: Backend — "Responder": o texto é guardado e entregue ao tipo do aviso — verify: test (UC7)
-- [ ] Missão 6: Backend — o registro do aparelho guarda a versão do app, e o envio escolhe "só dados" ou "aviso pronto" por aparelho — verify: test (UC8)
-- [ ] Missão 7: Frontend — o app informa a versão instalada ao registrar o aparelho — verify: build
-- [ ] Missão 8: Frontend — a sessão ganha uma cópia que o programa do navegador consegue ler — verify: test (UC10)
-- [ ] Missão 9: Frontend — `sw.js` mostra até dois botões, trata o toque e a resposta chamando a rota; sem internet, diz que não registrou e tenta de novo sozinho onde o navegador permitir; se falhar de vez, abre o item — verify: build
-- [ ] Missão 10: Android — serviço nativo que recebe "só dados" e desenha o aviso: canal do grupo, etiqueta, validade e toque que abre o item — verify: build
-- [ ] Missão 11: Android — botões "Feito" e "Adiar 1h": o toque chama a rota com a sessão da gaveta nativa, sem abrir o app; o aviso some ou mostra o erro — verify: build
-- [ ] Missão 12: Android — botão "Responder" com campo de texto no próprio aviso — verify: build
-- [ ] Missão 13: Android — sem internet: o aviso diz que ainda não registrou e o celular tenta de novo sozinho quando a conexão voltar, até a validade do aviso — verify: build
-- [ ] Missão 14: Infra — versão 2 do app e assinatura fixa no fluxo que gera o APK — verify: build
-- [ ] Missão 15: Backend — ligar os botões nos tipos essenciais (hábito na hora, sequência em risco, fim de período) — verify: test (UC9)
+- [x] Missão 1: Backend — cada tipo de aviso declara seus botões no `catalog`, e os botões viajam no aviso por `deliver` — verify: test (UC1)
+- [x] Missão 2: Backend — rota `POST /api/notifications/:id/action`: sessão, dono do aviso e "esse aviso não vale mais" — verify: test (UC2, UC5)
+- [x] Missão 3: Backend — "Feito": conclui a tarefa ou marca o hábito pelas ações, marca o aviso como respondido, e repetir não desfaz — verify: test (UC3, UC4)
+- [x] Missão 4: Backend — "Adiar 1h": o aviso volta em 60 minutos, com os limites do tipo, do silêncio e de três vezes — verify: test (UC6)
+- [x] Missão 5: Backend — "Responder": o texto é guardado e entregue ao tipo do aviso — verify: test (UC7)
+- [x] Missão 6: Backend — o registro do aparelho guarda a versão do app, e o envio escolhe "só dados" ou "aviso pronto" por aparelho — verify: test (UC8)
+- [x] Missão 7: Frontend — o app informa a versão instalada ao registrar o aparelho — verify: build
+- [x] Missão 8: Frontend — a sessão ganha uma cópia que o programa do navegador consegue ler — verify: test (UC10)
+- [x] Missão 9: Frontend — `sw.js` mostra até dois botões, trata o toque e a resposta chamando a rota; sem internet, diz que não registrou e tenta de novo sozinho onde o navegador permitir; se falhar de vez, abre o item — verify: build
+- [x] Missão 10: Android — serviço nativo que recebe "só dados" e desenha o aviso: canal do grupo, etiqueta, validade e toque que abre o item — verify: build (código pronto; o build é no GitHub, depois dos secrets)
+- [x] Missão 11: Android — botões "Feito" e "Adiar 1h": o toque chama a rota com a sessão da gaveta nativa, sem abrir o app; o aviso some ou mostra o erro — verify: build (código pronto; o build é no GitHub, depois dos secrets)
+- [x] Missão 12: Android — botão "Responder" com campo de texto no próprio aviso — verify: build (código pronto; o build é no GitHub, depois dos secrets)
+- [x] Missão 13: Android — sem internet: o aviso diz que ainda não registrou e o celular tenta de novo sozinho quando a conexão voltar, até a validade do aviso — verify: build (código pronto; o build é no GitHub, depois dos secrets)
+- [x] Missão 14: Infra — versão 2 do app e assinatura fixa no fluxo que gera o APK — verify: build (código pronto; o build é no GitHub, depois dos secrets)
+- [x] Missão 15: Backend — ligar os botões nos tipos essenciais (hábito na hora, sequência em risco, fim de período) — verify: test (UC9)
 - [ ] Missão 16: Verificação em aparelho — rodar a lista "só em aparelho" nos dois celulares e no navegador, e anotar o que divergiu — verify: build
+
+### Roteiro da Missão 16 (aberta)
+
+O dono não quer ser consultado para testes no celular: ele instala o APK e avisa se der problema. O roteiro fica para quando ele avisar, ou para quem for conferir:
+
+1. **Antes do primeiro APK novo**: cadastrar os quatro secrets (ver "Assinatura fixa" abaixo) e rodar o fluxo `build-android` no GitHub. O passo "Confere a assinatura do APK" mostra o dono e o SHA-256 do certificado.
+2. **Primeira instalação: desinstalar o app antigo uma vez nos dois celulares**, porque a assinatura muda (o APK antigo era assinado com a chave de depuração da máquina do GitHub). Depois instalar o APK novo, entrar na conta e abrir o app uma vez (registra o aparelho com a versão 2 e cria os canais). Daqui em diante, todo APK novo instala por cima.
+3. Conferir no banco que o `DeviceToken` do aparelho ficou com `appVersion: 2` (sem isso o servidor continua mandando "aviso pronto", sem botões).
+4. Rodar a lista "Só em aparelho Android real" do Plano de testes, nos dois celulares; depois "Como saber que ficou pronto".
+5. Pontos que só o aparelho responde (anotar aqui o que divergir): se o Android aceitou trocar a peça do plugin pela `NoticeMessagingService` (o registro do aparelho e o toque no corpo continuam funcionando?); se o toque no corpo abre o item com o app totalmente fechado; se o `WorkManager` roda a nova tentativa no Xiaomi com economia de bateria; se o ícone do sapo aparece na barra de status.
+6. Navegador: Chrome do computador e do Android (dois botões, "Responder" com campo), Firefox (sem botões, o toque abre o item); modo avião no Chrome para ver a nova tentativa pela sincronização em segundo plano.
 
 ## Como saber que ficou pronto
 
@@ -223,6 +234,25 @@ Só em navegador real: botões no Chrome do computador e no Chrome do Android; c
 - Serviço nativo que monta o aviso: daqui em diante dá para acrescentar o que só o app consegue fazer (retirar da tela um aviso que perdeu o sentido, medir a entrega). `medir-avisos` parte daqui.
 - Hora da resposta gravada no `NotificationJob`, para `medir-avisos`.
 - Fluxo de APK com versão e assinatura fixa, para qualquer tarefa futura com código nativo.
+
+## Decisões tomadas na execução
+
+Execução de 18/12/2026.
+
+- **Contrato no `catalog`**: cada tipo pode declarar `buttons(job, item, now)` (lista de `BUTTONS.done`, `.snooze`, `.reply`, `.open`), `onAction: { done, reply }` (cada um devolve `{ message }`) e `snoozeUntil(job)`. `catalog.buttonsFor` corta em três e tira o "Adiar 1h" quando a volta não cabe no limite do tipo ou o aviso já foi adiado três vezes. O "Adiar" é genérico, da rota (`services/notify/answer.js`). O `open` ("Abrir") só abre o item no aparelho e nunca chama o servidor.
+- **O aviso enviado guarda os botões que saíram** (`NotificationJob.actions`). A rota só aceita um botão que saiu naquele aviso; o resto é `400 BAD_ACTION`. Campos novos no `NotificationJob`: `actions`, `answerAction`, `answerText`, `answerMessage`, `snoozeCount` (a hora da resposta usa o `answeredAt` que já existia).
+- **Respostas da rota**: `200 { status: 'answered', action, message }`; `404 NOT_FOUND` (não existe ou é de outra pessoa); `410 NOTICE_GONE` (vencido, cancelado, ainda não enviado, item apagado, ou já respondido com outro botão); `400 BAD_ACTION` e `400 EMPTY_REPLY`; `409 SNOOZE_REFUSED` (limite do tipo, silêncio ou três adiamentos); `409 OPEN_APP` (a lista do aviso mudou entre o envio e o toque: com duas tarefas pendentes, não dá para saber qual concluir). Repetir o mesmo botão devolve a mesma resposta guardada.
+- **"Feito" já feito**: se o tipo diz que o item já está feito (`isDone`), a resposta é "Já estava feito." sem chamar a ação. No hábito, a segunda marcação recusada pela ação (409) também vira "Já estava feito." (`services/notify/doneActions.js`).
+- **Adiamento**: o aviso novo tem a chave `<chave do aviso>:adiar` (tocar duas vezes agenda um só), a mesma etiqueta, o mesmo item e validade = o menor entre "hora nova + validade do tipo" e o limite do tipo. `snoozeCount > 0` fura a distância mínima da fila; o silêncio a rota confere antes (recusa se a volta cair nele).
+- **Quem tem "Feito"**: `B.na-hora` para hábito simples individual, de casal ou espelhado; quantidade, etapas (colaborativo) e vez alternada ficam com "Abrir" (o plano listou só os três primeiros; na vez alternada a vez pode mudar entre o envio e o toque). `B.sequencia-em-risco`: "Feito" só com um hábito simples na lista, senão "Abrir"; sem "Adiar" (21h + 1h cai no silêncio). `C.fecha-periodo`: "Feito" com uma tarefa só, senão "Abrir"; "Adiar 1h" até o fim do período, o que com a grade atual (o aviso sai 30 minutos antes do fim) nunca cabe: fica para `ajustes-de-avisos` decidir se o limite deve ser outro. `C.abre-periodo` ficou sem botões (fora da lista da Missão 15).
+- **Forma do envio**: `appVersion >= 2` no `DeviceToken` recebe "só dados" (tudo em texto: `title`, `body`, `silent` '1'/'0', `expiresAt` em milissegundos, `buttons` em JSON); o resto continua com "aviso pronto". O app manda a versão lendo o `build` (versionCode) de `@capacitor/app`. Versão que não é inteiro positivo é ignorada (fica vazia).
+- **Navegador**: a cópia da sessão fica no Cache Storage (`appcasal-sessao`, endereço `/__sessao__`, com o passe e o endereço da API), gravada em `session.js` ao entrar, renovar e abrir o app, e apagada ao sair; falha nela não impede ninguém de entrar ou sair. O `sw.js` também recebe `buttons` e `expiresAt`. Sem internet, guarda o pedido no Cache Storage (`appcasal-avisos-pendentes`) e usa a sincronização em segundo plano onde existe; onde não existe, mostra "Não deu para registrar. Toque para abrir.".
+- **Android**: tudo em `com.appcasal.mobile` — `Notices` (monta o aviso e chama a rota), `NoticeMessagingService` (herda `MessagingService` do plugin; a declaração do plugin sai do manifesto com `tools:node="remove"`), `NoticeActionReceiver` e `NoticeRetryWorker` (WorkManager `2.10.1`, condição "tem rede", espera exponencial a partir de 30 s, um pedido por aviso). O endereço do servidor vem de `assets/capacitor.config.json` (copiado pelo `cap sync`) + `/api`, com o endereço da Vercel como reserva. Prazo da chamada: 4 s para conectar e 4 s para ler. O aviso some sozinho na validade (`setTimeoutAfter`) e não aparece se chegar vencido. Se o canal do grupo ainda não existe (app não aberto desde a instalação), o código nativo cria com os mesmos ids e importância de `notifyChannels.js`. `firebase-messaging 25.0.1` (a mesma do plugin) entrou direto no app, porque a classe herdada precisa dele para compilar.
+- **Ícone pequeno do aviso**: silhueta do sapo-robô parado (`public/robo/parado.png`), com a telinha e o vidro dos olhos vazados e o LED e o reflexo em branco, gerada por `scripts/robo/icone-aviso.py` em `drawable-*/ic_stat_sapo.png` (24, 36, 48, 72 e 96 px). Vale para o aviso com botões e, pelo manifesto, para o "aviso pronto". O `ic_stat_heart` antigo ficou no repositório, sem uso.
+- **Assinatura fixa**: a chave foi gerada com `openssl` (não há JDK nem `keytool` nesta máquina), em PKCS12 (AES-256, lido pelo Java 21 do GitHub), alias `appcasal`, validade de 30 anos, mesma senha para o arquivo e para a chave (o PKCS12 exige). Mora em `.secrets-android/` na raiz do repositório (no `.gitignore`), com um `LEIA-ME.txt` com os comandos do `gh`. O fluxo continua gerando o APK de depuração (mesmo caminho do artefato), agora assinado com a chave fixa; sem o secret, o fluxo para em vez de gerar um APK com outra assinatura. `versionCode 2`, `versionName "1.1"`.
+- **O dono precisa desinstalar o app antigo uma vez**, nos dois celulares, porque a assinatura muda. Depois disso, cada APK novo instala por cima.
+- **Compilação**: não há Android SDK, JDK nem Gradle nesta máquina; o Java foi conferido só na sintaxe (`java-parser`) e a compilação fica para o fluxo do GitHub, depois de cadastrar os secrets. Se o build falhar, o primeiro suspeito é a herança de `MessagingService` (dependência do Firebase) ou a versão do WorkManager.
+- **Aparência**: as capturas "antes/depois" e a revisão visual da seção abaixo não foram feitas nesta execução (só o ícone, conferido numa folha em fundo escuro e azul); ficam para quando o APK existir.
 
 ## Aparência
 
