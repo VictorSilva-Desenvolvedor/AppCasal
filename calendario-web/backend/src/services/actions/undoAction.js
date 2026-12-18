@@ -137,6 +137,7 @@ const HANDLERS = {
       async apply(actor) {
         task.completed = wasCompleted;
         task.completedAt = wasCompleted && before.completedAt ? new Date(before.completedAt) : null;
+        task.completedBy = wasCompleted && before.completedBy ? before.completedBy : null;
         await task.save();
         await logActivity({
           actor: actor.userId,

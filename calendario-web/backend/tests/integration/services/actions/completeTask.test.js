@@ -64,7 +64,7 @@ describe('completeTask', () => {
 
     const result = await completeTask(actor, { taskId: item._id, completed: true });
 
-    expect(result.before).toEqual({ completed: false, completedAt: null });
+    expect(result.before).toEqual({ completed: false, completedAt: null, completedBy: null });
   });
 
   test('tarefa de outro espaço não é encontrada', async () => {

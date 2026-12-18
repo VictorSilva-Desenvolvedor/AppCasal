@@ -22,7 +22,7 @@ function monthStartKey(dayKey) {
 async function resetKind(kind, periodStart, todayKey) {
   const result = await TaskItem.updateMany(
     { kind, lastResetKey: { $ne: null, $lt: periodStart } },
-    { $set: { completed: false, completedAt: null, lastResetKey: todayKey } }
+    { $set: { completed: false, completedAt: null, completedBy: null, lastResetKey: todayKey } }
   );
   return result.modifiedCount;
 }

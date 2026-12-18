@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../../../src/app');
 const User = require('../../../src/models/User');
 const TaskItem = require('../../../src/models/TaskItem');
+const NotificationJob = require('../../../src/models/NotificationJob');
 const db = require('../../helpers/db');
 const { tokenFor } = require('../../helpers/authToken');
 const { waitForNotification, countNotificationsAfterWait } = require('../../helpers/waitFor');
@@ -98,20 +99,18 @@ describe('aviso ao concluir tarefa', () => {
     expect(await countNotificationsAfterWait({})).toBe(0);
   });
 
-  test('fechar todas as diárias da própria lista avisa "Dia completo" uma vez só no dia', async () => {
-    const first = await taskFor(me);
-    const last = await taskFor(me, { title: 'Regar' });
+  // avisos-essenciais: o "Dia completo" saiu; o par fica sabendo pelo bloco
+  // fechado (E.bloco-fechado), que vai pela fila e não grava no sino antigo.
+  test('fechar todas as diárias da própria lista não grava mais "Dia completo"', async () => {
+    const first = await taskFor(me, { period: 'manha' });
+    const last = await taskFor(me, { title: 'Regar', period: 'manha' });
 
     await toggle(first);
     await toggle(last);
-    const notice = await waitForNotification({ recipient: partner._id, category: 'tarefa-dia' });
-    expect(notice.title).toBe('Dia completo');
-    expect(notice.body).toBe('🎉 Victor concluiu todas as tarefas diárias de hoje.');
 
-    // Desmarca e marca de novo o último: não sai um segundo aviso.
-    await toggle(last);
-    await toggle(last);
-    expect(await countNotificationsAfterWait({ category: 'tarefa-dia' })).toBe(1);
+    expect(await countNotificationsAfterWait({ category: 'tarefa-dia' })).toBe(0);
+    const jobs = await NotificationJob.find({ type: 'E.bloco-fechado' });
+    expect(jobs.map((j) => String(j.user))).toEqual([String(partner._id)]);
   });
 
   test('desmarcar não avisa', async () => {

@@ -79,7 +79,7 @@ describe('registro BotAction', () => {
     const { botAction } = await completeTask(bot, { taskId: item._id, completed: true });
 
     expect(botAction.kind).toBe('completeTask');
-    expect(botAction.before).toEqual({ completed: false, completedAt: null });
+    expect(botAction.before).toEqual({ completed: false, completedAt: null, completedBy: null });
     expect(botAction.after.completed).toBe(true);
   });
 

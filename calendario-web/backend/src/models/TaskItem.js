@@ -32,6 +32,9 @@ const taskItemSchema = new mongoose.Schema(
 
     completed: { type: Boolean, default: false },
     completedAt: { type: Date, default: null },
+    // Quem concluiu (avisos-essenciais): quem fecha o bloco ou conclui a
+    // tarefa não recebe o aviso disso. Interno; nenhuma tela mostra.
+    completedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
 
     // dayKey (YYYY-MM-DD) do último reset noturno aplicado a este item —
     // garante idempotência caso o cron dispare mais de uma vez no mesmo dia
