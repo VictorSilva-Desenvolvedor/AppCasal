@@ -1,6 +1,6 @@
 # Tarefa: Avisos essenciais (compromisso, hábito, tarefas e os dois resumos do dia)
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a regra de quem recebe um compromisso também precisa do campo "é só de fulano", criado em acoes-do-robo
+**Status**: Executada no ramo `app-ativo` (missões 1 a 16 feitas em 18/12/2026; falta a 17, conferência em uso real; não publicada) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: fila-de-avisos (no roadmap); a regra de quem recebe um compromisso também precisa do campo "é só de fulano", criado em acoes-do-robo
 
 ## Problema
 
@@ -281,25 +281,61 @@ Só em uso real (verificação manual): os horários ao longo de um dia inteiro,
 
 ## Missões
 
-- [ ] Missão 1: Backend (extração) — exportar a regra "este hábito vale hoje?" e conferir que o caso quinzenal funciona (se `chat-inicio` ainda não fez) — verify: test (UC5)
-- [ ] Missão 2: Backend — "quem recebe um compromisso" num lugar próprio, com a regra nova: os dois, ou só a pessoa de `onlyFor`; o convite não conta mais — verify: test (UC11)
-- [ ] Missão 3: Backend (extração) — função que devolve as próximas datas de um compromisso em dia de São Paulo e o instante da hora marcada — verify: test (UC2)
-- [ ] Missão 4: Backend — tipos de hora marcada: `A.1h`, `A.15min` e `A.na-hora`, com a mesma etiqueta por data e a marca de que tocam dentro do silêncio — verify: test (UC1, UC4, UC11)
-- [ ] Missão 5: Backend — `A.vespera` e `A.contagem`, com a regra para o que repete por dia ou por semana — verify: test (UC2, UC3)
-- [ ] Missão 6: Backend — `B.na-hora`: só nos dias em que o hábito vale e só para quem ainda não fez — verify: test (UC5, UC6, UC11)
-- [ ] Missão 7: Backend — hábito sem horário: aprender a hora e o dia de costume pelas marcações e usar no `B.na-hora` — verify: test (UC15)
-- [ ] Missão 8: Backend — `B.sequencia-em-risco`: um aviso por pessoa às 21h, incluindo o hábito sem horário e sem histórico — verify: test (UC7)
-- [ ] Missão 9: Backend — `C.abre-periodo` e `C.fecha-periodo`, com as horas dos períodos num ponto só — verify: test (UC8)
-- [ ] Missão 10: Backend — `H.manha` e o montador do resumo com linhas separadas — verify: test (UC9)
-- [ ] Missão 11: Backend — `H.fechamento` — verify: test (UC10)
-- [ ] Missão 12: Backend — avisar a fila nos pontos onde compromisso, hábito e tarefa mudam fora das ações (editar, apagar, desfazer, congelar, reordenar) — verify: test (UC4, UC13)
-- [ ] Missão 13: Backend — os avisos ao parceiro passam pela fila como `E.direto`, mantendo histórico e chave de desligar — verify: test (UC12)
-- [ ] Missão 14: Backend — `E.bloco-fechado`: um aviso ao par quando todas as tarefas de um bloco (manhã, tarde ou noite) foram feitas, no lugar do "Dia completo" — verify: test (UC16)
-- [ ] Missão 14b: Backend — `E.tarefa-feita`: concluir uma tarefa sem bloco ("o dia todo", avulsa, semanal ou mensal) avisa o par, uma por tarefa, 2 minutos depois; desmarcar antes cancela — verify: test (UC17)
-- [ ] Missão 14c: Backend — contagem de 10, 5, 3 e 1 dia: novo padrão e conversão única dos compromissos com `[5, 3, 1]` — verify: test (UC2, UC18)
-- [ ] Missão 15: Backend — desligar os envios antigos: apagar os dois despertadores de lembrete, os dois serviços e a rota manual — verify: test (UC13)
-- [ ] Missão 16: Backend — aposentar as marcas `ReminderLog` e `HabitReminderLog` (apagar os modelos; os dados ficam no banco) — verify: test (UC13)
-- [ ] Missão 17: Verificação em uso — um dia inteiro com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
+- [x] Missão 1: Backend (extração) — exportar a regra "este hábito vale hoje?" e conferir que o caso quinzenal funciona (se `chat-inicio` ainda não fez) — verify: test (UC5)
+- [x] Missão 2: Backend — "quem recebe um compromisso" num lugar próprio, com a regra nova: os dois, ou só a pessoa de `onlyFor`; o convite não conta mais — verify: test (UC11)
+- [x] Missão 3: Backend (extração) — função que devolve as próximas datas de um compromisso em dia de São Paulo e o instante da hora marcada — verify: test (UC2)
+- [x] Missão 4: Backend — tipos de hora marcada: `A.1h`, `A.15min` e `A.na-hora`, com a mesma etiqueta por data e a marca de que tocam dentro do silêncio — verify: test (UC1, UC4, UC11)
+- [x] Missão 5: Backend — `A.vespera` e `A.contagem`, com a regra para o que repete por dia ou por semana — verify: test (UC2, UC3)
+- [x] Missão 6: Backend — `B.na-hora`: só nos dias em que o hábito vale e só para quem ainda não fez — verify: test (UC5, UC6, UC11)
+- [x] Missão 7: Backend — hábito sem horário: aprender a hora e o dia de costume pelas marcações e usar no `B.na-hora` — verify: test (UC15)
+- [x] Missão 8: Backend — `B.sequencia-em-risco`: um aviso por pessoa às 21h, incluindo o hábito sem horário e sem histórico — verify: test (UC7)
+- [x] Missão 9: Backend — `C.abre-periodo` e `C.fecha-periodo`, com as horas dos períodos num ponto só — verify: test (UC8)
+- [x] Missão 10: Backend — `H.manha` e o montador do resumo com linhas separadas — verify: test (UC9)
+- [x] Missão 11: Backend — `H.fechamento` — verify: test (UC10)
+- [x] Missão 12: Backend — avisar a fila nos pontos onde compromisso, hábito e tarefa mudam fora das ações (editar, apagar, desfazer, congelar, reordenar) — verify: test (UC4, UC13)
+- [x] Missão 13: Backend — os avisos ao parceiro passam pela fila como `E.direto`, mantendo histórico e chave de desligar — verify: test (UC12)
+- [x] Missão 14: Backend — `E.bloco-fechado`: um aviso ao par quando todas as tarefas de um bloco (manhã, tarde ou noite) foram feitas, no lugar do "Dia completo" — verify: test (UC16)
+- [x] Missão 14b: Backend — `E.tarefa-feita`: concluir uma tarefa sem bloco ("o dia todo", avulsa, semanal ou mensal) avisa o par, uma por tarefa, 2 minutos depois; desmarcar antes cancela — verify: test (UC17)
+- [x] Missão 14c: Backend — contagem de 10, 5, 3 e 1 dia: novo padrão e conversão única dos compromissos com `[5, 3, 1]` — verify: test (UC2, UC18)
+- [x] Missão 15: Backend — desligar os envios antigos: apagar os dois despertadores de lembrete, os dois serviços e a rota manual — verify: test (UC13)
+- [x] Missão 16: Backend — aposentar as marcas `ReminderLog` e `HabitReminderLog` (apagar os modelos; os dados ficam no banco) — verify: test (UC13)
+- [ ] Missão 17: Verificação em uso — um dia inteiro com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build. **Aguarda publicação.** Roteiro com a conta Teste: publicar entre 22h e 23h59 (ver "Transição em produção"), rodar `npm run migrate:offsets` na VPS e, no dia seguinte, seguir os itens 1 a 8 de "Como saber que ficou pronto"; os itens 1 a 5 e 8 dão para fazer com a conta Teste; 6 e 7 precisam de uma segunda pessoa no mesmo espaço. Conferir também o sino (aviso do parceiro depois das 22h continua aparecendo) e a rota de saúde (`notifyQueue.pending` sobe depois das 00:10)
+
+## Decisões tomadas na execução (18/12/2026)
+
+Sem perguntar, por serem o caminho mais simples e coerente com o plano:
+
+1. **Só nasce o que ainda vale.** `planDay` (fila) descarta o que já passou da validade. Cada tipo pode encurtar o prazo de criação com `planGraceMs`: `A.1h`, `C.abre-periodo` e `C.fecha-periodo` só nascem até 5 minutos depois da hora. É o que faz o "em 1 hora" não existir num compromisso criado a 30 minutos (o plano dizia "já venceu", mas pela validade de 20 minutos antes ele ainda valeria) e evita "Manhã: 1 tarefa" logo depois de a pessoa criar a própria tarefa às 9h.
+2. **Releitura também para tipo sem item.** A fila agora chama o `load` de qualquer tipo que tenha um; os sem item (sequência em risco, tarefas por período, resumos, bloco fechado, `E.direto`) relêem a partir da pessoa e do dia e se cancelam com `done` quando não há mais nada a dizer.
+3. **Texto de hora marcada calculado no envio**: se o aviso sai atrasado (compromisso criado a 10 minutos), diz "em 10 minutos", não "em 15".
+4. **Avisos de hora marcada são planejados pelo dia em que saem**: o "em 1 hora" de um compromisso à 0h30 sai às 23h30 da véspera, no planejamento da véspera.
+5. **Chaves**: hora marcada e véspera por pessoa + compromisso + dia + hora (hora nova, chave nova; a antiga é cancelada por `itemChanged` ou pela releitura); contagem por pessoa + compromisso + dia + N; hábito por pessoa + hábito + dia; tarefas por pessoa + dia + período; resumos e sequência em risco por pessoa + dia; bloco fechado por quem recebe + dona + dia + período; tarefa feita por quem recebe + tarefa + dia.
+6. **Véspera independe da lista de antecedência** (sai sempre, menos no que repete por dia ou semana); a contagem usa só os números maiores que 1 da lista.
+7. **Quem recebe compromisso**: todas as pessoas do espaço do casal (o espaço tem no máximo 2), filtradas por `onlyFor`. Quem silenciou lembretes tem o aviso cancelado na rodada (motivo `muted`), como a fila já faz.
+8. **Hábito**: só pessoas com `includeInHabits`, como o resto dos hábitos. A meta de "N vezes por semana" conta a semana de domingo a sábado, como a avaliação da sequência. O `B.na-hora` também se cancela se o hábito deixou de valer hoje (frequência mudou).
+9. **Hora de costume**: uma marcação por dia (a primeira), para hábito de quantidade não contar 8 marcações num dia; com número par de marcações, a hora do meio é a média das duas do meio. O silêncio considerado é o da própria pessoa (`quietStart`/`quietEnd`).
+10. **Sequência em risco**: o semanal entra quando o que falta para a meta é maior ou igual aos dias que restam contando hoje, e também precisa de sequência 2+. Com um hábito sem sequência na lista (o sem horário e sem histórico), o título vira "N hábitos por marcar hoje".
+11. **Fecha período**: o tempo do título é calculado até o fim do período ("Manhã termina em 30 minutos", "Noite termina em 1h30").
+12. **Resumos**: a segunda linha da manhã é a primeira linha que existir (compromissos, senão hábitos, senão tarefas); o título só leva as partes que não são zero. Hábitos do resumo da manhã são todos os que valem hoje. No fechamento sem nada aberto: "Tudo feito." Abrem `/app`. Cada linha leva o assunto (`events`, `habits`, `tasks`, `open`).
+13. **`TaskItem.completedBy`** (campo interno, nenhuma tela mostra): gravado ao concluir, limpo ao desmarcar, na virada do dia e no desfazer. Sem ele não havia como saber "quem concluiu a última tarefa" nem "quem concluiu não recebe".
+14. **`E.tarefa-feita`** vai para todos do espaço menos quem concluiu (inclusive quando a pessoa conclui uma tarefa da própria lista); uma vez por tarefa e dia; vale 2 horas. Texto: "Maria concluiu uma tarefa" / "Comprar ração.". **`E.bloco-fechado`** vale 2 horas; texto "Maria fechou a manhã" / "4 de 4 tarefas feitas.".
+15. **`E.direto`**: o texto vem do registro do sino (`Notification`) ligado ao aviso; a chave é o id desse registro; a etiqueta é a que quem chama passar, ou `E.direto:<id>`. O parâmetro `soundGroup` de `notifyPartner` saiu (sempre `casal`). A chave de desligar continua conferida antes de agendar.
+16. **Sino**: o aviso do parceiro que não saiu pela fila (venceu no silêncio, cancelado) continua aparecendo pelo histórico antigo; o que saiu aparece uma vez e conta uma vez nos não lidos (antes contaria duas).
+17. **Rotas avisam a fila antes de responder** (com `await`, falha não derruba a rota). Item novo para a fila: `itemType: 'Habit'`. Reordenar avisa sem `itemId` (só replaneja). Criar hábito também avisa.
+18. **Conversão da contagem é um comando**, `npm run migrate:offsets` (rodar uma vez na VPS depois de publicar), e não roda sozinha na subida: rodando a cada subida, ela trocaria de novo quem escolheu `5, 3, 1` depois. O padrão novo também foi para a tela (`calendarUtils.js` e o texto de ajuda do formulário), senão a tela mandaria `5, 3, 1` em todo compromisso novo.
+19. **`api/cron/event-reminders.js` e `api/cron/habit-reminders.js` (Vercel) apagados**: dependiam dos serviços apagados e quebrariam se alguém os chamasse; já não estavam agendados. O README deixou de mandar configurar o cron-job.org. `midnight-tasks.js` ficou (é de `servidor-na-vps`).
+20. **Apagar hábito** não apaga mais `HabitReminderLog` (o modelo saiu); os avisos do hábito são cancelados pelo `itemChanged`.
+
+## Transição em produção
+
+Hoje a VPS roda o lembrete de compromisso às 8h e o de hábito a cada minuto. A publicação troca os dois pela fila de uma vez: o código novo não tem mais os despertadores antigos, e na subida (`recoverMissedWork`) a fila planeja o dia com os tipos novos. Não existe período com os dois ligados.
+
+- **Quando publicar: entre 22h e 23h59.** Nesse horário as janelas do dia dos tipos novos já venceram (contagem até 20h, véspera até 21h30, hábito até 2 horas depois do horário) e o silêncio segura o que não é hora marcada; o lembrete antigo das 8h já rodou hoje e não roda mais amanhã. A partir das 00:10 tudo é do sistema novo. Sem aviso em dobro e sem buraco. O único aviso que sai na mesma noite é o de hora marcada de compromisso daquela noite, que o sistema antigo nunca mandava.
+- **Publicando durante o dia** não há buraco, mas pode haver dobra uma vez: a contagem das 9h30 repete o "é em N dias" das 8h (até 20h), a véspera das 19h repete o "é em 1 dia" das 8h, e o hábito cujo horário foi nas últimas 2 horas recebe de novo.
+- **Depois de publicar**: `npm run migrate:offsets` uma vez na VPS (pasta do backend, usuário `appcasal`). Sem isso nada quebra; os compromissos antigos só ficam sem o aviso de 10 dias.
+- Os dados de `ReminderLog` e `HabitReminderLog` continuam no banco, sem uso, até o usuário autorizar a remoção.
+
+**Não verificado aqui:** a Missão 17 (um dia real nos dois celulares: horários, som de cada grupo, a troca do "em 1 hora" pelo "em 15 minutos" na tela), a publicação e a conversão no banco de produção, e o tempo de resposta das rotas em produção agora que elas replanejam o dia do casal ao mudar um item (nos testes, cada chamada leva dezenas de milissegundos).
 
 ## Como saber que ficou pronto
 

@@ -73,7 +73,7 @@ Acrescentado depois dos planos de `frases-de-teste`, `acoes-do-robo`, `cerebro-d
 | `sweepExpiredPending` | Fecha as perguntas vencidas gravando o palpite; registrada no relógio | cerebro-do-robo |
 | `announce` | Fala iniciada pelo robô na conversa, sem mensagem de alguém antes | cerebro-do-robo |
 | `getToday` | A função por trás de `GET /api/today`; devolve também a lista curta "confira" e a pergunta em aberto de quem abriu | chat-inicio |
-| `isDayExpected` | "Este hábito vale hoje?", exportada de `habitStreakService.js` | chat-inicio |
+| `isDayExpected` | "Este hábito vale hoje?", exportada de `habitStreakService.js` (feito por `avisos-essenciais`, 18/12/2026) | chat-inicio |
 | `dayKeyFromDate` | Exportada de `utils/dayKey.js` (feito por `fila-de-avisos`, 18/12/2026) | fila-de-avisos |
 | `frontend/src/features/inicio/` | A pasta da tela nova | chat-inicio |
 
@@ -90,7 +90,7 @@ Acrescentado depois dos planos de `entrega-de-avisos`, `fila-de-avisos`, `botoes
 | Campos do aviso em `deliver` | `id`, `type`, `title`, `body`, `link`, `tag`, `soundGroup`, `expiresAt` e os botões | entrega-de-avisos |
 | Endereço do item | A tela + `?item=<id>`; para compromisso que repete, `&dia=<AAAA-MM-DD>` | entrega-de-avisos |
 | `Settings`: `quietStart`, `quietEnd`, `pausedUntil` | Silêncio à noite (padrão 22:00 a 04:30) e pausa. Só os tipos "de hora marcada" tocam dentro do silêncio | fila-de-avisos |
-| Códigos dos tipos | Formato letra da família + nome: `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `E.bloco-fechado`, `H.manha`, `H.fechamento`. `A.1h`, `A.15min` e `A.na-hora` são os tipos "de hora marcada". `E.bloco-fechado` é definitivo: avisa o par quando todas as tarefas de um bloco (manhã, tarde ou noite) da lista de alguém foram feitas, no lugar do aviso por tarefa. `E.direto` é provisório: os avisos ao par de hoje passando pela fila até `catalogo-completo` agrupá-los. O `A.foi` saiu da Entrega 1 e nasce em `habito-tarefa` | avisos-essenciais |
+| Códigos dos tipos | Formato letra da família + nome (lista final em "Avisos essenciais, como ficou no código", abaixo): `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `E.bloco-fechado`, `H.manha`, `H.fechamento`. `A.1h`, `A.15min` e `A.na-hora` são os tipos "de hora marcada". `E.bloco-fechado` é definitivo: avisa o par quando todas as tarefas de um bloco (manhã, tarde ou noite) da lista de alguém foram feitas, no lugar do aviso por tarefa. `E.direto` é provisório: os avisos ao par de hoje passando pela fila até `catalogo-completo` agrupá-los. O `A.foi` saiu da Entrega 1 e nasce em `habito-tarefa` | avisos-essenciais |
 | `buildMorningSummary` | O resumo da manhã em linhas separadas, reaproveitado por `resumo-no-grupo` | avisos-essenciais |
 | Botões | Códigos: `done`, `snooze` e `reply`. O `no` ("não fui") nasce na Entrega 2, com o aviso "foi?" (`habito-tarefa`). `appVersion` em `DeviceToken` decide, por aparelho, se o Android recebe o aviso no formato novo (com botões) ou no antigo. Sem internet, o aviso diz que não registrou e o celular tenta de novo sozinho (`NoticeRetryWorker`) | botoes-no-aviso |
 | `POST /api/notifications/:id/action` | O `:id` é o do `NotificationJob`. A rota que já existe, `PATCH /api/notifications/:id/read`, usa o histórico antigo (`Notification`): mesmo prefixo, registros diferentes | botoes-no-aviso |
@@ -256,3 +256,23 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `timeKeyFromDate`, `currentTimeInTimezone`, `zonedDateTime(dayKey, 'HH:MM')`, `dayKeyFromDate` | Hora de São Paulo num lugar só | `backend/src/utils/dayKey.js` |
 | `appendFeedPage`, `feedTimeLabel` | Regras puras da lista do sino | `frontend/src/lib/notificationFeed.js` |
 | `api.getNotificationFeed(before)`, `api.markNotificationFeedSeen()`, `api.testQueuedPush()` | Chamadas novas | `frontend/src/services/api.js` |
+
+## Avisos essenciais, como ficou no código (avisos-essenciais, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| Tipos registrados | `A.1h`, `A.15min`, `A.na-hora` (os três `timed`), `A.vespera`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco`, `C.abre-periodo`, `C.fecha-periodo`, `H.manha`, `H.fechamento`, `E.direto` (provisório), `E.bloco-fechado`, `E.tarefa-feita`. Um arquivo por família; `catalog.js` carrega `types/` no fim | `backend/src/services/notify/types/` (`events`, `habits`, `tasks`, `summaries`, `couple`) |
+| `planGraceMs` | Campo opcional do tipo: até quanto tempo depois da hora o planejamento ainda cria o aviso (padrão: a validade). `planDay` da fila descarta o que já venceu | `notify/catalog.js`, `notify/queue.js` |
+| `load` sem item | A releitura vale para qualquer tipo com `load`, mesmo sem `itemId` (relê pela pessoa e pelo dia) | `notify/queue.js` |
+| `itemChanged({ ..., now })` | `now` opcional (testes); `itemType` ganhou `'Habit'`; `itemId` pode faltar (só replaneja) | `notify/queue.js` |
+| `isEventForUser(event, userId)`, `eventRecipients(event)` | Quem recebe um compromisso: os dois, ou só a pessoa de `onlyFor`; sem quem silenciou lembretes | `notify/eventRecipients.js` |
+| `eventDayKey`, `occurrenceDays(event, de, até)`, `occursOn(event, dia)`, `occurrenceInstant(event, dia)` | Datas de um compromisso em dia de São Paulo (lidas pelos dígitos) e o instante da hora marcada | `backend/src/utils/recurrence.js` |
+| `isDayExpected` | Exportada (feito aqui, antes de `chat-inicio`) | `services/habitStreakService.js` |
+| `habitStateFor`, `habitsForUserOnDay` | Hábitos que valem para a pessoa no dia, com "já fez?" e o andamento da semana | `notify/habitDay.js` |
+| `learnUsualSchedule(marcações, dia)`, `USUAL` | Hora e dias de costume de um hábito sem horário (função pura) e os valores de partida | `notify/habitUsualTime.js` |
+| `buildMorningSummary`, `buildNightSummary` | `{ counts, lines: [{ subject, text }], title, body }` ou null; `subject`: `events`, `habits`, `tasks`, `open` | `notify/summaries.js` |
+| `TIMES`, `PERIODS`, `PERIOD_KEYS`, `PARTNER_DELAY_MS` | Grade de horários e horas dos períodos, num ponto só | `notify/timetable.js` |
+| `plural`, `joinList`, `hourLabel`, `weekdayDate`, `inLabel` | Pedaços dos textos fixos | `notify/wording.js` |
+| `TaskItem.completedBy` | Quem concluiu (interno) | `models/TaskItem.js` |
+| `Event.DEFAULT_REMINDER_OFFSETS` | `[10, 5, 3, 1]`; `convertReminderOffsets()` e `npm run migrate:offsets` (conversão única de `[5, 3, 1]`) | `models/Event.js`, `services/reminderOffsets.js`, `src/migrateReminderOffsets.js` |
+| Saíram | `reminderService`, `habitReminderService`, `ReminderLog`, `HabitReminderLog`, `POST /api/reminders/run-now`, os despertadores `lembretes-de-compromisso` e `lembretes-de-habito`, `api/cron/event-reminders.js` e `api/cron/habit-reminders.js`, o aviso "Dia completo" | — |
