@@ -218,7 +218,8 @@ describe('mudanças (UC4)', () => {
   test('criado a 30 minutos da hora: só o de 15 minutos e o da hora existem', async () => {
     await event();
     await plan(me, DAY, sp('14:30'));
-    const types = (await NotificationJob.find({ user: me._id, type: /^A\./ })).map((j) => j.type).sort();
+    // O "foi?" (A.foi, habito-tarefa) sai depois da hora e não entra nesta conta.
+    const types = (await NotificationJob.find({ user: me._id, type: /^A\./ })).map((j) => j.type).filter((t) => t !== 'A.foi').sort();
     expect(types).toEqual(['A.15min', 'A.na-hora']);
   });
 
@@ -226,6 +227,6 @@ describe('mudanças (UC4)', () => {
     await event();
     await plan();
     await plan();
-    expect(await NotificationJob.countDocuments({ user: me._id, type: /^A\./ })).toBe(3);
+    expect(await NotificationJob.countDocuments({ user: me._id, type: /^A\./, $nor: [{ type: 'A.foi' }] })).toBe(3);
   });
 });
