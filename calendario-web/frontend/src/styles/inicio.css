@@ -276,3 +276,17 @@
 .inicio-changes {
   @apply text-sm pl-5;
 }
+
+/* ---------- Configurações: Uso da IA ---------- */
+
+.ai-usage-table {
+  @apply w-full text-sm;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-usage-table th,
+.ai-usage-table td {
+  @apply text-left py-1 pr-2;
+  border-bottom: 1px solid var(--color-border);
+}

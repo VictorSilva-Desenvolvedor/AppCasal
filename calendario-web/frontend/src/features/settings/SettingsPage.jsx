@@ -6,6 +6,7 @@ import { ColorThemeSwatches } from './ColorThemeSwatches.jsx';
 import { PushNotificationToggle } from './PushNotificationToggle.jsx';
 import { FcmTestButton } from './FcmTestButton.jsx';
 import { PreferencesForm } from './PreferencesForm.jsx';
+import { AiUsageCard } from './AiUsageCard.jsx';
 
 export function SettingsPage() {
   const { theme, background, saveThemeAndBackground } = useTheme();
@@ -78,6 +79,7 @@ export function SettingsPage() {
       <PushNotificationToggle />
       <FcmTestButton />
       <PreferencesForm />
+      <AiUsageCard />
     </section>
   );
 }
