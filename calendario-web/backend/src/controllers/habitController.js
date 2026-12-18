@@ -5,6 +5,20 @@ const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
+const { activeRoutineOf, lockedError, sameDays } = require('../services/actions/routineLock');
+
+// Hábito de rotina: nome, dias e horário de lembrete só mudam pela rotina; o
+// pedido que só repete o que já está passa (a tela manda o hábito inteiro).
+function changesRoutineRule(habit, body) {
+  if (body.name !== undefined && body.name !== habit.name) return true;
+  if (body.reminderTime !== undefined && (body.reminderTime || null) !== (habit.reminderTime || null)) return true;
+  if (body.active === false) return true;
+  if (body.frequency !== undefined) {
+    if (body.frequency?.kind !== habit.frequency.kind) return true;
+    if (!sameDays(body.frequency?.daysOfWeek, habit.frequency.daysOfWeek)) return true;
+  }
+  return false;
+}
 
 // O hábito mudou: a fila refaz os avisos dele (avisos-essenciais).
 const habitChanged = (req, habit, change) =>
@@ -191,6 +205,10 @@ async function update(req, res) {
     err.status = 403;
     throw err;
   }
+  if (changesRoutineRule(habit, req.body)) {
+    const routine = await activeRoutineOf(habit);
+    if (routine) throw lockedError(routine);
+  }
 
   const {
     name,
@@ -314,6 +332,8 @@ async function archive(req, res) {
     err.status = 403;
     throw err;
   }
+  const routine = await activeRoutineOf(habit);
+  if (routine) throw lockedError(routine);
 
   habit.active = false;
   await habit.save();
@@ -352,6 +372,10 @@ async function remove(req, res) {
   }
   if (habit.active) {
     return res.status(400).json({ message: 'Arquive o hábito antes de excluí-lo permanentemente' });
+  }
+  // O hábito de uma rotina guarda o histórico dela: nunca sai de vez.
+  if (habit.routine) {
+    return res.status(409).json({ message: 'Este hábito guarda o histórico de uma rotina e não pode ser excluído' });
   }
 
   await Habit.findByIdAndDelete(habit._id);

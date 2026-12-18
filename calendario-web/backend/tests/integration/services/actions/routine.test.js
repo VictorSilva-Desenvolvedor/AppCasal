@@ -9,7 +9,13 @@ const db = require('../../../helpers/db');
 const queue = require('../../../../src/services/notify/queue');
 const { waitForNotification, countNotificationsAfterWait } = require('../../../helpers/waitFor');
 const { makeActor } = require('../../../../src/services/actions/actor');
-const { createRoutine } = require('../../../../src/services/actions/routine');
+const { createRoutine, deleteRoutine } = require('../../../../src/services/actions/routine');
+const HabitCheckin = require('../../../../src/models/HabitCheckin');
+const request = require('supertest');
+const server = require('../../../../src/app');
+const { tokenFor } = require('../../../helpers/authToken');
+const { updateEvent } = require('../../../../src/services/actions/updateEvent');
+const { deleteEvent } = require('../../../../src/services/actions/deleteEvent');
 
 let me;
 let partner;
@@ -131,5 +137,105 @@ describe('um aviso só (UC6)', () => {
     expect(String(botAction.itemId)).toBe(String(routine._id));
     expect(await countNotificationsAfterWait({ recipient: partner._id })).toBe(0);
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('deleteRoutine e as travas (UC8)', () => {
+  const LOCKED = 'Isto faz parte da rotina "Psicólogo": mude ou apague pela rotina';
+  let auth;
+
+  beforeEach(() => {
+    auth = { Authorization: `Bearer ${tokenFor(me)}` };
+  });
+
+  test('apaga compromissos e tarefa, arquiva o hábito e mantém as marcações', async () => {
+    const { routine } = await createRoutine(app, PSI, { now: NOW });
+    const old = await Event.create({ title: 'Psicólogo', date: new Date('2026-11-04T00:00:00Z'), creator: me._id, routine: routine._id });
+    await Routine.updateOne({ _id: routine._id }, { $push: { pastEvents: old._id } });
+    await HabitCheckin.create({ habit: routine.habit, user: me._id, day: '2026-12-16', team: 'principal' });
+    spy.mockClear();
+
+    await deleteRoutine(app, { routineId: routine._id });
+
+    expect(await Event.countDocuments()).toBe(0);
+    expect(await TaskItem.findById(routine.task)).toBeNull();
+    const habit = await Habit.findById(routine.habit);
+    expect(habit.active).toBe(false);
+    expect(await HabitCheckin.countDocuments({ habit: routine.habit })).toBe(1);
+    expect((await Routine.findById(routine._id)).archived).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0][0]).toMatchObject({ itemType: 'Routine', change: 'deleted' });
+  });
+
+  test('rotina de outro casal não é encontrada', async () => {
+    const { routine } = await createRoutine(app, PSI, { now: NOW });
+    const stranger = makeActor({ userId: me._id, team: 'outro' });
+    await expect(deleteRoutine(stranger, { routineId: routine._id })).rejects.toMatchObject({ status: 404 });
+  });
+
+  test('apagar de vez o hábito de uma rotina é recusado, mesmo depois de apagar a rotina', async () => {
+    const { routine } = await createRoutine(app, PSI, { now: NOW });
+    await deleteRoutine(app, { routineId: routine._id });
+
+    const res = await request(server).delete(`/api/habits/${routine.habit}/permanent`).set(auth);
+
+    expect(res.status).toBe(409);
+    expect(await Habit.findById(routine.habit)).not.toBeNull();
+  });
+
+  test('arquivar o hábito por fora é recusado enquanto a rotina existe', async () => {
+    const { routine } = await createRoutine(app, PSI, { now: NOW });
+    const res = await request(server).delete(`/api/habits/${routine.habit}`).set(auth);
+    expect(res.status).toBe(409);
+    expect(res.body.message).toBe(LOCKED);
+  });
+
+  test('mudar nome ou dias do hábito por fora é recusado; emoji e cor continuam livres', async () => {
+    const { routine } = await createRoutine(app, PSI, { now: NOW });
+
+    const name = await request(server).put(`/api/habits/${routine.habit}`).set(auth).send({ name: 'Terapia' });
+    const days = await request(server)
+      .put(`/api/habits/${routine.habit}`)
+      .set(auth)
+      .send({ frequency: { kind: 'dias_semana', daysOfWeek: [4] } });
+    const same = await request(server)
+      .put(`/api/habits/${routine.habit}`)
+      .set(auth)
+      .send({ name: 'Psicólogo', emoji: '🧠', frequency: { kind: 'dias_semana', daysOfWeek: [3] }, reminderTime: null });
+
+    expect(name.status).toBe(409);
+    expect(days.status).toBe(409);
+    expect(same.status).toBe(200);
+    expect(same.body.emoji).toBe('🧠');
+  });
+
+  test('mudar dia, hora ou nome do compromisso por fora é recusado; a cor muda e os lembretes ficam vazios', async () => {
+    const { routine } = await createRoutine(app, PSI, { now: NOW });
+
+    await expect(updateEvent(app, { eventId: routine.event, changes: { time: '16:00' } })).rejects.toMatchObject({ status: 409, message: LOCKED });
+    await expect(updateEvent(app, { eventId: routine.event, changes: { title: 'Terapia' } })).rejects.toMatchObject({ status: 409 });
+
+    const res = await request(server)
+      .put(`/api/events/${routine.event}`)
+      .set(auth)
+      .send({ title: 'Psicólogo', date: '2026-12-16T12:00:00.000Z', time: '15:00', recurrenceRule: { frequency: 'weekly', interval: 1, daysOfWeek: [3] }, color: '#ff0000' });
+    expect(res.status).toBe(200);
+    const event = await Event.findById(routine.event);
+    expect(event.color).toBe('#ff0000');
+    expect(event.reminderOffsets).toEqual([]);
+    expect(String(event.onlyFor)).toBe(String(me._id));
+  });
+
+  test('apagar o compromisso ou a tarefa por fora é recusado', async () => {
+    const { routine } = await createRoutine(app, PSI, { now: NOW });
+
+    await expect(deleteEvent(app, { eventId: routine.event })).rejects.toMatchObject({ status: 409 });
+    const task = await request(server).delete(`/api/task-items/${routine.task}`).set(auth);
+    const rename = await request(server).patch(`/api/task-items/${routine.task}`).set(auth).send({ title: 'Terapia' });
+
+    expect(task.status).toBe(409);
+    expect(rename.status).toBe(409);
+    expect(await Event.findById(routine.event)).not.toBeNull();
+    expect(await TaskItem.findById(routine.task)).not.toBeNull();
   });
 });

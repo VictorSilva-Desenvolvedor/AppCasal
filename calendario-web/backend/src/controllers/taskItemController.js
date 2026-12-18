@@ -9,6 +9,7 @@ const { completeTask, findTaskInTeam } = require('../services/actions/completeTa
 const { appActor } = require('../services/actions/actor');
 const { announceItemChanged } = require('../services/actions/announce');
 const { withRoutineState } = require('../services/routineState');
+const { activeRoutineOf, lockedError } = require('../services/actions/routineLock');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 
 // O dono da lista manda sempre. Quem só adicionou (createdBy) mexe enquanto o
@@ -60,6 +61,12 @@ async function update(req, res) {
     return res.status(404).json({ message: 'Tarefa não encontrada' });
   }
   if (!canManage(item, req.userId)) throw forbidden();
+
+  // Tarefa de rotina: o nome só muda pela rotina (habito-tarefa).
+  if (title !== undefined && title !== item.title) {
+    const routine = await activeRoutineOf(item);
+    if (routine) throw lockedError(routine);
+  }
 
   if (title !== undefined) {
     if (typeof title !== 'string' || !title.trim()) {
@@ -165,6 +172,8 @@ async function remove(req, res) {
     return res.status(404).json({ message: 'Tarefa não encontrada' });
   }
   if (!canManage(item, req.userId)) throw forbidden();
+  const routine = await activeRoutineOf(item);
+  if (routine) throw lockedError(routine);
 
   const wasOwnList = String(item.belongsTo) === req.userId;
 

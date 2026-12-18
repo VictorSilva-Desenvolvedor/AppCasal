@@ -7,6 +7,7 @@ const { recordBotAction } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
 const { isBot } = require('./actor');
 const { itemLink } = require('../notify/itemLink');
+const { guardEventChanges } = require('./routineLock');
 
 // Campos que se corrigem num compromisso.
 const EDITABLE = [
@@ -40,8 +41,10 @@ async function findEventInTeam(eventId, team) {
 //
 // Compromisso que se repete tem uma regra só: mudar a hora muda todas as
 // ocorrências, inclusive as passadas.
-async function updateEvent(actor, { eventId, changes = {} } = {}) {
+async function updateEvent(actor, { eventId, changes: requested = {} } = {}) {
   const current = await findEventInTeam(eventId, actor.team);
+  // Compromisso de rotina: dia, hora e nome só pela rotina (habito-tarefa).
+  const changes = await guardEventChanges(current, requested);
   const beforeDoc = current.toObject({ depopulate: true });
 
   const update = {};

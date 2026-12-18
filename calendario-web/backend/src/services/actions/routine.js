@@ -144,4 +144,47 @@ async function createRoutine(actor, input = {}, { now = new Date() } = {}) {
   return { routine, botAction };
 }
 
-module.exports = { createRoutine, validateRule, daysLabel, eventFields, WEEKDAYS };
+async function findRoutineInTeam(routineId, team) {
+  const routine = require('mongoose').isValidObjectId(routineId) ? await Routine.findById(routineId) : null;
+  if (!routine || routine.team !== team || routine.archived) throw actionError(404, 'Rotina não encontrada');
+  return routine;
+}
+
+// Tira a rotina: os compromissos (atual e anteriores) e a tarefa saem; o
+// hábito é arquivado com todas as marcações, que são o histórico da rotina.
+async function dismantle(routine) {
+  await Event.deleteMany({ _id: { $in: [routine.event, ...routine.pastEvents].filter(Boolean) } });
+  if (routine.task) await TaskItem.deleteOne({ _id: routine.task });
+  if (routine.habit) await Habit.updateOne({ _id: routine.habit }, { active: false });
+  routine.archived = true;
+  await routine.save();
+}
+
+async function deleteRoutine(actor, { routineId } = {}) {
+  const routine = await findRoutineInTeam(routineId, actor.team);
+  await dismantle(routine);
+
+  await logActivity({
+    actor: actor.userId,
+    action: 'deleted',
+    module: 'habito',
+    itemTitle: routine.name,
+    details: 'Apagou a rotina; o hábito ficou arquivado com o histórico',
+    team: actor.team,
+  });
+
+  if (!isBot(actor)) {
+    notifyPartner({
+      actorId: actor.userId,
+      title: 'Rotina apagada',
+      body: `🔁 A rotina "${routine.name}" foi apagada. O histórico ficou nos hábitos arquivados.`,
+      link: '/app/habitos',
+      category: 'habit',
+    }).catch((err) => console.error('Falha ao notificar rotina apagada:', err.message));
+  }
+
+  await announceItemChanged(actor, { itemType: 'Routine', itemId: routine._id, change: 'deleted' });
+  return { routine };
+}
+
+module.exports = { createRoutine, deleteRoutine, findRoutineInTeam, dismantle, validateRule, daysLabel, eventFields, WEEKDAYS };

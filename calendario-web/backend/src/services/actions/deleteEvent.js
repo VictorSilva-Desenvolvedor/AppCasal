@@ -5,6 +5,7 @@ const { actionError } = require('./errors');
 const { recordBotAction, snapshot } = require('./botActionLog');
 const { announceItemChanged } = require('./announce');
 const { isBot } = require('./actor');
+const { activeRoutineOf, lockedError } = require('./routineLock');
 
 // Apagar compromisso. Mesmas regras da rota DELETE /api/events/:id: só do
 // espaço do casal, histórico e aviso "Evento excluído" ao par (só pelo app).
@@ -14,6 +15,8 @@ const { isBot } = require('./actor');
 // Pelo robô, a foto inteira do compromisso (inclusive `onlyFor`) vai para o
 // BotAction: é dela que o desfazer recria o registro, com o mesmo identificador.
 async function deleteEvent(actor, { eventId } = {}) {
+  const routine = await activeRoutineOf(await Event.findOne({ _id: eventId, team: actor.team }, 'routine'));
+  if (routine) throw lockedError(routine);
   const event = await Event.findOneAndDelete({ _id: eventId, team: actor.team });
   if (!event) throw actionError(404, 'Evento não encontrado');
 
