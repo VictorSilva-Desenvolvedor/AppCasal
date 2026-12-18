@@ -24,8 +24,19 @@ const { resolveSoundGroup, hasSound } = require('./soundGroups');
 //   anterior na tela em vez de empilhar
 // - soundGroup: 'atencao' | 'casal' | 'conversa' | 'sistema' (padrão 'atencao')
 // - expiresAt: validade
+// - buttons: até três { code, label } (catalog.buttonsFor)
 // Os envios recebem o aviso já pronto, com `silent` calculado do grupo, para o
 // lado do aparelho (sw.js) só ler campos.
+const MAX_BUTTONS = 3;
+
+function normalizeButtons(buttons) {
+  if (!Array.isArray(buttons)) return [];
+  return buttons
+    .filter((b) => b && typeof b.code === 'string' && b.code && typeof b.label === 'string' && b.label)
+    .slice(0, MAX_BUTTONS)
+    .map((b) => ({ code: b.code, label: b.label }));
+}
+
 function normalizeNotice(notice) {
   const soundGroup = resolveSoundGroup(notice.soundGroup);
   return {
@@ -38,6 +49,7 @@ function normalizeNotice(notice) {
     soundGroup,
     silent: !hasSound(soundGroup),
     expiresAt: notice.expiresAt ? new Date(notice.expiresAt) : null,
+    buttons: normalizeButtons(notice.buttons),
   };
 }
 

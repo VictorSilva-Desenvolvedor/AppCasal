@@ -50,6 +50,14 @@ const notificationJobSchema = new mongoose.Schema(
     // para a lista do sino mostrar uma linha só.
     notification: { type: mongoose.Schema.Types.ObjectId, ref: 'Notification', default: null },
 
+    // Botões (botoes-no-aviso): os códigos que saíram no aviso, a resposta
+    // da pessoa e quantas vezes este aviso já é um adiamento.
+    actions: { type: [String], default: [] },
+    answerAction: { type: String, default: null },
+    answerText: { type: String, default: '' },
+    answerMessage: { type: String, default: '' },
+    snoozeCount: { type: Number, default: 0 },
+
     // Medição (medir-avisos, botoes-no-aviso) e sino.
     sentAt: { type: Date, default: null },
     openedAt: { type: Date, default: null },

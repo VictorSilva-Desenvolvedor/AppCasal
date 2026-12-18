@@ -129,8 +129,10 @@ async function sendOne(def, job, now) {
 
   let result;
   let text;
+  let buttons = [];
   try {
     text = await def.build(job, check.item, now);
+    buttons = await catalog.buttonsFor(def, job, check.item, now);
     result = await notify.deliver(job.user, {
       id: String(job._id),
       type: job.type,
@@ -140,6 +142,7 @@ async function sendOne(def, job, now) {
       tag: job.tag,
       soundGroup: job.soundGroup,
       expiresAt: job.expiresAt,
+      buttons,
     });
   } catch (err) {
     result = { delivered: false, reason: 'failed', error: err.message };
@@ -153,6 +156,7 @@ async function sendOne(def, job, now) {
       body: text.body,
       bodySource: text.bodySource || 'fixed',
       link: text.link || job.link,
+      actions: buttons.map((b) => b.code),
     });
     return 'sent';
   }

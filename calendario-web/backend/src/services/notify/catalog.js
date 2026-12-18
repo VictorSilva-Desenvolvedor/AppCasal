@@ -23,6 +23,14 @@
 //   ainda pode ser criado pelo planejamento (padrão: a validade inteira)
 // - planDay({ user, dayKey, now }) (opcional): o que esta pessoa tem para o dia
 //   -> lista de parâmetros de queue.schedule (sem team/user/type, que a fila põe)
+//
+// Botões no aviso (botoes-no-aviso), todos opcionais:
+// - buttons(job, item, now): até três { code, label } (use BUTTONS). Códigos
+//   padrão: 'done', 'snooze', 'reply'; 'open' só abre o item no aparelho e não
+//   chama o servidor. 'snooze' só sai enquanto a volta cabe no limite.
+// - onAction: { done({ job, item, actor }), reply({ job, item, actor, text }) }
+//   -> { message } (frase curta que o aparelho mostra). O 'snooze' é da rota.
+// - snoozeUntil(job): até quando faz sentido adiar (sem isso, não adia).
 
 // Ordem quando dois caem juntos (roadmap): hora marcada, dinheiro vencendo,
 // robô, parceiro, hábito e tarefa, resumo, lazer. O teste fica por último.
@@ -36,6 +44,17 @@ const PRIORITY = {
   leisure: 70,
   test: 90,
 };
+
+// Botões padrão. O rótulo é o que aparece no aviso.
+const BUTTONS = {
+  done: { code: 'done', label: 'Feito' },
+  snooze: { code: 'snooze', label: 'Adiar 1h' },
+  reply: { code: 'reply', label: 'Responder' },
+  open: { code: 'open', label: 'Abrir' },
+};
+const MAX_BUTTONS = 3;
+const SNOOZE_MS = 60 * 60 * 1000;
+const MAX_SNOOZES = 3;
 
 const REQUIRED = ['code', 'family', 'soundGroup', 'priority', 'validityMs', 'build'];
 
@@ -70,6 +89,24 @@ function isMutedBy(def, settings) {
   return settings[def.offSwitch.field] === def.offSwitch.offWhen;
 }
 
+// "Adiar 1h" cabe? Até três adiamentos por aviso, e a volta não passa do
+// limite do tipo. O silêncio da noite quem confere é a rota (precisa das
+// preferências da pessoa).
+function canSnooze(def, job, now = new Date()) {
+  if (!def.snoozeUntil) return false;
+  if ((job.snoozeCount || 0) >= MAX_SNOOZES) return false;
+  const limit = def.snoozeUntil(job);
+  return Boolean(limit) && now.getTime() + SNOOZE_MS <= new Date(limit).getTime();
+}
+
+// Os botões deste aviso agora: os do tipo, sem o "Adiar" que não cabe mais,
+// no máximo três.
+async function buttonsFor(def, job, item, now = new Date()) {
+  if (!def.buttons) return [];
+  const list = (await def.buttons(job, item, now)) || [];
+  return list.filter((b) => b && (b.code !== 'snooze' || canSnooze(def, job, now))).slice(0, MAX_BUTTONS);
+}
+
 // Tipo de teste: o botão "aviso de teste em 1 minuto" de Configurações. Prova
 // o caminho inteiro (fila, relógio, entrega). Vale poucos minutos: se cair no
 // silêncio, vence em vez de sair de madrugada.
@@ -87,7 +124,15 @@ defineType({
   }),
 });
 
-module.exports = { PRIORITY, defineType, getType, listTypes, removeType, isMutedBy };
+module.exports = {
+  PRIORITY,
+  BUTTONS,
+  MAX_BUTTONS,
+  SNOOZE_MS,
+  MAX_SNOOZES,
+  canSnooze,
+  buttonsFor,
+  defineType, getType, listTypes, removeType, isMutedBy };
 
 // Os tipos de verdade, depois do module.exports: eles usam defineType.
 require('./types');
