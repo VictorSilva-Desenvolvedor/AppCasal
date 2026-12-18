@@ -1,3 +1,4 @@
 // Fontes do catálogo completo (catalogo-completo; costuras.md "sources"): cada
 // arquivo lê o banco de uma família e registra os tipos dela no catalog.
 require('./bills');
+require('./vehicle');

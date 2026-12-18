@@ -3,6 +3,8 @@ const VehicleMaintenance = require('../models/VehicleMaintenance');
 const VehiclePayment = require('../models/VehiclePayment');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
+const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
 
 async function list(req, res) {
   const { includeArchived } = req.query;
@@ -95,6 +97,8 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  // Odômetro novo: a fila replaneja os avisos de manutenção por km.
+  await announceItemChanged(appActor(req), { itemType: 'Vehicle', itemId: vehicle._id, change: 'updated' });
   res.json(vehicle);
 }
 

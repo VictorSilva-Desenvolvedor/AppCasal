@@ -313,7 +313,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [ ] Missão 4: Backend — definir no catálogo os tipos novos das famílias B, C, D, E, F, G e H, cada um com grupo de som, prioridade e três variações de texto fixo — verify: test (UC4)
 - [x] Missão 5: Backend — fonte de contas: véspera, hoje e atrasada, lendo parcela de veículo e despesa do Financeiro, com agrupamento — verify: test (UC5)
 - [x] Missão 6: Backend — pagar, apagar ou mudar a data de uma conta cancela ou reagenda os avisos dela para os dois — verify: test (UC5)
-- [ ] Missão 7: Backend — fonte de veículo: manutenção por data, manutenção por km quando o odômetro muda, e odômetro parado — verify: test (UC6)
+- [x] Missão 7: Backend — fonte de veículo: manutenção por data, manutenção por km quando o odômetro muda, e odômetro parado — verify: test (UC6)
 - [ ] Missão 8: Backend — fonte de metas e reembolsos: marco de objetivo, reembolso novo, quitado, parado e acerto da semana — verify: test (UC7)
 - [ ] Missão 9: Backend — fonte do mês: mês anterior aberto, contas fixas do mês novo e contas da semana — verify: test (UC8)
 - [ ] Missão 10: Backend — pulso do financeiro, sem valores para quem esconde valores — verify: test (UC8)
@@ -343,6 +343,8 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - MissÃµes 5 e 6: os tipos de dinheiro moram em `services/notify/sources/` (`bills.js`), registrados no catalog pelo `types/index.js`. Cada aviso de conta relÃª a conta na hora de enviar: paga (por qualquer um), apagada ou com a data mudada, Ã© cancelado. VÃ©spera agrupa com 2 ou mais no mesmo vencimento; hoje, com 3 ou mais; abaixo disso, um aviso por conta. Atrasada sai um por conta (dia seguinte e quinto dia). O "Paguei" no aviso sÃ³ existe na parcela (`payVehiclePayment`); na despesa, o botÃ£o abre o item.
 - **DiferenÃ§a do plano:** a cÃ³pia das fixas do mÃªs (`ensureCurrentMonth`) nÃ£o Ã© chamada a cada leitura de contas, porque o replanejamento de qualquer aÃ§Ã£o criaria o mÃªs do Financeiro como efeito colateral. O relÃ³gio garante o mÃªs de cada casal antes de planejar o dia (`clock.js`, `planTheDay`), Ã s 00:10 e no boot.
 - As rotas de parcela (criar, mudar, apagar) e de lanÃ§amento (mudar, marcar pago, apagar) passam a avisar a fila (`announceItemChanged`), para uma conta nova ou com data nova ser planejada no mesmo dia.
+
+- MissÃ£o 7: `sources/vehicle.js`. A manutenÃ§Ã£o por km Ã© planejada quando o odÃ´metro muda (a rota do veÃ­culo passa a avisar a fila), uma vez por valor de odÃ´metro. Um aviso pode trocar o grupo de som e a prioridade do tipo (`schedule` aceita `soundGroup` e `priority`): a manutenÃ§Ã£o que vence hoje toca, a de 7 dias antes chega em silÃªncio. As rotas de manutenÃ§Ã£o tambÃ©m avisam a fila. O `D.odometro` Ã© do rodÃ­zio lento: declara `light: 'slow'` e `lightPlan` (sem hora), que sÃ³ o planejador chama.
 
 ## Como saber que ficou pronto
 

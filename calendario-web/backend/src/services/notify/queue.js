@@ -64,8 +64,10 @@ async function schedule(params) {
     sendAt,
     expiresAt: params.expiresAt ? new Date(params.expiresAt) : new Date(sendAt.getTime() + def.validityMs),
     tag: params.tag || (params.itemId ? `${def.code}:${params.itemId}` : def.code),
-    soundGroup: def.soundGroup,
-    priority: def.priority,
+    // O tipo diz o grupo e a prioridade; um aviso pode trocar (ex.: manutenção
+    // que vence hoje toca, a de 7 dias antes chega em silêncio).
+    soundGroup: params.soundGroup || def.soundGroup,
+    priority: params.priority ?? def.priority,
     link: params.link || '',
     notification: params.notification || null,
     snoozeCount: params.snoozeCount || 0,

@@ -2,6 +2,11 @@ const VehicleMaintenance = require('../models/VehicleMaintenance');
 const Vehicle = require('../models/Vehicle');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
+const { appActor } = require('../services/actions/actor');
+const { announceItemChanged } = require('../services/actions/announce');
+
+// A fila replaneja os avisos de manutenção (catalogo-completo).
+const changed = (req, itemId, change) => announceItemChanged(appActor(req), { itemType: 'VehicleMaintenance', itemId, change });
 const PRESETS = require('../data/vehicleMaintenancePresets');
 
 const CATEGORIES = ['oleo', 'revisao', 'pneus', 'freios', 'outros'];
@@ -53,6 +58,7 @@ async function create(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, item._id, 'created');
   res.status(201).json(item);
 
   notifyPartner({
@@ -93,6 +99,7 @@ async function update(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, item._id, 'updated');
   res.json(item);
 }
 
@@ -158,6 +165,7 @@ async function complete(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, item._id, 'updated');
   res.json(item);
 
   notifyPartner({
@@ -218,6 +226,7 @@ async function applyPreset(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, null, 'created');
   res.status(201).json({ created, skipped });
 }
 
@@ -233,6 +242,7 @@ async function remove(req, res) {
     team: req.userTeam,
   });
 
+  await changed(req, item._id, 'deleted');
   res.status(204).send();
 }
 
