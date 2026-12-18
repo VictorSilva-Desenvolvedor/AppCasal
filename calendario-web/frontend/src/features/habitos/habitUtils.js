@@ -2,7 +2,6 @@ export const HABIT_TYPE_LABELS = {
   casal: 'Sincronizado',
   individual: 'Individual',
   espelhado: 'Espelhado',
-  alternado: 'Alternado',
   colaborativo: 'Colaborativo',
 };
 
@@ -10,7 +9,6 @@ export const HABIT_TYPE_DESCRIPTIONS = {
   casal: 'Cada um faz o hábito no seu próprio ritmo, todo dia — os dois são acompanhados lado a lado.',
   individual: 'Só uma pessoa faz esse hábito; o check-in é sempre dela.',
   espelhado: 'Como o Sincronizado: cada um faz e marca o próprio check-in todo dia.',
-  alternado: 'Só uma pessoa por vez faz o hábito, revezando entre os dois a cada check-in.',
   colaborativo: 'Uma lista de subtarefas que vocês dividem e completam juntos.',
 };
 
@@ -64,10 +62,6 @@ export function isDayComplete(habit, dayKey, checkinsByDay, users) {
     const activeSubtaskIds = (habit.subtasks || []).filter((s) => s.active).map((s) => String(s._id));
     if (activeSubtaskIds.length === 0) return false;
     return activeSubtaskIds.every((id) => dayCheckins.some((c) => String(c.subtask?._id ?? c.subtask) === id));
-  }
-
-  if (habit.type === 'alternado') {
-    return dayCheckins.length > 0;
   }
 
   const ownerId = habit.owner?._id ?? habit.owner;

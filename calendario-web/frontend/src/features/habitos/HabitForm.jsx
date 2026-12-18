@@ -39,9 +39,6 @@ export function HabitForm({ habit, users, currentUserId, onSaved, onCancel }) {
   // Sem parceiro no time, "Sincronizado" não tem com quem sincronizar.
   const [type, setType] = useState(habit?.type ?? (users.length > 1 ? 'casal' : 'individual'));
   const [owner, setOwner] = useState(habit?.owner?._id ?? habit?.owner ?? currentUserId ?? '');
-  const [startingUserId, setStartingUserId] = useState(
-    habit?.currentTurnUserId?._id ?? habit?.currentTurnUserId ?? currentUserId ?? ''
-  );
   const [subtaskInputs, setSubtaskInputs] = useState(
     habit?.subtasks?.length
       ? habit.subtasks.map((s) => ({ _id: s._id, label: s.label, active: s.active }))
@@ -117,7 +114,6 @@ export function HabitForm({ habit, users, currentUserId, onSaved, onCancel }) {
         maxMissesPerWeek: Number(maxMissesPerWeek),
         freezesPerMonth: Number(freezesPerMonth),
         owner: type === 'individual' ? owner : undefined,
-        startingUserId: type === 'alternado' ? startingUserId : undefined,
         goalType,
         targetValue: goalType === 'quantitativo' ? Number(targetValue) : undefined,
         unit: goalType === 'quantitativo' ? unit : undefined,
@@ -205,22 +201,6 @@ export function HabitForm({ habit, users, currentUserId, onSaved, onCancel }) {
           {type === 'individual' && (
             <Field label="De quem é esse hábito" htmlFor="habit-owner">
               <select id="habit-owner" value={owner} onChange={(event) => setOwner(event.target.value)}>
-                {users.map((u) => (
-                  <option key={u._id} value={u._id}>
-                    {u.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-
-          {type === 'alternado' && (
-            <Field label={isEditing ? 'De quem é a vez agora' : 'Quem começa'} htmlFor="habit-starting-user">
-              <select
-                id="habit-starting-user"
-                value={startingUserId}
-                onChange={(event) => setStartingUserId(event.target.value)}
-              >
                 {users.map((u) => (
                   <option key={u._id} value={u._id}>
                     {u.name}

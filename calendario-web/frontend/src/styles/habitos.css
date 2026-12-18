@@ -259,7 +259,7 @@
 /* ---------- Formulários (hábito e check-in) ---------- */
 
 .habit-type-toggle {
-  /* flex-wrap: no celular os tipos (Alternado, Colaborativo) vazavam pela borda. */
+  /* flex-wrap: no celular os tipos (Espelhado, Colaborativo) vazavam pela borda. */
   @apply flex flex-wrap gap-2;
 }
 
@@ -352,27 +352,11 @@
   @apply mt-0;
 }
 
-/* ---------- Progresso semanal / turno (alternado) ---------- */
+/* ---------- Progresso semanal ---------- */
 
 .habit-week-progress {
   @apply text-xs m-0;
   color: var(--habit-text-muted);
-}
-
-.habit-turn-chip {
-  @apply flex items-center gap-1.5 text-xs font-medium m-0 w-fit px-2 py-1 rounded-full;
-  background: color-mix(in oklch, var(--habit-purple) 14%, transparent);
-  color: var(--habit-purple);
-}
-
-.habit-turn-chip.is-mine {
-  background: var(--habit-coral);
-  color: var(--color-on-primary);
-}
-
-.habit-turn-chip .icon {
-  width: 14px;
-  height: 14px;
 }
 
 /* ---------- Colaborativo: resumo + checklist ---------- */

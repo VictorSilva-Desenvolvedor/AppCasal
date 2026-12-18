@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { displayStreak } from './habitUtils.js';
+import {
+  displayStreak,
+  groupCheckinsByDay,
+  HABIT_TYPE_DESCRIPTIONS,
+  HABIT_TYPE_LABELS,
+  isDayComplete,
+} from './habitUtils.js';
 
 const me = { _id: 'u1', name: 'Eu' };
 const today = new Date(2026, 9, 15, 12);
@@ -28,5 +34,29 @@ describe('displayStreak', () => {
     const habit = individualHabit({ currentStreak: 3, lastEvaluatedDay: '2026-10-15' });
     const checkins = [{ habit: 'h1', user: me._id, day: '2026-10-15' }];
     expect(displayStreak(habit, checkins, [me], today)).toBe(3);
+  });
+});
+
+// sem-vez-alternada, UC8: quatro tipos, e Sincronizado exige os dois.
+describe('tipos de hábito', () => {
+  it('são exatamente os quatro que ficam, sem o alternado', () => {
+    const types = ['casal', 'individual', 'espelhado', 'colaborativo'];
+    expect(Object.keys(HABIT_TYPE_LABELS)).toEqual(types);
+    expect(Object.keys(HABIT_TYPE_DESCRIPTIONS)).toEqual(types);
+  });
+});
+
+describe('isDayComplete', () => {
+  const partner = { _id: 'u2', name: 'Par' };
+  const synced = { _id: 'h2', type: 'casal', goalType: 'binario', freezeDays: [] };
+
+  it('Sincronizado só completa com a marcação dos dois', () => {
+    const one = groupCheckinsByDay([{ habit: 'h2', user: me._id, day: '2026-10-15' }]);
+    const both = groupCheckinsByDay([
+      { habit: 'h2', user: me._id, day: '2026-10-15' },
+      { habit: 'h2', user: partner._id, day: '2026-10-15' },
+    ]);
+    expect(isDayComplete(synced, '2026-10-15', one, [me, partner])).toBe(false);
+    expect(isDayComplete(synced, '2026-10-15', both, [me, partner])).toBe(true);
   });
 });

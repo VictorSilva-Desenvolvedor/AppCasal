@@ -77,7 +77,6 @@ export function HabitCard({
   const streak = displayStreak(habit, checkins, users);
   const weekProgress = computeWeekProgress(habit, checkins, users);
   const isIndividual = habit.type === 'individual';
-  const isAlternado = habit.type === 'alternado';
   const isColaborativo = habit.type === 'colaborativo';
   const ownerId = habit.owner?._id ?? habit.owner;
 
@@ -86,11 +85,9 @@ export function HabitCard({
 
   const canCheckin = isIndividual
     ? ownerId === currentUserId
-    : isAlternado
-      ? String(habit.currentTurnUserId?._id ?? habit.currentTurnUserId) === currentUserId
-      : !isColaborativo; // colaborativo usa o checklist, não o botão de check-in direto
+    : !isColaborativo; // colaborativo usa o checklist, não o botão de check-in direto
 
-  const isShared = !isIndividual && !isAlternado && !isColaborativo;
+  const isShared = !isIndividual && !isColaborativo;
   const memberStatuses = isShared
     ? users.map((u) => {
         const checkin = todayCheckins.find((c) => (c.user?._id ?? c.user) === u._id);
@@ -106,10 +103,6 @@ export function HabitCard({
     : null;
   const activeSubtasks = isColaborativo ? habit.subtasks.filter((s) => s.active) : [];
   const subtasksDoneCount = isColaborativo ? activeSubtasks.filter((s) => doneSubtaskIds.has(String(s._id))).length : 0;
-
-  const turnUserId = String(habit.currentTurnUserId?._id ?? habit.currentTurnUserId);
-  const isMyTurn = isAlternado && turnUserId === currentUserId;
-  const turnUser = isAlternado ? users.find((u) => u._id === turnUserId) : null;
 
   return (
     <div
@@ -148,13 +141,6 @@ export function HabitCard({
       {weekProgress && (
         <p className="habit-week-progress">
           {weekProgress.done}/{weekProgress.target} esta semana
-        </p>
-      )}
-
-      {isAlternado && (
-        <p className={`habit-turn-chip${isMyTurn ? ' is-mine' : ''}`}>
-          <Icon name="habit-swap" />
-          {isMyTurn ? 'Sua vez' : `Vez de ${turnUser?.name ?? '—'}`}
         </p>
       )}
 
