@@ -1,6 +1,6 @@
 # Tarefa: Ações que o robô consegue executar
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Feita (18/12/2026; bateria 170 → 262 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 ## Problema
 
@@ -200,7 +200,7 @@ Testes que já existem e precisam continuar passando sem alteração:
 - [x] Missão 15: Backend — prazo do desfazer: direto por 3 dias; depois, devolver o que vai mudar e só desfazer com confirmação — verify: test (UC14)
 - [x] Missão 16: Backend — tirar o aviso "Tarefa concluída" (um por tarefa da lista do par), mantendo "Dia completo" e "Nova tarefa" — verify: test (UC13)
 - [x] Missão 17: Backend — cortar o "Novo evento" para ações do robô, manter o empurrão de hábito e chamar `itemChanged` em toda ação e todo desfazer — verify: test (UC12)
-- [ ] Missão 18: Backend — conferência final com a bateria inteira de testes — verify: build
+- [x] Missão 18: Backend — conferência final com a bateria inteira de testes — verify: build
 
 ## Como saber que ficou pronto
 
