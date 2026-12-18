@@ -211,3 +211,88 @@ describe('aviso ao par nas rotas de compromisso', () => {
     expect(await countNotificationsAfterWait({ recipient: me._id })).toBe(0);
   });
 });
+
+describe('"é só de fulano" (onlyFor)', () => {
+  test('compromisso novo nasce vazio, isto é, dos dois', async () => {
+    const res = await request(app).post('/api/events').set(meAuth).send({ title: 'Dentista', date: '2026-12-22' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.onlyFor).toBeNull();
+  });
+
+  test('criar aceita uma pessoa do casal', async () => {
+    const res = await request(app)
+      .post('/api/events')
+      .set(meAuth)
+      .send({ title: 'Dentista', date: '2026-12-22', onlyFor: partner._id.toString() });
+
+    expect(res.status).toBe(201);
+    expect(res.body.onlyFor).toBe(partner._id.toString());
+  });
+
+  test('criar recusa alguém de outro espaço ou um identificador inválido', async () => {
+    const outro = await request(app)
+      .post('/api/events')
+      .set(meAuth)
+      .send({ title: 'Dentista', date: '2026-12-22', onlyFor: stranger._id.toString() });
+    const invalido = await request(app)
+      .post('/api/events')
+      .set(meAuth)
+      .send({ title: 'Dentista', date: '2026-12-22', onlyFor: 'nao-e-um-id' });
+
+    expect(outro.status).toBe(400);
+    expect(outro.body.message).toBe('Usuário inválido para essa equipe');
+    expect(invalido.status).toBe(400);
+    expect(await Event.countDocuments()).toBe(0);
+  });
+
+  test('editar aceita uma pessoa do casal e volta a ser dos dois com vazio', async () => {
+    const event = await eventFor(me);
+
+    const marca = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set(meAuth)
+      .send({ title: 'Dentista', date: '2026-12-22', onlyFor: me._id.toString() });
+    expect(marca.status).toBe(200);
+    expect(marca.body.onlyFor).toBe(me._id.toString());
+
+    const limpa = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set(meAuth)
+      .send({ title: 'Dentista', date: '2026-12-22', onlyFor: null });
+    expect(limpa.body.onlyFor).toBeNull();
+  });
+
+  test('editar sem mandar o campo não apaga o que estava marcado', async () => {
+    const event = await eventFor(me, { onlyFor: partner._id });
+
+    const res = await request(app).put(`/api/events/${event._id}`).set(meAuth).send({ title: 'Outro', date: '2026-12-22' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.onlyFor).toBe(partner._id.toString());
+  });
+
+  test('editar recusa alguém de outro espaço', async () => {
+    const event = await eventFor(me);
+
+    const res = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set(meAuth)
+      .send({ title: 'Dentista', date: '2026-12-22', onlyFor: stranger._id.toString() });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Usuário inválido para essa equipe');
+    expect((await Event.findById(event._id)).onlyFor).toBeNull();
+  });
+
+  test('os dois continuam vendo o compromisso na lista', async () => {
+    await eventFor(me, { onlyFor: me._id });
+    const partnerAuth = { Authorization: `Bearer ${tokenFor(partner)}` };
+
+    const mine = await request(app).get('/api/events').set(meAuth);
+    const theirs = await request(app).get('/api/events').set(partnerAuth);
+
+    expect(mine.body).toHaveLength(1);
+    expect(theirs.body).toHaveLength(1);
+  });
+});

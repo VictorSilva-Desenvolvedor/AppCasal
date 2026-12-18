@@ -5,6 +5,7 @@ const { normalizeRule, getOccurrencesInRange, toUTCDateOnly } = require('../util
 const { notifyPartner } = require('../services/notificationService');
 const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/createEvent');
 const { appActor } = require('../services/actions/actor');
+const { resolveOnlyFor } = require('../services/actions/eventRules');
 
 async function list(req, res) {
   const events = await Event.find({ team: req.userTeam }).populate('creator', 'name').sort({ date: 1 });
@@ -58,6 +59,13 @@ async function update(req, res) {
     return res.status(404).json({ message: 'Evento não encontrado' });
   }
 
+  // "É só de fulano" só muda quando o pedido traz o campo: as telas de hoje não
+  // o enviam, e editar por elas não pode apagar o que o robô marcou.
+  const onlyForChange = {};
+  if (req.body.onlyFor !== undefined) {
+    onlyForChange.onlyFor = await resolveOnlyFor(req.body.onlyFor, req.userTeam);
+  }
+
   const frequency = recurrenceRule?.frequency || 'none';
 
   const event = await Event.findByIdAndUpdate(
@@ -74,6 +82,7 @@ async function update(req, res) {
       color: color || null,
       reminderOffsets: Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : [5, 3, 1],
       hideWhenPast: Boolean(hideWhenPast),
+      ...onlyForChange,
     },
     { new: true, runValidators: true }
   ).populate('creator', 'name');

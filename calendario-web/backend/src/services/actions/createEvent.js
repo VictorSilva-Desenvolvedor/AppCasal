@@ -2,20 +2,33 @@ const Event = require('../../models/Event');
 const { logActivity, formatDate } = require('../activityLogger');
 const { notifyPartner } = require('../notificationService');
 const { actionError } = require('./errors');
+const { resolveOnlyFor } = require('./eventRules');
 
 const DEFAULT_REMINDER_OFFSETS = [5, 3, 1];
 
 // Criar compromisso. Mesmas regras da rota POST /api/events: título e data
 // obrigatórios, lembretes padrão de 5, 3 e 1 dia, histórico de atividades e
-// aviso "Novo evento" ao par.
+// aviso "Novo evento" ao par. Aceita `onlyFor` ("é só de fulano").
 async function createEvent(actor, input = {}) {
-  const { title, description, date, time, attachments, recurrenceRule, category, color, reminderOffsets, hideWhenPast } =
-    input;
+  const {
+    title,
+    description,
+    date,
+    time,
+    attachments,
+    recurrenceRule,
+    category,
+    color,
+    reminderOffsets,
+    hideWhenPast,
+    onlyFor,
+  } = input;
 
   if (!title || !date) {
     throw actionError(400, 'Título e data são obrigatórios');
   }
 
+  const onlyForId = await resolveOnlyFor(onlyFor, actor.team);
   const frequency = recurrenceRule?.frequency || 'none';
 
   const event = await Event.create({
@@ -31,6 +44,7 @@ async function createEvent(actor, input = {}) {
     reminderOffsets:
       Array.isArray(reminderOffsets) && reminderOffsets.length ? reminderOffsets : DEFAULT_REMINDER_OFFSETS,
     hideWhenPast: Boolean(hideWhenPast),
+    onlyFor: onlyForId,
     creator: actor.userId,
     team: actor.team,
   });

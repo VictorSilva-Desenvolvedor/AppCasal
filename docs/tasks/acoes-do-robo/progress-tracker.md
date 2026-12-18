@@ -179,7 +179,7 @@ Testes que já existem e precisam continuar passando sem alteração:
 - [x] Missão 8: Extração — levar "criar tarefa" para `services/actions/` e fazer a rota chamar a função — verify: test (UC6)
 - [x] Missão 9: Extração — levar "concluir tarefa" para `services/actions/` recebendo o estado desejado; a rota segue alternando — verify: test (UC6, UC7)
 - [x] Missão 10: Extração — levar "marcar hábito" para `services/actions/` e fazer a rota chamar a função — verify: test (UC3, UC4, UC5)
-- [ ] Missão 11: Backend — campo `onlyFor` no compromisso ("é só de fulano"), aceito em criar e em editar — verify: test (UC15)
+- [x] Missão 11: Backend — campo `onlyFor` no compromisso ("é só de fulano"), aceito em criar e em editar — verify: test (UC15)
 - [ ] Missão 12: Backend — criar o registro `BotAction` e gravá-lo quando a ação vem do robô — verify: test (UC8)
 - [ ] Missão 13: Backend — desfazer "criar compromisso", "criar tarefa", "concluir tarefa" e "marcar hábito" — verify: test (UC9, UC10)
 - [ ] Missão 14: Backend — recusar o desfazer quando alguém já mexeu, quando o dia do hábito já foi julgado ou quando já foi desfeito; qualquer um dos dois desfaz — verify: test (UC11)

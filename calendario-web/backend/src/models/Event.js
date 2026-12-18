@@ -55,6 +55,10 @@ const eventSchema = new mongoose.Schema(
       },
     },
     hideWhenPast: { type: Boolean, default: false },
+    // "É só de fulano": uma pessoa do casal. Vazio (null) quer dizer dos dois,
+    // que é o normal. Não esconde o compromisso de ninguém no calendário; só
+    // decide quem recebe os avisos dele (tarefa avisos-essenciais).
+    onlyFor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     team: { type: String, default: 'principal' },
   },
   { timestamps: true }
