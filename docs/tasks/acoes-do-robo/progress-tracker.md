@@ -171,7 +171,7 @@ Testes que já existem e precisam continuar passando sem alteração:
 
 - [x] Missão 1: Testes — cobrir as rotas de compromisso como são hoje: criar, listar, editar, apagar e recusas — verify: test (UC1)
 - [x] Missão 2: Testes — cobrir o aviso ao par nas rotas de compromisso, com a ajuda de teste que aguarda o registro do aviso — verify: test (UC2)
-- [ ] Missão 3: Testes — cobrir a rota de marcar hábito simples e suas recusas — verify: test (UC3)
+- [x] Missão 3: Testes — cobrir a rota de marcar hábito simples e suas recusas — verify: test (UC3)
 - [ ] Missão 4: Testes — cobrir marcar por quantidade, por etapa e na vez alternada — verify: test (UC4)
 - [ ] Missão 5: Testes — cobrir o empurrão ao par e a remoção de marcação — verify: test (UC5)
 - [ ] Missão 6: Testes — cobrir os avisos de criar e concluir tarefa, incluindo "dia completo" uma vez só — verify: test (UC6)

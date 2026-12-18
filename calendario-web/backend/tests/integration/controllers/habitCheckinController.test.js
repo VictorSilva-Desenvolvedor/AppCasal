@@ -1,0 +1,170 @@
+const request = require('supertest');
+const app = require('../../../src/app');
+const User = require('../../../src/models/User');
+const Habit = require('../../../src/models/Habit');
+const HabitCheckin = require('../../../src/models/HabitCheckin');
+const db = require('../../helpers/db');
+const { tokenFor } = require('../../helpers/authToken');
+const { todayKeyInTimezone, addDaysToKey } = require('../../../src/utils/dayKey');
+
+let me;
+let partner;
+let stranger;
+let meAuth;
+let partnerAuth;
+let strangerAuth;
+let today;
+
+beforeAll(async () => {
+  await db.connect();
+});
+
+beforeEach(async () => {
+  me = await User.create({ name: 'Victor', password: 'senha123', team: 'principal' });
+  partner = await User.create({ name: 'Maria', password: 'senha123', team: 'principal' });
+  stranger = await User.create({ name: 'Outro', password: 'senha123', team: 'teste' });
+  meAuth = { Authorization: `Bearer ${tokenFor(me)}` };
+  partnerAuth = { Authorization: `Bearer ${tokenFor(partner)}` };
+  strangerAuth = { Authorization: `Bearer ${tokenFor(stranger)}` };
+  today = todayKeyInTimezone();
+});
+
+afterEach(async () => {
+  await db.clearDatabase();
+});
+
+afterAll(async () => {
+  await db.closeDatabase();
+});
+
+function habitFor(overrides = {}) {
+  return Habit.create({ name: 'Academia', type: 'casal', createdBy: me._id, team: 'principal', ...overrides });
+}
+
+function checkin(auth, body) {
+  return request(app).post('/api/habit-checkins').set(auth).send(body);
+}
+
+describe('POST /api/habit-checkins — hábito simples', () => {
+  test('grava a marcação de hoje', async () => {
+    const habit = await habitFor();
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today, note: 'feito' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.day).toBe(today);
+    expect(res.body.note).toBe('feito');
+    expect(res.body.user.name).toBe('Victor');
+    expect(res.body.value).toBeNull();
+    expect(res.body.subtask).toBeNull();
+    expect(await HabitCheckin.countDocuments({ habit: habit._id })).toBe(1);
+  });
+
+  test('aceita a marcação de ontem', async () => {
+    const habit = await habitFor();
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: addDaysToKey(today, -1) });
+
+    expect(res.status).toBe(201);
+  });
+
+  test('repetir no mesmo dia é recusado', async () => {
+    const habit = await habitFor();
+    await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toBe('Você já fez check-in nesse dia');
+  });
+
+  test('o par pode marcar o mesmo dia no hábito do casal', async () => {
+    const habit = await habitFor();
+    await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    const res = await checkin(partnerAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(201);
+  });
+
+  test('recusa sem hábito ou sem dia', async () => {
+    const habit = await habitFor();
+
+    const semDia = await checkin(meAuth, { habit: habit._id.toString() });
+    const semHabito = await checkin(meAuth, { day: today });
+
+    expect(semDia.status).toBe(400);
+    expect(semDia.body.message).toBe('Hábito e dia são obrigatórios');
+    expect(semHabito.status).toBe(400);
+  });
+
+  test('recusa dia em formato inválido', async () => {
+    const habit = await habitFor();
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: '18/12/2026' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Dia inválido');
+  });
+
+  test('recusa dia futuro', async () => {
+    const habit = await habitFor();
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: addDaysToKey(today, 1) });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Não é possível fazer check-in de um dia futuro');
+  });
+
+  test('recusa dia anterior a ontem', async () => {
+    const habit = await habitFor();
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: addDaysToKey(today, -2) });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Check-in retroativo só é permitido para hoje ou ontem');
+  });
+
+  test('hábito arquivado não é encontrado', async () => {
+    const habit = await habitFor({ active: false });
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toBe('Hábito não encontrado');
+  });
+
+  test('hábito de outro espaço não é encontrado', async () => {
+    const habit = await habitFor();
+
+    const res = await checkin(strangerAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toBe('Hábito não encontrado');
+  });
+
+  test('hábito individual de outra pessoa é recusado', async () => {
+    const habit = await habitFor({ type: 'individual', owner: partner._id });
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(403);
+    expect(res.body.message).toBe('Este hábito individual não é seu');
+  });
+
+  test('hábito individual do próprio dono é aceito', async () => {
+    const habit = await habitFor({ type: 'individual', owner: me._id });
+
+    const res = await checkin(meAuth, { habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(201);
+  });
+
+  test('sem login, recusa', async () => {
+    const habit = await habitFor();
+
+    const res = await request(app).post('/api/habit-checkins').send({ habit: habit._id.toString(), day: today });
+
+    expect(res.status).toBe(401);
+  });
+});
