@@ -231,8 +231,9 @@ As demais respostas da segunda rodada estão em
       rotina. Recebe da Entrega 1 o aviso "foi?" completo e o desfazer de marcação de hábito
       depois que o dia virou
       depends-on: [acoes-do-robo, sem-vez-alternada, fila-de-avisos]
-- [ ] **acoes-restantes** — pagar parcela de veículo, lançar gasto, salvar filme na watchlist,
-      corrigir e apagar compromisso pelo chat
+- [x] **acoes-restantes** — pagar parcela de veículo, lançar gasto, salvar filme na watchlist,
+      corrigir e apagar compromisso pelo chat (18/12/2026; também a conta que se repete, como a
+      VPS. Pendente: o placar com a IA de verdade, quando a cota do Gemini voltar)
       depends-on: [cerebro-do-robo]
 - [ ] **watchlist-enxuta** — tela reduzida; os itens passam a ser criados pela conversa
       depends-on: [acoes-restantes]

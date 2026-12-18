@@ -1,6 +1,6 @@
 # Tarefa: As ações que faltam ao robô (parcela, gasto, filme, corrigir e apagar compromisso)
 
-**Status**: Em execução · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: cerebro-do-robo (e, por meio dela, acoes-do-robo e frases-de-teste)
+**Status**: Feita (pendente só o placar com a IA de verdade) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: cerebro-do-robo (e, por meio dela, acoes-do-robo e frases-de-teste)
 
 ## Problema
 
@@ -168,12 +168,34 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [x] Missão 15: Extração — levar "apagar compromisso" para `services/actions/` e fazer a rota chamar a função — verify: test (UC4)
 - [x] Missão 16: Backend — desfazer o apagar, recriando o compromisso como era — verify: test (UC13)
 - [x] Missão 17: Backend — recusas do desfazer nas cinco ações — verify: test (UC14)
-- [ ] Missão 18: Backend — os cinco tipos passam a executar no robô, com parcelas e categorias no contexto — verify: test (UC15)
-- [ ] Missão 19: Backend — conferência pelo código e perguntas: qual parcela, qual compromisso, e, antes de apagar um compromisso que se repete, a pergunta "só a próxima ou todas?" ("só a próxima" grava a data em `Event.skippedDates`; "todas" apaga a série; os dois se desfazem) — verify: test (UC16)
-- [ ] Missão 20: Backend — frases de resposta, de pergunta e de recusa das cinco ações — verify: test (UC17)
-- [ ] Missão 21: Backend — passar as frases E2 pelo motor inteiro e rodar o placar de novo — verify: test (UC18)
-- [ ] Missão 22: Backend — `itemChanged` e um aviso só ao par em cada ação — verify: test (UC19)
-- [ ] Missão 23: Backend — conferência final com a bateria inteira de testes — verify: build
+- [x] Missão 18: Backend — os cinco tipos passam a executar no robô, com parcelas e categorias no contexto — verify: test (UC15)
+- [x] Missão 19: Backend — conferência pelo código e perguntas: qual parcela, qual compromisso, e, antes de apagar um compromisso que se repete, a pergunta "só a próxima ou todas?" ("só a próxima" grava a data em `Event.skippedDates`; "todas" apaga a série; os dois se desfazem) — verify: test (UC16)
+- [x] Missão 20: Backend — frases de resposta, de pergunta e de recusa das cinco ações — verify: test (UC17)
+- [x] Missão 21 (parte do motor; o placar com a IA de verdade ficou pendente, ver abaixo): Backend — passar as frases E2 pelo motor inteiro e rodar o placar de novo — verify: test (UC18)
+- [x] Missão 22: Backend — `itemChanged` e um aviso só ao par em cada ação — verify: test (UC19)
+- [x] Missão 23: Backend — conferência final com a bateria inteira de testes — verify: build
+
+## Execução (18/12/2026)
+
+O que ficou no código, além do que as missões dizem:
+
+- **Ações** em `backend/src/services/actions/`: `payVehiclePayment`, `createFinanceEntry` (com `expenseFromChat`, a forma do gasto dito no chat), `saveWatchlistItem`, `updateEvent` (parcial), `deleteEvent`, `skipEventDate` (novo, "só a próxima"), `createRecurringBill` e `payFinanceEntry` (novos, pedido da VPS). Regras do Financeiro saíram do controller para `financeRules.js`; a ligação parcela–Financeiro mora em `vehicleFinance.js`; o desfazer das ações novas mora em `undoRestantes.js`, ligado ao `undoAction`.
+- **Pergunta 1 (C)**: a despesa casada é procurada no mês do **vencimento** da parcela, com o mesmo valor, em aberto, uma só. Sem ela (ou com duas), lança "Veículo: descrição" já paga, na data do vencimento. A rota da tela usa a mesma regra. Campos novos em `VehiclePayment`: `financeEntry` e `financeLink` (`marcou`/`lancou`), com padrão vazio, então não há conversão de banco.
+- **Pergunta 2 (B)**: `Event.skippedDates` foi criado aqui (nem `habito-tarefa` nem `calendario-enxuto` tinham rodado). Os dias pulados saem das contas de ocorrência do servidor (`utils/recurrence.js`, `occurrenceDays`) e do calendário da tela (`lib/recurrence.js` → `isSkippedDay`, usado em `calendarUtils.js`). "Só a próxima"/"todas" são lidos pelo código, sem IA; "sim" sozinho pergunta de novo.
+- **Apagar** nunca vai por palpite: pergunta vencida ou substituída não apaga nada (`NEVER_BY_GUESS` em `receive.js` e `closeWithGuess`).
+- **"Qual?"**: dois compromissos de título parecido viram pergunta; a resposta volta como a ação com o item escolhido e fecha a pergunta. Mesmo esquema para "de qual veículo?".
+- **Corrigir compromisso que se repete pelo robô**: a hora muda em todas as vezes; o dia só muda no semanal de um dia por semana (a série anda junto); nos outros, a resposta manda usar o Calendário.
+- **Conta que se repete (pedido de 18/12/2026)**: vira no Financeiro uma série de despesas "com prazo", uma por mês, em aberto, ligadas pela primeira (`recurringRootId`); dia 31 cai no último dia dos meses curtos. "Paguei a vps" marca a mais antiga em aberto da série. O contexto da IA ganhou "Contas em aberto" (B1…, nome e vencimento, sem valor) e "Categorias de despesa". A frase 39 de `evals/phrases.js` passou de `refuse` para `createRecurringBill`.
+- **Valores no contexto**: as contas e categorias novas vão sem valor. As parcelas de veículo continuam com o valor que `frases-de-teste`/`cerebro-do-robo` já mandavam (o teste delas espera o valor); tirar fica para quando alguém decidir.
+- **Watchlist**: título repetido pelo robô responde "já está na lista"; a capa é buscada depois de salvar, com limite de 5 s.
+
+Conferência final (missão 23): backend 87 suítes, 1134 testes passando; frontend 19 arquivos, 206 testes; build do frontend ok.
+
+Pendente:
+
+- **Placar com a IA de verdade (missão 21)**: a cota do Gemini acabou hoje. Rodar `cd calendario-web/backend && npm run eval:bot` quando a cota voltar e conferir as frases 19 a 23, 31, 38 e 39.
+- **Aviso de cada vencimento da conta (VPS)**: as ações já avisam a fila (`itemChanged` com `FinanceEntry`), mas o tipo de aviso "conta vencendo" é de `catalogo-completo`, que ainda não rodou.
+- **Produção**: nada a converter (campos novos com padrão). As conferências 2 a 6 de "Como saber que ficou pronto" estão cobertas pelos testes automáticos; no app de verdade, só com a conta Teste, depois do deploy.
 
 ## Como saber que ficou pronto
 

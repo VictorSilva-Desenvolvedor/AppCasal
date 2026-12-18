@@ -298,3 +298,21 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | Tabela de preços | `checkedAt`, `usdToBrl`, `models: [{ match, inputPerMTok, outputPerMTok }]`; a aba "Uso da IA" usa a mesma | `services/bot/prices.js` |
 | `BOT_AI_PROVIDER` (`gemini`), `BOT_GEMINI_MODEL` (padrão `gemini-3.5-flash-lite`, escolha do usuário em 18/12/2026), `BOT_GEMINI_FALLBACK_MODEL` (padrão `gemini-3.8-flash`; `off` desliga); `ANTHROPIC_API_KEY` e `BOT_CLAUDE_MODEL` ficam previstas, sem uso (o robô ficou só com o Gemini) | Variáveis novas; `servidor-na-vps` leva para a VPS | `.env.example` |
 | `npm run eval:bot`, `evals/` | Cenário, frases (`phrases.js`, com modelo para frase nova), corretor (`scoreRun`), placar (`summarizeProvider`, `chooseProvider`, `renderScoreboard`), lote de avisos (`measureNotices`) | `backend/evals/` |
+
+## Ações restantes, como ficou no código (acoes-restantes, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `payVehiclePayment(actor, { paymentId })` | Pagar parcela; a parcela pendente que fica paga marca a despesa do mês no Financeiro (uma só, mesmo valor, em aberto) ou lança uma nova, já paga. Desfazer volta os dois lados | `services/actions/payVehiclePayment.js`, `vehicleFinance.js` |
+| `VehiclePayment.financeEntry`, `financeLink` | O lançamento que a parcela marcou (`marcou`) ou lançou (`lancou`) | `models/VehiclePayment.js` |
+| `createFinanceEntry(actor, input)`, `expenseFromChat(...)` | Lançar receita ou despesa; a forma do chat é despesa de hoje (São Paulo), paga, por quem escreveu | `services/actions/createFinanceEntry.js` |
+| `assertMonthOpen`, `isMonthClosed`, `syncLinkedGoal`, `unsyncLinkedGoal`, `syncReimbursement`, `brl` | Regras do Financeiro sem pedido de tela | `services/actions/financeRules.js` |
+| `saveWatchlistItem(actor, input, { skipSameTitle, lookup })` | Salvar item; na forma do robô não repete título e busca a capa depois | `services/actions/saveWatchlistItem.js` |
+| `updateEvent(actor, { eventId, changes })` | Corrigir compromisso, só os campos recebidos; a rota PUT manda o conjunto inteiro | `services/actions/updateEvent.js` |
+| `deleteEvent(actor, { eventId })` | Apagar; o desfazer recria com o mesmo identificador | `services/actions/deleteEvent.js` |
+| `Event.skippedDates`, `skipEventDate(actor, { eventId, day })` | Dias (AAAA-MM-DD) em que a série não acontece. Respeitados por `occurrenceDays` (servidor) e `isSkippedDay` (tela) | `models/Event.js`, `services/actions/skipEventDate.js`, `utils/recurrence.js`, `frontend/src/lib/recurrence.js` |
+| `createRecurringBill(actor, { description, amount, firstDay, months, category })`, `payFinanceEntry(actor, { entryId })`, `oldestOpenInSeries(entry)` | Conta que se repete por meses (série "com prazo" no Financeiro) e pagar a mais antiga em aberto | `services/actions/recurringBill.js` |
+| Tipos de ação novos | `createRecurringBill`, `payFinanceEntry`; campos novos `months`, `financeCategory`; `updateEvent.onlyFor` aceita `casal` | `services/bot/actionTypes.js`, `responseFormat.js` |
+| Contexto novo | `bills: [{ id: 'B1', label, dueDate }]` (contas em aberto, sem valor) e `financeCategories: [nome]` | `services/bot/buildContext.js`, `context.js` |
+| `actionTableRestantes.js` | As linhas da tabela de execução das ações da Entrega 2 | `services/bot/` |
+| `NEVER_BY_GUESS`, `parseScope` | Apagar nunca vai por palpite; "só a próxima"/"todas" lidos pelo código | `services/bot/receive.js` |
