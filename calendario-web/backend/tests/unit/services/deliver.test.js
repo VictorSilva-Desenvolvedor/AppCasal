@@ -112,3 +112,47 @@ describe('deliver — sem dobro', () => {
     expect(await PushSubscription.countDocuments({ user: userId })).toBe(0);
   });
 });
+
+describe('deliver — validade', () => {
+  test('UC4: aviso vencido não é enviado e volta como "vencido"', async () => {
+    await givePhone();
+    await giveBrowser();
+
+    const result = await deliver(userId, { ...notice, expiresAt: new Date(Date.now() - 1000) });
+
+    expect(result).toEqual({ delivered: false, via: null, reason: 'expired' });
+    expect(mockFcmSend).not.toHaveBeenCalled();
+    expect(webpush.sendNotification).not.toHaveBeenCalled();
+  });
+
+  test('UC5 (prazo): o prazo viaja para o Firebase em milissegundos', async () => {
+    await givePhone();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    await deliver(userId, { ...notice, expiresAt });
+
+    const [message] = mockFcmSend.mock.calls[0];
+    expect(message.android.ttl).toBeGreaterThan(14 * 60 * 1000);
+    expect(message.android.ttl).toBeLessThanOrEqual(15 * 60 * 1000);
+  });
+
+  test('UC5 (prazo): o prazo viaja para o push do navegador em segundos', async () => {
+    await giveBrowser();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    await deliver(userId, { ...notice, expiresAt });
+
+    const [, , options] = webpush.sendNotification.mock.calls[0];
+    expect(options.TTL).toBeGreaterThan(14 * 60);
+    expect(options.TTL).toBeLessThanOrEqual(15 * 60);
+  });
+
+  test('sem validade, nenhum prazo é imposto', async () => {
+    await givePhone();
+
+    await deliver(userId, notice);
+
+    const [message] = mockFcmSend.mock.calls[0];
+    expect(message.android.ttl).toBeUndefined();
+  });
+});

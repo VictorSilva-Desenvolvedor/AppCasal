@@ -25,6 +25,13 @@ if (process.env.FCM_SERVICE_ACCOUNT_JSON) {
   console.warn('[FCM] FCM_SERVICE_ACCOUNT_JSON não definida — push notifications desativado.');
 }
 
+// Prazo restante em milissegundos, para o Firebase descartar o aviso se o
+// celular só aparecer depois da validade. Sem validade, fica o padrão dele.
+function ttlMs(expiresAt, now = Date.now()) {
+  if (!expiresAt) return undefined;
+  return Math.max(0, new Date(expiresAt).getTime() - now);
+}
+
 function isFcmReady() {
   return fcmReady;
 }
@@ -49,6 +56,7 @@ async function sendFcmPush(userId, payload) {
         data: { link: payload.link || '' },
         android: {
           priority: 'high',
+          ...(payload.expiresAt ? { ttl: ttlMs(payload.expiresAt) } : {}),
           notification: {
             channelId: ANDROID_CHANNEL_ID,
             priority: 'high',

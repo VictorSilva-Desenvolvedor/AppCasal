@@ -11,6 +11,13 @@ if (vapidConfigured) {
   );
 }
 
+// Prazo restante em segundos (cabeçalho TTL do push da web). Sem validade, a
+// biblioteca usaria quatro semanas; por isso só mandamos quando há prazo.
+function ttlSeconds(expiresAt, now = Date.now()) {
+  if (!expiresAt) return undefined;
+  return Math.max(0, Math.floor((new Date(expiresAt).getTime() - now) / 1000));
+}
+
 function isPushReady() {
   return vapidConfigured;
 }
@@ -34,7 +41,8 @@ async function sendPushNotification(userId, payload) {
           endpoint: subscription.endpoint,
           keys: { p256dh: subscription.keys.p256dh, auth: subscription.keys.auth },
         },
-        JSON.stringify(payload)
+        JSON.stringify(payload),
+        payload.expiresAt ? { TTL: ttlSeconds(payload.expiresAt) } : {}
       );
       sentAny = true;
     } catch (err) {

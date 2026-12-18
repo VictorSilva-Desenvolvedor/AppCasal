@@ -12,11 +12,22 @@
 const fcmService = require('../fcmService');
 const pushService = require('../pushService');
 
+// Validade: um aviso com `expiresAt` no passado não sai. O prazo também viaja
+// com o envio (fcmService e pushService), para o Firebase e o serviço de push
+// do navegador descartarem o aviso se o aparelho ficar desligado até lá.
+function isExpired(notice, now = new Date()) {
+  if (!notice.expiresAt) return false;
+  return new Date(notice.expiresAt).getTime() <= now.getTime();
+}
+
 // Devolve { delivered, via, reason }:
 // - via: 'android' | 'web' | null
-// - reason (quando não entregou): 'no-device' (a pessoa não tem aparelho
-//   válido) ou 'failed' (tem aparelho, mas o envio falhou).
+// - reason (quando não entregou): 'expired' (passou da validade, nada foi
+//   enviado), 'no-device' (a pessoa não tem aparelho válido) ou 'failed'
+//   (tem aparelho, mas o envio falhou).
 async function deliver(userId, notice = {}) {
+  if (isExpired(notice)) return { delivered: false, via: null, reason: 'expired' };
+
   const android = await fcmService.sendFcmPush(userId, notice);
   if (android.sent) return { delivered: true, via: 'android', reason: null };
 
