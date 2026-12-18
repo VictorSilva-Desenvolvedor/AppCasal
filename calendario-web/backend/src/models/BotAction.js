@@ -3,8 +3,22 @@ const mongoose = require('mongoose');
 // O que cada ação do robô criou ou mudou, com o valor de antes. É o que
 // permite desfazer (services/actions/undoAction.js). Ações vindas do app não
 // gravam este registro.
-const KINDS = ['createEvent', 'createTask', 'completeTask', 'checkinHabit'];
-const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin'];
+const KINDS = [
+  'createEvent',
+  'createTask',
+  'completeTask',
+  'checkinHabit',
+  // Entrega 2 (acoes-restantes).
+  'payVehiclePayment',
+  'createFinanceEntry',
+  'saveWatchlistItem',
+  'updateEvent',
+  'deleteEvent',
+  'skipEventDate',
+  'createRecurringBill',
+  'payFinanceEntry',
+];
+const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin', 'VehiclePayment', 'FinanceEntry', 'WatchlistItem'];
 
 const botActionSchema = new mongoose.Schema(
   {

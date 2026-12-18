@@ -155,7 +155,7 @@ Testes que já existem e precisam continuar passando sem alteração: `tests/int
 - [x] Missão 2: Testes — cobrir a rota de criar lançamento como é hoje: recusas, mês fechado, divisão, objetivo e aviso — verify: test (UC2)
 - [x] Missão 3: Testes — cobrir a rota de criar item da watchlist como é hoje — verify: test (UC3)
 - [x] Missão 4: Testes — completar a cobertura de editar e apagar compromisso (substituição total, "de quem é") — verify: test (UC4)
-- [ ] Missão 5: Extração — levar "pagar parcela" para `services/actions/` e fazer a rota chamar a função — verify: test (UC1)
+- [x] Missão 5: Extração — levar "pagar parcela" para `services/actions/` e fazer a rota chamar a função — verify: test (UC1)
 - [ ] Missão 6: Backend — desfazer "pagar parcela" — verify: test (UC5)
 - [ ] Missão 7: Extração — levar "lançar gasto" para `services/actions/`, com a forma do robô (hoje, pago, por quem escreveu) — verify: test (UC2, UC6)
 - [ ] Missão 8: Backend — desfazer "lançar gasto" — verify: test (UC7)

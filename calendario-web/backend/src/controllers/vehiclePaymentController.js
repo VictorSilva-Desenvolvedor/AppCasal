@@ -2,6 +2,8 @@ const VehiclePayment = require('../models/VehiclePayment');
 const Vehicle = require('../models/Vehicle');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
+const { payVehiclePayment } = require('../services/actions/payVehiclePayment');
+const { appActor } = require('../services/actions/actor');
 
 const CATEGORIES = ['financiamento', 'ipva', 'seguro', 'outros'];
 
@@ -87,32 +89,8 @@ async function update(req, res) {
 }
 
 async function pay(req, res) {
-  const item = await VehiclePayment.findOne({ _id: req.params.id, team: req.userTeam });
-  if (!item) return res.status(404).json({ message: 'Pagamento não encontrado' });
-
-  item.status = 'pago';
-  item.paidAt = new Date();
-  await item.save();
-
-  await logActivity({
-    actor: req.userId,
-    action: 'updated',
-    module: 'veiculo',
-    item,
-    itemTitle: item.description,
-    details: 'Pagamento marcado como pago',
-    team: req.userTeam,
-  });
-
-  res.json(item);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: 'Pagamento de veículo quitado',
-    body: `✅ "${item.description}" foi marcado como pago.`,
-    link: '/app/veiculos',
-    category: 'veiculos',
-  }).catch((err) => console.error('Falha ao notificar pagamento quitado:', err.message));
+  const { payment } = await payVehiclePayment(appActor(req), { paymentId: req.params.id });
+  res.json(payment);
 }
 
 async function remove(req, res) {
