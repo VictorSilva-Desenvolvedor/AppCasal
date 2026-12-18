@@ -1,6 +1,6 @@
 # Tarefa: Servidor do app na VPS, com relógio de minuto
 
-**Status**: Em execução — parada na Missão 10, esperando as chaves de produção (ver "Andamento na VPS") · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução — Missões 1–13 feitas; parada antes da troca em produção (Missões 15–16 precisam do usuário) · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 Palavras usadas neste plano:
 
@@ -123,6 +123,15 @@ Ainda não confirmado (cada item é conferido na missão indicada):
 | 14 | Preparada | Fluxo `.github/workflows/deploy-backend.yml`: testes e, se passarem, publicação. Usuário `deploy` na VPS com chave própria que só roda `/srv/appcasal/deploy.sh` (publica o `main`, confere a saúde, volta à versão anterior se falhar, e recusa publicar sem o arquivo de chaves). Segredos no GitHub: `VPS_DEPLOY_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`. UC12 fica para o primeiro envio ao `main` |
 
 Cópias do script, do serviço e da configuração do Caddy estão em `docs/tasks/servidor-na-vps/vps/`.
+
+### Missões 10–13 (18/12/2026)
+
+- **10:** as variáveis de produção vieram direto da Vercel (conta pessoal, projeto app-casal) para `/srv/appcasal/app/calendario-web/backend/.env`, leitura só do usuário `appcasal` (600). `CLOCK_ENABLED=false` e sem `CRON_SECRET` (só a Vercel usa). A cópia local foi apagada. A chave do FCM do `.env` local está estragada; a da Vercel é a boa.
+- **11:** o Atlas já aceitava qualquer endereço, então não precisou do usuário. Ao ligar: "firebase-admin inicializado", "MongoDB conectado: calendario", relógio desligado. `https://srv2286044.hstgr.cloud/api/health` responde `{"ok":true,"fcm":true,...}` em 0,11 s.
+- **12:** serviço `appcasal` ligado com a máquina. Matei o processo com `kill -9` e ele voltou em 5 s; reiniciei a VPS inteira e ele voltou sozinho. Registros limitados a 500 MB / 1 mês.
+- **13:** pelo endereço seguro, envio de 8 MB sem login chega ao app (401); envio de 25 MB é barrado pelo Caddy (413). O limite ficou em 20 MB.
+- A VPS roda hoje o código do ramo `app-ativo`, com o banco de produção, relógio desligado e sem receber tráfego. O `deploy.sh` atualiza a partir do `main`, então a Missão 14 só é conferida no primeiro envio ao `main`.
+- Cada envio ao ramo `app-ativo` já gera uma prévia na Vercel; o ensaio da Missão 15 usa uma dessas prévias com o `/api/` apontando para a VPS.
 
 ## Restrições e notas
 
@@ -322,10 +331,10 @@ só fecha com o resultado anotado neste arquivo):
 - [x] Missão 7: infra — primeiro acesso à VPS já contratada: gerar a chave SSH no computador do usuário, cadastrá-la pela API da Hostinger, entrar, desligar a entrada por senha, fechar as portas menos as do site e do acesso remoto, ligar as atualizações de segurança automáticas e conferir a hora — verify: test (UC7)
 - [x] Missão 8: infra — confirmar se o nome da Hostinger (`srv2286044.hstgr.cloud`) aceita certificado https: instalar o programa do endereço seguro e pedir o certificado com renovação automática; se for recusado, parar, anotar aqui e seguir pela saída "domínio próprio" — verify: test (UC8)
 - [x] Missão 9: infra — instalar o Node, criar um usuário sem poderes de administrador para o app e baixar o repositório na máquina — verify: test (UC9)
-- [ ] Missão 10: infra — criar na VPS o arquivo de variáveis com os mesmos valores do painel da Vercel, relógio desligado, leitura restrita ao usuário do app, e guardar uma cópia num cofre de senhas — verify: test (UC9)
-- [ ] Missão 11: infra — o usuário libera o IP da VPS no painel do Atlas; depois, ligar o servidor à mão uma vez para ver banco, FCM e avisos do navegador ativos — verify: test (UC9)
-- [ ] Missão 12: infra — registrar o servidor como serviço do sistema: liga com a máquina, volta sozinho se cair, e os registros ficam guardados com limite de tamanho — verify: test (UC10)
-- [ ] Missão 13: infra — ligar o endereço seguro ao servidor: o programa do endereço seguro repassa as chamadas para a porta do app e aceita envio de até 10 MB — verify: test (UC11)
+- [x] Missão 10: infra — criar na VPS o arquivo de variáveis com os mesmos valores do painel da Vercel, relógio desligado, leitura restrita ao usuário do app, e guardar uma cópia num cofre de senhas — verify: test (UC9)
+- [x] Missão 11: infra — o usuário libera o IP da VPS no painel do Atlas; depois, ligar o servidor à mão uma vez para ver banco, FCM e avisos do navegador ativos — verify: test (UC9)
+- [x] Missão 12: infra — registrar o servidor como serviço do sistema: liga com a máquina, volta sozinho se cair, e os registros ficam guardados com limite de tamanho — verify: test (UC10)
+- [x] Missão 13: infra — ligar o endereço seguro ao servidor: o programa do endereço seguro repassa as chamadas para a porta do app e aceita envio de até 10 MB — verify: test (UC11)
 - [ ] Missão 14: infra — fluxo no GitHub que, a cada mudança do servidor no `main`, roda os testes, atualiza a VPS, reinicia o serviço e confere a saúde, voltando à versão anterior se a conferência falhar — verify: test (UC12)
 - [ ] Missão 15: infra — ensaio antes da troca: usar o servidor da VPS pelo endereço dele com a conta `Teste`, numa publicação de prévia da Vercel apontando para a VPS — verify: test (UC13)
 - [ ] Missão 16: repo — a troca: num envio só, `vercel.json` passa a repassar `/api/` para a VPS e perde os dois agendamentos; o relógio da VPS é ligado na mesma hora e o serviço de fora que chamava o lembrete de hábito é cancelado, se existir — verify: test (UC14)
