@@ -76,7 +76,7 @@ export function RegisterPage() {
               <Field
                 label="Código do casal (opcional)"
                 htmlFor="couple-code"
-                hint="Se seu par já tem conta, peça o código no lobby dele e vocês entram no mesmo espaço."
+                hint="Se seu par já tem conta, peça o código a ele (menu da casa, na tela inicial) e vocês entram no mesmo espaço."
               >
                 <input
                   type="text"

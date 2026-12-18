@@ -1,4 +1,4 @@
-// Lista única dos módulos do app: usada no grid do lobby e na navegação da
+// Lista única dos módulos do app: usada na folha "A casa" da tela inicial e na navegação da
 // barra lateral, para as duas nunca saírem de sincronia.
 export const APP_MODULES = [
   { to: '/app/resumo', icon: 'sunrise', label: 'Resumo da Semana' },

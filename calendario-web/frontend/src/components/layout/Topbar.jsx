@@ -62,8 +62,8 @@ export function Topbar({ onToggleSidebar, showFilterBar, showSidebarToggle = tru
         <button
           type="button"
           className="sidebar-toggle"
-          title="Voltar para o lobby"
-          aria-label="Voltar para o lobby"
+          title="Voltar para o início"
+          aria-label="Voltar para o início"
           onClick={() => navigate('/app')}
         >
           <Icon name="chevron-left" />
