@@ -315,8 +315,8 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [x] Missão 6: Backend — pagar, apagar ou mudar a data de uma conta cancela ou reagenda os avisos dela para os dois — verify: test (UC5)
 - [x] Missão 7: Backend — fonte de veículo: manutenção por data, manutenção por km quando o odômetro muda, e odômetro parado — verify: test (UC6)
 - [x] Missão 8: Backend — fonte de metas e reembolsos: marco de objetivo, reembolso novo, quitado, parado e acerto da semana — verify: test (UC7)
-- [ ] Missão 9: Backend — fonte do mês: mês anterior aberto, contas fixas do mês novo e contas da semana — verify: test (UC8)
-- [ ] Missão 10: Backend — pulso do financeiro, sem valores para quem esconde valores — verify: test (UC8)
+- [x] Missão 9: Backend — fonte do mês: mês anterior aberto, contas fixas do mês novo e contas da semana — verify: test (UC8)
+- [x] Missão 10: Backend — pulso do financeiro, sem valores para quem esconde valores — verify: test (UC8)
 - [ ] Missão 11: Backend — porta única do "parceiro fez": recebe o fato e decide entre imediato, agrupado ou só registro — verify: test (UC9)
 - [ ] Missão 12: Backend — aviso agrupado do parceiro: janela, limite por dia e atualização do aviso ainda não enviado — verify: test (UC10)
 - [ ] Missão 13: Backend — rotas de hábito, tarefa e humor passam a entregar o fato à porta única, no lugar da passagem provisória `E.direto` — verify: test (UC11)
@@ -347,6 +347,8 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - MissÃ£o 7: `sources/vehicle.js`. A manutenÃ§Ã£o por km Ã© planejada quando o odÃ´metro muda (a rota do veÃ­culo passa a avisar a fila), uma vez por valor de odÃ´metro. Um aviso pode trocar o grupo de som e a prioridade do tipo (`schedule` aceita `soundGroup` e `priority`): a manutenÃ§Ã£o que vence hoje toca, a de 7 dias antes chega em silÃªncio. As rotas de manutenÃ§Ã£o tambÃ©m avisam a fila. O `D.odometro` Ã© do rodÃ­zio lento: declara `light: 'slow'` e `lightPlan` (sem hora), que sÃ³ o planejador chama.
 
 - MissÃ£o 8: `sources/goals.js`. O marco do objetivo Ã© planejado no dia em que o objetivo muda (a rota de objetivo avisa a fila), com chave sem dia: cada marco sai uma vez na vida do objetivo. Avisos de reaÃ§Ã£o (marco, reembolso novo, quitado) saem 2 minutos depois do fato, nunca antes das 8h. **Campo novo:** `Reimbursement.settledBy` (quem quitou), para o quitado ir ao outro; reembolsos quitados antes disso nÃ£o tÃªm o campo e nÃ£o geram aviso. A rota de reembolso deixou de chamar `notifyPartner` ao criar e ao quitar (os tipos novos substituem). `D.reembolso-parado` segue a tabela (7 e 30 dias, Ã s 18h), nÃ£o o rodÃ­zio lento. `D.acerto` usa `factRepeatDays: 90` para o mesmo saldo nÃ£o voltar.
+
+- MissÃµes 9 e 10: `sources/month.js`. `D.contas-mes` lÃª as fixas (`nature` fixa ou a decidir) com vencimento no mÃªs; nÃ£o usa `generatedSeries`, porque a cÃ³pia jÃ¡ foi feita pelo relÃ³gio antes. O pulso Ã© tipo de horÃ¡rio fixo (nÃ£o sÃ³ de dia parado): sai Ã s 13h30 se houve lanÃ§amento ontem, ou na segunda; "desde o Ãºltimo pulso" ficou como "desde ontem". Os totais vÃªm de `computeMonthTotals`, que fica na rota.
 
 ## Como saber que ficou pronto
 
