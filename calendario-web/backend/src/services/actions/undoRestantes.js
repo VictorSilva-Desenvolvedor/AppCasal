@@ -50,6 +50,63 @@ async function removeEntry(entry, actor, details) {
 
 function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
   return {
+    async createRecurringBill(action) {
+      const ids = (action.before && action.before.seriesIds) || [String(action.itemId)];
+      const entries = await FinanceEntry.find({ _id: { $in: ids } }).sort({ date: 1 });
+      if (!entries.length) return { refusal: 'A conta já foi apagada' };
+      if (entries.some((e) => (e.paidAmount || 0) > 0)) {
+        return { refusal: 'Uma das parcelas desta conta já foi paga; não dá para desfazer' };
+      }
+      const root = entries.find((e) => String(e._id) === String(action.itemId));
+      if (root && touchedSince('FinanceEntry', action.after, root)) return { refusal: SOMEONE_CHANGED.FinanceEntry };
+      for (const e of entries) {
+        if (await isMonthClosed(e.date, e.team)) return { refusal: MONTH_CLOSED_REFUSAL };
+      }
+      const first = entries[0];
+      return {
+        changes: [
+          `apaga a conta ${first.description} (${entries.length} ${entries.length === 1 ? 'mês' : 'meses'} de ${brl(first.amount)}) do Financeiro`,
+        ],
+        async apply(actor) {
+          await FinanceEntry.deleteMany({ _id: { $in: entries.map((e) => e._id) } });
+          await logActivity({
+            actor: actor.userId,
+            action: 'deleted',
+            module: 'financeiro',
+            itemTitle: first.description,
+            details: 'Desfez a conta que se repete',
+            team: actor.team,
+          });
+        },
+      };
+    },
+
+    async payFinanceEntry(action) {
+      const entry = await FinanceEntry.findById(action.itemId);
+      if (!entry) return { refusal: 'O lançamento já foi apagado' };
+      if (touchedSince('FinanceEntry', action.after, entry)) return { refusal: SOMEONE_CHANGED.FinanceEntry };
+      if (await isMonthClosed(entry.date, entry.team)) return { refusal: MONTH_CLOSED_REFUSAL };
+      const before = action.before || {};
+      return {
+        changes: [`${entry.description} de ${entryDayLabel(entry.date)} volta a ficar em aberto no Financeiro`],
+        async apply(actor) {
+          await unsyncLinkedGoal(entry);
+          entry.paidAmount = before.paidAmount || 0;
+          entry.paidAt = before.paidAt ? new Date(before.paidAt) : null;
+          await entry.save();
+          await logActivity({
+            actor: actor.userId,
+            action: 'updated',
+            module: 'financeiro',
+            item: entry,
+            itemTitle: entry.description,
+            details: 'Desfez: voltou a ficar em aberto',
+            team: actor.team,
+          });
+        },
+      };
+    },
+
     async skipEventDate(action) {
       const event = await Event.findById(action.itemId);
       if (!event) return { refusal: 'O compromisso já foi apagado' };
