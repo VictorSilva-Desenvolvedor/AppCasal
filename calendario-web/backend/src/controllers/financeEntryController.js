@@ -1,7 +1,13 @@
 const FinanceEntry = require('../models/FinanceEntry');
-const FinanceMonth = require('../models/FinanceMonth');
-const FinanceGoal = require('../models/FinanceGoal');
 const Reimbursement = require('../models/Reimbursement');
+const { createFinanceEntry } = require('../services/actions/createFinanceEntry');
+const { appActor } = require('../services/actions/actor');
+const {
+  assertMonthOpen,
+  syncLinkedGoal,
+  unsyncLinkedGoal,
+  syncReimbursement: syncReimbursementFor,
+} = require('../services/actions/financeRules');
 const { notifyPartner } = require('../services/notificationService');
 const { logActivity } = require('../services/activityLogger');
 const { ensureMonthUpTo } = require('./financeMonthController');
@@ -14,67 +20,10 @@ const ENTRY_POPULATE = [
   { path: 'linkedGoal', select: 'name' },
 ];
 
-async function syncLinkedGoal(entry) {
-  if (!entry.linkedGoal || entry.goalSynced) return;
-  if (entry.paidAmount < entry.amount) return;
-
-  const goalId = entry.linkedGoal._id || entry.linkedGoal;
-  const goal = await FinanceGoal.findById(goalId);
-  if (!goal) return;
-
-  const goalUpdate = { currentAmount: goal.currentAmount + entry.paidAmount };
-  if (goal.totalInstallments) {
-    goalUpdate.paidInstallments = Math.min(goal.totalInstallments, goal.paidInstallments + 1);
-  }
-  await FinanceGoal.findByIdAndUpdate(goal._id, goalUpdate);
-  await FinanceEntry.findByIdAndUpdate(entry._id, { goalSynced: true });
-}
-
-async function unsyncLinkedGoal(entry) {
-  if (!entry.linkedGoal || !entry.goalSynced) return;
-
-  const goalId = entry.linkedGoal._id || entry.linkedGoal;
-  const goal = await FinanceGoal.findById(goalId);
-  if (!goal) return;
-
-  const goalUpdate = { currentAmount: Math.max(0, goal.currentAmount - entry.amount) };
-  if (goal.totalInstallments) {
-    goalUpdate.paidInstallments = Math.max(0, goal.paidInstallments - 1);
-  }
-  await FinanceGoal.findByIdAndUpdate(goal._id, goalUpdate);
-  await FinanceEntry.findByIdAndUpdate(entry._id, { goalSynced: false });
-}
-
-async function assertMonthOpen(date, team) {
-  const d = new Date(date);
-  const month = await FinanceMonth.findOne({ month: d.getMonth() + 1, year: d.getFullYear(), team });
-
-  if (month && month.status === 'fechado') {
-    const err = new Error('Este mês está finalizado — reabra o mês para editar lançamentos');
-    err.status = 400;
-    throw err;
-  }
-}
-
-async function syncReimbursement(entry, req) {
-  if (!entry.sharedWith || !entry.splitAmount) {
-    await Reimbursement.deleteMany({ relatedEntry: entry._id });
-    return;
-  }
-
-  await Reimbursement.findOneAndUpdate(
-    { relatedEntry: entry._id },
-    {
-      owedBy: entry.sharedWith,
-      owedTo: entry.paidBy,
-      amount: entry.splitAmount,
-      description: `Divisão de "${entry.description}"`,
-      relatedEntry: entry._id,
-      creator: req.userId,
-      team: req.userTeam,
-    },
-    { upsert: true, setDefaultsOnInsert: true }
-  );
+// As regras moram em services/actions/financeRules.js; aqui só o que as rotas
+// de edição usam com o pedido da tela.
+function syncReimbursement(entry, req) {
+  return syncReimbursementFor(entry, { userId: req.userId, team: req.userTeam });
 }
 
 async function list(req, res) {
@@ -96,73 +45,9 @@ async function list(req, res) {
 }
 
 async function create(req, res) {
-  const {
-    type,
-    description,
-    amount,
-    category,
-    date,
-    paidAmount,
-    nature,
-    wishType,
-    reason,
-    image,
-    linkedGoal,
-    sharedWith,
-    splitAmount,
-  } = req.body;
-
-  if (!type || !description || amount === undefined || !date) {
-    return res.status(400).json({ message: 'Tipo, descrição, valor e data são obrigatórios' });
-  }
-  if (sharedWith && !splitAmount) {
-    return res.status(400).json({ message: 'Informe o valor do reembolso ao compartilhar uma despesa' });
-  }
-
-  await assertMonthOpen(date, req.userTeam);
-
-  const entry = await FinanceEntry.create({
-    type,
-    description,
-    amount,
-    category: category || null,
-    date,
-    paidAmount: paidAmount || 0,
-    nature: nature || 'unica',
-    wishType: wishType || null,
-    reason: reason || '',
-    image: image || null,
-    linkedGoal: linkedGoal || null,
-    paidBy: req.userId,
-    sharedWith: sharedWith || null,
-    splitAmount: sharedWith ? splitAmount : null,
-    creator: req.userId,
-    team: req.userTeam,
-  });
-
-  await syncReimbursement(entry, req);
-  await syncLinkedGoal(entry);
-
-  await logActivity({
-    actor: req.userId,
-    action: 'created',
-    module: 'financeiro',
-    item: entry,
-    itemTitle: entry.description,
-    details: `Lançou ${type === 'receita' ? 'uma receita' : 'uma despesa'} de R$ ${Number(amount).toFixed(2)}`,
-    team: req.userTeam,
-  });
-
-  const populated = await entry.populate(ENTRY_POPULATE);
-  res.status(201).json(populated);
-
-  notifyPartner({
-    actorId: req.userId,
-    title: type === 'receita' ? 'Nova receita' : 'Nova despesa',
-    body: `💰 ${type === 'receita' ? 'Receita' : 'Despesa'} lançada: "${description}" (R$ ${Number(amount).toFixed(2)}).`,
-    link: '/app/financeiro',
-    category: 'finance',
-  }).catch((err) => console.error('Falha ao notificar lançamento financeiro:', err.message));
+  const { paidBy, paid, ...body } = req.body || {};
+  const { entry } = await createFinanceEntry(appActor(req), body);
+  res.status(201).json(entry);
 }
 
 async function update(req, res) {
