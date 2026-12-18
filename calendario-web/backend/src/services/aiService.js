@@ -19,7 +19,9 @@ function notConfigured(keyName) {
 // A chamada única ao Gemini, com resposta estruturada. Devolve o objeto lido,
 // os tokens informados pelo próprio Gemini e o modelo usado. Usada pelas duas
 // funções abaixo e pelo fornecedor Gemini do `interpret` (services/bot/).
-async function callGemini({ system, user, schema, model = GEMINI_MODEL, signal }) {
+// Com `parse: false`, devolve só o texto, sem ler o JSON (o `interpret` confere
+// a resposta por conta própria).
+async function callGemini({ system, user, schema, model = GEMINI_MODEL, signal, parse = true }) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw notConfigured('GEMINI_API_KEY');
 
@@ -49,7 +51,7 @@ async function callGemini({ system, user, schema, model = GEMINI_MODEL, signal }
   }
 
   return {
-    json: JSON.parse(text),
+    json: parse ? JSON.parse(text) : undefined,
     text,
     usage: {
       inputTokens: data.usageMetadata?.promptTokenCount ?? null,
