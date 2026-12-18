@@ -9,8 +9,9 @@ function geminiModel() {
   return process.env.BOT_GEMINI_MODEL || GEMINI_MODEL;
 }
 
-async function complete({ system, user, signal }) {
-  const out = await callGemini({ system, user, schema: GEMINI_SCHEMA, model: geminiModel(), signal, parse: false });
+// `geminiSchema` troca o formato (usado na medição dos textos de aviso).
+async function complete({ system, user, signal, geminiSchema = GEMINI_SCHEMA }) {
+  const out = await callGemini({ system, user, schema: geminiSchema, model: geminiModel(), signal, parse: false });
   return { text: out.text, usage: out.usage, model: out.model };
 }
 

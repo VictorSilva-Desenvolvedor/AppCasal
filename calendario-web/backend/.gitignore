@@ -4,3 +4,6 @@ node_modules
 # Sessão de autenticação do WhatsApp (credenciais sensíveis geradas em runtime)
 whatsapp-session/
 whatsapp-qr.png
+
+# Respostas brutas da avaliação do robô (npm run eval:bot)
+evals/results/

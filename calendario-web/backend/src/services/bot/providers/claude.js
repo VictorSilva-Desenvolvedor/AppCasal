@@ -14,7 +14,8 @@ function claudeModel() {
   return process.env.BOT_CLAUDE_MODEL || DEFAULT_CLAUDE_MODEL;
 }
 
-async function complete({ system, user, signal }) {
+// `jsonSchema` troca o formato (usado na medição dos textos de aviso).
+async function complete({ system, user, signal, jsonSchema = JSON_SCHEMA }) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw notConfigured('ANTHROPIC_API_KEY');
 
@@ -25,7 +26,7 @@ async function complete({ system, user, signal }) {
       max_tokens: MAX_TOKENS,
       system,
       messages: [{ role: 'user', content: user }],
-      output_config: { format: { type: 'json_schema', schema: JSON_SCHEMA } },
+      output_config: { format: { type: 'json_schema', schema: jsonSchema } },
     },
     { signal }
   );
