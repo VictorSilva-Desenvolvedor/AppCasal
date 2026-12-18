@@ -37,6 +37,8 @@ const FIELD_SPECS = {
   mediaType: { kind: 'string', enum: MEDIA_TYPES },
   emotion: { kind: 'string', enum: EMOTIONS },
   intensity: { kind: 'integer' },
+  months: { kind: 'integer' },
+  financeCategory: { kind: 'string' },
 };
 
 const ACTION_SPEC = {

@@ -2,8 +2,8 @@
 // conferência antes de gravar (`precheck`) e a função de services/actions/
 // que grava (`run`), com a frase de resposta. É o único lugar que conhece os
 // nomes das ações (acoes-do-robo). Tipo que não está aqui e é da Entrega 2 em
-// actionTypes.js recebe "ainda não faço isso por aqui"; a tarefa
-// acoes-restantes acrescenta as linhas que faltam.
+// actionTypes.js recebe "ainda não faço isso por aqui"; as linhas da tarefa
+// acoes-restantes moram em actionTableRestantes.js.
 const Event = require('../../models/Event');
 const { createEvent } = require('../actions/createEvent');
 const { createTask } = require('../actions/createTask');
@@ -125,5 +125,9 @@ const ACTION_TABLE = {
     },
   },
 };
+
+// Entrega 2 (acoes-restantes): pagar parcela, lançar gasto, salvar filme,
+// corrigir e apagar compromisso, conta que se repete e pagar conta.
+Object.assign(ACTION_TABLE, require('./actionTableRestantes').RESTANTES);
 
 module.exports = { ACTION_TABLE, findSameEvent, similarTitle };

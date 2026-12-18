@@ -161,3 +161,82 @@ describe('pergunta em aberto e desfazer', () => {
     );
   });
 });
+
+// UC17 (acoes-restantes): cada ação, pergunta e recusa nova tem frase pronta,
+// com valor em reais e data no formato do Brasil.
+describe('frases das ações da Entrega 2', () => {
+  test('pagar parcela, com cada lado do Financeiro', () => {
+    const base = { label: 'Parcela 7/24', vehicleName: 'Moto', dueDate: '2026-12-20', amount: 612 };
+    expect(replies.done.payVehiclePayment({ ...base, finance: 'lancou' })).toBe(
+      'Marquei como paga a parcela Parcela 7/24 de Moto (R$ 612,00, vencimento 20/12). No Financeiro, lancei o gasto.'
+    );
+    expect(replies.done.payVehiclePayment({ ...base, finance: 'marcou', financeName: 'Parcela da moto' })).toMatch(
+      /marquei como paga a despesa Parcela da moto\.$/
+    );
+    expect(replies.done.payVehiclePayment({ ...base, finance: 'fechado' })).toMatch(/O mês está fechado no Financeiro/);
+  });
+
+  test('lançar gasto, hoje ou em outra data, por quem pagou', () => {
+    expect(replies.done.createFinanceEntry({ description: 'Mercado', amount: 54.9, date: '2026-12-17', today: '2026-12-17' })).toBe(
+      'Anotei o gasto Mercado: R$ 54,90, hoje, pago por você.'
+    );
+    expect(
+      replies.done.createFinanceEntry({ description: 'Mercado', amount: 1234.5, date: '2026-12-15', today: '2026-12-17', payerName: 'Maria' })
+    ).toBe('Anotei o gasto Mercado: R$ 1.234,50, em 15/12, pago por Maria.');
+  });
+
+  test('salvar filme e "já está na lista"', () => {
+    expect(replies.done.saveWatchlistItem({ title: 'Duna', mediaType: 'filme' })).toBe('Anotei Duna na lista para ver (filme).');
+    expect(replies.done.saveWatchlistItem({ title: 'The Bear', mediaType: 'serie' })).toBe('Anotei The Bear na lista para ver (série).');
+    expect(replies.refusal.alreadyInList('Duna')).toBe('Duna já está na lista.');
+  });
+
+  test('corrigir compromisso, simples e que se repete', () => {
+    expect(replies.done.updateEvent({ title: 'Dentista', date: '2026-12-21', time: '16:00' })).toBe('Mudei Dentista para segunda, 21/12, às 16h.');
+    expect(replies.done.updateEvent({ title: 'Psicólogo', date: '2026-12-22', time: '16:30', recurring: true })).toBe(
+      'Mudei Psicólogo em todas as vezes, inclusive as que já passaram: agora às 16h30.'
+    );
+    expect(replies.done.updateEvent({ title: 'Futebol', date: '2026-12-19', time: '', recurring: true, weekdayChanged: true })).toBe(
+      'Mudei Futebol em todas as vezes, inclusive as que já passaram: agora todo sábado o dia todo.'
+    );
+  });
+
+  test('apagar, apagar a série e pular um dia', () => {
+    expect(replies.done.deleteEvent({ title: 'Dentista', date: '2026-12-21', time: '14:00' })).toBe('Apaguei Dentista de segunda, 21/12, às 14h.');
+    expect(replies.done.deleteEvent({ title: 'Psicólogo', series: true })).toBe('Apaguei Psicólogo, todas as vezes.');
+    expect(replies.done.skipEventDate({ title: 'Psicólogo', day: '2026-12-22' })).toBe(
+      'Tirei só Psicólogo de terça, 22/12; as outras vezes continuam.'
+    );
+  });
+
+  test('conta que se repete e pagar conta', () => {
+    expect(
+      replies.done.createRecurringBill({ description: 'VPS', amount: 25, months: 12, firstDay: '2026-12-18', lastDay: '2027-11-18' })
+    ).toBe('Criei a conta VPS: R$ 25,00 por mês, 12 meses, de 18/12/2026 a 18/11/2027.');
+    expect(replies.done.createRecurringBill({ description: 'Curso', amount: 99.9, months: 1, firstDay: '2027-01-05', lastDay: '2027-01-05' })).toBe(
+      'Criei a conta Curso: R$ 99,90 por mês, 1 mês, em 05/01/2027.'
+    );
+    expect(replies.done.payFinanceEntry({ description: 'VPS', date: '2026-12-18', amount: 25 })).toBe('Marquei como paga: VPS de 18/12 (R$ 25,00).');
+  });
+
+  test('perguntas', () => {
+    expect(replies.ask.deleteConfirm({ title: 'Dentista', date: '2026-12-21', time: '14:00' })).toBe('Apago Dentista de segunda, 21/12, às 14h?');
+    expect(replies.ask.deleteScope({ title: 'Psicólogo', day: '2026-12-22' })).toBe(
+      'Psicólogo se repete. Apago só a próxima (terça, 22/12) ou todas?'
+    );
+    expect(replies.ask.which({ title: 'Dentista', options: [{ day: '2026-12-21', time: '14:00' }, { day: '2026-12-23', time: '' }] })).toBe(
+      'Qual Dentista: segunda, 21/12, às 14h ou quarta, 23/12?'
+    );
+    expect(replies.ask.whichVehicle(['Moto', 'Carro'])).toBe('De qual veículo é a parcela: Moto ou Carro?');
+  });
+
+  test('recusas', () => {
+    expect(replies.refusal.noPendingPayment('Moto')).toBe('Não achei parcela pendente de Moto.');
+    expect(replies.refusal.noPendingPayment(null)).toBe('Não achei parcela pendente.');
+    expect(replies.refusal.noOpenBill('VPS')).toBe('A conta VPS não tem nenhum mês em aberto.');
+    expect(replies.refusal.recurringDay('Remédio')).toBe(
+      'Remédio se repete; por aqui eu só mudo a hora de todas as vezes. Para mudar o dia, use o Calendário.'
+    );
+    expect(replies.refusal.nothingToChange('Dentista')).toBe('Não vi o que mudar em Dentista.');
+  });
+});

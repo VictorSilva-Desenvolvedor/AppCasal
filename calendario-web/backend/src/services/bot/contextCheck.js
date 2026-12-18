@@ -9,7 +9,10 @@ function idsOf(context) {
     completeTask: new Set((context.tasks || []).map((t) => t.id)),
     updateEvent: new Set((context.events || []).map((e) => e.id)),
     deleteEvent: new Set((context.events || []).map((e) => e.id)),
-    payVehiclePayment: new Set((context.vehicles || []).flatMap((v) => (v.payments || []).map((p) => p.id))),
+    payVehiclePayment: new Set(
+      (context.vehicles || []).flatMap((v) => [v.id, ...(v.payments || []).map((p) => p.id)])
+    ),
+    payFinanceEntry: new Set((context.bills || []).map((b) => b.id)),
     answerPending: new Set(context.pending && context.pending.from === context.sender ? [context.pending.id] : []),
   };
 }
@@ -24,10 +27,14 @@ function checkAgainstContext(result, context) {
   result.actions.forEach((action, i) => {
     const where = `actions[${i}] (${action.type})`;
     const allowed = ids[action.type];
-    if (allowed && !allowed.has(action.itemId)) {
+    // Pagar parcela sem dizer qual (vários veículos): o código pergunta.
+    const optional = action.type === 'payVehiclePayment' && action.itemId === undefined;
+    if (allowed && !optional && !allowed.has(action.itemId)) {
       throw badResponse(`${where}: item ${action.itemId} não existe no contexto para esse tipo`);
     }
     for (const field of PERSON_FIELDS) {
+      // "casal" desfaz o "é só de fulano" ao corrigir um compromisso.
+      if (field === 'onlyFor' && action.type === 'updateEvent' && action[field] === 'casal') continue;
       if (action[field] !== undefined && !people.has(action[field])) {
         throw badResponse(`${where}: ${field} ${action[field]} não é do casal`);
       }

@@ -12,6 +12,8 @@
 //   events: [{ id, title, date, time }], // compromissos próximos
 //   vehicles: [{ id, name, payments: [{ id, label, dueDate, amount }] }], // parcelas pendentes
 //   watchlist: [{ id, title, mediaType }],
+//   bills: [{ id, label, dueDate }],      // contas em aberto (B1…), sem valor
+//   financeCategories: ['Mercado', …],    // nomes das categorias de despesa
 //   pending: null | { id, from, question, draft }, // pergunta em aberto
 // }
 const { dayKeyFromDate, timeKeyFromDate } = require('../../utils/dayKey');

@@ -18,6 +18,7 @@ const { ACTION_TYPES } = require('./actionTypes');
 const { buildContext } = require('./buildContext');
 const { validateAction } = require('./validate');
 const { executeAction } = require('./execute');
+const { similarTitle } = require('./actionTable');
 const { recordUsage } = require('./usage');
 const pendingModule = require('./pending');
 const replies = require('./replies');
@@ -84,6 +85,60 @@ function forcedQuestion(action, confidence) {
   return null;
 }
 
+// Ações que nunca são gravadas por palpite (pergunta vencida ou substituída):
+// apagar só com o "sim" ou a escolha de quem pediu.
+const NEVER_BY_GUESS = ['deleteEvent'];
+
+// Perguntas das ações da Entrega 2, conferidas pelo código mesmo com
+// confiança alta. Devolve { missing, guess, question } ou null.
+function askFirst(action, confidence, { refs, target }) {
+  const ids = action.ids || {};
+  if (action.type === 'payVehiclePayment' && !ids.itemId && !ids.vehicleId) {
+    const vehicles = Object.values(refs.items).filter((i) => i.model === 'Vehicle');
+    if (vehicles.length > 1) {
+      return { missing: ['which'], guess: null, question: replies.ask.whichVehicle(vehicles.map((v) => v.name)) };
+    }
+    return null;
+  }
+  if (action.type !== 'deleteEvent' && action.type !== 'updateEvent') return null;
+
+  // Dois compromissos parecidos: pergunta qual. Não pergunta de novo quando a
+  // mensagem já responde a um "qual?" do mesmo tipo.
+  const answeringWhich = target && target.missing.includes('which') && target.draft && target.draft.type === action.type;
+  if (!answeringWhich) {
+    const chosen = { day: ids.day, time: ids.time || '' };
+    const others = Object.values(refs.items).filter(
+      (i) => i.model === 'Event' && i.id !== ids.itemId && similarTitle(i.title, ids.title)
+    );
+    if (others.length) {
+      return {
+        missing: ['which'],
+        guess: null,
+        question: replies.ask.which({ title: ids.title, options: [chosen, ...others.map((o) => ({ day: o.day, time: o.time }))] }),
+      };
+    }
+  }
+
+  if (action.type === 'deleteEvent') {
+    if (ids.recurring && !action.scope) {
+      return { missing: ['scope'], guess: action, question: replies.ask.deleteScope({ title: ids.title, day: ids.day }) };
+    }
+    if (confidence !== 'high') {
+      return { missing: [], guess: action, question: replies.ask.deleteConfirm({ title: ids.title, date: ids.day, time: ids.time }) };
+    }
+  }
+  return null;
+}
+
+// "Só a próxima" ou "todas", em resposta à pergunta de apagar um compromisso
+// que se repete. Lido pelo código, sem IA.
+function parseScope(text) {
+  const t = pendingModule.normalizeText(text);
+  if (/\b(so )?(a |essa |esta )?(proxima|essa|esta|so essa|so esta|so uma)( vez| semana)?$/.test(t) || /^so (a )?proxima/.test(t)) return 'next';
+  if (/\b(todas|todos|tudo|a serie|todas as vezes|pode apagar tudo)\b/.test(t)) return 'all';
+  return null;
+}
+
 async function findLinkedPending(team, replyTo, now) {
   if (!mongoose.isValidObjectId(replyTo)) return null;
   return BotPending.findOne({ team, expiresAt: { $gt: now }, $or: [{ _id: replyTo }, { message: replyTo }] });
@@ -94,9 +149,11 @@ function questionOf(pending) {
 }
 
 // "Sim" ou "não" curtos a uma pergunta válida: resolvidos pelo código.
-async function answerByCode({ answer, target, team, authorId, msg, now }) {
+async function answerByCode({ answer, target, team, authorId, msg, now, scope = null }) {
   const state = newState();
-  if (answer === 'yes' && !target.guess) {
+  // "Sim" a "só a próxima ou todas?" não escolhe: pergunta de novo.
+  const needsChoice = target.missing.includes('scope') && !scope;
+  if (answer === 'yes' && (!target.guess || needsChoice)) {
     state.lines.push(replies.pending.needsMore(target.question));
     state.question = questionOf(target);
     return finish(state);
@@ -107,7 +164,7 @@ async function answerByCode({ answer, target, team, authorId, msg, now }) {
   const requesterId = String(taken.user);
   const confirmedBy = requesterId !== String(authorId) ? authorId : null;
   let action = null;
-  if (answer === 'yes') action = taken.guess;
+  if (answer === 'yes') action = scope ? { ...taken.guess, scope } : taken.guess;
   else if (taken.guess && taken.missing.includes('recurrence')) action = { ...taken.guess, recurrence: 'none' };
 
   if (!action) {
@@ -175,6 +232,9 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
     target = await BotPending.findOne({ team, user: authorId, expiresAt: { $gt: now } });
   }
 
+  const scope = target && target.missing.includes('scope') ? parseScope(text) : null;
+  if (scope) return answerByCode({ answer: 'yes', target, team, authorId, msg, now, scope });
+
   const answer = pendingModule.parseYesNo(text);
   if (answer) {
     if (!target) return notUnderstood('sim ou não sem pergunta em aberto');
@@ -219,10 +279,15 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
       console.warn(`[robô] ação descartada na conferência: ${checked.reason}`);
       continue;
     }
-    const forced = forcedQuestion(checked.action, raw.confidence);
+    const forced = forcedQuestion(checked.action, raw.confidence) || askFirst(checked.action, raw.confidence, { refs, target });
     const doubtful = forced || band === 'ask' || (ai.decision === 'ask' && !anyMedium);
     if (doubtful) {
-      askList.push({ action: checked.action, missing: forced ? forced.missing : [], guess: forced ? forced.guess : checked.action });
+      askList.push({
+        action: checked.action,
+        missing: forced ? forced.missing : [],
+        guess: forced ? forced.guess : checked.action,
+        question: forced && forced.question ? forced.question : null,
+      });
     } else {
       doList.push(checked.action);
     }
@@ -232,14 +297,20 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
   }
 
   for (const action of doList) {
-    addResult(state, await executeAction(action, { team, requesterId: authorId, messageId: msg._id, now }));
+    const out = await executeAction(action, { team, requesterId: authorId, messageId: msg._id, now });
+    addResult(state, out);
+    // A mensagem respondeu a um "qual?" com a ação de novo: a pergunta fecha.
+    if (out.status === 'done' && target && target.missing.includes('which') && target.draft && target.draft.type === action.type) {
+      await BotPending.deleteOne({ _id: target._id });
+    }
   }
 
   for (const [i, item] of askList.entries()) {
     const requesterId = item.requesterId || String(authorId);
     if (i > 0) {
-      // Duas dúvidas na mesma mensagem: a segunda é gravada pelo palpite, com "confira".
-      if (item.guess) {
+      // Duas dúvidas na mesma mensagem: a segunda é gravada pelo palpite, com
+      // "confira" (apagar nunca vai por palpite).
+      if (item.guess && !NEVER_BY_GUESS.includes(item.guess.type)) {
         addResult(state, await executeAction(item.guess, { team, requesterId, messageId: msg._id, needsReview: true, now }));
       }
       continue;
@@ -255,7 +326,8 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
         state.lines.push(replies.pending.replacedWithoutGuess(closed.question));
       }
     }
-    const question = replies.question({ missing: item.missing, draft: pendingModule.iaDraft(item.action), aiQuestion: ai.question });
+    const question =
+      item.question || replies.question({ missing: item.missing, draft: pendingModule.iaDraft(item.action), aiQuestion: ai.question });
     const pending = await pendingModule.openPending({
       team,
       userId: requesterId,
@@ -348,4 +420,4 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
   return result;
 }
 
-module.exports = { receive, MAX_TEXT, AI_TIMEOUT_MS, CONFIDENCE_BANDS };
+module.exports = { receive, MAX_TEXT, AI_TIMEOUT_MS, CONFIDENCE_BANDS, NEVER_BY_GUESS, parseScope };

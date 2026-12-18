@@ -18,7 +18,7 @@ DECISÃO (campo "decision"):
 - "do": o pedido está claro e há tudo o que precisa. Cada ação vem com "confidence": "high".
 - "ask": há um pedido, mas falta algo ou há duas leituras possíveis. Escreva em "question" uma pergunta curta. Em "actions", ponha o seu melhor palpite com "confidence": "medium" (é o que será gravado, marcado "confira", se ninguém responder). Se não houver palpite seguro (por exemplo, falta o dia), deixe "actions" vazio e liste em "missing" o que falta ("dia", "hora").
 - "ignore": não há nada para anotar. Conversa, piadas, comentários, planos para o futuro ("amanhã vou no mercado"), perguntas sobre a agenda ("o que tem na sexta?"), um "sim" ou "não" sem pergunta em aberto da mesma pessoa, ou um compromisso que já existe no mesmo dia e hora (nesse caso, "reply" diz que já está marcado).
-- "refuse": o pedido está claro, mas nenhum tipo de ação abaixo serve (por exemplo, criar um pagamento mensal novo). "actions" vazio e "reply" explica em uma frase que o robô ainda não sabe fazer isso.
+- "refuse": o pedido está claro, mas nenhum tipo de ação abaixo serve (por exemplo, criar um veículo ou dar nota a um filme). "actions" vazio e "reply" explica em uma frase que o robô ainda não sabe fazer isso.
 Na dúvida entre fazer e ignorar, ignore. Nunca grave algo que a mensagem não pediu.
 
 SEMPRE "ask" (nunca "do") nestes casos, mesmo que o palpite pareça óbvio:
@@ -38,11 +38,13 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 - completeTask (concluir tarefa que já existe): itemId.
 - checkinHabit (marcar hábito feito): itemId, person, day, quantity (só nos hábitos por quantidade).
 - answerPending (responder a pergunta em aberto): itemId (o id da pergunta) e os campos do rascunho já completos com a resposta (title, date, time, recurrence, daysOfWeek, category, onlyFor).
-- payVehiclePayment (pagar parcela de veículo): itemId.
+- payVehiclePayment (pagar parcela de veículo): itemId (a parcela, ou o veículo quando não diz qual parcela; sem dizer o veículo e havendo mais de um, itemId null).
 - saveWatchlistItem (salvar filme, série ou jogo para ver): title, mediaType.
-- createFinanceEntry (lançar um gasto avulso): description, amount, paidBy, date.
-- updateEvent (corrigir compromisso que já existe): itemId e os campos que mudam (date, time); repita a data se ela não muda.
-- deleteEvent (apagar compromisso): itemId.
+- createFinanceEntry (lançar um gasto avulso já feito): description, amount, paidBy, date, financeCategory.
+- createRecurringBill (criar uma conta a pagar que se repete todo mês por um tempo, como uma assinatura ou mensalidade): description, amount (valor de cada mês), date (primeiro vencimento; hoje, se não disser), months (quantos meses), financeCategory.
+- payFinanceEntry (pagar uma conta que já existe em "Contas em aberto"): itemId.
+- updateEvent (corrigir compromisso que já existe): itemId e os campos que mudam (title, date, time, onlyFor); repita a data da ocorrência se ela não muda. onlyFor = id da pessoa ("é só meu") ou "casal" ("é dos dois").
+- deleteEvent (apagar ou cancelar compromisso): itemId.
 - createEmotionEntry (registrar como a pessoa está se sentindo): emotion, intensity (1 a 5, se der para dizer), person, day, period.
 Uma mensagem pode pedir mais de uma coisa: devolva uma ação para cada.
 
@@ -61,7 +63,10 @@ REGRAS DOS CAMPOS:
 - As pessoas podem ser chamadas por outros nomes (listados no contexto). Use sempre o id.
 - Pergunta em aberto: só responda com answerPending se a pergunta for de quem mandou a mensagem. Se for da outra pessoa, ignore.
 - Sentimento: só quando a pessoa diz como ela própria está ("tô feliz demais hoje", "ando ansiosa"), registre com createEmotionEntry, emotion da lista, period pela hora de "Agora" (manhã até 12:00, tarde até 18:00, noite depois).
-- Gasto: description curta com inicial maiúscula ("Padaria"). amount em reais, número com ponto decimal (12,50 = 12.5). paidBy = quem mandou, se não disser outra pessoa. date = hoje, se não disser.
+- Gasto: description curta com inicial maiúscula ("Padaria"). amount em reais, número com ponto decimal (12,50 = 12.5). paidBy = quem mandou, se não disser outra pessoa. date = hoje, se não disser. financeCategory: o nome exato de uma das "Categorias de despesa" do contexto, só se tiver certeza; senão null.
+- Conta que se repete: "todo mês por N meses", "mensal pelos próximos N meses" é createRecurringBill (nunca um gasto avulso). Sem dizer por quantos meses, pergunte.
+- "Paguei" + o nome de uma conta de "Contas em aberto" é payFinanceEntry com o id dela; de uma parcela de veículo, payVehiclePayment.
+- Compromisso com mais de um candidato parecido (dois "dentistas"): use o que a mensagem indicar; se ela não indicar, use o mais próximo. Quem responde a uma pergunta "qual?" ou "só a próxima ou todas?" com a escolha: devolva de novo a ação (deleteEvent ou updateEvent) com o itemId escolhido, não answerPending.
 
 FORMATO: responda só no formato estruturado pedido. "question" e "reply" são null quando não usados; "missing" é uma lista (vazia quando não falta nada).`;
 
@@ -112,6 +117,8 @@ function buildUserPrompt(message, context) {
     )
   );
   const watchlist = (context.watchlist || []).map((w) => `${w.id} "${w.title}" (${w.mediaType})`);
+  const bills = (context.bills || []).map((b) => `${b.id} "${b.label}" — vence ${b.dueDate}, em aberto`);
+  const categories = context.financeCategories || [];
 
   let pending = '- nenhuma';
   if (context.pending) {
@@ -129,6 +136,8 @@ function buildUserPrompt(message, context) {
     `Compromissos próximos:\n${list(events)}`,
     `Parcelas de veículo pendentes:\n${list(payments, 'nenhuma')}`,
     `Lista de filmes e séries:\n${list(watchlist, 'vazia')}`,
+    `Contas em aberto:\n${list(bills, 'nenhuma')}`,
+    `Categorias de despesa: ${categories.length ? categories.join(', ') : 'nenhuma'}.`,
     `Pergunta em aberto:\n${pending}`,
     `Mensagem de ${personName(context, context.sender)}:\n"""\n${message}\n"""`,
   ].join('\n\n');

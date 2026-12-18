@@ -30,6 +30,10 @@ const NO = new Set([
   'nao obrigado', 'nao obrigada',
 ]);
 
+function normalizeText(text) {
+  return normalize(text);
+}
+
 // 'yes', 'no' ou null (não é uma resposta curta de sim ou não).
 function parseYesNo(text) {
   const t = normalize(text);
@@ -73,7 +77,8 @@ async function openPending({ team, userId, messageId, action, missing = [], ques
 async function closeWithGuess(pending, { now = new Date() } = {}) {
   const taken = await BotPending.findOneAndDelete({ _id: pending._id });
   if (!taken) return { closed: false };
-  if (!taken.guess) return { closed: true, done: null, question: taken.question };
+  // Apagar compromisso nunca é gravado por palpite: só com o "sim" de quem pediu.
+  if (!taken.guess || taken.guess.type === 'deleteEvent') return { closed: true, done: null, question: taken.question };
   const out = await executeAction(taken.guess, {
     team: taken.team,
     requesterId: taken.user,
@@ -107,6 +112,7 @@ async function sweepExpiredPending({ team = null, now = new Date() } = {}) {
 module.exports = {
   PENDING_TTL_MS,
   parseYesNo,
+  normalizeText,
   iaDraft,
   titleOf,
   openPending,

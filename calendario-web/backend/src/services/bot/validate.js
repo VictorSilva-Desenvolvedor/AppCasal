@@ -5,14 +5,26 @@
 const { ACTION_TYPES } = require('./actionTypes');
 const { addDaysToKey } = require('../../utils/dayKey');
 
-// Que tipo de item cada ação cita em `itemId`.
+// Que tipo de item cada ação cita em `itemId` (pagar parcela aceita a parcela
+// ou o veículo).
 const ITEM_MODEL = {
-  completeTask: 'TaskItem',
-  checkinHabit: 'Habit',
-  updateEvent: 'Event',
-  deleteEvent: 'Event',
-  payVehiclePayment: 'VehiclePayment',
+  completeTask: ['TaskItem'],
+  checkinHabit: ['Habit'],
+  updateEvent: ['Event'],
+  deleteEvent: ['Event'],
+  payVehiclePayment: ['VehiclePayment', 'Vehicle'],
+  payFinanceEntry: ['FinanceEntry'],
 };
+
+const MAX_MONTHS = 60;
+
+function normalizeName(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -37,17 +49,32 @@ function validateAction(input, { refs, today }) {
     if (action[field] !== undefined && !isRealDay(action[field])) return fail(`${field} inválido: ${action[field]}`);
   }
 
+  // "É dos dois" ao corrigir compromisso.
+  if (action.type === 'updateEvent' && action.onlyFor === 'casal') {
+    delete action.onlyFor;
+    ids.onlyForBoth = true;
+  }
+
   for (const field of ['person', 'owner', 'paidBy', 'onlyFor']) {
     if (person(refs, action[field]) === null) return fail(`${field} não é do casal: ${action[field]}`);
   }
 
-  const model = ITEM_MODEL[action.type];
-  if (model && !ids.itemId) {
+  const models = ITEM_MODEL[action.type];
+  const vehicleWithoutItem = action.type === 'payVehiclePayment' && !action.itemId && !ids.itemId && !ids.vehicleId;
+  if (models && !ids.itemId && !ids.vehicleId && !vehicleWithoutItem) {
     const ref = refs.items[action.itemId];
-    if (!ref || ref.model !== model) return fail(`item ${action.itemId} não existe para ${action.type}`);
-    ids.itemId = ref.id;
+    if (!ref || !models.includes(ref.model)) return fail(`item ${action.itemId} não existe para ${action.type}`);
+    const model = ref.model;
+    if (model === 'Vehicle') ids.vehicleId = ref.id;
+    else ids.itemId = ref.id;
+    if (ref.vehicleId) ids.vehicleId = ref.vehicleId;
     if (ref.title) ids.title = ref.title;
     if (ref.label) ids.label = ref.label;
+    if (model === 'Event') {
+      ids.day = ref.day;
+      ids.time = ref.time;
+      ids.recurring = Boolean(ref.recurring);
+    }
     if (model === 'Habit') {
       ids.habitName = ref.name;
       ids.habitType = ref.habitType;
@@ -75,7 +102,21 @@ function validateAction(input, { refs, today }) {
       return fail('hábito individual de outra pessoa');
     }
   }
+  if (action.type === 'createFinanceEntry' || action.type === 'createRecurringBill') {
+    if (!action.description || !(Number(action.amount) > 0)) return fail('gasto sem descrição ou sem valor');
+    ids.paidByUserId = action.paidBy ? person(refs, action.paidBy) : refs.sender;
+    const categories = refs.categories || {};
+    ids.categoryId = action.financeCategory ? categories[normalizeName(action.financeCategory)] || null : null;
+  }
+  if (action.type === 'createRecurringBill') {
+    const months = Number(action.months);
+    if (!Number.isInteger(months) || months < 1 || months > MAX_MONTHS) return fail(`quantidade de meses inválida: ${action.months}`);
+    if (!action.date) action.date = today;
+  }
+  if (action.type === 'updateEvent') {
+    if (action.onlyFor) ids.onlyForUserId = person(refs, action.onlyFor);
+  }
   return { ok: true, action };
 }
 
-module.exports = { validateAction, isRealDay };
+module.exports = { validateAction, isRealDay, normalizeName };

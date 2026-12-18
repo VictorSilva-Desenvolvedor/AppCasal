@@ -1,6 +1,6 @@
 // Os tipos de ação que a IA pode devolver no `interpret`. Os nomes são os mesmos
-// das funções de services/actions/ (costuras.md). "E2" marca as que só são
-// executadas na Entrega 2: a IA já as reconhece, o robô responde que ainda não faz.
+// das funções de services/actions/ (costuras.md). `delivery: 2` marca as que a
+// IA já reconhece, mas o robô ainda não executa (responde que ainda não faz).
 //
 // `fields` lista os campos que importam em cada tipo. Todo campo de item do
 // contexto (`itemId`) usa o identificador curto que o contexto deu (H1, T3, C1…).
@@ -19,15 +19,25 @@ const ACTION_TYPES = {
     label: 'responder pergunta em aberto',
     fields: ['itemId', 'title', 'date', 'time', 'recurrence', 'daysOfWeek', 'category', 'onlyFor'],
   },
-  payVehiclePayment: { label: 'pagar parcela', fields: ['itemId'], delivery: 2 },
-  saveWatchlistItem: { label: 'salvar filme', fields: ['title', 'mediaType'], delivery: 2 },
+  // Entrega 2 (acoes-restantes): o robô já faz.
+  // itemId: a parcela (P1) ou o veículo (V1); o código paga a pendente mais
+  // antiga daquele veículo.
+  payVehiclePayment: { label: 'pagar parcela', fields: ['itemId'] },
+  saveWatchlistItem: { label: 'salvar filme', fields: ['title', 'mediaType'] },
   createFinanceEntry: {
     label: 'lançar gasto',
-    fields: ['description', 'amount', 'paidBy', 'date'],
-    delivery: 2,
+    fields: ['description', 'amount', 'paidBy', 'date', 'financeCategory'],
   },
-  updateEvent: { label: 'corrigir compromisso', fields: ['itemId', 'date', 'time'], delivery: 2 },
-  deleteEvent: { label: 'apagar compromisso', fields: ['itemId'], delivery: 2 },
+  // onlyFor: a pessoa ("é só meu") ou "casal" ("é dos dois").
+  updateEvent: { label: 'corrigir compromisso', fields: ['itemId', 'title', 'date', 'time', 'onlyFor'] },
+  deleteEvent: { label: 'apagar compromisso', fields: ['itemId'] },
+  // Pedido do usuário de 18/12/2026 ("pagar vps 25 por mes prox 12 meses").
+  createRecurringBill: {
+    label: 'criar conta que se repete',
+    fields: ['description', 'amount', 'date', 'months', 'financeCategory'],
+  },
+  // itemId: a conta (B1); o código marca a mais antiga em aberto da série.
+  payFinanceEntry: { label: 'pagar conta', fields: ['itemId'] },
   // Registrar como a pessoa está (EmotionEntry). Pedido do usuário na revisão
   // das frases (18/12/2026); nenhuma tarefa do roadmap previa o nome. Ainda não
   // existe a ação em services/actions/: até lá o robô responde que não faz.
@@ -77,6 +87,8 @@ const ALL_FIELDS = [
   'mediaType',
   'emotion',
   'intensity',
+  'months',
+  'financeCategory',
 ];
 
 module.exports = {

@@ -10,6 +10,9 @@ const Event = require('../../models/Event');
 const Vehicle = require('../../models/Vehicle');
 const VehiclePayment = require('../../models/VehiclePayment');
 const BotPending = require('../../models/BotPending');
+const FinanceEntry = require('../../models/FinanceEntry');
+const FinanceCategory = require('../../models/FinanceCategory');
+const { normalizeName } = require('./validate');
 const { dayKeyFromDate, addDaysToKey } = require('../../utils/dayKey');
 const { occurrencesBetween, eventDayKey } = require('../../utils/recurrence');
 const { nowFromDate } = require('./context');
@@ -18,6 +21,10 @@ const { nowFromDate } = require('./context');
 // plano: baixar para 7.
 const EVENT_DAYS = 14;
 const PAYMENTS_PER_VEHICLE = 3;
+// Contas que se repetem em aberto (uma por série, a mais antiga) e categorias
+// de despesa que vão para a IA: só nomes e datas, sem valores.
+const MAX_BILLS = 15;
+const BILL_NATURES = ['com_prazo', 'fixa'];
 
 function slug(name) {
   return String(name)
@@ -95,7 +102,15 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
   });
   const events = occurrencesBetween(candidates, today, lastDay).map(({ event, day }, i) => {
     const id = `C${i + 1}`;
-    items[id] = { model: 'Event', id: String(event._id), title: event.title, date: eventDayKey(event.date), day, time: event.time || '' };
+    items[id] = {
+      model: 'Event',
+      id: String(event._id),
+      title: event.title,
+      date: eventDayKey(event.date),
+      day,
+      time: event.time || '',
+      recurring: (event.recurrenceRule?.frequency || 'none') !== 'none',
+    };
     return { id, title: event.title, date: day, time: event.time || '' };
   });
 
@@ -115,14 +130,34 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
       payments: pendingPayments.map((p) => {
         paymentCount += 1;
         const id = `P${paymentCount}`;
-        items[id] = { model: 'VehiclePayment', id: String(p._id), label: p.description };
+        items[id] = { model: 'VehiclePayment', id: String(p._id), label: p.description, vehicleId: String(v._id) };
         return { id, label: p.description, dueDate: p.dueDate.toISOString().slice(0, 10), amount: p.amount };
       }),
     });
   }
 
+  // Contas em aberto: a mais antiga de cada série (o "paguei a vps").
+  const openBills = await FinanceEntry.find({ team, type: 'despesa', nature: { $in: BILL_NATURES }, $expr: { $lt: ['$paidAmount', '$amount'] } })
+    .sort({ date: 1 })
+    .select('description date recurringRootId');
+  const seenSeries = new Set();
+  const bills = [];
+  for (const entry of openBills) {
+    const series = String(entry.recurringRootId || entry._id);
+    if (seenSeries.has(series)) continue;
+    seenSeries.add(series);
+    if (bills.length >= MAX_BILLS) break;
+    const id = `B${bills.length + 1}`;
+    items[id] = { model: 'FinanceEntry', id: String(entry._id), label: entry.description };
+    bills.push({ id, label: entry.description, dueDate: entry.date.toISOString().slice(0, 10) });
+  }
+
+  const categoryDocs = await FinanceCategory.find({ team, type: 'despesa' }).sort({ name: 1 }).select('name');
+  const categories = {};
+  for (const c of categoryDocs) categories[normalizeName(c.name)] = String(c._id);
+
   const open = pending === undefined ? await openPendingQuery(team, senderId, now) : pending;
-  const refs = { items, people, byUser, sender: String(senderId), pending: {} };
+  const refs = { items, people, byUser, sender: String(senderId), pending: {}, categories };
   let contextPending = null;
   if (open) {
     refs.pending.Q1 = String(open._id);
@@ -138,6 +173,8 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
     events,
     vehicles,
     watchlist: [],
+    bills,
+    financeCategories: categoryDocs.map((c) => c.name),
     pending: contextPending,
   };
   return { context, refs };

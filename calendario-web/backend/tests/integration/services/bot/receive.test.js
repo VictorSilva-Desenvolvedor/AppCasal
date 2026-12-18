@@ -268,15 +268,10 @@ describe('duas ou mais coisas na mesma mensagem (UC9)', () => {
   });
 });
 
+// Pagar parcela, salvar filme, lançar gasto, corrigir e apagar compromisso
+// passaram a executar em acoes-restantes (tests/integration/services/bot/restantes.test.js).
 describe('tipos da Entrega 2 e casos fora do alcance (UC10)', () => {
-  test.each([
-    ['payVehiclePayment', 'pagar parcela'],
-    ['saveWatchlistItem', 'salvar filme'],
-    ['createFinanceEntry', 'lançar gasto'],
-    ['updateEvent', 'corrigir compromisso'],
-    ['deleteEvent', 'apagar compromisso'],
-    ['createEmotionEntry', 'registrar sentimento'],
-  ])('%s: "ainda não faço isso por aqui", sem gravar', async (type, label) => {
+  test.each([['createEmotionEntry', 'registrar sentimento']])('%s: "ainda não faço isso por aqui", sem gravar', async (type, label) => {
     aiReturns({ actions: [action(type, {})] });
     const out = await send('qualquer');
     expect(out).toMatchObject({ outcome: 'refused', reply: `Ainda não faço isso por aqui (${label}).`, actions: [] });

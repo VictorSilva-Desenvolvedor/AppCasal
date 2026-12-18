@@ -24,6 +24,12 @@ function joinWords(words) {
   return `${words.slice(0, -1).join(', ')} e ${words[words.length - 1]}`;
 }
 
+// "a, b ou c"; `sep` troca a vírgula quando os itens já têm vírgula.
+function orWords(words, sep = ', ') {
+  if (words.length <= 1) return words.join('');
+  return `${words.slice(0, -1).join(sep)} ou ${words[words.length - 1]}`;
+}
+
 function capitalize(text) {
   return text ? text[0].toUpperCase() + text.slice(1) : text;
 }
@@ -33,6 +39,23 @@ function lower(text) {
 }
 
 const REPEAT_LABEL = { daily: 'todo dia', monthly: 'todo mês', yearly: 'todo ano' };
+
+// "R$ 54,90".
+function money(value) {
+  const [int, cents] = Number(value).toFixed(2).split('.');
+  return `R$ ${int.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${cents}`;
+}
+
+// "18/12/2026".
+function fullDate(dayKey) {
+  return `${dayKey.slice(8, 10)}/${dayKey.slice(5, 7)}/${dayKey.slice(0, 4)}`;
+}
+
+function shortDate(dayKey) {
+  return `${dayKey.slice(8, 10)}/${dayKey.slice(5, 7)}`;
+}
+
+const MEDIA_LIST = { filme: 'filme', serie: 'série', jogo: 'jogo' };
 
 const done = {
   createEvent({ title, date, time, recurrence, daysOfWeek, onlyForName, onlyForSelf }) {
@@ -60,6 +83,54 @@ const done = {
     const amount = quantity ? ` (+${quantity})` : '';
     return `Marquei o hábito ${name} para ${personName || 'você'} ${when}${amount}.`;
   },
+  // finance: 'marcou' (a despesa que já existia), 'lancou' (gasto novo) ou
+  // 'fechado' (mês fechado: o Financeiro não mudou).
+  payVehiclePayment({ label, vehicleName, dueDate, amount, finance, financeName }) {
+    const base = `Marquei como paga a parcela ${label} de ${vehicleName} (${money(amount)}, vencimento ${shortDate(dueDate)}).`;
+    if (finance === 'marcou') return `${base} No Financeiro, marquei como paga a despesa ${financeName}.`;
+    if (finance === 'lancou') return `${base} No Financeiro, lancei o gasto.`;
+    if (finance === 'fechado') return `${base} O mês está fechado no Financeiro, então lá não mudou nada.`;
+    return base;
+  },
+  createFinanceEntry({ description, amount, date, today, payerName }) {
+    const when = date === today ? 'hoje' : `em ${shortDate(date)}`;
+    return `Anotei o gasto ${description}: ${money(amount)}, ${when}, pago por ${payerName || 'você'}.`;
+  },
+  saveWatchlistItem({ title, mediaType }) {
+    return `Anotei ${title} na lista para ver (${MEDIA_LIST[mediaType] || 'filme'}).`;
+  },
+  updateEvent({ title, date, time, recurring, weekdayChanged, ownerLine }) {
+    const who = ownerLine ? ` ${ownerLine}` : '';
+    if (recurring) {
+      const dow = dayOfWeekFromKey(date);
+      const day = weekdayChanged ? `${[0, 6].includes(dow) ? 'todo' : 'toda'} ${WEEKDAYS[dow]} ` : '';
+      const hour = time ? `às ${timeLabel(time)}` : 'o dia todo';
+      return `Mudei ${title} em todas as vezes, inclusive as que já passaram: agora ${day}${hour}.${who}`;
+    }
+    return `Mudei ${title} para ${whenLabel(date, time)}.${who}`;
+  },
+  deleteEvent({ title, date, time, series }) {
+    if (series) return `Apaguei ${title}, todas as vezes.`;
+    return `Apaguei ${title} de ${whenLabel(date, time)}.`;
+  },
+  skipEventDate({ title, day }) {
+    return `Tirei só ${title} de ${dayLabel(day)}; as outras vezes continuam.`;
+  },
+  createRecurringBill({ description, amount, months, firstDay, lastDay }) {
+    const span = months === 1 ? `1 mês, em ${fullDate(firstDay)}` : `${months} meses, de ${fullDate(firstDay)} a ${fullDate(lastDay)}`;
+    return `Criei a conta ${description}: ${money(amount)} por mês, ${span}.`;
+  },
+  payFinanceEntry({ description, date, amount }) {
+    return `Marquei como paga: ${description} de ${shortDate(date)} (${money(amount)}).`;
+  },
+};
+
+// Perguntas com texto próprio das ações da Entrega 2.
+const ask = {
+  deleteConfirm: ({ title, date, time }) => `Apago ${title} de ${whenLabel(date, time)}?`,
+  deleteScope: ({ title, day }) => `${title} se repete. Apago só a próxima (${dayLabel(day)}) ou todas?`,
+  which: ({ title, options }) => `Qual ${title}: ${orWords(options.map((o) => whenLabel(o.day, o.time)), '; ')}?`,
+  whichVehicle: (names) => `De qual veículo é a parcela: ${orWords(names)}?`,
 };
 
 const weeklyNote = 'Hábito e tarefa ligados a essa rotina chegam numa próxima versão.';
@@ -82,6 +153,12 @@ const refusal = {
   alreadyExists: ({ title, date, time }) => `${title} já está marcado para ${whenLabel(date, time)}.`,
   alreadyHandled: 'Isso já está anotado.',
   failed: (label, reason) => `Não deu para ${label}: ${lower(reason)}.`,
+  noPendingPayment: (vehicleName) => `Não achei parcela pendente${vehicleName ? ` de ${vehicleName}` : ''}.`,
+  noOpenBill: (description) => `A conta ${description} não tem nenhum mês em aberto.`,
+  alreadyInList: (title) => `${title} já está na lista.`,
+  recurringDay: (title) =>
+    `${title} se repete; por aqui eu só mudo a hora de todas as vezes. Para mudar o dia, use o Calendário.`,
+  nothingToChange: (title) => `Não vi o que mudar em ${title}.`,
 };
 
 const pending = {
@@ -98,6 +175,9 @@ function undone(changes) {
 }
 
 module.exports = {
+  money,
+  fullDate,
+  ask,
   dayLabel,
   timeLabel,
   whenLabel,
