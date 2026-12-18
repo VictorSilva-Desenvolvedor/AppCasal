@@ -36,15 +36,19 @@ export function HabitosPage() {
   const [checkinMode, setCheckinMode] = useState('form'); // 'form' | 'waiting'
   const [historyHabit, setHistoryHabit] = useState(null);
   const [habitToDelete, setHabitToDelete] = useState(null);
+  const [routines, setRoutines] = useState([]);
+  const [routineToDelete, setRoutineToDelete] = useState(null);
 
   const reload = useCallback(async () => {
     try {
-      const [habitsData, checkinsData] = await Promise.all([
+      const [habitsData, checkinsData, routinesData] = await Promise.all([
         api.getHabits({ active: showArchived ? 'false' : 'true' }),
         api.getHabitCheckins(),
+        api.getRoutines().catch(() => []),
       ]);
       setHabits(habitsData);
       setCheckins(checkinsData);
+      setRoutines(routinesData);
       setLoadError('');
     } catch {
       setLoadError('Não foi possível carregar os hábitos. Tente de novo em instantes.');
@@ -110,6 +114,50 @@ export function HabitosPage() {
     try {
       await run(habit._id, () => api.archiveHabit(habit._id));
       showToast('Hábito arquivado', 'info');
+      reload();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  // Rotina (habito-tarefa): marcar outro dia da semana, pular a semana e
+  // apagar a rotina inteira.
+  async function handleMarkRoutineDay(habit, day) {
+    try {
+      await run(habit._id, () => api.createHabitCheckin({ habit: habit._id, day }));
+      reload();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function handleUnmarkRoutineDay(habit, checkin) {
+    try {
+      await run(habit._id, () => api.deleteHabitCheckin(checkin._id));
+      reload();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function handleSkipRoutineWeek(habit, routine, week) {
+    try {
+      if (week.skipped) await run(habit._id, () => api.unskipRoutineWeek(routine.id, week.weekStart));
+      else await run(habit._id, () => api.skipRoutineWeek(routine.id));
+      showToast(week.skipped ? 'A semana voltou para a rotina' : 'Semana pulada', 'info');
+      reload();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function handleDeleteRoutine() {
+    const target = routineToDelete;
+    if (!target) return;
+    try {
+      await run(target.habit._id, () => api.deleteRoutine(target.routine.id));
+      setRoutineToDelete(null);
+      showToast('Rotina apagada. O hábito ficou nos arquivados.', 'info');
       reload();
     } catch (err) {
       showToast(err.message, 'error');
@@ -273,6 +321,11 @@ export function HabitosPage() {
             onFrozen={reload}
             onReacted={reload}
             highlighted={habit._id === highlightId}
+            routine={routines.find((r) => String(r.habit) === String(habit._id)) || null}
+            onMarkRoutineDay={handleMarkRoutineDay}
+            onUnmarkRoutineDay={handleUnmarkRoutineDay}
+            onSkipRoutineWeek={handleSkipRoutineWeek}
+            onDeleteRoutine={(h, routine) => setRoutineToDelete({ habit: h, routine })}
           />
         ))}
       </div>
@@ -324,6 +377,16 @@ export function HabitosPage() {
             />
           ))}
       </Modal>
+
+      <ConfirmDialog
+        open={!!routineToDelete}
+        title="Apagar rotina"
+        message={`Apagar a rotina "${routineToDelete?.routine.name ?? ''}"? O compromisso e a tarefa somem; o hábito vai para os arquivados com as marcações.`}
+        confirmLabel="Apagar rotina"
+        loading={routineToDelete ? isPending(routineToDelete.habit._id) : false}
+        onCancel={() => setRoutineToDelete(null)}
+        onConfirm={handleDeleteRoutine}
+      />
 
       <ConfirmDialog
         open={!!habitToDelete}

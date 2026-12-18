@@ -100,6 +100,9 @@ export function computeDayStatus(habit, dayKey, habitCheckins, users, today = ne
 // soma +1 de forma otimista quando hoje já está completo, mas só depois que o
 // cron já processou "ontem" (evita contar hoje duas vezes antes do rollover).
 export function displayStreak(habit, checkins, users, today = new Date()) {
+  // Hábito de rotina: o servidor refaz a sequência a cada marcação (por
+  // semana); a tela mostra como veio (habito-tarefa).
+  if (habit.routine) return habit.currentStreak || 0;
   const todayKey = toDayKey(today);
   const yesterdayKey = addDays(todayKey, -1);
   const checkinsByDay = groupCheckinsByDay(checkins);
@@ -146,4 +149,31 @@ export function buildHistoryDays(count = 35, today = new Date()) {
     days.push(addDays(todayKey, -i));
   }
   return days;
+}
+
+// A semana da rotina (segunda a domingo, a mesma do servidor): os dias
+// marcados na rotina, os feitos pelo dono (qualquer dia vale) e os que ainda
+// dá para marcar (até hoje, sem marcação). `expected` é o número de dias da
+// rotina; a semana fica completa com essa quantidade de marcações.
+export function routineWeekDays(routine, checkins, today = new Date()) {
+  const todayKey = toDayKey(today);
+  const weekStart = addDays(todayKey, -((today.getDay() + 6) % 7));
+  const ownerId = String(routine.owner?._id ?? routine.owner);
+  const doneDays = new Set(checkins.filter((c) => String(checkinUserId(c)) === ownerId).map((c) => c.day));
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(weekStart, i);
+    const dow = (i + 1) % 7;
+    const done = doneDays.has(day);
+    return { day, dow, planned: routine.daysOfWeek.includes(dow), done, isToday: day === todayKey, markable: !done && day <= todayKey };
+  });
+  const done = days.filter((d) => d.done).length;
+  const expected = routine.daysOfWeek.length;
+  return {
+    weekStart,
+    days,
+    done,
+    expected,
+    complete: done >= expected,
+    skipped: (routine.skippedWeeks || []).includes(weekStart),
+  };
 }

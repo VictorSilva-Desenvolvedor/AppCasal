@@ -5,6 +5,7 @@ import {
   HABIT_TYPE_DESCRIPTIONS,
   HABIT_TYPE_LABELS,
   isDayComplete,
+  routineWeekDays,
 } from './habitUtils.js';
 
 const me = { _id: 'u1', name: 'Eu' };
@@ -58,5 +59,39 @@ describe('isDayComplete', () => {
     ]);
     expect(isDayComplete(synced, '2026-10-15', one, [me, partner])).toBe(false);
     expect(isDayComplete(synced, '2026-10-15', both, [me, partner])).toBe(true);
+  });
+});
+
+// habito-tarefa, UC19: a rotina vem com a sequência pronta do servidor, e a
+// semana dela (segunda a domingo) aceita o dia trocado.
+describe('rotina', () => {
+  it('displayStreak não soma hoje em hábito de rotina', () => {
+    const habit = individualHabit({ routine: 'r1', currentStreak: 2, lastEvaluatedDay: '2026-10-14' });
+    const checkins = [{ habit: 'h1', user: me._id, day: '2026-10-15' }];
+    expect(displayStreak(habit, checkins, [me], today)).toBe(2);
+  });
+
+  it('a semana vai de segunda a domingo e o dia trocado conta como feito', () => {
+    // 15/10/2026 é quinta; a rotina é na terça e foi feita na quarta.
+    const routine = { daysOfWeek: [2], owner: me._id, skippedWeeks: [] };
+    const checkins = [{ habit: 'h1', user: me._id, day: '2026-10-14' }];
+
+    const week = routineWeekDays(routine, checkins, today);
+
+    expect(week.days.map((d) => d.day)).toEqual([
+      '2026-10-12', '2026-10-13', '2026-10-14', '2026-10-15', '2026-10-16', '2026-10-17', '2026-10-18',
+    ]);
+    expect(week.days.filter((d) => d.planned).map((d) => d.day)).toEqual(['2026-10-13']);
+    expect(week.days.filter((d) => d.done).map((d) => d.day)).toEqual(['2026-10-14']);
+    expect(week.days.filter((d) => d.markable).map((d) => d.day)).toEqual(['2026-10-12', '2026-10-13', '2026-10-15']);
+    expect([week.done, week.expected, week.complete, week.skipped]).toEqual([1, 1, true, false]);
+  });
+
+  it('a marcação do par não conta e a semana pulada aparece', () => {
+    const routine = { daysOfWeek: [2, 4], owner: me._id, skippedWeeks: ['2026-10-12'] };
+    const checkins = [{ habit: 'h1', user: 'u2', day: '2026-10-13' }];
+    const week = routineWeekDays(routine, checkins, today);
+    expect([week.done, week.expected, week.complete, week.skipped]).toEqual([0, 2, false, true]);
+    expect(week.weekStart).toBe('2026-10-12');
   });
 });

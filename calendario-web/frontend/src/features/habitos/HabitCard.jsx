@@ -2,6 +2,7 @@ import { Icon, InfoTooltip, IconButton, Button } from '../../components/ui/index
 import {
   displayStreak,
   computeWeekProgress,
+  routineWeekDays,
   getPartnerColor,
   toDayKey,
   HABIT_TYPE_LABELS,
@@ -56,6 +57,47 @@ function WeekStitches({ checkins, users }) {
   );
 }
 
+// A semana da rotina (habito-tarefa), de segunda a domingo: os dias da rotina
+// destacados, a marcação em outro dia vale, e tocar num dia até hoje marca
+// (ou desmarca o que o dono marcou).
+function RoutineWeek({ routine, checkins, canMark, pending, onMarkDay, onUnmarkDay, onSkipWeek }) {
+  const week = routineWeekDays(routine, checkins);
+  const ownerId = String(routine.owner?._id ?? routine.owner);
+  const letters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  return (
+    <div className="habit-week-wrap">
+      <div className="habit-week" role="group" aria-label={`Semana da rotina: ${week.done} de ${week.expected}`}>
+        {week.days.map((d, i) => {
+          const mine = checkins.find((c) => c.day === d.day && String(c.user?._id ?? c.user) === ownerId);
+          const clickable = canMark && !pending && !week.skipped && (d.markable || Boolean(mine));
+          return (
+            <button
+              key={d.day}
+              type="button"
+              className={`habit-week-day${d.isToday ? ' is-today' : ''}${d.day > toDayKey(new Date()) ? ' is-future' : ''}`}
+              disabled={!clickable}
+              aria-pressed={d.done}
+              aria-label={`${d.day.slice(8, 10)}/${d.day.slice(5, 7)}${d.planned ? ', dia da rotina' : ''}${d.done ? ', feito' : ''}`}
+              onClick={() => (mine ? onUnmarkDay(mine) : onMarkDay(d.day))}
+            >
+              <span className="habit-week-letter">{d.planned ? <strong>{letters[i]}</strong> : letters[i]}</span>
+              <span className={`habit-week-cell${d.done ? ' is-done' : ''}`} />
+            </button>
+          );
+        })}
+      </div>
+      <span className="habit-week-legend">
+        {week.skipped ? 'Semana pulada' : `${week.done}/${week.expected} esta semana`}
+      </span>
+      {canMark && (
+        <Button type="button" variant="secondary" disabled={pending} onClick={() => onSkipWeek(week)}>
+          {week.skipped ? 'Desfazer o pulo' : 'Pular esta semana'}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function HabitCard({
   habit,
   checkins,
@@ -71,6 +113,11 @@ export function HabitCard({
   onFrozen,
   onReacted,
   highlighted = false,
+  routine = null,
+  onMarkRoutineDay,
+  onUnmarkRoutineDay,
+  onSkipRoutineWeek,
+  onDeleteRoutine,
 }) {
   const isArchived = !habit.active;
   const todayKey = toDayKey(new Date());
@@ -116,6 +163,7 @@ export function HabitCard({
           <h3 className="habit-card-name">
             {habit.name}
             {isArchived && <span className="habit-archived-badge">Arquivado</span>}
+            {habit.routine && !isArchived && <span className="habit-archived-badge">rotina</span>}
           </h3>
           <span className="habit-card-type">
             {HABIT_TYPE_LABELS[habit.type]}
@@ -136,7 +184,19 @@ export function HabitCard({
         </span>
       </div>
 
-      <WeekStitches checkins={checkins} users={users} />
+      {routine ? (
+        <RoutineWeek
+          routine={routine}
+          checkins={checkins}
+          canMark={!isArchived && String(routine.owner?._id ?? routine.owner) === String(currentUserId)}
+          pending={pending}
+          onMarkDay={(day) => onMarkRoutineDay(habit, day)}
+          onUnmarkDay={(checkin) => onUnmarkRoutineDay(habit, checkin)}
+          onSkipWeek={(week) => onSkipRoutineWeek(habit, routine, week)}
+        />
+      ) : (
+        <WeekStitches checkins={checkins} users={users} />
+      )}
 
       {weekProgress && (
         <p className="habit-week-progress">
@@ -188,7 +248,7 @@ export function HabitCard({
       <HabitRecoveryBanner habit={habit} />
 
       <div className="habit-card-actions">
-        {!isArchived && canCheckin && (
+        {!isArchived && canCheckin && !routine && (
           <Button
             type="button"
             className="habit-checkin-btn"
@@ -204,7 +264,7 @@ export function HabitCard({
             )}
           </Button>
         )}
-        {!isArchived && <HabitFreezeButton habit={habit} doneToday={Boolean(myCheckinToday)} onFrozen={onFrozen} />}
+        {!isArchived && !habit.routine && <HabitFreezeButton habit={habit} doneToday={Boolean(myCheckinToday)} onFrozen={onFrozen} />}
         <IconButton aria-label="Ver histórico" onClick={() => onViewHistory(habit)}>
           <Icon name="calendar" />
         </IconButton>
@@ -225,6 +285,10 @@ export function HabitCard({
               <Icon name="trash" />
             </IconButton>
           </>
+        ) : routine ? (
+          <Button type="button" variant="secondary" disabled={pending} onClick={() => onDeleteRoutine(habit, routine)}>
+            Apagar rotina
+          </Button>
         ) : (
           <IconButton aria-label="Arquivar hábito" loading={pending} onClick={() => onArchive(habit)}>
             <Icon name="archive" />
