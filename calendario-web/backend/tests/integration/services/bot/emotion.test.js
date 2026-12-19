@@ -85,8 +85,10 @@ describe('"meio cansado hoje" registra a emoção', () => {
     await send('um pouco cansado');
     aiReturns({ actions: [action('createEmotionEntry', { emotion: 'feliz', intensity: 9 })] });
     await send('feliz demais');
-    const entries = await EmotionEntry.find().sort({ createdAt: 1 });
-    expect(entries.map((e) => e.intensity)).toEqual([2, 3]);
+    // Relógio parado: os dois registros podem ter o mesmo createdAt, então
+    // confere por emoção, não pela ordem.
+    const byEmotion = Object.fromEntries((await EmotionEntry.find()).map((e) => [e.emotion, e.intensity]));
+    expect(byEmotion).toEqual({ cansado: 2, feliz: 3 });
   });
 
   test('faixa que ainda não chegou vira a de agora', async () => {
