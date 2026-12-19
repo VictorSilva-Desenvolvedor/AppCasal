@@ -11,6 +11,9 @@ const userSchema = new mongoose.Schema(
     // Isola dados entre o casal principal e a equipe de teste — não tem
     // relação com includeInHabits (que só controla pareamento de hábitos).
     team: { type: String, default: 'principal' },
+    // "Visto por último" (medir-avisos): a última vez que o app estava na tela
+    // da pessoa. Atualizado no máximo uma vez por minuto pelo porteiro.
+    lastSeenAt: { type: Date, default: null },
     // Outros nomes pelos quais a pessoa é chamada nas mensagens ("Paulo",
     // "Clara"). Vão no contexto do robô (cerebro-do-robo). Sem tela por ora.
     aliases: { type: [String], default: [] },
@@ -30,6 +33,8 @@ userSchema.methods.comparePassword = function comparePassword(candidate) {
 userSchema.methods.toJSON = function toJSON() {
   const obj = this.toObject();
   delete obj.password;
+  // Número de medição: não sai para as telas (nem para o par).
+  delete obj.lastSeenAt;
   return obj;
 };
 

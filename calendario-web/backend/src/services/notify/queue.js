@@ -12,6 +12,7 @@ const Settings = require('../../models/Settings');
 const User = require('../../models/User');
 const catalog = require('./catalog');
 const preferences = require('./preferences');
+const marks = require('./marks');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./deliver');
 const { todayKeyInTimezone, dayKeyFromDate, zonedDateTime } = require('../../utils/dayKey');
@@ -144,6 +145,8 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
   let result;
   let text;
   let buttons = [];
+  let sentGroup = null;
+  let measure = {};
   try {
     text = await def.build(job, check.item, now);
     if (text && text.facts) {
@@ -154,6 +157,8 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
       }
     }
     buttons = await catalog.buttonsFor(def, job, check.item, now);
+    sentGroup = silent ? 'sistema' : preferences.soundGroupFor(def.family, job.soundGroup, prefs);
+    measure = await marks.sendMarks(job.user, now);
     result = await notify.deliver(job.user, {
       id: String(job._id),
       type: job.type,
@@ -161,7 +166,7 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
       body: text.body,
       link: text.link || job.link,
       tag: job.tag,
-      soundGroup: silent ? 'sistema' : preferences.soundGroupFor(def.family, job.soundGroup, prefs),
+      soundGroup: sentGroup,
       expiresAt: job.expiresAt,
       buttons,
     });
@@ -178,6 +183,8 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
       bodySource: text.bodySource || 'fixed',
       link: text.link || job.link,
       actions: buttons.map((b) => b.code),
+      sentGroup,
+      ...measure,
       ...(text.facts ? { facts: text.facts, factKey: text.factKey } : {}),
     });
     return 'sent';

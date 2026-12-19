@@ -2,6 +2,8 @@
 // vez só: repetir (relato atrasado ou em dobro) não muda a hora da primeira.
 const mongoose = require('mongoose');
 const NotificationJob = require('../../models/NotificationJob');
+const User = require('../../models/User');
+const DeviceToken = require('../../models/DeviceToken');
 
 // Código da marca -> campo no NotificationJob.
 const FIELDS = {
@@ -85,4 +87,45 @@ async function safeMarkDoneAfter(params) {
   }
 }
 
-module.exports = { FIELDS, DEVICE_EVENTS, SOURCES, DONE_WINDOW_MS, mark, deviceTime, reportEvent, markDoneAfter, safeMarkDoneAfter };
+// ---------------------------------------------------------------------------
+// "Abriu o app logo depois"
+
+const SEEN_EVERY_MS = 60 * 1000;
+const APP_OPENED_WINDOW_MS = 10 * 60 * 1000;
+// Visto há menos que isso na hora do envio: o aviso chegou com o app aberto.
+const APP_OPEN_MS = 2 * 60 * 1000;
+// Versão do app Android que relata "mostrado" e "dispensado".
+const SHOWN_VERSION = 3;
+
+// O app estava na tela da pessoa agora. Grava o "visto por último" no máximo
+// uma vez por minuto e marca os avisos dos últimos 10 minutos (os que não
+// chegaram com o app aberto). Devolve true se gravou.
+async function appSeen(userId, now = new Date()) {
+  const res = await User.updateOne(
+    { _id: userId, $or: [{ lastSeenAt: null }, { lastSeenAt: { $lte: new Date(now.getTime() - SEEN_EVERY_MS) } }] },
+    { $set: { lastSeenAt: now } }
+  );
+  if (res.modifiedCount !== 1) return false;
+  await NotificationJob.updateMany(
+    { user: userId, sentAt: { $gte: new Date(now.getTime() - APP_OPENED_WINDOW_MS), $lte: now }, appOpenedAt: null, withAppOpen: false },
+    { $set: { appOpenedAt: now } }
+  );
+  return true;
+}
+
+// O que o envio grava para a medição: o aviso é medido, chegou com o app
+// aberto?, e algum aparelho da pessoa relata "mostrado"?
+async function sendMarks(userId, now = new Date()) {
+  const [user, modern] = await Promise.all([
+    User.findById(userId).select('lastSeenAt').lean(),
+    DeviceToken.exists({ user: userId, appVersion: { $gte: SHOWN_VERSION } }),
+  ]);
+  const seen = user && user.lastSeenAt ? new Date(user.lastSeenAt).getTime() : null;
+  return {
+    tracked: true,
+    withAppOpen: seen !== null && now.getTime() - seen <= APP_OPEN_MS && seen <= now.getTime(),
+    canReportShown: Boolean(modern),
+  };
+}
+
+module.exports = { SHOWN_VERSION, APP_OPENED_WINDOW_MS, appSeen, sendMarks, FIELDS, DEVICE_EVENTS, SOURCES, DONE_WINDOW_MS, mark, deviceTime, reportEvent, markDoneAfter, safeMarkDoneAfter };
