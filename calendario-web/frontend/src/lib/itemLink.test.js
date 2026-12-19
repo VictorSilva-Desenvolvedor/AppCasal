@@ -15,6 +15,10 @@ describe('UC8 — item vindo do endereço do aviso', () => {
     expect(readItemLink('/app/tarefas', '?item=t1')).toEqual({ kind: 'task', id: 't1', day: null });
   });
 
+  test('registro de emoção (aviso de humor do par): tipo pela tela', () => {
+    expect(readItemLink('/app/emocoes', '?item=e1')).toEqual({ kind: 'emotion', id: 'e1', day: null });
+  });
+
   test('endereço sem item devolve vazio', () => {
     expect(readItemLink('/app/calendario', '')).toBeNull();
     expect(readItemLink('/app/calendario', '?dia=2026-12-25')).toBeNull();

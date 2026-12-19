@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { readItemLink, withoutItemLink } from '../../lib/itemLink.js';
 import { Icon, HeartLoader } from '../../components/ui/index.js';
 import { api } from '../../services/api.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
@@ -92,6 +94,41 @@ export function EmocoesPage() {
       pending.clear();
     };
   }, []);
+
+  // Registro vindo do endereço de um aviso (`?item=<id>`, aviso de humor ou de
+  // apoio): abre o detalhe dele, na visão de quem registrou, onde dá para
+  // escrever a frase de apoio (emocoes-popup).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const aliveRef = useRef(true);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    const link = readItemLink(location.pathname, location.search);
+    if (!link || link.kind !== 'emotion') return;
+    // Tirar o item do endereço troca a navegação; por isso a busca não é
+    // cancelada pela troca, só quando a tela sai.
+    navigate(`${location.pathname}${withoutItemLink(location.search)}`, { replace: true, state: null });
+    api
+      .getEmotionEntries({})
+      .then((all) => {
+        if (!aliveRef.current) return;
+        const found = all.find((entry) => entry._id === link.id);
+        if (!found) {
+          showToast('Esse registro não existe mais', 'warning');
+          return;
+        }
+        setActiveTab('hoje');
+        setViewScope(found.user?._id ?? found.user);
+        setDetailEntryId(found._id);
+      })
+      .catch((err) => showToast(err.message, 'error'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   const todayEntries = useMemo(() => entries.filter((entry) => entry.day === todayKey), [entries, todayKey]);
   const historyDays = useMemo(() => groupEntriesByDay(entries), [entries]);
