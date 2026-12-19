@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button, Field } from '../../components/ui/index.js';
 import { api } from '../../services/api.js';
 import { useToast } from '../../hooks/useToast.js';
-import { whatsappStatusText } from './whatsappUtils.js';
+import { whatsappStatusText, groupPostsText } from './whatsappUtils.js';
 
 // "WhatsApp do robô" (whatsapp-na-vps): parear o número do dono (QR code ou
 // código de 8 letras), escolher o grupo do casal numa lista, dizer quem é
@@ -19,6 +19,7 @@ export function WhatsappCard() {
   const [owner, setOwner] = useState('');
   const [partner, setPartner] = useState('');
   const [robotName, setRobotName] = useState(null); // null = ainda não mexeu
+  const [morningTime, setMorningTime] = useState(null); // null = ainda não mexeu
 
   const load = useCallback(async ({ quiet = false } = {}) => {
     if (!quiet) setState('loading');
@@ -113,6 +114,26 @@ export function WhatsappCard() {
       setRobotName(null);
       load({ quiet: true });
     }
+  }
+
+  // Resumo da manhã, enquetes de tarefas, cobrança e resumo da semana no
+  // grupo (resumo-no-grupo).
+  async function saveGroupPosts(changes, success) {
+    const out = await run(() => api.setWhatsappGroupPosts(changes), success);
+    if (out) {
+      setMorningTime(null);
+      load({ quiet: true });
+    }
+  }
+
+  function toggleGroupPosts(e) {
+    const enabled = e.target.checked;
+    saveGroupPosts({ enabled }, enabled ? 'Resumo no grupo ligado.' : 'Resumo no grupo desligado.');
+  }
+
+  function saveMorningTime(e) {
+    e.preventDefault();
+    if (morningTime) saveGroupPosts({ morningTime }, 'Horário do resumo salvo.');
   }
 
   async function toggleAppOnly() {
@@ -280,6 +301,37 @@ export function WhatsappCard() {
               </Field>
               <Button type="submit" variant="secondary" loading={busy} disabled={robotName === null}>
                 Salvar nome
+              </Button>
+            </form>
+          )}
+
+          {paired && data.group && !pairing && !groups && !people && (
+            <form onSubmit={saveMorningTime}>
+              <div className="field">
+                <label className="field-checkbox" htmlFor="whatsapp-group-posts">
+                  <input
+                    type="checkbox"
+                    id="whatsapp-group-posts"
+                    checked={Boolean(data.groupPosts?.enabled)}
+                    disabled={busy}
+                    onChange={toggleGroupPosts}
+                  />
+                  Resumo da manhã e enquete de tarefas no grupo
+                </label>
+                <p className="field-hint">{groupPostsText(data)}</p>
+              </div>
+              <Field label="Horário do resumo (das 7h às 10h)" htmlFor="whatsapp-morning-time">
+                <input
+                  id="whatsapp-morning-time"
+                  type="time"
+                  min="07:00"
+                  max="10:00"
+                  value={morningTime ?? data.groupPosts?.morningTime ?? '07:00'}
+                  onChange={(e) => setMorningTime(e.target.value)}
+                />
+              </Field>
+              <Button type="submit" variant="secondary" loading={busy} disabled={morningTime === null}>
+                Salvar horário
               </Button>
             </form>
           )}

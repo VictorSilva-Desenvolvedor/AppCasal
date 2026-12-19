@@ -402,6 +402,11 @@ function setWhatsappRobotName(name) {
   return request('/whatsapp/robot-name', { method: 'POST', body: { name } });
 }
 
+// As mensagens automáticas no grupo (resumo-no-grupo): { enabled?, morningTime? }.
+function setWhatsappGroupPosts(changes) {
+  return request('/whatsapp/group-posts', { method: 'POST', body: changes });
+}
+
 // Rotina (habito-tarefa): compromisso, hábito e tarefa ligados.
 function getRoutines() {
   return request('/routines');
@@ -788,6 +793,7 @@ export const api = {
   saveWhatsappMembers,
   setWhatsappAppOnly,
   setWhatsappRobotName,
+  setWhatsappGroupPosts,
   connectGoogle,
   disconnectGoogle,
   resendGoogle,
