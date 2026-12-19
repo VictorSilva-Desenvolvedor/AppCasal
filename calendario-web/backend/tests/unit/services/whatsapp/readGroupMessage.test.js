@@ -63,7 +63,18 @@ describe('UC1: mensagem nova', () => {
 
   test('voto numa enquete vira "voto" (tratado em resumo-no-grupo)', () => {
     const out = readGroupMessage('messages.upsert', upsert({ pollUpdateMessage: { pollCreationMessageKey: { id: 'POLL1' } } }));
-    expect(out).toMatchObject({ kind: 'vote', id: 'M1', pollId: 'POLL1' });
+    expect(out).toMatchObject({ kind: 'vote', id: 'M1', pollId: 'POLL1', selected: null });
+  });
+
+  test('voto aberto pela Evolution traz os nomes escolhidos; cifrado vira null', () => {
+    const open = readGroupMessage('messages.upsert', upsert({ pollUpdateMessage: { pollCreationMessageKey: { id: 'P' }, vote: { selectedOptions: ['Lixo', 'Louça'] } } }));
+    expect(open.selected).toEqual(['Lixo', 'Louça']);
+    const empty = readGroupMessage('messages.upsert', upsert({ pollUpdateMessage: { pollCreationMessageKey: { id: 'P' }, vote: { selectedOptions: [] } } }));
+    expect(empty.selected).toEqual([]);
+    const sealed = readGroupMessage('messages.upsert', upsert({ pollUpdateMessage: { pollCreationMessageKey: { id: 'P' }, vote: { encPayload: { type: 'Buffer', data: [1] } } } }));
+    expect(sealed.selected).toBeNull();
+    const hashes = readGroupMessage('messages.upsert', upsert({ pollUpdateMessage: { pollCreationMessageKey: { id: 'P' }, vote: { selectedOptions: [{ type: 'Buffer', data: [1] }] } } }));
+    expect(hashes.selected).toBeNull();
   });
 
   test('enviada por mim e sem hora: fromMe e hora nula', () => {

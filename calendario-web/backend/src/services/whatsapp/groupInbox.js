@@ -303,7 +303,7 @@ async function handleDelete({ team, msg, at }) {
 async function process(team, event, data, at) {
   if (event === 'send.message') return; // o que o próprio número mandou pela Evolution
   const msg = readGroupMessage(event, data);
-  if (msg.kind === 'drop' || msg.kind === 'vote') return;
+  if (msg.kind === 'drop') return;
 
   const link = await WhatsappLink.findOne({ team }).lean();
   if (!link || !link.groupJid || statusOf(link) !== 'connected') return;
@@ -315,6 +315,8 @@ async function process(team, event, data, at) {
   if (!authorId) return log('autor desconhecido');
   if (tooOld(msg, link, at)) return log('antiga');
 
+  // Voto na enquete de tarefas (resumo-no-grupo): marca e desmarca, em silêncio.
+  if (msg.kind === 'vote') return require('./groupPosts/votes').handleVote({ team, msg, authorId, at });
   if (msg.kind === 'text') await handleText({ team, link, msg, authorId, at });
   else if (msg.kind === 'audio') await handleAudio({ team, link, msg, authorId, at });
 }

@@ -73,7 +73,10 @@ function classify(body, { instance, groupJid } = {}) {
 // Devolve um destes:
 // - { kind: 'text', id, fromMe, authorJids, sentAt, text, replyToId, key }
 // - { kind: 'audio', ...o mesmo sem texto, audio: { seconds, bytes, mimetype }, raw }
-// - { kind: 'vote', id, fromMe, authorJids, sentAt, pollId, raw }  (resumo-no-grupo)
+// - { kind: 'vote', id, fromMe, authorJids, sentAt, pollId, selected, raw }
+//   (resumo-no-grupo). `selected`: os nomes das opções escolhidas, a escolha
+//   inteira da pessoa; null quando a Evolution não abriu o voto (a enquete não
+//   estava no banco dela) e só veio o conteúdo cifrado.
 // - { kind: 'edit', targetId, text (null se não deu para ler), fromMe, authorJids }
 // - { kind: 'delete', targetId, fromMe, authorJids }
 // - { kind: 'drop', reason }
@@ -158,7 +161,9 @@ function readGroupMessage(event, data) {
     sentAt: Number.isFinite(seconds) && seconds > 0 ? new Date(seconds * 1000) : null,
   };
   if (isObject(m.pollUpdateMessage)) {
-    return { kind: 'vote', ...base, pollId: m.pollUpdateMessage.pollCreationMessageKey?.id || null, raw: { key, message: data.message } };
+    const options = m.pollUpdateMessage.vote?.selectedOptions;
+    const selected = Array.isArray(options) && options.every((o) => typeof o === 'string') ? options : null;
+    return { kind: 'vote', ...base, pollId: m.pollUpdateMessage.pollCreationMessageKey?.id || null, selected, raw: { key, message: data.message } };
   }
   if (isObject(m.audioMessage)) {
     const a = m.audioMessage;
