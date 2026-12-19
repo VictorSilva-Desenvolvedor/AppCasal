@@ -161,3 +161,27 @@ describe('estado da ligação', () => {
     expect(link).toMatchObject({ state: 'disconnected', lastStatusReason: 401, appOnlyAuto: true });
   });
 });
+
+describe('quem escreveu no grupo', () => {
+  test('autor conhecido por uma forma: a forma que faltava fica anotada', async () => {
+    const User = require('../../../src/models/User');
+    const victor = await User.create({ name: 'Victor', password: 'senha123', team: 'principal' });
+    await WhatsappLink.updateOne(
+      { team: 'principal' },
+      { $set: { members: [{ user: victor._id, role: 'owner', jids: ['5511999990000@s.whatsapp.net'] }] } }
+    );
+    const body = message(GROUP, 'oi');
+    body.data.key.participant = '111@lid';
+    body.data.key.participantAlt = '5511999990000@s.whatsapp.net';
+    await post(body);
+    expect((await WhatsappLink.findOne({ team: 'principal' })).members[0].jids).toEqual(['5511999990000@s.whatsapp.net', '111@lid']);
+  });
+
+  test('autor desconhecido não entra em lugar nenhum', async () => {
+    const body = message(GROUP, 'oi');
+    body.data.key.participant = '999@lid';
+    body.data.key.participantAlt = '5511900000000@s.whatsapp.net';
+    await post(body);
+    expect((await WhatsappLink.findOne({ team: 'principal' })).members).toHaveLength(0);
+  });
+});

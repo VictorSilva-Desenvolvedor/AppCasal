@@ -65,6 +65,19 @@ async function touchSignal(team, now) {
   await state.recordSignal(team, now);
 }
 
+// Na mensagem do grupo, o autor pode vir pelo número ou pelo identificador
+// anônimo (e, às vezes, pelos dois). Se uma forma bate com alguém do cadastro
+// e a outra falta, ela fica anotada.
+async function learnAuthor(team, data) {
+  const key = data?.key || {};
+  const forms = [key.participant, key.participantAlt].filter((j) => typeof j === 'string' && j.includes('@'));
+  if (forms.length < 2) return;
+  await WhatsappLink.updateOne(
+    { team, members: { $elemMatch: { jids: { $in: forms }, $nor: [{ jids: { $all: forms } }] } } },
+    { $addToSet: { 'members.$.jids': { $each: forms } } }
+  );
+}
+
 async function receive(req, res) {
   const config = whatsappConfig();
   if (!config) return res.status(404).json({ message: 'Não encontrado' });
@@ -80,6 +93,7 @@ async function receive(req, res) {
       await touchSignal(team, now);
     } else if (out.action === 'group') {
       await touchSignal(team, now);
+      await learnAuthor(team, out.data);
       if (groupHandler) await groupHandler({ team, event: out.event, data: out.data, at: now });
     } else if (out.action === 'connection') {
       await state.applyConnection(team, out, now);
