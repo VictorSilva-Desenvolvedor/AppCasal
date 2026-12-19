@@ -335,3 +335,16 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `A.foi`, `EventAttendance` | "Foi?" do compromisso comum; resposta por compromisso, dia e pessoa (`fui`/`nao-fui`) | `services/notify/types/attendance.js`, `models/EventAttendance.js`, `services/attendance.js` |
 | Tipos de ação do robô | `createRoutine` (`owner: 'casal'` faz duas), `skipRoutineWeek`, `createHabit`; contexto ganha `routines: [{ id: 'R1', ... }]` | `services/bot/actionTypes.js`, `buildContext.js` |
 
+
+## Catálogo completo, como ficou no código (catalogo-completo, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `DailyScore` | Placar do dia por pessoa: `team`, `user`, `day`, `tasksDone`, `tasksTotal`, `habitsDone`, `habitsTotal` (rotina conta como hábito). Gravado pela virada antes de zerar as diárias | `models/DailyScore.js` |
+| `scoreFor(user, dia)`, `recordScoresBeforeReset(hoje)` | A conta do dia de agora (com o que falta) e a gravação de ontem, chamada por `resetTaskItems` | `services/dailyScore.js` |
+| `summarizeHabits`, `summarizeFinance`, `summarizeEmotions`, `summarizeTasks` | As contas da semana, fora da rota da tela Resumo (para `enxugar-modulos`) | `services/weeklySummary.js` |
+| `weekScore(user, dia)`, `postWeeklyToConversation`, `postWeeklyForAllTeams` | A semana de segunda até o dia; o resumo inteiro como fala do robô, uma vez por semana | `services/notify/sources/weekly.js` |
+| `H.placar`, `H.previa`, `H.semanal`, `H.casal-semana` | 12h30, 20h30, domingo 19h, quarta 20h; `buildPreview` tira a linha que a véspera já disse | `services/notify/sources/scores.js`, `weekly.js` |
+| `countDay`, `balanceDay`, `balanceDayForAll`, `FLOOR` (28), `CEILING` (40), `dayPlanFor` | O planejador do dia. Tipo leve declara `light` (`facts`, `slow`, `extra`) e `lightPlan`; rodízio lento declara `factRepeatDays` | `services/notify/planner.js` |
+| `NotifyDayPlan.cut` com `E.parceiro-fez` | Dia acima do teto mesmo com cortes: o agrupado do parceiro junta em 1 hora | `services/notify/partnerActivity.js` |
+| Despertadores novos | `contar-o-dia` (`45 6 * * *`), `recontar-o-dia` (`0 12,17 * * *`), `resumo-da-semana` (`0 19 * * 0`); na subida depois das 6h45 a conta roda de novo | `services/clock.js` |
