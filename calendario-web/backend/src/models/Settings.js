@@ -17,6 +17,8 @@ const notifySchema = new mongoose.Schema(
     sound: { type: new mongoose.Schema(familySound, { _id: false }), default: () => ({}) },
     // O compromisso de hora marcada avisa dentro do silêncio da noite.
     timedBreaksQuiet: { type: Boolean, default: true },
+    // "Ajustar sozinho" (medir-avisos).
+    autoTune: { type: Boolean, default: true },
     savedAt: { type: Date, default: null },
   },
   { _id: false }

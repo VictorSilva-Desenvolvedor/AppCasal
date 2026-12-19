@@ -15,6 +15,13 @@ const notifyDayPlanSchema = new mongoose.Schema(
     added: { type: [String], default: [] },
     cut: { type: [String], default: [] },
     belowFloor: { type: Boolean, default: false },
+    // Descanso (medir-avisos): os tipos em descanso hoje, quantos avisos eles
+    // dariam (contado uma vez por dia), quantos o planejador repôs com outra
+    // fonte leve e quantos ficaram sem reposição (sem fato disponível).
+    rested: { type: [String], default: [] },
+    restGap: { type: Number, default: null },
+    restAdded: { type: Number, default: 0 },
+    restShort: { type: Number, default: 0 },
     countedAt: { type: Date, default: null },
   },
   { timestamps: true }

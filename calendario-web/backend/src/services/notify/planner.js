@@ -23,6 +23,8 @@ const Settings = require('../../models/Settings');
 const preferences = require('./preferences');
 const { addDaysToKey, dayKeyFromDate, todayKeyInTimezone, zonedDateTime } = require('../../utils/dayKey');
 const { TIMES } = require('./timetable');
+// Na hora do uso (tuning -> catalog -> types).
+const tuning = () => require('./tuning');
 
 const FLOOR = 28;
 const CEILING = 40;
@@ -105,11 +107,12 @@ async function slowRepeated(def, user, entry, now) {
   return NotificationJob.exists({ user, type: def.code, itemId: entry.itemId, status: { $in: ['sent', 'answered'] }, sentAt: { $gte: since } });
 }
 
-// Agenda os avisos leves de um nível até chegar no piso. Devolve a previsão.
-async function addLevel(level, { person, dayKey, now, forecast, added, prefs }) {
+// Agenda os avisos leves de um nível até chegar na meta (o piso, ou o total
+// de antes do descanso). Devolve a previsão.
+async function addLevel(level, { person, dayKey, now, forecast, added, prefs, target = FLOOR, shifts = {} }) {
   const { schedule, stillPlannable } = require('./queue');
   for (const def of catalog.listTypes()) {
-    if (forecast >= FLOOR) break;
+    if (forecast >= target) break;
     if (def.light !== level || !def.lightPlan) continue;
     if (!preferences.allows(def, prefs).ok) continue;
     // Rodízio lento: um fato por tipo por dia.
@@ -121,10 +124,10 @@ async function addLevel(level, { person, dayKey, now, forecast, added, prefs }) 
       console.error(`[planejador] ${def.code} para ${person._id} falhou:`, err.message);
     }
     for (const raw of entries) {
-      if (forecast >= FLOOR) break;
+      if (forecast >= target) break;
       if (raw.key && (await NotificationJob.exists({ key: raw.key }))) continue;
       if (level === 'slow' && (await slowRepeated(def, person._id, raw, now))) continue;
-      const entry = { ...raw };
+      const entry = tuning().shiftEntry({ ...raw }, shifts[def.code]);
       if (!entry.sendAt) {
         entry.sendAt = await spreadTime(person._id, dayKey, now);
         if (!entry.sendAt) continue;
@@ -137,6 +140,24 @@ async function addLevel(level, { person, dayKey, now, forecast, added, prefs }) 
     }
   }
   return forecast;
+}
+
+// Quantos avisos os tipos em descanso dariam no resto do dia (medir-avisos).
+async function restGapOf(person, dayKey, now, active) {
+  if (!active.resting.length) return 0;
+  const { stillPlannable } = require('./queue');
+  let gap = 0;
+  for (const code of active.resting) {
+    const def = catalog.getType(code);
+    if (!def || !def.planDay) continue;
+    try {
+      const entries = (await def.planDay({ user: person, dayKey, now })) || [];
+      gap += entries.filter((e) => e.sendAt && new Date(e.sendAt).getTime() >= now.getTime() && stillPlannable(def, e, now)).length;
+    } catch (err) {
+      console.error(`[planejador] descanso de ${code} para ${person._id} falhou:`, err.message);
+    }
+  }
+  return gap;
 }
 
 // O que sai primeiro acima do teto: lazer, rodízio lento, parciais extras.
@@ -174,15 +195,26 @@ async function balanceDay({ user, dayKey = todayKeyInTimezone(), now = new Date(
   let ungroup = Boolean(previous?.ungroup);
 
   // O dia parado só é completado para quem está no nível Completo
-  // (ajustes-de-avisos); os tipos leves desligados não entram.
-  const prefs = preferences.effective(await Settings.findOne({ user: person._id }).lean());
+  // (ajustes-de-avisos); os tipos leves desligados não entram. Os tipos em
+  // descanso (medir-avisos) também não; o que eles dariam hoje é reposto com
+  // outra fonte leve, mantendo o total do nível.
+  const active = await tuning().activeFor(person._id, now);
+  const prefs = tuning().withResting(preferences.effective(await Settings.findOne({ user: person._id }).lean()), active);
+  const restGap = previous && previous.restGap !== null && previous.restGap !== undefined ? previous.restGap : await restGapOf(person, dayKey, now, active);
+  let restAdded = previous?.restAdded || 0;
 
   let forecast = (await countDay({ user: person, dayKey, now })) + (ungroup ? UNGROUP_GAIN : 0);
+  const floorTarget = prefs.level === 'completo' ? FLOOR : 0;
+  const restRemaining = Math.max(0, restGap - restAdded);
+  const target = Math.max(floorTarget, restRemaining ? Math.min(CEILING, forecast + restRemaining) : 0);
   if (forecast > CEILING) {
     forecast = await cutDown({ person, dayKey, now, forecast, cut });
-  } else if (forecast < FLOOR && prefs.level === 'completo') {
-    for (const level of LEVELS) {
-      if (forecast >= FLOOR) break;
+  } else if (forecast < target) {
+    const start = forecast;
+    // Desagrupar o parceiro não é aviso com fato: só vale para o piso.
+    const levels = forecast < floorTarget ? LEVELS : LEVELS.filter((l) => l !== 'ungroup');
+    for (const level of levels) {
+      if (forecast >= target) break;
       if (level === 'ungroup') {
         if (!ungroup) {
           ungroup = true;
@@ -191,13 +223,21 @@ async function balanceDay({ user, dayKey = todayKeyInTimezone(), now = new Date(
         }
         continue;
       }
-      forecast = await addLevel(level, { person, dayKey, now, forecast, added, prefs });
+      forecast = await addLevel(level, { person, dayKey, now, forecast, added, prefs, target, shifts: active.shifts });
     }
+    restAdded += Math.min(restRemaining, forecast - start);
   }
 
   return NotifyDayPlan.findOneAndUpdate(
     { user: person._id, day: dayKey },
-    { $set: { team: person.team, forecast, ungroup, added, cut, belowFloor: forecast < FLOOR && prefs.level === 'completo', countedAt: now } },
+    {
+      $set: {
+        team: person.team, forecast, ungroup, added, cut,
+        belowFloor: forecast < FLOOR && prefs.level === 'completo',
+        rested: active.resting, restGap, restAdded, restShort: Math.max(0, restGap - restAdded),
+        countedAt: now,
+      },
+    },
     { upsert: true, returnDocument: 'after' }
   ).lean();
 }

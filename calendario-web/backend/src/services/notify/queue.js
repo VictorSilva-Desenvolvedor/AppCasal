@@ -13,6 +13,8 @@ const User = require('../../models/User');
 const catalog = require('./catalog');
 const preferences = require('./preferences');
 const marks = require('./marks');
+// Na hora do uso: tuning -> catalog -> types -> queue seria circular.
+const tuning = () => require('./tuning');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./deliver');
 const { todayKeyInTimezone, dayKeyFromDate, zonedDateTime } = require('../../utils/dayKey');
@@ -229,7 +231,8 @@ async function tickOnce(now) {
 
   for (const [userId, jobs] of byUser) {
     const settings = await Settings.findOne({ user: userId }).lean();
-    const prefs = preferences.effective(settings);
+    // Os tipos em descanso (medir-avisos) contam como "não quer".
+    const prefs = tuning().withResting(preferences.effective(settings), await tuning().activeFor(userId, now));
     const last = await NotificationJob.findOne({ user: userId, sentAt: { $ne: null } })
       .sort({ sentAt: -1 })
       .select('sentAt')
@@ -248,7 +251,7 @@ async function tickOnce(now) {
       const answer = preferences.canReceive(def, settings, now, prefs);
       if (!answer.ok) {
         if (answer.hold) continue;
-        await setStatus(job, 'canceled', { reason: 'muted' });
+        await setStatus(job, 'canceled', { reason: answer.reason === 'resting' ? 'resting' : 'muted' });
         stats.canceled++;
         continue;
       }
@@ -316,14 +319,18 @@ function stillPlannable(def, entry, now) {
 async function planDay({ user, dayKey = todayKeyInTimezone(), now = new Date() } = {}) {
   const person = user && user._id && user.team ? user : await User.findById(user);
   if (!person) return 0;
-  const prefs = preferences.effective(await Settings.findOne({ user: person._id }).lean());
+  // O motor dos avisos (medir-avisos): tipos em descanso não entram, e os
+  // tipos flexíveis saem na hora que ele escolheu.
+  const active = await tuning().activeFor(person._id, now);
+  const prefs = tuning().withResting(preferences.effective(await Settings.findOne({ user: person._id }).lean()), active);
   let planned = 0;
   for (const def of catalog.listTypes()) {
     if (!def.planDay) continue;
     // O que a pessoa desligou nem entra na fila.
     if (!preferences.allows(def, prefs).ok) continue;
     try {
-      const entries = (await def.planDay({ user: person, dayKey, now })) || [];
+      const raw = (await def.planDay({ user: person, dayKey, now })) || [];
+      const entries = raw.map((e) => tuning().shiftEntry(e, active.shifts[def.code]));
       for (const entry of entries) {
         if (!stillPlannable(def, entry, now)) continue;
         await schedule({ day: dayKey, ...entry, team: person.team, user: person._id, type: def.code });
@@ -363,7 +370,7 @@ async function itemChanged({ team, itemType, itemId, change, source, now = new D
 async function preferencesChanged({ user, now = new Date() }) {
   const person = user && user._id && user.team ? user : await User.findById(user);
   if (!person) return { canceled: 0, planned: 0 };
-  const prefs = preferences.effective(await Settings.findOne({ user: person._id }).lean());
+  const prefs = tuning().withResting(preferences.effective(await Settings.findOne({ user: person._id }).lean()), await tuning().activeFor(person._id, now));
   const pending = await NotificationJob.find({ user: person._id, status: 'pending' }).select('type').lean();
   const off = pending.filter((job) => {
     const def = catalog.getType(job.type);

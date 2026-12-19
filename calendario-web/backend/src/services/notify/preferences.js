@@ -10,12 +10,15 @@ const LEVELS = ['essencial', 'medio', 'completo'];
 const TONES = ['direto', 'carinhoso', 'brincalhao'];
 const SOUNDS = ['app', 'on', 'off'];
 const FAMILY_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-const NOTIFY_FIELDS = ['level', 'tone', 'families', 'mutedTypes', 'sound', 'timedBreaksQuiet'];
+const NOTIFY_FIELDS = ['level', 'tone', 'families', 'mutedTypes', 'sound', 'timedBreaksQuiet', 'autoTune'];
 
 const DEFAULTS = Object.freeze({
   level: 'completo',
   tone: 'carinhoso',
   timedBreaksQuiet: true,
+  // "Ajustar sozinho" (medir-avisos): o motor pode mover horários e pôr
+  // tipos em descanso.
+  autoTune: true,
 });
 
 const allFamilies = (value) => Object.fromEntries(FAMILY_LETTERS.map((l) => [l, value]));
@@ -43,6 +46,7 @@ function validatePatch(patch, knownType) {
   if (patch.timedBreaksQuiet !== undefined && typeof patch.timedBreaksQuiet !== 'boolean') {
     return 'timedBreaksQuiet precisa ser sim ou não';
   }
+  if (patch.autoTune !== undefined && typeof patch.autoTune !== 'boolean') return 'autoTune precisa ser sim ou não';
   if (patch.families !== undefined) {
     if (!isPlainObject(patch.families)) return 'families precisa ser um objeto';
     for (const [letter, on] of Object.entries(patch.families)) {
@@ -72,6 +76,7 @@ function applyPatch(current, patch) {
   if (patch.level !== undefined) next.level = patch.level;
   if (patch.tone !== undefined) next.tone = patch.tone;
   if (patch.timedBreaksQuiet !== undefined) next.timedBreaksQuiet = patch.timedBreaksQuiet;
+  if (patch.autoTune !== undefined) next.autoTune = patch.autoTune;
   if (patch.families) Object.assign(next.families, patch.families);
   if (patch.sound) Object.assign(next.sound, patch.sound);
   if (patch.mutedTypes) next.mutedTypes = [...new Set(patch.mutedTypes)];
@@ -117,6 +122,7 @@ function effective(settings) {
     mutedTypes: [...(saved.mutedTypes || [])],
     sound: { ...base.sound, ...pick(saved.sound, FAMILY_LETTERS) },
     timedBreaksQuiet: saved.timedBreaksQuiet !== false,
+    autoTune: saved.autoTune !== false,
   };
 }
 
@@ -149,12 +155,15 @@ function isPaused(now, settings) {
 }
 
 // O que as preferências dizem deste tipo, sem olhar a hora.
-// -> { ok: true } ou { ok: false, reason: 'family-off' | 'type-off' | 'level' }
+// -> { ok: true } ou { ok: false, reason: 'family-off' | 'type-off' | 'level' | 'resting' }
+// `prefs.resting`: os tipos que o motor pôs em descanso (medir-avisos,
+// tuning.withResting); fora do Settings, entram só quando alguém junta.
 function allows(def, prefs) {
   if (ALWAYS.has(def.code)) return { ok: true };
   if (prefs.families[def.family] === false) return { ok: false, reason: 'family-off' };
   if (prefs.mutedTypes.includes(def.code)) return { ok: false, reason: 'type-off' };
   if (levelRank(def.level) > levelRank(prefs.level)) return { ok: false, reason: 'level' };
+  if (prefs.resting && prefs.resting.includes(def.code)) return { ok: false, reason: 'resting' };
   return { ok: true };
 }
 
