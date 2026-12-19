@@ -436,3 +436,17 @@ Acrescentado por `robo-no-grupo` (19/12/2026). Caminhos relativos a `calendario-
 | `services/whatsapp/audio` | Limites (2 min, 3 MB), baixar (`evolutionClient.getMediaBase64`, a mensagem inteira no corpo), transcrever (`aiService.transcribeAudio`, Gemini), uso em `AiUsage` com `purpose: 'audio'` (`audioCalls` em `readUsage`) | `services/whatsapp/audio.js` |
 | `WhatsappLink.groupSince`, `WhatsappLink.robotName` | Quando o grupo foi cadastrado; o nome depois do 🤖 (`POST /api/whatsapp/robot-name`, qualquer um dos dois) | `models/WhatsappLink.js` |
 | `BotMessage.groupReplyIds`, `deletedInGroupAt`, `editedAt`, `fromAudio` | As linhas que o robô mandou por esta mensagem (citar a pergunta leva de volta a ela) e as marcas da conversa (`GET /api/bot/conversation` devolve as três últimas) | `models/BotMessage.js` |
+
+## Resumo no grupo, como ficou no código
+
+Acrescentado por `resumo-no-grupo` (19/12/2026). Caminhos relativos a `calendario-web/backend/src/`.
+
+| Nome | Para que serve | Onde |
+|---|---|---|
+| `GroupPost` | Uma mensagem automática ao grupo: `subject` (`manha`, `tarefas`, `cobranca`, `semanal`), `day`, `person` (enquete), `key` única, `state` (`sending`, `sent`, `skipped`, `expired`, `failed`, `empty`), `messageId`; na enquete, `options` (nome → tarefa), `votes` (escolha inteira de cada pessoa) e `marked` (o que a enquete marcou). **Não passa pela fila** (a fila é por pessoa) | `models/GroupPost.js` |
+| `services/whatsapp/groupPosts/` | `subjects` (lista FECHADA de assuntos e janelas), `limits` (`LIMITS`: 5 por dia, 30 min, silêncio 22h às 7h, 0 a 6 min de variação; `decide`), `compose` (textos fixos e `pollFor`, até 10 opções), `round.runRound` (despertador `resumo-no-grupo`, a cada minuto), `votes.handleVote` | `services/whatsapp/groupPosts/` |
+| `sendPollToGroup({ team, name, values })`, `tripBreaker(link, { now, reason })` | Enquete com as travas de `sendToGroup`; abrir o disjuntor ("só app" forçado e `G.robo-pausado`), usado também por três falhas seguidas do resumo | `services/whatsapp/sendToGroup.js` |
+| `evolutionClient.sendPoll(number, { name, values, selectableCount })` | `POST /message/sendPoll` (2 a 10 opções na 2.3.8) | `services/whatsapp/evolutionClient.js` |
+| `readGroupMessage` → `vote.selected` | Os nomes escolhidos (a escolha inteira); null se a Evolution não abriu o voto | `services/whatsapp/filter.js` |
+| `WhatsappLink.groupPosts` (`enabled`, `morningTime`) | Liga/desliga (começa desligado) e horário do resumo (7h a 10h); `POST /api/whatsapp/group-posts`, e `groupPosts` (com `lastMorningAt`) no `GET /api/whatsapp/status` | `models/WhatsappLink.js`, `controllers/whatsappController.js` |
+| `weeklyLines({ team, dayKey, withEmotions })` | As linhas do resumo da semana, para a conversa e (sem humor) para o grupo | `services/notify/sources/weekly.js` |

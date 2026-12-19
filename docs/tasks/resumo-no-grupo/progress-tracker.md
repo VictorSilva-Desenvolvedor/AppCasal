@@ -1,6 +1,6 @@
 # Tarefa: O resumo da manhã e os assuntos do casal também no grupo
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: robo-no-grupo, avisos-essenciais (e, por meio delas, whatsapp-na-vps, fila-de-avisos; usa também o que catalogo-completo deixar pronto para contas e resumo semanal)
+**Status**: Em execução (código pronto; falta a conferência no grupo real e a semana de uso) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: robo-no-grupo, avisos-essenciais (e, por meio delas, whatsapp-na-vps, fila-de-avisos; usa também o que catalogo-completo deixar pronto para contas e resumo semanal)
 
 Palavras usadas neste plano:
 
@@ -152,22 +152,22 @@ Todos com jest em `calendario-web/backend`, banco em memória e a Evolution troc
 
 Missões de pesquisa e de verificação em uso real não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou".
 
-- [ ] Missão 1: Pesquisa — levantar o que se sabe sobre restrição de números por mensagem automática, o que a Evolution devolve quando o número está restrito ou o envio é recusado, e se há opção de atraso ou "digitando" no envio. **Enquete:** se a Evolution envia enquete, quantas opções cabem, se o aviso do voto chega com quem votou e com qual opção, e o que chega quando o voto é tirado. Conferir também como `buildMorningSummary` identifica cada linha. Registrar em `docs/tasks/resumo-no-grupo/pesquisa.md` e corrigir este plano; se a enquete não servir, voltar ao usuário antes das missões 9b a 9d — verify: build
-- [ ] Missão 2: Backend — registro `GroupPost`, com chave única por assunto e dia — verify: test (UC1)
-- [ ] Missão 3: Backend — montar a mensagem do resumo da manhã do casal a partir das linhas das duas pessoas, sem o que é pessoal, e não montar em dia vazio — verify: test (UC2, UC3, UC4)
-- [ ] Missão 4: Backend — lista fechada dos assuntos do casal, com horário e validade de cada um — verify: test (UC5)
-- [ ] Missão 5: Backend — limites das mensagens automáticas: teto diário, distância mínima, silêncio à noite, validade e variação de minuto — verify: test (UC6, UC7, UC8)
-- [ ] Missão 6: Backend — rodada no relógio de minuto: decidir, enviar, marcar, respeitar "grupo ativo?" — verify: test (UC9, UC10)
-- [ ] Missão 7: Backend — garantir que o push de cada pessoa não depende do grupo — verify: test (UC11)
-- [ ] Missão 8: Backend — cobrança das 18h para conta do casal ainda aberta, relendo antes de enviar — verify: test (UC12)
-- [ ] Missão 9: Backend — resumo da semana no grupo — verify: test (UC13)
-- [ ] Missão 9b: Backend — enquete de tarefas do dia no grupo, depois do resumo da manhã: uma por pessoa com tarefa aberta, cada opção ligada à tarefa, dentro do limite de opções — verify: test (UC17)
-- [ ] Missão 9c: Backend — o voto numa opção marca a tarefa como feita naquele dia, pela mesma ação do robô e em nome de quem votou; voto de desconhecido ou em enquete de outro dia não faz nada — verify: test (UC18)
-- [ ] Missão 9d: Backend — tirar o voto desmarca a tarefa; tarefa concluída pelo app não precisa de voto e não gera mensagem nova — verify: test (UC18)
-- [ ] Missão 10: Backend — disjuntor das mensagens automáticas e aviso ao dono — verify: test (UC14)
-- [ ] Missão 11: Backend — liga, desliga e horário do grupo no registro da ligação e nas rotas — verify: test (UC15)
-- [ ] Missão 12: Frontend — texto do estado do resumo como função pura — verify: test (UC16)
-- [ ] Missão 13: Frontend — interruptor "resumo no grupo" e horário no cartão do WhatsApp — verify: build
+- [x] Missão 1: Pesquisa — levantar o que se sabe sobre restrição de números por mensagem automática, o que a Evolution devolve quando o número está restrito ou o envio é recusado, e se há opção de atraso ou "digitando" no envio. **Enquete:** se a Evolution envia enquete, quantas opções cabem, se o aviso do voto chega com quem votou e com qual opção, e o que chega quando o voto é tirado. Conferir também como `buildMorningSummary` identifica cada linha. Registrar em `docs/tasks/resumo-no-grupo/pesquisa.md` e corrigir este plano; se a enquete não servir, voltar ao usuário antes das missões 9b a 9d — verify: build
+- [x] Missão 2: Backend — registro `GroupPost`, com chave única por assunto e dia — verify: test (UC1)
+- [x] Missão 3: Backend — montar a mensagem do resumo da manhã do casal a partir das linhas das duas pessoas, sem o que é pessoal, e não montar em dia vazio — verify: test (UC2, UC3, UC4)
+- [x] Missão 4: Backend — lista fechada dos assuntos do casal, com horário e validade de cada um — verify: test (UC5)
+- [x] Missão 5: Backend — limites das mensagens automáticas: teto diário, distância mínima, silêncio à noite, validade e variação de minuto — verify: test (UC6, UC7, UC8)
+- [x] Missão 6: Backend — rodada no relógio de minuto: decidir, enviar, marcar, respeitar "grupo ativo?" — verify: test (UC9, UC10)
+- [x] Missão 7: Backend — garantir que o push de cada pessoa não depende do grupo — verify: test (UC11)
+- [x] Missão 8: Backend — cobrança das 18h para conta do casal ainda aberta, relendo antes de enviar — verify: test (UC12)
+- [x] Missão 9: Backend — resumo da semana no grupo — verify: test (UC13)
+- [x] Missão 9b: Backend — enquete de tarefas do dia no grupo, depois do resumo da manhã: uma por pessoa com tarefa aberta, cada opção ligada à tarefa, dentro do limite de opções — verify: test (UC17)
+- [x] Missão 9c: Backend — o voto numa opção marca a tarefa como feita naquele dia, pela mesma ação do robô e em nome de quem votou; voto de desconhecido ou em enquete de outro dia não faz nada — verify: test (UC18)
+- [x] Missão 9d: Backend — tirar o voto desmarca a tarefa; tarefa concluída pelo app não precisa de voto e não gera mensagem nova — verify: test (UC18)
+- [x] Missão 10: Backend — disjuntor das mensagens automáticas e aviso ao dono — verify: test (UC14)
+- [x] Missão 11: Backend — liga, desliga e horário do grupo no registro da ligação e nas rotas — verify: test (UC15)
+- [x] Missão 12: Frontend — texto do estado do resumo como função pura — verify: test (UC16)
+- [x] Missão 13: Frontend — interruptor "resumo no grupo" e horário no cartão do WhatsApp — verify: build
 - [ ] Missão 14: Verificação — uma semana de uso real: contar as mensagens automáticas por dia, conferir que nada pessoal saiu e anotar aqui — verify: build
 
 ## Como saber que ficou pronto
@@ -226,3 +226,69 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 ## Decisão do dono (19/12/2026)
 
 Enquete (opção A da pergunta 4 de whatsapp-na-vps): a Evolution guarda as mensagens por até 24 h, com limpeza de hora em hora já ligada na VPS. A enquete pode depender da mensagem guardada para ler os votos.
+
+## Notas da execução (19/12/2026)
+
+Feito com a Evolution e a IA de mentira; nada foi mandado ao grupo de verdade e a VPS não foi tocada.
+
+**O que mudou em relação ao plano (o código de hoje manda):**
+
+- **`getPollVote` não existe na Evolution 2.3.8** (a pesquisa de 17/12 leu o ramo principal; ver
+  [pesquisa.md](pesquisa.md), "Conferência no código da 2.3.8"). Sem placar para conferir, **tirar o
+  voto desmarca, também com a lista vazia**: a falha ao abrir o voto depende da enquete e de quem
+  vota, e só há o que desmarcar se o voto anterior da mesma pessoa nesta enquete foi aberto. Só
+  se desmarca o que a própria enquete marcou e que ninguém mais deixou escolhido; tarefa concluída
+  pelo app nunca é desmarcada por voto. Voto que a Evolution não abriu (enquete fora do banco
+  dela, mais de 24 h) não muda nada.
+- **Enquete de uma tarefa só**: a Evolution recusa enquete com menos de 2 opções; vai a opção
+  "Ainda nenhuma", que não marca nada. Mais de 10 tarefas: as 10 primeiras da lista e "+N no
+  app" no nome da enquete (limite 10 confirmado no esquema da 2.3.8).
+- **A enquete permite escolher várias** (`selectableCount: 0`). Conferir no celular (roteiro abaixo).
+- **O resumo começa desligado** (`WhatsappLink.groupPosts.enabled = false`): como o número já está
+  pareado e o grupo cadastrado, ligar é do dono, no cartão, depois da conferência real.
+- **Dia vazio grava um registro "empty"** (UC4 dizia "nenhum registro"): evita remontar o resumo a
+  cada minuto da janela. Nada é enviado.
+- **Validade**: manhã e enquetes até 3 h depois do horário escolhido (7h → 10h); cobrança 18h às
+  21h; resumo da semana no domingo, 19h às 21h59 (o silêncio do grupo começa às 22h; "até a manhã
+  seguinte" bateria no silêncio). Contas atrasadas aparecem no resumo até 7 dias.
+- **Horário escolhível das 7h às 10h** (antes das 7h é o silêncio do grupo).
+- **Distância mínima**: a mensagem que cai dentro dos 30 minutos espera (dentro da validade); a
+  que passa do teto do dia é descartada (`skipped`).
+- **Disjuntor** (missão 10): três mensagens automáticas seguidas com falha ligam "só app" forçado
+  e avisam o dono (`G.robo-pausado`, a mesma função `tripBreaker` do teto de sendToGroup). A
+  "resposta da Evolution que indica restrição" não foi implementada: não há formato conhecido; fica
+  para a conferência real.
+- **Missão 7**: nada a mudar no código; o teste prova que o `H.manha` das duas pessoas segue na fila.
+- **Missão 9**: `weeklyLines` saiu de `postWeeklyToConversation` (`sources/weekly.js`), e o grupo
+  usa sem a linha de humor.
+- O voto é tratado como ação da pessoa no app (`makeActor({ source: 'app' })`, sem `BotAction`):
+  não há mensagem do robô por trás de um voto. Nada é escrito no grupo por causa de um voto.
+
+**Onde ficou:** `models/GroupPost.js`; `services/whatsapp/groupPosts/` (`compose`, `subjects`,
+`limits`, `round`, `votes`); `sendPollToGroup` e `tripBreaker` em `sendToGroup.js`;
+`evolutionClient.sendPoll`; `readGroupMessage` devolve `selected` no voto; despertador
+`resumo-no-grupo` em `clock.js`; `POST /api/whatsapp/group-posts` e `groupPosts` no
+`GET /api/whatsapp/status`; o interruptor e o horário no `WhatsappCard`.
+
+**Testes:** `tests/unit/services/whatsapp/groupPosts.test.js` (UC2 a UC8, UC17 puro),
+`tests/integration/services/whatsapp/groupPosts.test.js` (UC1, UC4, UC6, UC7, UC9 a UC14, UC17),
+`tests/integration/services/whatsapp/groupVotes.test.js` (UC18), rotas em
+`whatsappRoutes.test.js` (UC15), `whatsappUtils.test.js` no frontend (UC16).
+
+### Roteiro de conferência real (só com autorização do dono)
+
+1. Na VPS, conferir que `DATABASE_SAVE_DATA_NEW_MESSAGE=true` e a limpeza de hora em hora estão
+   ativas (só leitura).
+2. Com o dono presente, criar duas tarefas diárias de teste para ele (ex.: "Teste A", "Teste B") e
+   mandar UMA enquete pelo servidor, por exemplo num `node -e` na VPS chamando
+   `sendPollToGroup({ team, name: 'Teste de enquete', values: ['Teste A', 'Teste B'] })` e gravando
+   um `GroupPost` `tarefas` com `messageId` e o mapa das opções (ou ligar o resumo no cartão com o
+   horário logo à frente, num dia com tarefas).
+3. No celular: a enquete aparece com o 🤖, permite marcar as duas opções?
+4. O dono vota em "Teste A" pelo celular (enviado por mim) e a parceira em "Teste B": as duas
+   tarefas aparecem feitas no app, em nome de quem votou.
+5. Tirar o voto de "Teste A": ela volta a ficar aberta. Tirar todos os votos: as duas voltam.
+6. No log do serviço, nenhum "voto ignorado (não aberto)". Se aparecer, o voto não está sendo
+   aberto: voltar ao plano (reserva: reação com ✅).
+7. Ligar "resumo no grupo" no cartão e acompanhar uma manhã: resumo e enquetes juntos, sem
+   repetir; depois, a missão 14 (uma semana de uso).

@@ -261,7 +261,7 @@ As demais respostas da segunda rodada estão em
 - [x] **robo-no-grupo** (19/12/2026; publicada, falta conferir depois do pareamento) — as mensagens do grupo entram no motor; reação + linha curta com prefixo
       visível; o robô não lê as próprias mensagens
       depends-on: [cerebro-do-robo, whatsapp-na-vps]
-- [ ] **resumo-no-grupo** — o resumo da manhã, os assuntos do casal e as tarefas do dia (em
+- [ ] **resumo-no-grupo** (19/12/2026; código pronto e desligado por padrão, falta a conferência no grupo real e a semana de uso) — o resumo da manhã, os assuntos do casal e as tarefas do dia (em
       enquete: votar marca como feita) também vão para o grupo
       depends-on: [robo-no-grupo, avisos-essenciais]
 
