@@ -183,6 +183,20 @@ describe('humor do par (UC12, missão 15)', () => {
     expect(entry._id).toBeTruthy();
   });
 
+  test('o toque no aviso de humor abre o registro na tela de Emoções (UC6, emocoes-popup)', async () => {
+    const { body: entry } = await post(partner, { emotion: 'cansado' }).expect(201);
+    const [job] = await jobsOf('E.humor');
+    await fire(job);
+    expect(sentOf('E.humor')[0]).toMatchObject({ link: `/app/emocoes?item=${entry._id}` });
+  });
+
+  test('registro de madrugada é aceito e não gera aviso ao par (UC7, emocoes-popup)', async () => {
+    const { body: entry } = await post(partner, { emotion: 'cansado', period: 'madrugada' }).expect(201);
+    expect(entry.period).toBe('madrugada');
+    await request(app).put(`/api/emotion-entries/${entry._id}`).set(auth(partner)).send({ emotion: 'feliz' }).expect(200);
+    expect(await NotificationJob.countDocuments({ type: 'E.humor' })).toBe(0);
+  });
+
   test('trocar a emoção troca o aviso (mesma etiqueta); apagar cancela', async () => {
     const { body: entry } = await post(partner, { emotion: 'cansado' }).expect(201);
     await request(app).put(`/api/emotion-entries/${entry._id}`).set(auth(partner)).send({ emotion: 'feliz' }).expect(200);

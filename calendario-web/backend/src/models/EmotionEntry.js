@@ -15,7 +15,8 @@ const emotionEntrySchema = new mongoose.Schema(
       required: true,
       match: [/^\d{4}-\d{2}-\d{2}$/, 'day deve estar no formato YYYY-MM-DD'],
     },
-    period: { type: String, enum: ['manha', 'tarde', 'noite'], required: true },
+    // madrugada (00:00–04:59): só dentro do app, sem aviso ao par (emocoes-popup).
+    period: { type: String, enum: ['madrugada', 'manha', 'tarde', 'noite'], required: true },
     emotion: { type: String, enum: EMOTIONS, required: true },
     intensity: { type: Number, required: true, min: 1, max: 5 },
     note: { type: String, default: '', trim: true, maxlength: 280 },
