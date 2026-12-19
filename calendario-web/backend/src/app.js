@@ -82,6 +82,7 @@ app.use('/api/bot', botRoutes);
 app.use('/api/today', todayRoutes);
 app.use('/api/routines', routineRoutes);
 app.use('/api/google', require('./routes/googleRoutes'));
+app.use('/api/whatsapp', require('./routes/whatsappRoutes'));
 
 app.get('/api/health', async (req, res) => {
   let notifyQueue = null;
@@ -96,7 +97,17 @@ app.get('/api/health', async (req, res) => {
   }
   // A última passada do motor dos avisos (medir-avisos), ou null.
   const notifyTuning = require('./services/notify/tuning').passStatus();
-  res.json({ ok: true, fcm: isFcmReady(), clock: currentClockStatus(), notifyQueue, notifyTuning });
+  // O WhatsApp do robô (whatsapp-na-vps), ou null se desligado.
+  let whatsapp = null;
+  try {
+    whatsapp = await Promise.race([
+      require('./controllers/whatsappController').healthSummary(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000).unref()),
+    ]);
+  } catch (err) {
+    whatsapp = { error: 'indisponível' };
+  }
+  res.json({ ok: true, fcm: isFcmReady(), clock: currentClockStatus(), notifyQueue, notifyTuning, whatsapp });
 });
 
 app.use((err, req, res, next) => {
