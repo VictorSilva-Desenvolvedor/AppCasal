@@ -4,19 +4,17 @@ import { Button, Icon, Modal } from '../../components/ui/index.js';
 import { api } from '../../services/api.js';
 import { useToast } from '../../hooks/useToast.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
-import { useEmotionClock } from '../../hooks/useEmotionClock.js';
 import { EventForm } from '../calendar/EventForm.jsx';
 import { TarefaFormModal } from '../tarefas/TarefaFormModal.jsx';
 import { FinanceEntryForm } from '../financeiro/FinanceEntryForm.jsx';
 import { currentMonthYear, isGoalArchived } from '../financeiro/financeUtils.js';
-import { EmotionBottomSheet } from '../emocoes/EmotionBottomSheet.jsx';
-import { EmotionEntryForm } from '../emocoes/EmotionEntryForm.jsx';
 
 // Os quatro botões rápidos: abrem os formulários que já existem nos módulos.
-export function AtalhosRapidos({ me, partner, day, onSaved }) {
+// "Como estou" abre a folha de emoções da tela inicial (onEmotion), a mesma
+// que o app abre sozinho.
+export function AtalhosRapidos({ me, partner, day, onSaved, onEmotion }) {
   const { users } = useCalendarData();
   const { showToast } = useToast();
-  const emotionClock = useEmotionClock();
   const [open, setOpen] = useState(null);
   const [finance, setFinance] = useState(null);
   const [loadingFinance, setLoadingFinance] = useState(false);
@@ -78,7 +76,7 @@ export function AtalhosRapidos({ me, partner, day, onSaved }) {
         <Button variant="secondary" onClick={openGasto} loading={loadingFinance}>
           <Icon name="wallet" /> Gasto
         </Button>
-        <Button variant="secondary" onClick={() => setOpen('emocao')}>
+        <Button variant="secondary" onClick={onEmotion}>
           <Icon name="smile" /> Como estou
         </Button>
       </div>
@@ -120,11 +118,6 @@ export function AtalhosRapidos({ me, partner, day, onSaved }) {
         </div>
       </Modal>
 
-      <EmotionBottomSheet open={open === 'emocao'} onClose={close} label="Como você está">
-        {open === 'emocao' && (
-          <EmotionEntryForm day={emotionClock.dayKey} period={emotionClock.period} onSaved={saved} />
-        )}
-      </EmotionBottomSheet>
     </>
   );
 }

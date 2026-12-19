@@ -24,6 +24,8 @@ import {
 import { HojeStrip } from './HojeStrip.jsx';
 import { Conversa } from './Conversa.jsx';
 import { AtalhosRapidos } from './AtalhosRapidos.jsx';
+import { FolhaEmocao } from './FolhaEmocao.jsx';
+import { useEmotionAsk } from './useEmotionAsk.js';
 
 const SP_TIME = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
@@ -274,6 +276,14 @@ export function InicioPage() {
   const [pairingOpen, setPairingOpen] = useState(false);
   const peopleLoaded = Boolean(today);
 
+  // ---- folha de emoções: sobe sozinha uma vez por faixa, depois de a faixa
+  // "hoje" carregar, nunca por cima de outra coisa (emocoes-popup).
+  const emotion = useEmotionAsk({
+    userId: me,
+    ready: todayState === 'ready',
+    busy: () => openQuestion || Boolean(replyTo) || sendingSince !== null,
+  });
+
   return (
     <div className="inicio-page">
       <header className="inicio-header">
@@ -329,7 +339,7 @@ export function InicioPage() {
           }}
         />
 
-        <AtalhosRapidos me={meP} partner={partner} day={today?.day} onSaved={loadToday} />
+        <AtalhosRapidos me={meP} partner={partner} day={today?.day} onSaved={loadToday} onEmotion={emotion.openSheet} />
 
         <Conversa
           messages={messages}
@@ -380,6 +390,8 @@ export function InicioPage() {
       </Modal>
 
       <CouplePairing open={pairingOpen} onClose={() => setPairingOpen(false)} />
+
+      <FolhaEmocao open={emotion.open} onClose={emotion.closeSheet} />
 
       <Modal open={Boolean(quantityHabit)} onClose={() => setQuantityHabit(null)} title={quantityHabit ? `${quantityHabit.emoji || ''} ${quantityHabit.name}` : ''}>
         {quantityHabit && (

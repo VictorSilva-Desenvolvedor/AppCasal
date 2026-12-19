@@ -292,3 +292,19 @@
   @apply text-left py-1 pr-2;
   border-bottom: 1px solid var(--color-border);
 }
+
+/* ---------- Folha de emoções (emocoes-popup; visual só funcional) ---------- */
+
+.inicio-emocao-title {
+  @apply text-lg font-bold m-0 mb-3 pr-10;
+}
+
+.inicio-emocao-history {
+  @apply text-sm text-center m-0 mt-4;
+}
+
+.inicio-emocao-history a {
+  @apply inline-flex items-center justify-center underline;
+  min-height: 44px;
+  color: var(--color-primary);
+}

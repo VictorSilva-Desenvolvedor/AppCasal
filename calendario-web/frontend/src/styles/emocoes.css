@@ -5,6 +5,19 @@
   então [data-color-theme]/[data-theme] seguem valendo aqui dentro.
 */
 
+/* As folhas também moram fora da tela de Emoções (a da tela inicial), então
+   os apelidos valem nelas por conta própria. */
+.emotion-sheet-overlay,
+.emotion-confirm-overlay {
+  --emo-brand: var(--color-primary);
+  --emo-bg: var(--color-bg);
+  --emo-glass: color-mix(in oklch, var(--color-surface) 70%, transparent);
+  --emo-text: var(--color-text);
+  --emo-text-muted: var(--color-text-muted);
+  --emo-danger: var(--color-danger);
+  color: var(--emo-text);
+}
+
 .emotion-page {
   --emo-brand: var(--color-primary);
   --emo-bg: var(--color-bg);
