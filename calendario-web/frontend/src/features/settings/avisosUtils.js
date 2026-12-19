@@ -84,3 +84,56 @@ export function toggleType(mutedTypes, code, on) {
   const rest = mutedTypes.filter((c) => c !== code);
   return on ? rest : [...rest, code];
 }
+
+// ---------------------------------------------------------------------------
+// "Como estão meus avisos" (medir-avisos): o que o motor mudou.
+
+function dayMonth(iso) {
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(iso));
+}
+
+// "Placar do meio-dia mudou de 12h30 para 13h" / "Sugestão de filme em descanso até 01/01".
+export function adjustmentLine(adj) {
+  if (adj.kind === 'move') return `${adj.label} mudou de ${formatHour(adj.fromTime)} para ${formatHour(adj.toTime)}`;
+  return `${adj.label} em descanso até ${dayMonth(adj.until)}`;
+}
+
+// O motivo em números.
+export function adjustmentReason(adj) {
+  const r = adj.reason || {};
+  if (adj.kind === 'move') {
+    const near = r.bestTime ? ` e costuma reagir perto das ${formatHour(r.bestTime)}` : '';
+    return `Você reagiu a ${r.reacted ?? 0} de ${r.measured ?? 0} nos últimos 28 dias${near}.`;
+  }
+  return `Ficou sem reação em ${r.ignored ?? 0} de ${r.measured ?? 0} nos últimos 28 dias.`;
+}
+
+const restOver = (adj, now) => adj.kind === 'rest' && adj.until && new Date(adj.until).getTime() <= now.getTime();
+
+export function canUndo(adj, now = new Date()) {
+  return !adj.undoneAt && !restOver(adj, now);
+}
+
+// Situação mostrada ao lado da linha ('' quando ainda vale).
+export function adjustmentState(adj, now = new Date()) {
+  if (adj.undoneAt) return 'Desfeita';
+  if (restOver(adj, now)) return 'O descanso acabou';
+  return '';
+}
+
+export function adjustmentsEmpty(autoTune) {
+  return autoTune
+    ? 'O app ainda não mudou nada nos seus avisos.'
+    : 'Ajustar sozinho está desligado: o app não muda horários nem põe avisos em descanso.';
+}
+
+const GROUP_NAMES = { atencao: 'Atenção', casal: 'Casal', conversa: 'Conversa', sistema: 'Sistema' };
+
+// Grupos de som calados nas configurações do Android (estado do aparelho).
+export function mutedGroupsLine(groups) {
+  if (!groups || groups.length === 0) return '';
+  const names = groups.map((g) => GROUP_NAMES[g] || g);
+  if (names.length === 1) return `No Android, o grupo ${names[0]} está calado: esses avisos não aparecem.`;
+  const list = `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+  return `No Android, os grupos ${list} estão calados: esses avisos não aparecem.`;
+}

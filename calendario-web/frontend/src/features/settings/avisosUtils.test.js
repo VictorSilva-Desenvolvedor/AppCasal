@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adjustmentLine,
+  adjustmentReason,
+  adjustmentState,
+  adjustmentsEmpty,
+  canUndo,
+  mutedGroupsLine,
   countLabel,
   estimateLine,
   formatHour,
@@ -66,4 +72,41 @@ describe('toggleType', () => {
   it('desligar acrescenta à lista', () => expect(toggleType(['A.1h'], 'A.15min', false)).toEqual(['A.1h', 'A.15min']));
   it('ligar tira da lista', () => expect(toggleType(['A.1h', 'A.15min'], 'A.1h', true)).toEqual(['A.15min']));
   it('não repete', () => expect(toggleType(['A.1h'], 'A.1h', false)).toEqual(['A.1h']));
+});
+
+describe('Como estão meus avisos (medir-avisos, UC12)', () => {
+  const move = { kind: 'move', label: 'Placar do meio-dia', fromTime: '12:30', toTime: '13:00', reason: { measured: 12, reacted: 1, bestTime: '13:30' }, undoneAt: null };
+  const rest = { kind: 'rest', label: 'Sugestão de filme', until: '2027-01-01T15:00:00.000Z', restDays: 14, reason: { measured: 11, ignored: 11 }, undoneAt: null };
+  const NOW = new Date('2026-12-20T15:00:00Z');
+
+  it('horário movido: de quanto para quanto', () => {
+    expect(adjustmentLine(move)).toBe('Placar do meio-dia mudou de 12h30 para 13h');
+    expect(adjustmentReason(move)).toBe('Você reagiu a 1 de 12 nos últimos 28 dias e costuma reagir perto das 13h30.');
+  });
+
+  it('descanso: até quando e por quê', () => {
+    expect(adjustmentLine(rest)).toBe('Sugestão de filme em descanso até 01/01');
+    expect(adjustmentReason(rest)).toBe('Ficou sem reação em 11 de 11 nos últimos 28 dias.');
+  });
+
+  it('o que ainda pode ser desfeito', () => {
+    expect(canUndo(move, NOW)).toBe(true);
+    expect(canUndo({ ...move, undoneAt: '2026-12-19T10:00:00Z' }, NOW)).toBe(false);
+    expect(canUndo(rest, NOW)).toBe(true);
+    expect(canUndo({ ...rest, until: '2026-12-19T10:00:00Z' }, NOW)).toBe(false);
+    expect(adjustmentState({ ...move, undoneAt: '2026-12-19T10:00:00Z' }, NOW)).toBe('Desfeita');
+    expect(adjustmentState({ ...rest, until: '2026-12-19T10:00:00Z' }, NOW)).toBe('O descanso acabou');
+    expect(adjustmentState(move, NOW)).toBe('');
+  });
+
+  it('sem mudanças', () => {
+    expect(adjustmentsEmpty(true)).toBe('O app ainda não mudou nada nos seus avisos.');
+    expect(adjustmentsEmpty(false)).toBe('Ajustar sozinho está desligado: o app não muda horários nem põe avisos em descanso.');
+  });
+
+  it('grupos calados no Android', () => {
+    expect(mutedGroupsLine([])).toBe('');
+    expect(mutedGroupsLine(['sistema'])).toBe('No Android, o grupo Sistema está calado: esses avisos não aparecem.');
+    expect(mutedGroupsLine(['conversa', 'sistema'])).toBe('No Android, os grupos Conversa e Sistema estão calados: esses avisos não aparecem.');
+  });
 });

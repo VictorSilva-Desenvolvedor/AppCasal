@@ -131,6 +131,15 @@ function updateSettings(settings) {
   return request('/settings', { method: 'PUT', body: settings });
 }
 
+// O que o motor dos avisos mudou (medir-avisos) e o "Desfazer".
+function getNotifyAdjustments() {
+  return request('/settings/notify/adjustments');
+}
+
+function undoNotifyAdjustment(id) {
+  return request(`/settings/notify/adjustments/${encodeURIComponent(id)}/undo`, { method: 'POST' });
+}
+
 function getUsers() {
   return request('/users');
 }
@@ -697,6 +706,8 @@ export const api = {
   uploadFile,
   getSettings,
   updateSettings,
+  getNotifyAdjustments,
+  undoNotifyAdjustment,
   getUsers,
   getMyProfile,
   updateProfile,

@@ -9,6 +9,12 @@ import { isWebPushSupported } from '../../hooks/usePushSubscription.js';
 import { PushNotificationToggle } from './PushNotificationToggle.jsx';
 import { FcmTestButton } from './FcmTestButton.jsx';
 import {
+  adjustmentLine,
+  adjustmentReason,
+  adjustmentState,
+  adjustmentsEmpty,
+  canUndo,
+  mutedGroupsLine,
   LEVELS,
   PAUSE_MINUTES,
   SOUND_CHOICES,
@@ -124,6 +130,70 @@ function FamilyBlock({ family, hasPartner, onFamily, onType, onSound }) {
             />
           ))}
         </details>
+      )}
+    </div>
+  );
+}
+
+// "Como estão meus avisos" (medir-avisos): o que o motor mudou, com o motivo
+// e "Desfazer", e o interruptor "Ajustar sozinho". Sem números da semana
+// (decisão do usuário, 17/12/2026).
+function TuningBlock({ autoTune, onToggle }) {
+  const { showToast } = useToast();
+  const [list, setList] = useState(null);
+  const [busy, setBusy] = useState(null);
+
+  useEffect(() => {
+    api
+      .getNotifyAdjustments()
+      .then(setList)
+      .catch(() => setList([]));
+  }, []);
+
+  async function undo(adj) {
+    setBusy(adj.id);
+    try {
+      const updated = await api.undoNotifyAdjustment(adj.id);
+      setList((items) => items.map((a) => (a.id === adj.id ? updated : a)));
+      showToast('Desfeito', 'success');
+    } catch (err) {
+      showToast(`Não deu para desfazer: ${err.message}`, 'error');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const now = new Date();
+  return (
+    <div className="card settings-form">
+      <h3>Como estão meus avisos</h3>
+      <CheckboxRow
+        id="ajustar-sozinho"
+        label="Ajustar sozinho"
+        hint="O app muda o horário de avisos que você não costuma ver e põe em descanso os que você ignora. Você é avisado na conversa e pode desfazer."
+        checked={autoTune}
+        onChange={onToggle}
+      />
+      {list === null && <p>Carregando…</p>}
+      {list && list.length === 0 && <p className="field-hint">{adjustmentsEmpty(autoTune)}</p>}
+      {list && list.length > 0 && (
+        <ul>
+          {list.map((adj) => (
+            <li key={adj.id}>
+              <p>
+                <strong>{adjustmentLine(adj)}</strong>
+                {adjustmentState(adj, now) && ` · ${adjustmentState(adj, now)}`}
+                <br />
+                <small className="field-hint">{adjustmentReason(adj)}</small>
+              </p>
+              {canUndo(adj, now) && (
+                <Button type="button" onClick={() => undo(adj)} disabled={busy === adj.id}>
+                  Desfazer
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -360,8 +430,14 @@ export function AvisosPage() {
         </div>
       )}
 
+      <TuningBlock
+        autoTune={notify.autoTune !== false}
+        onToggle={(on) => save({ notify: { autoTune: on } }, withNotify({ autoTune: on }))}
+      />
+
       <div className="card settings-form">
         <h3>Este aparelho</h3>
+        {mutedGroupsLine(settings.deviceState?.mutedGroups) && <p>{mutedGroupsLine(settings.deviceState.mutedGroups)}</p>}
         <p>
           {device === 'unsupported'
             ? 'Este navegador não recebe avisos. Use o app no celular.'
