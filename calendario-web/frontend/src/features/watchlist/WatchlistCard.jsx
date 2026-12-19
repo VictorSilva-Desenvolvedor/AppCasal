@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, IconButton } from '../../components/ui/index.js';
 import { personColorFor, personTextColorFor } from '../calendar/calendarUtils.js';
-import { TYPE_META, RATING_SCALE, ratingByUser, isFullyRated, initialOf } from './watchlistUtils.js';
+import { TYPE_META, RATING_SCALE, ratingByUser, isFullyRated, initialOf, nextStatus } from './watchlistUtils.js';
 
 function HeartsDisplay({ hearts }) {
   return (
@@ -20,6 +20,7 @@ export function WatchlistCard({
   currentUserId,
   highlighted,
   saving,
+  onAdvance,
   onDelete,
   onRate,
 }) {
@@ -104,6 +105,19 @@ export function WatchlistCard({
           sugerido por {authorName}
         </span>
       </div>
+
+      {!canRate && (
+        <div className="watchlist-card-actions">
+          {nextStatus(item.status, 'start') && (
+            <button type="button" className="btn btn-secondary" disabled={saving} onClick={() => onAdvance(item, 'start')}>
+              Começar
+            </button>
+          )}
+          <button type="button" className="btn btn-primary" disabled={saving} onClick={() => onAdvance(item, 'watched')}>
+            Marcar como visto
+          </button>
+        </div>
+      )}
 
       {canRate && (
         <div className="watchlist-card-ratings">

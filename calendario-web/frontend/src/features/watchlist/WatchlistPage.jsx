@@ -10,7 +10,7 @@ import { WatchlistForm } from './WatchlistForm.jsx';
 import { WatchlistRatingForm } from './WatchlistRatingForm.jsx';
 import { WatchlistFilters } from './WatchlistFilters.jsx';
 import { WatchlistLogo } from './WatchlistLogo.jsx';
-import { filterByType, groupRatingsByItem, ratingByUser } from './watchlistUtils.js';
+import { filterByType, groupRatingsByItem, nextStatus, ratingByUser } from './watchlistUtils.js';
 
 export function WatchlistPage() {
   const { users } = useCalendarData();
@@ -66,6 +66,24 @@ export function WatchlistPage() {
     reload();
   }
 
+  // Um toque: "Começar" ou "Marcar como visto". Marcar como visto já abre a
+  // nota, porque a nota só existe depois de visto (regra do servidor).
+  async function handleAdvance(item, action) {
+    const status = nextStatus(item.status, action);
+    if (!status) return;
+    try {
+      const updated = await run(item._id, () => api.updateWatchlistItem(item._id, { status }));
+      await reload();
+      if (status === 'visto_ouvido') {
+        setRatingItem(updated || { ...item, status });
+      } else {
+        showToast('Começou!', 'success');
+      }
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
   async function handleConfirmDelete() {
     const id = deleteTarget._id;
     setDeleteTarget(null);
@@ -111,6 +129,7 @@ export function WatchlistPage() {
             users={users}
             currentUserId={user?._id}
             isSaving={isPending}
+            onAdvance={handleAdvance}
             onDelete={setDeleteTarget}
             onRate={setRatingItem}
           />

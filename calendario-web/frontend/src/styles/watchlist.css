@@ -224,6 +224,14 @@
   @apply flex items-center justify-between gap-2;
 }
 
+.watchlist-card-actions {
+  @apply flex flex-wrap gap-2;
+}
+
+.watchlist-card-actions .btn {
+  min-height: 42px;
+}
+
 .watchlist-card-author {
   @apply flex items-center gap-1.5 text-xs;
   color: var(--watch-text-muted);
