@@ -322,6 +322,19 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `actionTableRestantes.js` | As linhas da tabela de execução das ações da Entrega 2 | `services/bot/` |
 | `NEVER_BY_GUESS`, `parseScope` | Apagar nunca vai por palpite; "só a próxima"/"todas" lidos pelo código | `services/bot/receive.js` |
 
+## Calendário enxuto, como ficou no código (calendario-enxuto, 18/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `PATCH /api/events/:id` | Mudança parcial: só os campos de `EDITABLE` que vierem; aceita `onlyFor` (vazio = dos dois). Usada pela edição simples, pelo formulário completo e pelo arrastar. O `PUT` continua substituindo tudo | `controllers/eventController.js` (`patch`) |
+| `POST /api/events/:id/occurrence` | `{ day, scope: 'one' \| 'following', remove?, changes? }`: "só este dia" ou "este e os próximos", para mudar ou apagar. Devolve `{ event, created }`. Recusa compromisso de rotina (409) e dia em que ele não cai (400) | `controllers/eventController.js` (`occurrence`) |
+| `changeOccurrence(actor, { eventId, day, scope, remove, changes })` | A ação por trás da rota. `one` + apagar = `skipEventDate`; `one` + mudar = pula a data e cria um avulso; `following` = série antiga com `endDate` na véspera e série nova a partir do dia (dias da semana deslocados junto, contagem de vezes continuada); na primeira vez, vale para a série inteira | `services/actions/eventOccurrence.js` |
+| `Event.seriesOf` | A série original de onde veio um avulso de "só este dia" ou uma série nova de "este e os próximos". `agenda-google` pode usar para tratar os dois como a mesma série | `models/Event.js` |
+| `eventOccurrences(event, início, fim)` | A conta das telas sem os dias pulados | `frontend/src/lib/recurrence.js` |
+| `quickEdit.js` | `quickFormFrom`, `changedFields`, `needsScope`, `recurrenceInWords`, `itemToOpen` | `frontend/src/features/calendar/` |
+| `QuickEditPanel.jsx` | A edição simples por toque (título, dia, hora, Salvar, Apagar, Mais detalhes; rotina: Apagar rotina) | `frontend/src/features/calendar/` |
+| Toque no compromisso da faixa "hoje" | Navega para `/app/calendario?item=<id>&dia=<dia>`, como o aviso (`tapAction` devolve `id`) | `frontend/src/features/inicio/` |
+
 ## Rotina, como ficou no código (habito-tarefa, 18/12/2026)
 
 | Nome | O que é | Onde |

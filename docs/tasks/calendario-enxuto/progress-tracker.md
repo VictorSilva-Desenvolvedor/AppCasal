@@ -1,6 +1,6 @@
 # Tarefa: Calendário enxuto (consulta e edição simples por toque)
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: acoes-restantes
+**Status**: Feito (18/12/2026; visual a refazer) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: acoes-restantes
 
 ## Problema
 
@@ -152,23 +152,58 @@ Testes que já existem e precisam continuar passando: `calendario-web/frontend/s
 
 ## Missões
 
-- [ ] Missão 1: Backend — rota de mudança parcial de compromisso: só os campos enviados mudam — verify: test (UC1)
-- [ ] Missão 2: Backend — apagar só um dia de um compromisso que se repete, com a conta de repetição respeitando a data pulada — verify: test (UC2)
-- [ ] Missão 3: Backend — mudar só um dia: pular a data e criar o avulso com os mesmos dados — verify: test (UC3)
-- [ ] Missão 4: Backend — "este e os próximos": encerrar a série na véspera e abrir a nova — verify: test (UC4)
-- [ ] Missão 5: Frontend — regras puras da edição simples: campos mudados, quando perguntar o alcance, repetição em palavras e item do endereço — verify: test (UC5, UC6, UC7, UC8)
-- [ ] Missão 6: Frontend — a conta de repetição das telas respeita as datas puladas — verify: test (UC9)
-- [ ] Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono e com a escolha anotada neste arquivo — verify: build
-- [ ] Missão 8: Frontend — edição simples por toque: título, dia e hora, salvando só o que mudou, e apagar com confirmação — verify: build
-- [ ] Missão 9: Frontend — pergunta de alcance ("só este dia" ou "este e os próximos") ao mudar dia ou hora e ao apagar — verify: build
-- [ ] Missão 10: Frontend — formulário enxuto com "Mais detalhes" recolhido, conferido também no botão rápido da tela inicial — verify: build
-- [ ] Missão 11: Frontend — arrastar para outro dia passa a mudar só o dia (ou sai, conforme a pergunta 3) — verify: build
-- [ ] Missão 12: Frontend — ficam só as visões escolhidas, com a barra de troca simplificada — verify: build
-- [ ] Missão 13: Frontend — filtros e busca conforme o protótipo — verify: build
-- [ ] Missão 14: Frontend — abrir por um aviso ou pela faixa "hoje" já na edição do compromisso e do dia certos — verify: build
-- [ ] Missão 15: Frontend — apagar as visões, os componentes e os estilos que ficaram sem uso — verify: build
-- [ ] Missão 16: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela, voltar do Android e "reduzir movimento" — verify: build
-- [ ] Missão 17: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+- [x] Missão 1: Backend — rota de mudança parcial de compromisso: só os campos enviados mudam — verify: test (UC1)
+- [x] Missão 2: Backend — apagar só um dia de um compromisso que se repete, com a conta de repetição respeitando a data pulada — verify: test (UC2)
+- [x] Missão 3: Backend — mudar só um dia: pular a data e criar o avulso com os mesmos dados — verify: test (UC3)
+- [x] Missão 4: Backend — "este e os próximos": encerrar a série na véspera e abrir a nova — verify: test (UC4)
+- [x] Missão 5: Frontend — regras puras da edição simples: campos mudados, quando perguntar o alcance, repetição em palavras e item do endereço — verify: test (UC5, UC6, UC7, UC8)
+- [x] Missão 6: Frontend — a conta de repetição das telas respeita as datas puladas — verify: test (UC9)
+- [~] (pulada) Missão 7: Frontend — protótipo descartável com as três variações, aprovado pelo dono e com a escolha anotada neste arquivo — verify: build
+- [x] Missão 8: Frontend — edição simples por toque: título, dia e hora, salvando só o que mudou, e apagar com confirmação — verify: build
+- [x] Missão 9: Frontend — pergunta de alcance ("só este dia" ou "este e os próximos") ao mudar dia ou hora e ao apagar — verify: build
+- [x] Missão 10: Frontend — formulário enxuto com "Mais detalhes" recolhido, conferido também no botão rápido da tela inicial — verify: build
+- [x] Missão 11: Frontend — arrastar para outro dia passa a mudar só o dia (ou sai, conforme a pergunta 3) — verify: build
+- [x] Missão 12: Frontend — ficam só as visões escolhidas, com a barra de troca simplificada — verify: build
+- [~] (cortada: filtros ficam como estão) Missão 13: Frontend — filtros e busca conforme o protótipo — verify: build
+- [x] Missão 14: Frontend — abrir por um aviso ou pela faixa "hoje" já na edição do compromisso e do dia certos — verify: build
+- [x] Missão 15: Frontend — apagar as visões, os componentes e os estilos que ficaram sem uso — verify: build
+- [~] (só o funcional) Missão 16: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela, voltar do Android e "reduzir movimento" — verify: build
+- [x] Missão 17: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+
+## Execução (18/12/2026)
+
+Onde o plano estava defasado, valeu o código de hoje:
+
+- **`Event.skippedDates` e `skipEventDate` já existiam** (criados por `acoes-restantes`), e a tela já pulava os dias (`isSkippedDay`). A Missão 2 só ligou a rota; a Missão 6 passou a conta "vezes sem os dias pulados" para `lib/recurrence.js` (`eventOccurrences`), onde o teste alcança sem carregar `services/api.js`.
+- **Compromisso de rotina** (`habito-tarefa` já rodou): o toque abre a edição simples com título, dia e hora travados, o selo "rotina", "Apagar rotina" e "Mais detalhes" (cor, descrição, anexos continuam livres, como o servidor já permite). Não existe tela de rotina para abrir; mudar dia ou hora da rotina continua pelo chat. A rota de ocorrência recusa compromisso de rotina (409).
+- **Rotas**: `PATCH /api/events/:id` (só os campos de `EDITABLE` que vierem; aceita `onlyFor`) e `POST /api/events/:id/occurrence` com `{ day, scope: 'one' | 'following', remove?, changes? }`, que chama `changeOccurrence` em `services/actions/eventOccurrence.js`.
+  - `one` + `remove`: `skipEventDate`.
+  - `one` + `changes`: pula a data e cria um avulso com os mesmos dados (título, descrição, hora, anexos, categoria, cor, lembretes, "esconder", de quem é) mais a mudança.
+  - `following` + `changes`: a série antiga ganha `endDate` na véspera e fica com os dias pulados de antes; a nova começa no dia tocado (ou no dia novo), com os pulados de depois, a contagem de vezes que faltava e, no semanal, os dias da semana deslocados junto ("toda quarta" movida para quinta vira "toda quinta").
+  - `following` + `remove`: só encerra a série na véspera.
+  - Tocando a primeira vez da série, `following` vale para a série inteira (muda com `updateEvent`, apaga com `deleteEvent`), sem criar outra.
+- **Marca da mesma série**: `Event.seriesOf` (o avulso e a série nova apontam para a série original). A busca ainda mostra os dois; juntar por série fica para o visual.
+- **Avisos**: as ações chamam `itemChanged` para a série e para o compromisso novo, e o par recebe um "compromisso mudado" só (não um "novo evento" a mais).
+- **Desfazer**: as ações novas só são chamadas pelo app, que não grava `BotAction`; não há desfazer delas pelo robô.
+- **Edição simples** (`QuickEditPanel.jsx`): abre ao tocar na pílula do compromisso no mês, na linha da lista do dia ou da agenda, no aviso e na faixa "hoje". Tocar num dia vazio já abre o formulário de criar. A pergunta de alcance usa o `Modal` que já existe, com "Só este dia", "Este e os próximos" e "Cancelar"; no apagar de série ela substitui a confirmação.
+- **Formulário completo**: "Mais detalhes" (categoria, descrição, cor, repetição, anexos, de quem é). Saíram da tela a antecedência dos lembretes e o "esconder quando passar"; a edição passou a usar `PATCH` com os campos da tela, então o que está guardado nesses dois não muda. Ao criar, os lembretes ficam no padrão do servidor e o "esconder" segue a preferência de Configurações. O "Excluir" saiu do formulário (apagar é na edição simples). Num compromisso que se repete, a data do formulário completo diz "Começa em" (é a regra da série). O botão "Compromisso" da tela inicial usa o mesmo formulário e foi conferido pelo build.
+- **Arrastar** (tela larga): manda só `{ date }` pelo `PATCH`; o que se repete continua sem arrastar.
+- **Visões**: ficam mês e agenda; `WeekView.jsx`, `DayView.jsx` e os estilos `calendar-week-*`/`calendar-day-list` saíram.
+- **Faixa "hoje"**: o toque no compromisso navega para `/app/calendario?item=<id>&dia=<dia>`, o mesmo endereço do aviso.
+
+Puladas ou cortadas, conforme o pedido (telas só funcionais, visual refeito depois):
+
+- Missão 7 (protótipo das três variações): pulada. Ficou perto da variação A, dentro do `Modal` de hoje.
+- Missão 13 (filtros): cortada, como o próprio plano prevê ("filtros ficam como estão"). Busca e filtros por pessoa, categoria e "só com anexo" continuam. Decidir no redesenho.
+- Missão 16 (acabamento): só o funcional. O voltar do Android fecha o `Modal` (`useCloseOnBack`). Não foram conferidos: alvos de 42 px na pílula do mês (a célula do dia continua sendo o alvo grande), 390 px, temas, leitor de tela e "reduzir movimento". Ficam para a passada visual, com as capturas "antes/depois" de `visual.md`.
+
+Conferência final (Missão 17): backend 138 suítes, 1790 testes passando; frontend 22 arquivos, 284 testes; build do frontend ok.
+
+Pendente:
+
+- Passada visual (protótipo, acabamento, capturas) quando o visual for refeito.
+- Conferir no aparelho, com a conta Teste e depois do deploy: o voltar do Android com a pergunta de alcance aberta por cima da edição (são dois `Modal`), e o toque na pílula do mês no celular.
+- Produção: nada a converter (`seriesOf` nasce vazio; `skippedDates` já existia).
 
 ## Como saber que ficou pronto
 

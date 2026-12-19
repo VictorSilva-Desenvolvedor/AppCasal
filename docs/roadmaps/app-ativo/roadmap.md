@@ -237,7 +237,8 @@ As demais respostas da segunda rodada estão em
       depends-on: [cerebro-do-robo]
 - [x] **watchlist-enxuta** — tela reduzida; os itens passam a ser criados pela conversa
       depends-on: [acoes-restantes]
-- [ ] **calendario-enxuto** — o calendário vira consulta com edição simples por toque
+- [x] **calendario-enxuto** — o calendário vira consulta com edição simples por toque
+      (18/12/2026; visual, protótipo e filtros ficam para o redesenho)
       depends-on: [acoes-restantes]
 - [ ] **emocoes-popup** — Emoções sai da lista de módulos (a tela continua, escondida) e ganha
       uma folha de baixo que aparece depois de a faixa "hoje" carregar, some com um toque e
