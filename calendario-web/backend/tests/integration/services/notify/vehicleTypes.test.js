@@ -13,6 +13,8 @@ const catalog = require('../../../../src/services/notify/catalog');
 const notify = require('../../../../src/services/notify/deliver');
 const { zonedDateTime } = require('../../../../src/utils/dayKey');
 
+const Settings = require('../../../../src/models/Settings');
+
 let me;
 let partner;
 let vehicle;
@@ -73,6 +75,8 @@ describe('D.manutencao-data (UC6)', () => {
 
 describe('D.manutencao-km (UC6)', () => {
   test('mudar o odômetro para dentro de 500 km avisa; fora disso, não', async () => {
+    // Usa o relógio de verdade: sem silêncio, o teste passa a qualquer hora.
+    await Settings.create({ user: me._id, quietEnabled: false });
     await maint({ dueOdometer: 30500 });
     const token = `Bearer ${tokenFor(partner)}`;
     await request(app).put(`/api/vehicles/${vehicle._id}`).set('Authorization', token).send({ currentOdometer: 29800 }).expect(200);
