@@ -438,3 +438,28 @@ describe('UC13: mensagem apagada', () => {
     expect(await Event.countDocuments()).toBe(0);
   });
 });
+
+describe('UC14 e UC15: tetos e "grupo ativo?"', () => {
+  test('em "só app" ou sem sinal, nada é lido nem enviado', async () => {
+    dentist();
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { appOnlyForced: true } });
+    await post(textMsg('dentista quinta 15h'));
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { appOnlyForced: false, outageStartedAt: new Date() } });
+    await post(textMsg('dentista quinta 15h'));
+    expect(aiSpy()).not.toHaveBeenCalled();
+    expect(await BotMessage.countDocuments()).toBe(0);
+    expect(evo.sent).toHaveLength(0);
+    expect(evo.reactions).toHaveLength(0);
+  });
+
+  test('muitas mensagens seguidas: o disjuntor para o robô e o resto não é lido', async () => {
+    const { LIMITS } = require('../../../../src/services/whatsapp/sendToGroup');
+    aiReturns(({ message }) => ({ actions: [action('createEvent', { title: message, date: '2026-12-24', time: '15:00', recurrence: 'none' })] }));
+    // Cada mensagem feita gasta duas saídas (✅ e a linha).
+    const n = LIMITS.perMinute / 2 + 2;
+    for (let i = 0; i < n; i += 1) await post(textMsg(`consulta ${i}`));
+    expect(evo.sent.length + evo.reactions.length).toBe(LIMITS.perMinute);
+    expect((await WhatsappLink.findOne({ team: 'principal' })).appOnlyForced).toBe(true);
+    expect(await BotMessage.countDocuments()).toBe(LIMITS.perMinute / 2 + 1);
+  });
+});
