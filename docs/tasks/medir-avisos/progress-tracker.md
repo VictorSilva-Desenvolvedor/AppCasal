@@ -1,6 +1,6 @@
 # Tarefa: Medir os avisos e ajustar sozinho
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: catalogo-completo
+**Status**: Em andamento · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: catalogo-completo
 
 Caminhos relativos a `calendario-web/`. "Aviso" é a notificação que chega no celular ou no navegador. "Motor" é a rotina que, uma vez por dia, olha os números e muda horários ou troca tipos. "Código nativo" é a parte do app escrita para o Android, fora das telas, que só muda com um APK novo.
 
@@ -164,16 +164,16 @@ Só à mão, no aparelho: relato de mostrado e dispensado com o app fechado e co
 
 ## Missões
 
-- [ ] Missão 1: Backend — o aviso passa a guardar mostrado, dispensado, feito depois, app aberto depois e o aparelho que relatou — verify: test (UC1)
-- [ ] Missão 2: Backend — rota para o app relatar que o aviso foi mostrado, tocado ou dispensado, só pelo destinatário e sem efeito ao repetir — verify: test (UC2)
-- [ ] Missão 3: Backend — "feito em até 30 minutos": concluir o item marca os avisos da própria pessoa sobre ele enviados na última meia hora — verify: test (UC3)
-- [ ] Missão 4: Backend — "abriu o app logo depois": marca de visto por último por pessoa e o sinal de 10 minutos — verify: test (UC4)
-- [ ] Missão 5: Frontend — o toque no aviso, no Android e no navegador, e o fechar no navegador passam a ser relatados ao servidor — verify: build
-- [ ] Missão 6: Backend — o registro do aparelho guarda se as notificações estão liberadas e a situação de cada grupo de som — verify: test (UC5)
-- [ ] Missão 7: Frontend — o app relata o estado do aparelho a cada abertura e mostra uma faixa quando as notificações estão bloqueadas — verify: build
-- [ ] Missão 8: Android nativo — as peças nativas relatam "mostrado" e "dispensado", e a versão do app sobe — verify: build
-- [ ] Missão 9: Backend — resumo diário por pessoa, tipo e hora, e limpeza dos avisos com mais de 90 dias — verify: test (UC6)
-- [ ] Missão 10: Backend — a regra do que conta como "reagiu" e "ignorou" para cada tipo, tratando marca vazia como "não sei" — verify: test (UC7)
+- [x] Missão 1: Backend — o aviso passa a guardar mostrado, dispensado, feito depois, app aberto depois e o aparelho que relatou — verify: test (UC1)
+- [x] Missão 2: Backend — rota para o app relatar que o aviso foi mostrado, tocado ou dispensado, só pelo destinatário e sem efeito ao repetir — verify: test (UC2)
+- [x] Missão 3: Backend — "feito em até 30 minutos": concluir o item marca os avisos da própria pessoa sobre ele enviados na última meia hora — verify: test (UC3)
+- [x] Missão 4: Backend — "abriu o app logo depois": marca de visto por último por pessoa e o sinal de 10 minutos — verify: test (UC4)
+- [x] Missão 5: Frontend — o toque no aviso, no Android e no navegador, e o fechar no navegador passam a ser relatados ao servidor — verify: build
+- [x] Missão 6: Backend — o registro do aparelho guarda se as notificações estão liberadas e a situação de cada grupo de som — verify: test (UC5)
+- [x] Missão 7: Frontend — o app relata o estado do aparelho a cada abertura e mostra uma faixa quando as notificações estão bloqueadas — verify: build
+- [~] Missão 8 (código feito; falta gerar o APK, sem Android nesta máquina): Android nativo — as peças nativas relatam "mostrado" e "dispensado", e a versão do app sobe — verify: build
+- [x] Missão 9: Backend — resumo diário por pessoa, tipo e hora, e limpeza dos avisos com mais de 90 dias — verify: test (UC6)
+- [x] Missão 10: Backend — a regra do que conta como "reagiu" e "ignorou" para cada tipo, tratando marca vazia como "não sei" — verify: test (UC7)
 - [ ] Missão 11: Backend — motor, parte 1: mover o horário dos tipos flexíveis para perto da hora em que a pessoa reage — verify: test (UC8)
 - [ ] Missão 12: Backend — motor, parte 2: descanso do tipo leve ignorado e reposição pelo planejador, mantendo o total — verify: test (UC9)
 - [ ] Missão 13: Backend — travas do motor: amostra mínima, limite de mudanças por semana, parar para quem bloqueou o app e chaves de desligar — verify: test (UC10)
