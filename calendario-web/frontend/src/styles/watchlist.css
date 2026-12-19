@@ -203,10 +203,10 @@
 
 .watchlist-card-delete {
   position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
-  width: 28px;
-  height: 28px;
+  top: 0;
+  right: 0;
+  width: 42px;
+  height: 42px;
 }
 
 .watchlist-card-title {
@@ -379,4 +379,26 @@
   font-size: 1.1rem;
   animation: watchlist-confetti-rise 1.2s ease-out forwards;
   animation-delay: calc(var(--i) * 0.05s);
+}
+
+/* Reduzir movimento: sem levantar o cartão nem confete. */
+@media (prefers-reduced-motion: reduce) {
+  .watchlist-card,
+  .watchlist-hearts .icon,
+  .watchlist-heart-picker-btn .icon {
+    transition: none;
+  }
+
+  .watchlist-card:hover {
+    transform: none;
+  }
+
+  .watchlist-card.watchlist-celebrate .watchlist-card-badge,
+  .watchlist-confetti-heart {
+    animation: none;
+  }
+
+  .watchlist-confetti {
+    display: none;
+  }
 }

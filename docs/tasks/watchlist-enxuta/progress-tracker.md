@@ -131,7 +131,7 @@ Testes que já existem e precisam continuar passando: todos os `*.test.js` de `c
 - [x] Missão 7: Frontend — adicionar enxuto e estado vazio que ensina a frase da conversa; o formulário grande deixa de ser usado — verify: build
 - [x] Missão 8: Frontend — abrir a tela por um aviso: ir até o item e abrir a nota quando for o caso — verify: build
 - [x] Missão 9: Frontend — apagar o quadro, o formulário grande, o filtro "só pendentes" e os estilos sem uso — verify: build
-- [ ] Missão 10: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build
+- [~] Missão 10: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build — **parcial**: feitos só os pontos funcionais (alvos de 42 px nos botões novos e na lixeira, nome do botão de apagar com o título, seção "Vistos" com `aria-expanded`, campos do adicionar com rótulo, "reduzir movimento" sem confete nem levantar o cartão). Temas, claro/escuro, 390 px, tablet e capturas ficam para a rodada visual.
 - [ ] Missão 11: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
 
 ## Como saber que ficou pronto

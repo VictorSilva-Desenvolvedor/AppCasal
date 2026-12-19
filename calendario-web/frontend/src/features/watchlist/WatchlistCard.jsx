@@ -69,7 +69,7 @@ export function WatchlistCard({
 
       <IconButton
         className="watchlist-card-delete"
-        aria-label="Remover item"
+        aria-label={`Remover ${item.title}`}
         loading={saving}
         onClick={() => onDelete(item)}
       >
