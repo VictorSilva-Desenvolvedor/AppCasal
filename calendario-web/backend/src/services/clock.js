@@ -49,6 +49,12 @@ function defaultJobs() {
     // fala da semana contando o que mudou, de manhã (no máximo uma por semana).
     { name: 'ajustar-avisos', cron: '0 0 * * *', run: () => require('./notify/tuning').runPass() },
     { name: 'contar-ajustes', cron: '0 10 * * *', run: () => require('./notify/tuning').announceChanges() },
+    // A segunda linha dos avisos escrita pela IA (texto-por-ia): o lote do dia
+    // às 6h30, antes do resumo das 7h, e o lote pequeno a cada 30 minutos (só
+    // chama a IA quando algum aviso das próximas 3 horas ficou sem linha
+    // válida). Os lotes rodam um de cada vez e fora da rodada do minuto.
+    { name: 'texto-dos-avisos', cron: '30 6 * * *', run: () => require('./notify/text/batch').writeForAll({ kind: 'morning' }) },
+    { name: 'refazer-textos', cron: '*/30 7-21 * * *', run: () => require('./notify/text/batch').writeForAll({ kind: 'refresh' }) },
   ];
 }
 
@@ -131,6 +137,9 @@ async function recoverMissedWork({ logger = console } = {}) {
     ['planejamento do dia', planTheDay],
     ['conta do dia', countTheDayIfLate],
     ['rodada da fila', () => queue.runTick()],
+    ['textos dos avisos', () => {
+      writeTextsIfLate();
+    }],
   ];
   for (const [label, run] of steps) {
     try {
@@ -149,6 +158,18 @@ async function countTheDayIfLate() {
   return require('./notify/planner').balanceDayForAll();
 }
 
+// Subiu entre 6h30 e 22h: o lote do dia pode não ter rodado. Não segura o
+// boot (devolve a promessa sem esperar); avisos que já têm linha válida não
+// gastam chamada. Antes das 6h30, o despertador cuida.
+function writeTextsIfLate() {
+  const { timeKeyFromDate } = require('../utils/dayKey');
+  const time = timeKeyFromDate(new Date());
+  if (time < '06:30' || time >= '22:00') return null;
+  return require('./notify/text/batch')
+    .writeForAll({ kind: 'boot' })
+    .catch((err) => console.error('[avisos-ia] lote do boot falhou:', err.message));
+}
+
 // O relógio em uso pelo processo (um só), para a rota de saúde ler.
 let current = null;
 function setCurrentClock(clock) {
@@ -164,6 +185,7 @@ module.exports = {
   defaultJobs,
   createClock,
   recoverMissedWork,
+  writeTextsIfLate,
   setCurrentClock,
   currentClockStatus,
 };

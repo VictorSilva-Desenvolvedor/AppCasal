@@ -43,6 +43,9 @@ describe('despertadores (UC1)', () => {
       ['resumo-dos-avisos', '30 3 * * *'],
       ['ajustar-avisos', '0 0 * * *'],
       ['contar-ajustes', '0 10 * * *'],
+      // texto-por-ia: o lote das 6h30 e o lote pequeno a cada 30 minutos, das 7h às 21h30.
+      ['texto-dos-avisos', '30 6 * * *'],
+      ['refazer-textos', '*/30 7-21 * * *'],
     ]);
   });
 });
