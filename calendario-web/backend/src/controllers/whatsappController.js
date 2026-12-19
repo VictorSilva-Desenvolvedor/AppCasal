@@ -12,6 +12,8 @@ const state = require('../services/whatsapp/state');
 const inbox = require('../services/whatsapp/inbox');
 const { statusOf } = require('../services/whatsapp/status');
 const { sendToGroup } = require('../services/whatsapp/sendToGroup');
+const GroupPost = require('../models/GroupPost');
+const { DEFAULT_MORNING } = require('../services/whatsapp/groupPosts/subjects');
 
 const MIN = 60 * 1000;
 
@@ -53,9 +55,10 @@ function requireOwner(link, req, res) {
 
 const status = handle(async (req, res) => {
   const link = await WhatsappLink.findOne({ team: req.userTeam });
-  const [users, logs] = await Promise.all([
+  const [users, logs, lastMorning] = await Promise.all([
     User.find({ team: req.userTeam }, 'name'),
     WhatsappLog.find({ team: req.userTeam, kind: 'outage' }).sort({ startedAt: -1 }).limit(5),
+    GroupPost.findOne({ team: req.userTeam, subject: 'manha', state: 'sent' }).sort({ sentAt: -1 }).select('sentAt').lean(),
   ]);
   const nameOf = (id) => users.find((u) => String(u._id) === String(id))?.name || '';
   res.json({
@@ -70,6 +73,11 @@ const status = handle(async (req, res) => {
     appOnly: { auto: Boolean(link?.appOnlyAuto), forced: Boolean(link?.appOnlyForced), since: link?.appOnlySince || null },
     group: link?.groupJid ? { jid: link.groupJid, name: link.groupName } : null,
     robotName: link?.robotName || '',
+    groupPosts: {
+      enabled: Boolean(link?.groupPosts?.enabled),
+      morningTime: link?.groupPosts?.morningTime || DEFAULT_MORNING,
+      lastMorningAt: lastMorning?.sentAt || null,
+    },
     members: (link?.members || []).map((m) => ({ role: m.role, name: nameOf(m.user) })),
     outages: logs.map((l) => ({
       startedAt: l.startedAt,
@@ -206,4 +214,22 @@ async function healthSummary() {
   return { status: statusOf(link), lastSignalAt: link?.lastSignalAt || null };
 }
 
-module.exports = { onlyOwnerTeam, status, pair, restart, groups, chooseGroup, participants, members, appOnly, robotName, healthSummary };
+// As mensagens automáticas no grupo (resumo-no-grupo): ligar, desligar e o
+// horário do resumo da manhã (das 7h às 10h; antes das 7h é o silêncio do
+// grupo). Qualquer um dos dois. Só o que vier no pedido muda.
+const MORNING_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const groupPosts = handle(async (req, res) => {
+  const { enabled, morningTime } = req.body || {};
+  if (enabled !== undefined && typeof enabled !== 'boolean') return res.status(400).json({ message: 'Ligado ou desligado?' });
+  if (morningTime !== undefined && (!MORNING_TIME.test(String(morningTime)) || morningTime < '07:00' || morningTime > '10:00')) {
+    return res.status(400).json({ message: 'Escolha um horário entre 7h e 10h.' });
+  }
+  const link = await state.linkFor(req.userTeam);
+  if (enabled !== undefined) link.set('groupPosts.enabled', enabled);
+  if (morningTime !== undefined) link.set('groupPosts.morningTime', morningTime);
+  await link.save();
+  res.json({ enabled: Boolean(link.groupPosts?.enabled), morningTime: link.groupPosts?.morningTime || DEFAULT_MORNING });
+});
+
+module.exports = { onlyOwnerTeam, status, pair, restart, groups, chooseGroup, participants, members, appOnly, robotName, groupPosts, healthSummary };

@@ -258,3 +258,42 @@ describe('UC23: nome do robô (robo-no-grupo)', () => {
     expect((await request(app).post('/api/whatsapp/robot-name').set(as(teste)).send({ name: 'X' })).status).toBe(404);
   });
 });
+
+// resumo-no-grupo (UC15): liga, desliga e horário das mensagens automáticas.
+describe('POST /api/whatsapp/group-posts', () => {
+  test('começa desligado; qualquer um dos dois liga e muda o horário; aparece no estado', async () => {
+    await pairAndConnect();
+    const before = (await request(app).get('/api/whatsapp/status').set(as(victor))).body.groupPosts;
+    expect(before).toEqual({ enabled: false, morningTime: '07:00', lastMorningAt: null });
+    const res = await request(app).post('/api/whatsapp/group-posts').set(as(clara)).send({ enabled: true, morningTime: '08:30' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ enabled: true, morningTime: '08:30' });
+    const after = (await request(app).get('/api/whatsapp/status').set(as(victor))).body.groupPosts;
+    expect(after).toMatchObject({ enabled: true, morningTime: '08:30' });
+  });
+
+  test('só o que veio muda; a última hora do resumo enviado aparece no estado', async () => {
+    await pairAndConnect();
+    await request(app).post('/api/whatsapp/group-posts').set(as(victor)).send({ enabled: true });
+    const GroupPost = require('../../../src/models/GroupPost');
+    const sentAt = new Date('2026-12-18T10:04:00.000Z');
+    await GroupPost.create({ team: 'principal', subject: 'manha', day: '2026-12-18', key: 'k1', state: 'sent', sentAt });
+    const res = await request(app).post('/api/whatsapp/group-posts').set(as(victor)).send({ morningTime: '07:30' });
+    expect(res.body).toEqual({ enabled: true, morningTime: '07:30' });
+    const status = (await request(app).get('/api/whatsapp/status').set(as(victor))).body.groupPosts;
+    expect(status.lastMorningAt).toBe(sentAt.toISOString());
+  });
+
+  test('horário fora de 7h a 10h ou mal escrito: 400', async () => {
+    await pairAndConnect();
+    for (const morningTime of ['06:59', '10:01', '7h', '25:00', '']) {
+      const res = await request(app).post('/api/whatsapp/group-posts').set(as(victor)).send({ morningTime });
+      expect([morningTime, res.status]).toEqual([morningTime, 400]);
+    }
+    expect((await request(app).post('/api/whatsapp/group-posts').set(as(victor)).send({ enabled: 'sim' })).status).toBe(400);
+  });
+
+  test('outro espaço: 404', async () => {
+    expect((await request(app).post('/api/whatsapp/group-posts').set(as(teste)).send({ enabled: true })).status).toBe(404);
+  });
+});

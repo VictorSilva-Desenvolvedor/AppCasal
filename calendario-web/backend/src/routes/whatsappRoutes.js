@@ -16,5 +16,6 @@ router.get('/participants', controller.participants);
 router.post('/members', controller.members);
 router.post('/app-only', controller.appOnly);
 router.post('/robot-name', controller.robotName);
+router.post('/group-posts', controller.groupPosts);
 
 module.exports = router;
