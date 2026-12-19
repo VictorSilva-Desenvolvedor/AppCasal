@@ -406,3 +406,18 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `G.google-reconectar` | Aviso "Google Agenda desconectado", só para a pessoa cuja autorização caiu, uma vez por queda | `backend/src/services/notify/types/google.js` |
 | `/api/google/status`, `connect`, `callback`, `disconnect`, `resend` | Da pessoa logada; `callback` vem do Google sem sessão e lê a pessoa da marca assinada (`state`) | `backend/src/routes/googleRoutes.js` |
 | Variáveis | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_TOKEN_KEY`, `GOOGLE_TEAMS` (opcional). Sem as quatro primeiras, tudo desligado | `backend/src/services/google/config.js` |
+
+## WhatsApp do robô, como ficou no código
+
+Acrescentado por `whatsapp-na-vps` (19/12/2026). Caminhos relativos a `calendario-web/backend/src/`.
+
+| Nome | Para que serve | Onde |
+|---|---|---|
+| `POST /api/bot/whatsapp` | **Nasce em `whatsapp-na-vps`** (não em `robo-no-grupo`): segredo no cabeçalho `x-appcasal-secret`, filtro antes de tudo, sinal, estado da ligação. Montada antes do leitor geral de JSON; nunca registra o corpo. `robo-no-grupo` liga o tratamento em `inbox.onGroupMessage(fn)`, que recebe `{ team, event, data, at }` só das mensagens do grupo cadastrado | `routes/whatsappWebhookRoutes.js`, `services/whatsapp/inbox.js` |
+| `WhatsappLink` | Uma por espaço: `owner`, `state` (`disconnected`, `connecting`, `connected`), `stateSince`, `lastStatusReason`, `phone`, `lastSignalAt`, `lastRestartAt`, `outageStartedAt`, `outageNotifiedAt`, `appOnlyAuto`, `appOnlyForced`, `appOnlySince`, `groupJid`, `groupName`, `members` (`user`, `role` `owner`/`partner`, `jids`, `name`), `sentIds` (últimos 50) | `models/WhatsappLink.js` |
+| `WhatsappLog` | Quedas (`outage`, com `startedAt` e `endedAt`), `restart`, `app-only-on`, `app-only-off`; apagado em 90 dias | `models/WhatsappLog.js` |
+| `services/whatsapp/` | `evolutionClient` (único caminho até a Evolution; testes usam `tests/helpers/fakeEvolution.js`), `filter` (`classify`), `inbox`, `state` (`applyConnection`, `setAppOnly`), `health` (`runSignalCheck`, despertador `sinal-do-whatsapp`), `status` (`statusOf`, `isGroupActive`), `sendToGroup` (`sendToGroup({ team, text, to? })`, `MARK` = U+2063, `PREFIX` = `🤖 `) | `services/whatsapp/` |
+| `/api/whatsapp/*` | `status`, `pair`, `restart`, `groups`, `group`, `participants`, `members`, `app-only`. Só o espaço `WHATSAPP_TEAM` (os outros: 404); parear, grupo e quem é quem só o dono do número | `routes/whatsappRoutes.js` |
+| `G.robo-sem-sinal`, `G.robo-voltou` | Grupo `sistema`, nível essencial, um por queda para cada pessoa; o de volta leva `facts.minutes` | `services/notify/types/whatsapp.js` |
+| Variáveis | `EVOLUTION_URL`, `EVOLUTION_API_KEY`, `WHATSAPP_WEBHOOK_SECRET` (sem as três, tudo desligado), `EVOLUTION_INSTANCE`, `WHATSAPP_WEBHOOK_URL`, `WHATSAPP_TEAM` | `services/whatsapp/config.js` |
+| Instalação | `deploy/evolution/` (não `infra/whatsapp/`): Evolution `v2.3.8` sem Redis, Postgres, `instalar.sh`, `conferir.sh`, `ROTEIRO.md` | `deploy/evolution/` |

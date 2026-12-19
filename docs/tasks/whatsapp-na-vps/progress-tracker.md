@@ -1,6 +1,6 @@
 # Tarefa: WhatsApp do robô ligado na VPS
 
-**Status**: Brainstormed · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: servidor-na-vps (e também fila-de-avisos e avisos-essenciais, para o aviso "robô sem sinal"; essa dependência não está no roadmap)
+**Status**: Em execução — Missões 1 a 13 e 15 a 17 feitas em 19/12/2026; 14, 18 e 19 esperam a instalação na VPS e o pareamento · **Tipo**: Infra · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: servidor-na-vps (e também fila-de-avisos e avisos-essenciais, para o aviso "robô sem sinal"; essa dependência não está no roadmap)
 
 Palavras usadas neste plano:
 
@@ -96,9 +96,15 @@ Caso concreto: o Victor escreve no grupo do casal "dentista quinta 15h".
    - C. Manter um núcleo e aceitar avisos com alguns minutos de atraso nos picos. Custo: zero em dinheiro; fere a precisão de minuto que as notificações pedem.
    - Valor provisório: A, só se a medição de 48 horas mostrar atraso no relógio.
 
+4. **A Evolution pode guardar as mensagens? (nova, 19/12/2026, para antes de `resumo-no-grupo`)** A pesquisa confirmou que ela não deixa guardar só o grupo: ligar a gravação (que a enquete precisa) grava também as conversas privadas do número, na VPS.
+   - A. Guardar tudo por no máximo 24 horas, com a limpeza de hora em hora (`limpar-mensagens.sh`). Custo: conversas privadas ficam até 24 h no banco da VPS (só a VPS acessa).
+   - B. Não guardar e trocar a enquete pela reação com ✅ (uma mensagem por tarefa). Custo: mais mensagens no grupo.
+   - C. Não guardar e deixar as tarefas no grupo só como texto. Custo: perde "votar marca feita".
+   - Recomendação: B. Valor atual da instalação: nada guardado.
+
 ## Onde cada coisa mora
 
-- **Instalação da Evolution, do banco e da memória rápida** — novo, numa pasta de infraestrutura do repositório (proposta: `infra/whatsapp/`, com o arquivo de serviços e o roteiro que gera as senhas na própria VPS). O molde é `vps/familia/docker-compose.yml` e `vps/familia/setup-env.sh` do material de referência, reescritos.
+- **Instalação da Evolution e do banco** — `deploy/evolution/` (pedido do usuário; o plano propunha `infra/whatsapp/`): `docker-compose.yml`, `.env.example`, `instalar.sh` (gera as senhas na própria VPS), `conferir.sh`, `limpar-mensagens.sh` e `ROTEIRO.md`. **Sem memória rápida (Redis):** ver "Como ficou".
 - **Falar com a Evolution** (estado, pedir QR e código, reiniciar, listar os grupos do número, listar os participantes de um grupo, enviar texto ao grupo) — novo, `services/whatsapp/evolutionClient`, no jeito simples de chamada que `calendario-web/backend/src/services/aiService.js:21-39` já usa, sem biblioteca nova.
 - **Filtro da porta** (recebe um aviso da Evolution e diz: descartar, estado da ligação, QR code, sinal ou "é do grupo") — novo, `services/whatsapp/filter`. Função pura, sem banco; `robo-no-grupo` a estende.
 - **Sinal e reinício** — novo, `services/whatsapp/health`, registrado no relógio que já existe (`services/clock.js`, de `servidor-na-vps`).
@@ -137,27 +143,66 @@ Todos com jest em `calendario-web/backend`, banco em memória (`tests/helpers/db
 
 Conferências feitas à mão na máquina (a missão só fecha com o resultado anotado neste arquivo): UC14, a Evolution não responde a quem vem de fora da VPS e o caminho da rota está bloqueado no endereço público (missão 14); UC15, uso do núcleo e da memória em 48 horas e atraso das rodadas do relógio (missão 18); UC16, depois de parear, o celular continua tocando para mensagens comuns (missão 19).
 
+## Como ficou (19/12/2026)
+
+Pesquisa em [pesquisa.md](pesquisa.md), com os links. O que mudou no plano por causa dela:
+
+- **Versão `v2.3.8`, fixa.** A `latest` da imagem já é a linha 2.4 (licença num servidor de fora; a rc3 recusa chamar endereço interno).
+- **Sem Redis.** Defeito aberto em toda a linha 2.3 (nº 2110): com o Redis ligado, mensagens novas são descartadas como "repetidas". A Evolution usa a memória do próprio processo (`CACHE_LOCAL_ENABLED=true`). Sobra memória.
+- **Segredo no cabeçalho, não no endereço.** A Evolution manda os `headers` configurados na ligação em todo aviso; usamos `x-appcasal-secret`. O aviso global não manda cabeçalho e fica desligado. O corpo do aviso traz a chave da API: a rota nunca o grava nem registra.
+- **Não existe "guardar só o grupo".** `DATABASE_SAVE_DATA_NEW_MESSAGE` vale para todas as conversas. A instalação sai com ele **desligado** (nada de mensagem guardada) e a limpeza de 24 h pronta e desligada. Ligar é decisão do usuário antes de `resumo-no-grupo` (pergunta 4 abaixo).
+- **Opções da ligação conferidas no código:** `alwaysOnline`, `readMessages`, `readStatus`, `syncFullHistory` e `groupsIgnore` todas `false`. O servidor aplica as opções e o aviso ao parear (`ensureInstance`), então a Missão 14 não precisa criar a ligação à mão.
+- **Aparelhos:** o WhatsApp aceita até 4 aparelhos conectados; o Hermes ocupa um. O celular precisa abrir o WhatsApp a cada 14 dias.
+
+**Missão 2 (endereço interno):** lido em `docs/tasks/servidor-na-vps/`: o serviço `appcasal` escuta na porta 3000 em todas as interfaces, o ufw só abre 22, 80 e 443, e o Caddy repassa `srv2286044.hstgr.cloud` para `127.0.0.1:3000`. Decisão: os contêineres ficam numa rede de endereços fixos (`appcasal-wa`, `172.31.240.0/24`, interface `br-appcasal-wa`); a Evolution chama `http://172.31.240.1:3000/api/bot/whatsapp` (o portão dessa rede); o ufw libera a 3000 só nessa interface e faixa; a Evolution escuta só em `127.0.0.1:8080`; o Caddy responde 404 a `/api/bot/whatsapp` para quem vem de fora. Tudo isso o `instalar.sh` faz.
+
+**Cabe na VPS?** Sim. A VPS tem 3,9 GB e usa ~430 MB. Tetos: Evolution 768 MB e meio núcleo, Postgres 256 MB e um quarto de núcleo. Mesmo no teto, sobram ~2,4 GB. O ponto apertado é o núcleo único; a Missão 18 mede.
+
+| Missão | O que ficou |
+|---|---|
+| 1 | `pesquisa.md` |
+| 2 | Acima |
+| 3 | Atalho `whatsappService` e o simulado antigo apagados; suíte inteira passando (UC0) |
+| 4 | `WhatsappLink`, `WhatsappLog` (apagado em 90 dias); `PUT /api/users/me` sem o número não apaga (UC12) |
+| 5 | `services/whatsapp/filter.js` (UC1, UC2) |
+| 6 | `config.js`, `evolutionClient.js` (transporte trocável; `tests/helpers/fakeEvolution.js`), `sendToGroup.js` com trava de destino, prefixo `🤖 `, marca `U+2063` e os últimos 50 identificadores (UC5) |
+| 7 | `POST /api/bot/whatsapp` montada antes do leitor geral de JSON, com leitor e erro próprios (nada do corpo vai para o registro); `inbox.js` e `state.js` (UC3, UC4). `inbox.onGroupMessage(fn)` é onde `robo-no-grupo` liga o tratamento |
+| 8 | `health.runSignalCheck`, despertador `sinal-do-whatsapp` a cada minuto (UC6, UC7) |
+| 9 | `state.setAppOnly` (automático e forçado), `status.isGroupActive` (UC9) |
+| 10 | `G.robo-sem-sinal` e `G.robo-voltou`, grupo `sistema`, nível essencial (UC8) |
+| 11 | Lista de grupos sem guardar, escolha, participantes com todas as formas do identificador, quem é quem, número de carona, confirmação no grupo; a rota anota a forma que faltava de quem escreve (UC10) |
+| 12 | `/api/whatsapp/*` com `WHATSAPP_TEAM` (outro espaço: 404); parear, grupo e quem é quem só o dono; `whatsapp` em `GET /api/health` (UC11) |
+| 13 | `deploy/evolution/` (fim de linha LF garantido por `deploy/.gitattributes`) |
+| 14 | **Falta:** o usuário roda `instalar.sh` e `conferir.sh` (UC14), seguindo `deploy/evolution/ROTEIRO.md` |
+| 15 | `WhatsappCard.jsx` em Configurações |
+| 16 | Faixa na tela inicial (`InicioPage.jsx`), relida a cada 2 min com a tela visível |
+| 17 | `whatsappUtils.js` (UC13) |
+| 18 | **Falta:** 48 h com a Evolution ligada |
+| 19 | **Falta:** pareamento real pelo dono, celular tocando, queda provocada |
+
+Telas: só o funcional nesta rodada (pedido do usuário); as capturas e a revisão visual de "Aparência" ficam para depois.
+
 ## Missões
 
 Missões de pesquisa e de infraestrutura não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou", e a conferência de verdade está nas conferências à mão e em "Como saber que ficou pronto".
 
-- [ ] Missão 1: Pesquisa — confirmar na documentação da Evolution: versão estável e imagem; quais bancos aceita; configurações para não guardar mensagens e não imprimir texto no registro; tipos e formato dos avisos; segredo nos avisos; pareamento por QR e por código; opções de histórico, "sempre online" e "marcar como lido"; reinício; o que ela devolve com o número desconectado ou restrito. Registrar em `docs/tasks/whatsapp-na-vps/pesquisa.md` e corrigir este plano — verify: build
-- [ ] Missão 2: Infra — ler o que `servidor-na-vps` deixou na VPS (serviço, bloqueio de portas, programa do endereço seguro, medição de uso) e decidir o endereço interno entre a Evolution e o servidor e o caminho a bloquear de fora — verify: build
-- [ ] Missão 3: Backend — limpeza: tirar o atalho de teste `whatsappService` e o simulado antigo — verify: test (UC0)
-- [ ] Missão 4: Backend — registros `WhatsappLink` e `WhatsappLog`, e a correção do número que se apagava ao gravar o perfil — verify: test (UC12)
-- [ ] Missão 5: Backend — filtro da porta: descartar o que não é do grupo, reconhecer estado da ligação, QR code e sinal — verify: test (UC1, UC2)
-- [ ] Missão 6: Backend — cliente da Evolution (estado, QR e código, reiniciar) e o envio ao grupo com as travas de destino, prefixo e marca — verify: test (UC5)
-- [ ] Missão 7: Backend — rota `POST /api/bot/whatsapp`: segredo, filtro antes de tudo, sinal e estado da ligação — verify: test (UC3, UC4)
-- [ ] Missão 8: Backend — rodada de sinal no relógio de minuto: "sem sinal", reinício dosado, registro de quedas e voltas — verify: test (UC6, UC7)
-- [ ] Missão 9: Backend — modo "só app", automático e à mão, com a pergunta única "o grupo está ativo?" que as outras tarefas consultam — verify: test (UC9)
-- [ ] Missão 10: Backend — avisos "robô sem sinal" e "robô voltou" pela fila, uma vez por queda — verify: test (UC8)
-- [ ] Missão 11: Backend — cadastro do grupo por lista: buscar na Evolution os grupos do número (uma vez, a pedido, sem guardar a lista), gravar o escolhido, buscar os participantes dele e gravar quem é o dono e quem é o par pelo identificador que o WhatsApp entrega; mensagem de confirmação do robô — verify: test (UC10)
-- [ ] Missão 12: Backend — rotas `/api/whatsapp/*` restritas ao espaço dono do número, e o estado do WhatsApp na rota de saúde — verify: test (UC11)
-- [ ] Missão 13: Infra — arquivo de serviços da Evolution, do banco e da memória rápida: versão fixa, teto de processador e memória, portas só internas, sessão em volume, mensagens guardadas (só o grupo, se a Evolution permitir) e apagadas por uma limpeza automática quando passam de 24 horas, registro só de erros — verify: build
+- [x] Missão 1: Pesquisa — confirmar na documentação da Evolution: versão estável e imagem; quais bancos aceita; configurações para não guardar mensagens e não imprimir texto no registro; tipos e formato dos avisos; segredo nos avisos; pareamento por QR e por código; opções de histórico, "sempre online" e "marcar como lido"; reinício; o que ela devolve com o número desconectado ou restrito. Registrar em `docs/tasks/whatsapp-na-vps/pesquisa.md` e corrigir este plano — verify: build
+- [x] Missão 2: Infra — ler o que `servidor-na-vps` deixou na VPS (serviço, bloqueio de portas, programa do endereço seguro, medição de uso) e decidir o endereço interno entre a Evolution e o servidor e o caminho a bloquear de fora — verify: build
+- [x] Missão 3: Backend — limpeza: tirar o atalho de teste `whatsappService` e o simulado antigo — verify: test (UC0)
+- [x] Missão 4: Backend — registros `WhatsappLink` e `WhatsappLog`, e a correção do número que se apagava ao gravar o perfil — verify: test (UC12)
+- [x] Missão 5: Backend — filtro da porta: descartar o que não é do grupo, reconhecer estado da ligação, QR code e sinal — verify: test (UC1, UC2)
+- [x] Missão 6: Backend — cliente da Evolution (estado, QR e código, reiniciar) e o envio ao grupo com as travas de destino, prefixo e marca — verify: test (UC5)
+- [x] Missão 7: Backend — rota `POST /api/bot/whatsapp`: segredo, filtro antes de tudo, sinal e estado da ligação — verify: test (UC3, UC4)
+- [x] Missão 8: Backend — rodada de sinal no relógio de minuto: "sem sinal", reinício dosado, registro de quedas e voltas — verify: test (UC6, UC7)
+- [x] Missão 9: Backend — modo "só app", automático e à mão, com a pergunta única "o grupo está ativo?" que as outras tarefas consultam — verify: test (UC9)
+- [x] Missão 10: Backend — avisos "robô sem sinal" e "robô voltou" pela fila, uma vez por queda — verify: test (UC8)
+- [x] Missão 11: Backend — cadastro do grupo por lista: buscar na Evolution os grupos do número (uma vez, a pedido, sem guardar a lista), gravar o escolhido, buscar os participantes dele e gravar quem é o dono e quem é o par pelo identificador que o WhatsApp entrega; mensagem de confirmação do robô — verify: test (UC10)
+- [x] Missão 12: Backend — rotas `/api/whatsapp/*` restritas ao espaço dono do número, e o estado do WhatsApp na rota de saúde — verify: test (UC11)
+- [x] Missão 13: Infra — arquivo de serviços da Evolution, do banco e da memória rápida: versão fixa, teto de processador e memória, portas só internas, sessão em volume, mensagens guardadas (só o grupo, se a Evolution permitir) e apagadas por uma limpeza automática quando passam de 24 horas, registro só de erros — verify: build
 - [ ] Missão 14: Infra — subir na VPS, criar a ligação do número com as opções certas, apontar os avisos para o servidor e bloquear o caminho no endereço público — verify: build
-- [ ] Missão 15: Frontend — cartão "WhatsApp do robô" em Configurações: parear (QR e código), escolher o grupo numa lista, tocar em quem é quem entre os participantes, estado, reiniciar, "só app", últimas quedas — verify: build
-- [ ] Missão 16: Frontend — faixa "robô sem sinal" e "só app" na tela inicial — verify: build
-- [ ] Missão 17: Frontend — texto de cada estado como função pura — verify: test (UC13)
+- [x] Missão 15: Frontend — cartão "WhatsApp do robô" em Configurações: parear (QR e código), escolher o grupo numa lista, tocar em quem é quem entre os participantes, estado, reiniciar, "só app", últimas quedas — verify: build
+- [x] Missão 16: Frontend — faixa "robô sem sinal" e "só app" na tela inicial — verify: build
+- [x] Missão 17: Frontend — texto de cada estado como função pura — verify: test (UC13)
 - [ ] Missão 18: Infra — medir núcleo, memória e atraso do relógio por 48 horas com a Evolution ligada e anotar aqui; o usuário decidiu manter um núcleo e aceitar o atraso, então a medição só registra o tamanho dele — verify: build
 - [ ] Missão 19: Verificação — pareamento real, cadastro do grupo, celular tocando, queda provocada e volta — verify: build
 
