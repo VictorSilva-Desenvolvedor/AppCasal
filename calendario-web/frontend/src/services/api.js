@@ -346,6 +346,23 @@ function deleteHabitCheckin(id) {
   return request(`/habit-checkins/${id}`, { method: 'DELETE' });
 }
 
+// Google Agenda (agenda-google): a conexão da pessoa logada.
+function getGoogleStatus() {
+  return request('/google/status');
+}
+
+function connectGoogle() {
+  return request('/google/connect', { method: 'POST' });
+}
+
+function disconnectGoogle() {
+  return request('/google/disconnect', { method: 'POST' });
+}
+
+function resendGoogle() {
+  return request('/google/resend', { method: 'POST' });
+}
+
 // Rotina (habito-tarefa): compromisso, hábito e tarefa ligados.
 function getRoutines() {
   return request('/routines');
@@ -722,6 +739,10 @@ export const api = {
   deleteTaskItem,
   getToday,
   getRoutines,
+  getGoogleStatus,
+  connectGoogle,
+  disconnectGoogle,
+  resendGoogle,
   deleteRoutine,
   skipRoutineWeek,
   unskipRoutineWeek,
