@@ -45,7 +45,6 @@ const MUTABLE_TYPE = {
   soundGroup: 'atencao',
   priority: catalog.PRIORITY.routine,
   validityMs: 60 * MIN,
-  offSwitch: { field: 'habitRemindersMuted', offWhen: true },
   build: () => ({ title: 'Hábito', body: 'Hora de ler' }),
 };
 
@@ -280,16 +279,18 @@ describe('silêncio, pausa e chaves (UC7, UC12)', () => {
     expect(deliverSpy).not.toHaveBeenCalled();
   });
 
-  test('pausa segura tudo, até hora marcada, e solta depois', async () => {
+  test('pausa segura o comum e solta depois; hora marcada sai sem som (ajustes-de-avisos, pergunta 1: a)', async () => {
     await Settings.create({ user: me._id, pausedUntil: new Date(NOON.getTime() + 2 * 60 * MIN) });
     await longJob(NOON);
     await longJob(NOON, 'A.teste-hora');
 
     await queue.runTick({ now: NOON });
-    expect(deliverSpy).not.toHaveBeenCalled();
+    expect(deliverSpy).toHaveBeenCalledTimes(1);
+    expect(deliverSpy.mock.calls[0][1]).toMatchObject({ type: 'A.teste-hora', soundGroup: 'sistema' });
 
     await queue.runTick({ now: new Date(NOON.getTime() + 2 * 60 * MIN) });
-    expect(deliverSpy).toHaveBeenCalledTimes(1);
+    expect(deliverSpy).toHaveBeenCalledTimes(2);
+    expect(deliverSpy.mock.calls[1][1]).toMatchObject({ type: 'B.teste-habito' });
   });
 
   test('quem desligou aquele tipo não recebe; o aviso é cancelado', async () => {

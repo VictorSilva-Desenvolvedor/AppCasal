@@ -12,8 +12,8 @@
 // - validityMs: por quanto tempo depois da hora de enviar o aviso ainda vale
 //   (obrigatório: aviso que espera demais vence)
 // - timed: true só para os de hora marcada (tocam dentro do silêncio)
-// - offSwitch (opcional): { field, offWhen } — a chave de Settings que desliga
-//   o tipo (ex.: { field: 'habitRemindersMuted', offWhen: true })
+// (Quem desliga um tipo é a pessoa, pela família, pelo tipo ou pelo nível:
+// preferences.js. A antiga "chave que desliga" de cada tipo saiu.)
 // - load(job) (opcional): relê o item; null = apagado
 // - isDone(item, job) (opcional): o item já foi feito (por qualquer um dos dois)
 // - basisOf(item, job) (opcional): a base usada para calcular a hora; se for
@@ -88,11 +88,6 @@ function removeType(code) {
   types.delete(code);
 }
 
-function isMutedBy(def, settings) {
-  if (!def.offSwitch || !settings) return false;
-  return settings[def.offSwitch.field] === def.offSwitch.offWhen;
-}
-
 // "Adiar 1h" cabe? Até três adiamentos por aviso, e a volta não passa do
 // limite do tipo. O silêncio da noite quem confere é a rota (precisa das
 // preferências da pessoa).
@@ -136,7 +131,7 @@ module.exports = {
   MAX_SNOOZES,
   canSnooze,
   buttonsFor,
-  defineType, getType, listTypes, removeType, isMutedBy };
+  defineType, getType, listTypes, removeType };
 
 // Os tipos de verdade, depois do module.exports: eles usam defineType.
 require('./types');

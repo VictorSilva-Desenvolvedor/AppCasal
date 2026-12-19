@@ -17,7 +17,6 @@ const { TIMES } = require('../timetable');
 const { hourLabel, weekdayDate, inLabel } = require('../wording');
 
 const MIN = 60 * 1000;
-const OFF_SWITCH = { field: 'remindersMuted', offWhen: true };
 const DEFAULT_OFFSETS = Event.DEFAULT_REMINDER_OFFSETS;
 
 function repeatsOften(event) {
@@ -103,7 +102,6 @@ for (const spec of TIMED) {
     validityMs: spec.validityMin * MIN,
     planGraceMs: spec.planGraceMs,
     timed: true,
-    offSwitch: OFF_SWITCH,
     load,
     basisOf: (event, job) => basisFor(event, job.basis.day, job.user, spec.applies),
     build: (job, event, now) => {
@@ -138,7 +136,6 @@ defineType({
   soundGroup: 'atencao',
   priority: PRIORITY.routine,
   validityMs: 150 * MIN,
-  offSwitch: OFF_SWITCH,
   load,
   basisOf: (event, job) => basisFor(event, job.basis.day, job.user, eveApplies),
   build: (job, event) =>
@@ -172,7 +169,6 @@ defineType({
   soundGroup: 'sistema',
   priority: PRIORITY.summary,
   validityMs: 630 * MIN,
-  offSwitch: OFF_SWITCH,
   load,
   basisOf: (event, job) => {
     const n = daysBetweenKeys(job.day, job.basis.day);

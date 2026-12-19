@@ -19,7 +19,6 @@ const { hourLabel } = require('../wording');
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
-const OFF_SWITCH = { field: 'remindersMuted', offWhen: true };
 
 const load = async (job) => {
   const routine = await Routine.findById(job.itemId);
@@ -72,7 +71,6 @@ defineType({
   validityMs: 40 * MIN,
   planGraceMs: 5 * MIN,
   timed: true,
-  offSwitch: OFF_SWITCH,
   load,
   // Feita (no dia ou a semana já completa) ou semana pulada: o aviso cai.
   isDone,
@@ -95,7 +93,6 @@ defineType({
   soundGroup: 'sistema',
   priority: PRIORITY.routine,
   validityMs: 3 * HOUR,
-  offSwitch: OFF_SWITCH,
   load,
   isDone,
   basisOf: (routine, job) => basisFor(routine, job.basis.day),

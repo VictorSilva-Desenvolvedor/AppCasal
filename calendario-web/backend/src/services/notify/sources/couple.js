@@ -24,8 +24,6 @@ const { plural, joinList } = require('../wording');
 const { EMOTION_LABELS, REASON_LABELS } = require('../../../constants/emotions');
 
 const HOUR = 60 * 60 * 1000;
-const PARTNER_OFF = { field: 'notifyOnPartnerActivity', offWhen: false };
-const NUDGE_OFF = { field: 'notifyOnHabitNudge', offWhen: false };
 
 const nameOf = async (id) => (await User.findById(id, 'name'))?.name || 'Seu par';
 
@@ -60,7 +58,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 2 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: async (job) => {
     const facts = [];
     for (const f of job.facts || []) if (await stillThere(f)) facts.push(f);
@@ -86,7 +83,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 2 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: async (job) => {
     const facts = [];
     for (const f of job.facts || []) if (await stillThere(f)) facts.push(f);
@@ -118,7 +114,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 2 * HOUR,
-  offSwitch: PARTNER_OFF,
   build: async (job) => {
     const fact = (job.facts || [])[0] || {};
     return {
@@ -146,7 +141,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 3 * HOUR,
-  offSwitch: NUDGE_OFF,
   load: loadHabitDay,
   // Você marcou, ou o check-in do par foi apagado.
   isDone: (data, job) => {
@@ -178,7 +172,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 3 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: loadHabitDay,
   isDone: (data, job) => !didIt(data.checkins, job.user) || !didIt(data.checkins, data.actor),
   build: (job, data) => ({
@@ -203,7 +196,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 3 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: async (job) => {
     const entry = await EmotionEntry.findById(job.itemId);
     if (!entry) return null;
@@ -228,7 +220,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 3 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: async (job) => {
     const entry = await EmotionEntry.findById(job.itemId);
     if (!entry) return null;
@@ -249,7 +240,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 3 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: async (job) => {
     const checkin = await HabitCheckin.findById(job.itemId);
     if (!checkin) return null;

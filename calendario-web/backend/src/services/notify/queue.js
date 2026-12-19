@@ -11,9 +11,10 @@ const NotificationJob = require('../../models/NotificationJob');
 const Settings = require('../../models/Settings');
 const User = require('../../models/User');
 const catalog = require('./catalog');
+const preferences = require('./preferences');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./deliver');
-const { timeKeyFromDate, todayKeyInTimezone, dayKeyFromDate, zonedDateTime } = require('../../utils/dayKey');
+const { todayKeyInTimezone, dayKeyFromDate, zonedDateTime } = require('../../utils/dayKey');
 
 // Assinatura de um fato: tipo + fatos com as chaves em ordem.
 function stableStringify(value) {
@@ -104,20 +105,8 @@ async function cancelForItem({ itemType, itemId, reason = 'canceled', user } = {
 const MIN_GAP_MS = 5 * 60 * 1000;
 // Reserva mais velha que isso é de uma rodada que caiu no meio: pode ser retomada.
 const STALE_CLAIM_MS = 2 * 60 * 1000;
-const DEFAULT_QUIET = { quietStart: '22:00', quietEnd: '04:30' };
-
-// Silêncio de quietStart (inclusive) a quietEnd (exclusive), em hora de São Paulo.
-function isQuiet(now, settings) {
-  const start = settings?.quietStart || DEFAULT_QUIET.quietStart;
-  const end = settings?.quietEnd || DEFAULT_QUIET.quietEnd;
-  if (start === end) return false;
-  const t = timeKeyFromDate(now);
-  return start < end ? t >= start && t < end : t >= start || t < end;
-}
-
-function isPaused(now, settings) {
-  return Boolean(settings?.pausedUntil && new Date(settings.pausedUntil).getTime() > now.getTime());
-}
+// Silêncio e pausa moram em preferences.js (a pergunta "pode receber agora?").
+const { isQuiet } = preferences;
 
 // Relê o item antes de enviar. Devolve { ok, item } ou { ok: false, reason }.
 // Tipo sem item (ex.: resumo) também pode reler: o `load` dele monta os dados
@@ -143,7 +132,8 @@ let lastTick = null; // { at, ms, sent }
 // Tenta enviar um aviso já reservado. Devolve 'sent', 'skip' (não saiu, mas a
 // pessoa pode receber outro nesta rodada) ou 'stop' (erro passageiro: tenta na
 // próxima rodada).
-async function sendOne(def, job, now) {
+// `silent`: a pergunta "pode receber agora?" mandou sair sem som.
+async function sendOne(def, job, now, { silent = false } = {}) {
   const check = await recheck(def, job);
   if (!check.ok) {
     await setStatus(job, 'canceled', { reason: check.reason });
@@ -170,7 +160,7 @@ async function sendOne(def, job, now) {
       body: text.body,
       link: text.link || job.link,
       tag: job.tag,
-      soundGroup: job.soundGroup,
+      soundGroup: silent ? 'sistema' : job.soundGroup,
       expiresAt: job.expiresAt,
       buttons,
     });
@@ -231,8 +221,7 @@ async function tickOnce(now) {
 
   for (const [userId, jobs] of byUser) {
     const settings = await Settings.findOne({ user: userId }).lean();
-    const quiet = isQuiet(now, settings);
-    const paused = isPaused(now, settings);
+    const prefs = preferences.effective(settings);
     const last = await NotificationJob.findOne({ user: userId, sentAt: { $ne: null } })
       .sort({ sentAt: -1 })
       .select('sentAt')
@@ -246,13 +235,15 @@ async function tickOnce(now) {
         stats.canceled++;
         continue;
       }
-      if (catalog.isMutedBy(def, settings)) {
+      // A pessoa não quer (família, tipo, nível): cancela. Silêncio ou pausa:
+      // espera a próxima rodada.
+      const answer = preferences.canReceive(def, settings, now, prefs);
+      if (!answer.ok) {
+        if (answer.hold) continue;
         await setStatus(job, 'canceled', { reason: 'muted' });
         stats.canceled++;
         continue;
       }
-      if (paused) continue;
-      if (quiet && !def.timed) continue;
       // Adiamento pedido pela pessoa fura a distância mínima (não o silêncio).
       if (!gapOk && !def.timed && !(job.snoozeCount > 0)) continue;
 
@@ -263,7 +254,7 @@ async function tickOnce(now) {
       );
       if (!claimed) continue;
 
-      const outcome = await sendOne(def, claimed, now);
+      const outcome = await sendOne(def, claimed, now, { silent: answer.silent });
       if (outcome === 'sent') {
         stats.sent++;
         break;
@@ -317,9 +308,12 @@ function stillPlannable(def, entry, now) {
 async function planDay({ user, dayKey = todayKeyInTimezone(), now = new Date() } = {}) {
   const person = user && user._id && user.team ? user : await User.findById(user);
   if (!person) return 0;
+  const prefs = preferences.effective(await Settings.findOne({ user: person._id }).lean());
   let planned = 0;
   for (const def of catalog.listTypes()) {
     if (!def.planDay) continue;
+    // O que a pessoa desligou nem entra na fila.
+    if (!preferences.allows(def, prefs).ok) continue;
     try {
       const entries = (await def.planDay({ user: person, dayKey, now })) || [];
       for (const entry of entries) {
@@ -356,7 +350,31 @@ async function itemChanged({ team, itemType, itemId, change, source, now = new D
   if (team) await planDayForAll({ filter: { team }, now, dayKey: dayKeyFromDate(now) });
 }
 
+// A pessoa mudou as preferências: cancela os pendentes que ela não quer mais
+// e replaneja o dia dela, para voltar o que foi religado (mesma chave).
+async function preferencesChanged({ user, now = new Date() }) {
+  const person = user && user._id && user.team ? user : await User.findById(user);
+  if (!person) return { canceled: 0, planned: 0 };
+  const prefs = preferences.effective(await Settings.findOne({ user: person._id }).lean());
+  const pending = await NotificationJob.find({ user: person._id, status: 'pending' }).select('type').lean();
+  const off = pending.filter((job) => {
+    const def = catalog.getType(job.type);
+    return def && !preferences.allows(def, prefs).ok;
+  });
+  let canceled = 0;
+  if (off.length) {
+    const res = await NotificationJob.updateMany(
+      { _id: { $in: off.map((j) => j._id) }, status: 'pending' },
+      { $set: { status: 'canceled', reason: 'muted', claimedAt: null } }
+    );
+    canceled = res.modifiedCount;
+  }
+  const planned = await planDay({ user: person, dayKey: dayKeyFromDate(now), now });
+  return { canceled, planned };
+}
+
 module.exports = {
+  preferencesChanged,
   MIN_GAP_MS,
   factKeyOf,
   schedule,

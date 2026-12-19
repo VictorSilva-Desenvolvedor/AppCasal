@@ -19,7 +19,6 @@ const { dayKeyFromDate } = require('../../../utils/dayKey');
 const { PERIODS, PERIOD_KEYS, PARTNER_DELAY_MS } = require('../timetable');
 const { plural } = require('../wording');
 
-const PARTNER_OFF = { field: 'notifyOnPartnerActivity', offWhen: false };
 const HOUR = 60 * MIN;
 
 const resetFirst = () =>
@@ -43,7 +42,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 2 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: async (job) => {
     const owner = await User.findById(job.basis.owner, 'name');
     if (!owner) return null;
@@ -84,7 +82,6 @@ defineType({
   soundGroup: 'casal',
   priority: PRIORITY.partner,
   validityMs: 2 * HOUR,
-  offSwitch: PARTNER_OFF,
   load: (job) => TaskItem.findById(job.itemId).populate('completedBy', 'name'),
   isDone: (task, job) => !task.completed || sameUser(task.completedBy, job.user),
   basisOf: (task) => ({ completedAt: task.completedAt ? task.completedAt.toISOString() : null }),

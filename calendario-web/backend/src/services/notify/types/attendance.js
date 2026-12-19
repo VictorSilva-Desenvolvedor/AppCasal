@@ -17,7 +17,6 @@ const { repeatsOften, eventsFor } = require('./events');
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
-const OFF_SWITCH = { field: 'remindersMuted', offWhen: true };
 const BUTTONS = [
   { code: 'done', label: 'Fui' },
   { code: 'no', label: 'Não fui' },
@@ -36,7 +35,6 @@ defineType({
   soundGroup: 'sistema',
   priority: PRIORITY.routine,
   validityMs: 3 * HOUR,
-  offSwitch: OFF_SWITCH,
   load: (job) => Event.findById(job.itemId),
   isDone: async (event, job) => Boolean(await EventAttendance.exists({ event: event._id, day: job.basis.day, user: job.user })),
   basisOf: (event, job) => basisFor(event, job.basis.day, job.user),

@@ -105,8 +105,8 @@ describe('E.bloco-fechado (UC16)', () => {
   test('respeita a chave de desligar do que o parceiro fez', async () => {
     await Settings.create({ user: me._id, notifyOnPartnerActivity: false });
     await done(partner, await task('Lavar louça', partner));
-    const [job] = await jobsOf('E.bloco-fechado');
-    await queue.runTick({ now: job.sendAt });
+    // Desligado pela pessoa: nem entra na fila (ajustes-de-avisos).
+    expect(await jobsOf('E.bloco-fechado')).toHaveLength(0);
     expect(sent()).toHaveLength(0);
   });
 });
@@ -149,8 +149,8 @@ describe('E.tarefa-feita (UC17)', () => {
   test('a chave de desligar "o que o parceiro fez" vale', async () => {
     await Settings.create({ user: me._id, notifyOnPartnerActivity: false });
     await done(partner, await task('Comprar ração', partner, { kind: 'unica', period: 'dia-todo' }));
-    const [job] = await jobsOf('E.tarefa-feita');
-    await queue.runTick({ now: job.sendAt });
+    // Desligado pela pessoa: nem entra na fila (ajustes-de-avisos).
+    expect(await jobsOf('E.tarefa-feita')).toHaveLength(0);
     expect(sent()).toHaveLength(0);
   });
 });

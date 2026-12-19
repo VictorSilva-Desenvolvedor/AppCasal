@@ -6,7 +6,7 @@
 //    histórico, 6. Na recontagem, a previsão cai com o que resta do dia.
 // 2. Acima do teto (40): corta de baixo para cima: lazer, rodízio lento,
 //    parciais extras; por fim alarga a janela do agrupado do parceiro.
-// 3. Abaixo do piso (28): liga as fontes leves em ordem e para no piso:
+// 3. Abaixo do piso (28), só no nível Completo (ajustes-de-avisos): liga as fontes leves em ordem e para no piso:
 //    desagrupar o parceiro, fatos do dia, rodízio lento (um fato por tipo e
 //    nunca o mesmo item em menos de 7 dias), parciais extras. Fatos acabaram
 //    antes do piso: o dia fica abaixo e isso é registrado (pergunta 4: a).
@@ -19,6 +19,8 @@ const NotifyDayPlan = require('../../models/NotifyDayPlan');
 const NotificationJob = require('../../models/NotificationJob');
 const User = require('../../models/User');
 const catalog = require('./catalog');
+const Settings = require('../../models/Settings');
+const preferences = require('./preferences');
 const { addDaysToKey, dayKeyFromDate, todayKeyInTimezone, zonedDateTime } = require('../../utils/dayKey');
 const { TIMES } = require('./timetable');
 
@@ -104,11 +106,12 @@ async function slowRepeated(def, user, entry, now) {
 }
 
 // Agenda os avisos leves de um nível até chegar no piso. Devolve a previsão.
-async function addLevel(level, { person, dayKey, now, forecast, added }) {
+async function addLevel(level, { person, dayKey, now, forecast, added, prefs }) {
   const { schedule, stillPlannable } = require('./queue');
   for (const def of catalog.listTypes()) {
     if (forecast >= FLOOR) break;
     if (def.light !== level || !def.lightPlan) continue;
+    if (!preferences.allows(def, prefs).ok) continue;
     // Rodízio lento: um fato por tipo por dia.
     if (level === 'slow' && (await NotificationJob.exists({ user: person._id, type: def.code, day: dayKey, status: { $ne: 'canceled' } }))) continue;
     let entries = [];
@@ -170,10 +173,14 @@ async function balanceDay({ user, dayKey = todayKeyInTimezone(), now = new Date(
   const cut = [...(previous?.cut || [])];
   let ungroup = Boolean(previous?.ungroup);
 
+  // O dia parado só é completado para quem está no nível Completo
+  // (ajustes-de-avisos); os tipos leves desligados não entram.
+  const prefs = preferences.effective(await Settings.findOne({ user: person._id }).lean());
+
   let forecast = (await countDay({ user: person, dayKey, now })) + (ungroup ? UNGROUP_GAIN : 0);
   if (forecast > CEILING) {
     forecast = await cutDown({ person, dayKey, now, forecast, cut });
-  } else if (forecast < FLOOR) {
+  } else if (forecast < FLOOR && prefs.level === 'completo') {
     for (const level of LEVELS) {
       if (forecast >= FLOOR) break;
       if (level === 'ungroup') {
@@ -184,13 +191,13 @@ async function balanceDay({ user, dayKey = todayKeyInTimezone(), now = new Date(
         }
         continue;
       }
-      forecast = await addLevel(level, { person, dayKey, now, forecast, added });
+      forecast = await addLevel(level, { person, dayKey, now, forecast, added, prefs });
     }
   }
 
   return NotifyDayPlan.findOneAndUpdate(
     { user: person._id, day: dayKey },
-    { $set: { team: person.team, forecast, ungroup, added, cut, belowFloor: forecast < FLOOR, countedAt: now } },
+    { $set: { team: person.team, forecast, ungroup, added, cut, belowFloor: forecast < FLOOR && prefs.level === 'completo', countedAt: now } },
     { upsert: true, returnDocument: 'after' }
   ).lean();
 }

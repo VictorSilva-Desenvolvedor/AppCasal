@@ -106,14 +106,13 @@ describe('quem recebe (UC11)', () => {
     await plan(me);
     await plan(partner);
     expect(await NotificationJob.countDocuments({ type: 'A.1h', user: partner._id })).toBe(2);
-    expect(await NotificationJob.countDocuments({ type: 'A.1h', user: me._id })).toBe(1);
+    // Quem desligou a família Compromissos nem tem o aviso criado
+    // (ajustes-de-avisos: a pergunta "pode receber?" vale ao planejar).
+    expect(await NotificationJob.countDocuments({ type: 'A.1h', user: me._id })).toBe(0);
 
     await queue.runTick({ now: sp('14:00') });
     const to = deliverSpy.mock.calls.map(([user]) => String(user));
     expect(to).not.toContain(String(me._id));
-    const [mine] = await jobsOf('A.1h');
-    expect(mine.status).toBe('canceled');
-    expect(mine.reason).toBe('muted');
   });
 });
 

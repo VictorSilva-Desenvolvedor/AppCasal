@@ -17,7 +17,6 @@ const { plural, joinList } = require('../wording');
 const { TIMES } = require('../timetable');
 
 const HOUR = 60 * 60 * 1000;
-const OFF_SWITCH = { field: 'habitRemindersMuted', offWhen: true };
 
 // Pelo módulo e na hora do uso: queue -> catalog -> types -> queue seria circular.
 const isQuiet = (...args) => require('../queue').isQuiet(...args);
@@ -57,7 +56,6 @@ defineType({
   soundGroup: 'atencao',
   priority: PRIORITY.routine,
   validityMs: 2 * HOUR,
-  offSwitch: OFF_SWITCH,
   load: async (job) => {
     const habit = await Habit.findById(job.itemId);
     return habit && habit.active ? habit : null;
@@ -151,7 +149,6 @@ defineType({
   soundGroup: 'atencao',
   priority: PRIORITY.routine,
   validityMs: 179 * 60 * 1000,
-  offSwitch: OFF_SWITCH,
   // Sem item: relê a lista da pessoa na hora de enviar e remonta o texto só
   // com os que ainda faltam.
   load: async (job) => {

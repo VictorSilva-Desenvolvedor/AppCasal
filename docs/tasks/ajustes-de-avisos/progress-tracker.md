@@ -193,7 +193,7 @@ Só à mão, no aparelho: o som de cada grupo no Android; o estado dos canais li
 - [x] Missão 2: Backend — tradução das cinco chaves antigas para as preferências novas, valendo até o primeiro salvamento — verify: test (UC2)
 - [x] Missão 3: Backend — cada tipo do catálogo declara o nível mais leve em que aparece e seu nome para a tela — verify: test (UC3)
 - [x] Missão 4: Backend — a pergunta única "esta pessoa pode receber este aviso agora?", no lugar das conferências espalhadas — verify: test (UC4)
-- [ ] Missão 5: Backend — a fila usa a pergunta única ao planejar o dia e na hora de enviar; mudar a preferência cancela e recria o que estava pendente — verify: test (UC5)
+- [x] Missão 5: Backend — a fila usa a pergunta única ao planejar o dia e na hora de enviar; mudar a preferência cancela e recria o que estava pendente — verify: test (UC5)
 - [ ] Missão 6: Backend — o grupo de som de cada aviso passa a seguir a escolha da pessoa para a família — verify: test (UC6)
 - [ ] Missão 7: Backend — ligar e desligar o silêncio, a caixa de hora marcada, e pausar e retomar com a hora calculada pelo servidor — verify: test (UC7, UC8)
 - [ ] Missão 8: Backend — resumo da manhã e fechamento acompanham o início e o fim do silêncio de cada pessoa — verify: test (UC9)

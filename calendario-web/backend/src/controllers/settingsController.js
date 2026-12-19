@@ -1,6 +1,7 @@
 const Settings = require('../models/Settings');
 const catalog = require('../services/notify/catalog');
 const preferences = require('../services/notify/preferences');
+const queue = require('../services/notify/queue');
 
 async function getSettingsDoc(userId) {
   let settings = await Settings.findOne({ user: userId });
@@ -83,6 +84,14 @@ async function update(req, res) {
   }
 
   await settings.save();
+  // Vale na hora, também para o que já estava na fila.
+  if (notify !== undefined) {
+    try {
+      await queue.preferencesChanged({ user: req.userId });
+    } catch (err) {
+      console.error('[avisos] aplicar preferências na fila falhou:', err.message);
+    }
+  }
   res.json(present(settings));
 }
 
