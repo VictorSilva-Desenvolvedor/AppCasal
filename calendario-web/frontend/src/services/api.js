@@ -31,6 +31,7 @@ const request = createRequest({
   store: sessionStore,
   events: sessionEvents,
   fetchImpl: (...args) => fetch(...args),
+  isVisible: () => typeof document !== 'undefined' && document.visibilityState === 'visible',
 });
 
 function getToken() {
@@ -414,6 +415,15 @@ function registerDeviceToken(token, appVersion) {
   return request('/push/device-token', { method: 'POST', body: { token, ...(appVersion ? { appVersion } : {}) } });
 }
 
+// Relato do aparelho sobre um aviso (medir-avisos): 'shown', 'opened' ou
+// 'dismissed', com a hora em que aconteceu. Falha não incomoda ninguém.
+function reportNoticeEvent(id, event, from, at = new Date()) {
+  return request(`/notifications/${encodeURIComponent(id)}/event`, {
+    method: 'POST',
+    body: { event, from, at: at.toISOString() },
+  });
+}
+
 function unregisterDeviceToken(token) {
   return request('/push/device-token', { method: 'DELETE', body: { token } });
 }
@@ -697,6 +707,7 @@ export const api = {
   subscribePush,
   unsubscribePush,
   registerDeviceToken,
+  reportNoticeEvent,
   unregisterDeviceToken,
   testPush,
   testQueuedPush,

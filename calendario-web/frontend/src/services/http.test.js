@@ -103,3 +103,22 @@ describe('recusa de sessão (UC8)', () => {
     expect(fetchImpl.mock.calls[0][1].headers.Authorization).toBe('Bearer passe');
   });
 });
+
+describe('app na tela (medir-avisos)', () => {
+  it('manda X-App-Visible só quando o app está na tela', async () => {
+    const calls = [];
+    const fetchImpl = async (url, opts) => {
+      calls.push(opts.headers);
+      return reply(200, {});
+    };
+    const store = createSessionStore({ local: fakeLocal(), native: fakeNative() });
+    await store.save('passe', { name: 'Maria' });
+    let visible = true;
+    const request = createRequest({ baseUrl: '/api', store, events: createSessionEvents(), fetchImpl, isVisible: () => visible });
+    await request('/a');
+    visible = false;
+    await request('/b');
+    expect(calls[0]['X-App-Visible']).toBe('1');
+    expect(calls[1]['X-App-Visible']).toBeUndefined();
+  });
+});

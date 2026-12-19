@@ -71,8 +71,30 @@ self.addEventListener('push', (event) => {
     options.renotify = !payload.silent;
   }
 
-  event.waitUntil(self.registration.showNotification(payload.title || 'AppCasal', options));
+  event.waitUntil(
+    self.registration
+      .showNotification(payload.title || 'AppCasal', options)
+      .then(() => (payload.id ? reportEvent(payload.id, 'shown') : null)),
+  );
 });
+
+// Medição (medir-avisos): relata ao servidor que o aviso foi mostrado,
+// tocado ou fechado. Sem sessão ou sem internet, deixa para lá: marca vazia
+// quer dizer "não sei".
+async function reportEvent(id, eventCode) {
+  try {
+    const session = await readSession();
+    if (!session || !session.token || !id) return;
+    const apiBase = session.apiBase || `${self.location.origin}/api`;
+    await fetch(`${apiBase}/notifications/${encodeURIComponent(id)}/event`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+      body: JSON.stringify({ event: eventCode, from: 'web', at: new Date().toISOString() }),
+    });
+  } catch {
+    // Sem internet: fica sem a marca.
+  }
+}
 
 // Abre o item: foca uma aba do app já aberta e a leva ao endereço; sem aba
 // aberta, abre uma nova.
@@ -196,7 +218,13 @@ self.addEventListener('notificationclick', (event) => {
     event.waitUntil(runButton(data, action, event.reply));
     return;
   }
-  event.waitUntil(openItem(data.link));
+  event.waitUntil(Promise.all([openItem(data.link), data.id ? reportEvent(data.id, 'opened') : null]));
+});
+
+// Fechou o aviso sem tocar (arrastou ou limpou): "dispensado".
+self.addEventListener('notificationclose', (event) => {
+  const data = event.notification.data || {};
+  if (data.id) event.waitUntil(reportEvent(data.id, 'dismissed'));
 });
 
 // A conexão voltou: manda o pedido guardado. Para quando o servidor responde

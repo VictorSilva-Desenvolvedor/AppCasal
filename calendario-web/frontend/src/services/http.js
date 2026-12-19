@@ -5,11 +5,15 @@ import { isSessionRejection } from './session.js';
 //
 // Recusa de sessão (401 com o código fixo): apaga a sessão nos dois lugares,
 // espera a limpeza terminar e só então avisa quem está escutando, uma vez só.
-export function createRequest({ baseUrl, store, events, fetchImpl }) {
+//
+// `isVisible()` diz se o app está na tela: o servidor usa o cabeçalho
+// X-App-Visible para o "visto por último" da medição dos avisos.
+export function createRequest({ baseUrl, store, events, fetchImpl, isVisible = () => false }) {
   return async function request(path, { method = 'GET', body, isForm = false } = {}) {
     const headers = {};
     const token = store.getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
+    if (token && isVisible()) headers['X-App-Visible'] = '1';
     if (!isForm && body !== undefined) headers['Content-Type'] = 'application/json';
 
     // fetch rejeita com "Failed to fetch"/"NetworkError" (texto do navegador, em
