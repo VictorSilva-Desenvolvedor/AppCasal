@@ -1,6 +1,6 @@
 # Tarefa: Watchlist enxuta (lista para consultar; os itens nascem na conversa)
 
-**Status**: Em andamento · **Tipo**: Full-stack (quase tudo tela) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: acoes-restantes
+**Status**: Funcional pronto; visual pendente · **Tipo**: Full-stack (quase tudo tela) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: acoes-restantes
 
 ## Problema
 
@@ -132,7 +132,28 @@ Testes que já existem e precisam continuar passando: todos os `*.test.js` de `c
 - [x] Missão 8: Frontend — abrir a tela por um aviso: ir até o item e abrir a nota quando for o caso — verify: build
 - [x] Missão 9: Frontend — apagar o quadro, o formulário grande, o filtro "só pendentes" e os estilos sem uso — verify: build
 - [~] Missão 10: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build — **parcial**: feitos só os pontos funcionais (alvos de 42 px nos botões novos e na lixeira, nome do botão de apagar com o título, seção "Vistos" com `aria-expanded`, campos do adicionar com rótulo, "reduzir movimento" sem confete nem levantar o cartão). Temas, claro/escuro, 390 px, tablet e capturas ficam para a rodada visual.
-- [ ] Missão 11: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+- [x] Missão 11: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build — backend 137 suítes / 1767 testes; frontend 21 arquivos / 265 testes; `vite build` passa (18/12/2026)
+
+## Como ficou no código (execução de 18/12/2026)
+
+**Onde o plano estava defasado:**
+- A rota de criar já chamava `saveWatchlistItem` (feito em `acoes-restantes`); a linha `watchlistItemController.js:20-64` citada no plano virou uma função de poucas linhas. A missão 3 só passou a pedir a busca (`lookup`) quando o pedido chega sem capa, e a resposta espera o resultado (limite de 5 s da ação); sem resposta, devolve o item só com o título.
+- O endereço do aviso já era montado no servidor (`services/notify/sources/leisure.js`, `/app/watchlist?item=<id>`) e a tela já tinha o gancho `useItemHighlight`. A missão 1 ensinou `lib/itemLink.js` a ler `/app/watchlist` como tipo `watchlist`; "achar o item do endereço" é `locateItem` em `watchlistUtils.js`.
+- `MoveControls` continua em uso em `features/updates/UpdateCard.jsx`; não foi apagado (fica para `enxugar-modulos`).
+- Não havia `update-*` em `watchlist.css` hoje.
+
+**O que ficou:**
+- Regras puras em `watchlistUtils.js`: `SECTIONS`, `groupIntoSections`, `nextStatus`, `needsMyRating`, `filterByType`, `locateItem` (teste em `watchlistUtils.test.js`, UC1–UC4).
+- Tela (`WatchlistPage.jsx`): adicionar com uma linha (`WatchlistQuickAdd.jsx`, título + tipo), filtro por tipo, lista em seções (`WatchlistList.jsx`: "Para ver", "Vendo", "Vistos" recolhida com contador), carregando, erro com "Tentar de novo" e lista vazia que ensina "anota Duna pra gente assistir".
+- Cartão (`WatchlistCard.jsx`): sem arrastar nem setas; "Começar" e "Marcar como visto" com um toque; marcar como visto já abre a nota; item visto sem a minha nota mostra "Falta a sua nota" e o botão "Dar nota"; lixeira com confirmação.
+- Variação usada: A (lista em seções), sem folha do item: as ações ficam no próprio cartão. A folha com sinopse fica para a rodada visual.
+- O confete ficou (a decisão era do protótipo, que foi pulado); some com "reduzir movimento".
+- Apagados: `WatchlistBoard.jsx`, `WatchlistForm.jsx`, o filtro "só pendentes", `STATUS_COLUMNS`, `DIRECTOR_LABEL`, `RATING_SOURCE`, `api.searchWatchlistPoster`, `api.getWatchlistPosterDetails` e os estilos do quadro, do arrastar, do botão flutuante e da busca de capa. As rotas do servidor de busca de capa (`/api/watchlist-items/poster-search` e `/poster-details`) ficaram, sem uso pela tela.
+
+**Pendente:**
+- Protótipo (missão 2) e acabamento visual (missão 10): temas, claro/escuro, 390 px, tablet, capturas "antes/depois".
+- Roteiro manual de "Como saber que ficou pronto" na conta Teste.
+- Nenhuma conversão de dados: nada no banco muda.
 
 ## Como saber que ficou pronto
 
