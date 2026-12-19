@@ -33,6 +33,13 @@ const botMessageSchema = new mongoose.Schema(
     pending: { type: mongoose.Schema.Types.ObjectId, ref: 'BotPending', default: null },
     // O que `receive` devolveu, para a mesma mensagem repetida receber igual.
     result: { type: mongoose.Schema.Types.Mixed, default: null },
+    // Grupo do WhatsApp (robo-no-grupo): os identificadores das linhas que o
+    // robô mandou em resposta (a pergunta citada leva de volta a esta
+    // mensagem), e as marcas "apagada no grupo", "editada" e "de áudio".
+    groupReplyIds: { type: [String], default: undefined },
+    deletedInGroupAt: { type: Date, default: null },
+    editedAt: { type: Date, default: null },
+    fromAudio: { type: Boolean, default: false },
     undoneAt: { type: Date, default: null },
     undoneBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
@@ -44,6 +51,7 @@ botMessageSchema.index(
   { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } }
 );
 botMessageSchema.index({ team: 1, createdAt: -1 });
+botMessageSchema.index({ team: 1, groupReplyIds: 1 }, { partialFilterExpression: { groupReplyIds: { $type: 'string' } } });
 
 botMessageSchema.statics.ROLES = ROLES;
 botMessageSchema.statics.SOURCES = SOURCES;

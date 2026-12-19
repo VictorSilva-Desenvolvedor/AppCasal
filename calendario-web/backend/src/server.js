@@ -49,6 +49,9 @@ connectDB()
       console.log('Relógio desligado: nenhum lembrete é enviado por este processo. Ligue com CLOCK_ENABLED=true.');
     }
 
+    // As mensagens do grupo do WhatsApp entram no motor do robô (robo-no-grupo).
+    require('./services/whatsapp/groupInbox').start();
+
     setupShutdown(server, clock);
   })
   .catch((err) => {

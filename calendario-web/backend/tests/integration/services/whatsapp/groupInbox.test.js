@@ -1,0 +1,202 @@
+// robo-no-grupo: as mensagens do grupo entram no motor (UC2 a UC17, UC21 a
+// UC23), pela porta dos avisos, com a Evolution e a IA de mentira.
+const request = require('supertest');
+const app = require('../../../../src/app');
+const db = require('../../../helpers/db');
+const fakeEvolution = require('../../../helpers/fakeEvolution');
+const { useFakeAi, aiReturns, aiSpy, action } = require('../../../helpers/fakeAi');
+const { fixDayClock, releaseClock } = require('../../../helpers/dayClock');
+const User = require('../../../../src/models/User');
+const Event = require('../../../../src/models/Event');
+const BotMessage = require('../../../../src/models/BotMessage');
+const BotPending = require('../../../../src/models/BotPending');
+const BotAction = require('../../../../src/models/BotAction');
+const WhatsappLink = require('../../../../src/models/WhatsappLink');
+const inbox = require('../../../../src/services/whatsapp/inbox');
+const groupInbox = require('../../../../src/services/whatsapp/groupInbox');
+const { MARK, resetCounters } = require('../../../../src/services/whatsapp/sendToGroup');
+
+const GROUP = '120363000000000001@g.us';
+const VICTOR_JID = '5511999990000@s.whatsapp.net';
+const MARIA_LID = '111@lid';
+const MARIA_PN = '5511988887777@s.whatsapp.net';
+const NOW = '2026-12-18T15:00:00.000Z'; // sexta, 12h em São Paulo
+const SECRET = { 'x-appcasal-secret': 'segredo-dos-avisos' };
+
+let evo;
+let victor;
+let maria;
+let seq = 0;
+
+useFakeAi();
+
+function nowSeconds(offsetMs = 0) {
+  return Math.floor((Date.now() + offsetMs) / 1000);
+}
+
+// Uma mensagem de texto no grupo. `from`: 'victor' (enviada por mim),
+// 'maria' ou um jid qualquer.
+function textMsg(text, { from = 'maria', id, replyTo = null, sentOffsetMs = 0, extraKey = {} } = {}) {
+  seq += 1;
+  const key = { remoteJid: GROUP, id: id || `W${seq}`, fromMe: from === 'victor', ...extraKey };
+  if (from === 'maria') Object.assign(key, { participant: MARIA_LID, participantAlt: MARIA_PN });
+  else if (from !== 'victor') key.participant = from;
+  return {
+    event: 'messages.upsert',
+    instance: 'appcasal',
+    data: {
+      key,
+      pushName: 'x',
+      message: { conversation: text },
+      messageTimestamp: nowSeconds(sentOffsetMs),
+      ...(replyTo ? { contextInfo: { stanzaId: replyTo } } : {}),
+    },
+  };
+}
+
+async function post(body) {
+  const res = await request(app).post('/api/bot/whatsapp').set(SECRET).send(body);
+  expect(res.status).toBe(200);
+  await groupInbox.idle('principal');
+  return body;
+}
+
+const dentist = () => aiReturns({ actions: [action('createEvent', { title: 'Dentista', date: '2026-12-24', time: '15:00', recurrence: 'none' })] });
+
+beforeAll(async () => {
+  await db.connect();
+  await BotMessage.init();
+  await BotPending.init();
+});
+
+beforeEach(async () => {
+  fixDayClock(NOW);
+  evo = fakeEvolution.install();
+  evo.instance = { name: 'appcasal' };
+  evo.setState('open');
+  inbox.resetMemo();
+  resetCounters();
+  groupInbox.reset();
+  groupInbox.start();
+  victor = await User.create({ name: 'Victor', password: 'x', team: 'principal' });
+  maria = await User.create({ name: 'Maria', password: 'x', team: 'principal' });
+  await WhatsappLink.create({
+    team: 'principal',
+    owner: victor._id,
+    state: 'connected',
+    lastSignalAt: new Date(),
+    groupJid: GROUP,
+    groupName: 'Nós dois',
+    groupSince: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    members: [
+      { user: victor._id, role: 'owner', jids: [VICTOR_JID] },
+      { user: maria._id, role: 'partner', jids: [MARIA_LID, MARIA_PN] },
+    ],
+  });
+});
+
+afterEach(async () => {
+  inbox.offGroupMessage();
+  fakeEvolution.uninstall();
+  releaseClock();
+  await db.clearDatabase();
+});
+
+afterAll(async () => {
+  await db.closeDatabase();
+});
+
+describe('UC2: o robô não lê a si mesmo', () => {
+  test('identificador guardado sozinho: descartado', async () => {
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { sentIds: ['ROBO9'] } });
+    await post(textMsg('Dentista, qui 24/12 às 15h', { from: 'victor', id: 'ROBO9' }));
+    expect(aiSpy()).not.toHaveBeenCalled();
+    expect(await BotMessage.countDocuments()).toBe(0);
+  });
+
+  test('marca invisível sozinha: descartada', async () => {
+    await post(textMsg(`${MARK}Dentista`, { from: 'victor' }));
+    expect(aiSpy()).not.toHaveBeenCalled();
+    expect(await BotMessage.countDocuments()).toBe(0);
+  });
+
+  test('prefixo 🤖 sozinho (sem a marca, com ou sem nome): descartado', async () => {
+    await post(textMsg('🤖 Dentista, qui 24/12 às 15h', { from: 'victor' }));
+    await post(textMsg('🤖 Sapo: Dentista', { from: 'victor' }));
+    expect(aiSpy()).not.toHaveBeenCalled();
+    expect(await BotMessage.countDocuments()).toBe(0);
+  });
+
+  test('UC23: trocar o nome não faz o robô ler a própria fala, nem a antiga nem a nova', async () => {
+    dentist();
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { robotName: 'Sapo' } });
+    await post(textMsg('dentista quinta 15h'));
+    const line = evo.sent[0];
+    expect(line.text.startsWith(`${MARK}🤖 Sapo: `)).toBe(true);
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { robotName: 'Rã' } });
+    // A própria linha volta por outro aparelho, sem a marca e com outro id.
+    await post(textMsg(line.text.replace(MARK, ''), { from: 'victor' }));
+    await post(textMsg('🤖 Rã: oi', { from: 'victor' }));
+    expect(aiSpy()).toHaveBeenCalledTimes(1);
+    expect(await BotMessage.countDocuments({ source: 'whatsapp' })).toBe(1);
+  });
+});
+
+describe('UC3: quem escreveu', () => {
+  test('"enviada por mim" sem marca é do dono do número', async () => {
+    dentist();
+    await post(textMsg('dentista quinta 15h', { from: 'victor' }));
+    const msg = await BotMessage.findOne({ source: 'whatsapp' });
+    expect(String(msg.author)).toBe(String(victor._id));
+  });
+
+  test('participante cadastrado é o par, pelo identificador anônimo ou pelo número', async () => {
+    dentist();
+    await post(textMsg('dentista quinta 15h'));
+    await post(textMsg('dentista quinta 15h', { from: MARIA_PN }));
+    const msgs = await BotMessage.find({ source: 'whatsapp' });
+    expect(msgs).toHaveLength(2);
+    for (const m of msgs) expect(String(m.author)).toBe(String(maria._id));
+  });
+
+  test('desconhecido é ignorado sem gravar e sem registrar o texto', async () => {
+    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await post(textMsg('texto de quem entrou depois', { from: '999@lid' }));
+      expect(aiSpy()).not.toHaveBeenCalled();
+      expect(await BotMessage.countDocuments()).toBe(0);
+      expect(JSON.stringify(spy.mock.calls)).not.toContain('texto de quem entrou depois');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe('UC4 e UC5: entra no motor, uma vez e em ordem', () => {
+  test('chega ao motor com origem, autor, texto e identificador; repetida grava uma vez', async () => {
+    dentist();
+    const body = textMsg('dentista quinta 15h', { id: 'WAX1' });
+    await post(body);
+    await post(body);
+    expect(aiSpy()).toHaveBeenCalledTimes(1);
+    const msg = await BotMessage.findOne();
+    expect(msg).toMatchObject({ source: 'whatsapp', clientId: 'WAX1', text: 'dentista quinta 15h', outcome: 'done' });
+    expect(await Event.countDocuments()).toBe(1);
+    expect(evo.reactions).toHaveLength(1);
+  });
+
+  test('duas mensagens seguidas: a segunda só começa depois de a primeira terminar', async () => {
+    const order = [];
+    aiSpy().mockImplementation(async ({ message }) => {
+      order.push(`começou ${message}`);
+      // A primeira demora mais: sem a fila, a segunda terminaria antes.
+      await new Promise((r) => setTimeout(r, message === 'primeira' ? 150 : 1));
+      order.push(`terminou ${message}`);
+      return require('../../../helpers/fakeAi').aiResult({ decision: 'ignore', actions: [] });
+    });
+    groupInbox.enqueueEvent({ team: 'principal', event: 'messages.upsert', data: textMsg('primeira').data, at: new Date() });
+    groupInbox.enqueueEvent({ team: 'principal', event: 'messages.upsert', data: textMsg('segunda').data, at: new Date() });
+    await groupInbox.idle('principal');
+    expect(order).toEqual(['começou primeira', 'terminou primeira', 'começou segunda', 'terminou segunda']);
+  });
+});
