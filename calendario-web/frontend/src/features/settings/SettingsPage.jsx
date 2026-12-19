@@ -9,6 +9,7 @@ import { settingsSummary } from './avisosUtils.js';
 import { PreferencesForm } from './PreferencesForm.jsx';
 import { AiUsageCard } from './AiUsageCard.jsx';
 import { GoogleCalendarCard } from './GoogleCalendarCard.jsx';
+import { WhatsappCard } from './WhatsappCard.jsx';
 
 // A linha que abre a página Avisos, com o resumo do estado.
 function AvisosLink() {
@@ -108,6 +109,7 @@ export function SettingsPage() {
       <AvisosLink />
       <PreferencesForm />
       <GoogleCalendarCard />
+      <WhatsappCard />
       <AiUsageCard />
       <div className="card settings-form">
         <Link to="/app/configuracoes/atividades" className="settings-link">

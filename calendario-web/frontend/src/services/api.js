@@ -363,6 +363,40 @@ function resendGoogle() {
   return request('/google/resend', { method: 'POST' });
 }
 
+// WhatsApp do robô (whatsapp-na-vps). Só o espaço dono do número; para os
+// outros, as rotas respondem 404.
+function getWhatsappStatus() {
+  return request('/whatsapp/status');
+}
+
+function pairWhatsapp(number) {
+  return request('/whatsapp/pair', { method: 'POST', body: number ? { number } : {} });
+}
+
+function restartWhatsapp() {
+  return request('/whatsapp/restart', { method: 'POST' });
+}
+
+function getWhatsappGroups() {
+  return request('/whatsapp/groups');
+}
+
+function chooseWhatsappGroup(jid) {
+  return request('/whatsapp/group', { method: 'POST', body: { jid } });
+}
+
+function getWhatsappParticipants() {
+  return request('/whatsapp/participants');
+}
+
+function saveWhatsappMembers(owner, partner) {
+  return request('/whatsapp/members', { method: 'POST', body: { owner, partner } });
+}
+
+function setWhatsappAppOnly(on) {
+  return request('/whatsapp/app-only', { method: 'POST', body: { on } });
+}
+
 // Rotina (habito-tarefa): compromisso, hábito e tarefa ligados.
 function getRoutines() {
   return request('/routines');
@@ -740,6 +774,14 @@ export const api = {
   getToday,
   getRoutines,
   getGoogleStatus,
+  getWhatsappStatus,
+  pairWhatsapp,
+  restartWhatsapp,
+  getWhatsappGroups,
+  chooseWhatsappGroup,
+  getWhatsappParticipants,
+  saveWhatsappMembers,
+  setWhatsappAppOnly,
   connectGoogle,
   disconnectGoogle,
   resendGoogle,
