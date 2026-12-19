@@ -185,6 +185,16 @@ export function messageMark(message) {
   return 'none';
 }
 
+// O rótulo de onde veio a fala (robo-no-grupo): "do grupo", "de áudio",
+// "editada", "apagada no grupo". Fala do app: vazio.
+export function sourceLabel(message) {
+  if (!message || message.role !== 'person' || message.source !== 'whatsapp') return '';
+  const parts = [message.deletedInGroupAt ? 'apagada no grupo' : 'do grupo'];
+  if (message.fromAudio) parts.push('de áudio');
+  if (message.editedAt) parts.push('editada');
+  return parts.join(' · ');
+}
+
 function brl(value) {
   const rounded = Math.round(value * 100) / 100;
   return `R$ ${rounded.toFixed(2).replace('.', ',')}`;
@@ -204,6 +214,8 @@ export function usageSummary(usage, todayKey) {
       calls: todayRow ? todayRow.calls : 0,
       // Das chamadas, quantas foram da IA dos avisos (texto-por-ia).
       notifyCalls: todayRow ? todayRow.notifyCalls || 0 : 0,
+      // E quantas foram transcrições de áudio do grupo (robo-no-grupo).
+      audioCalls: todayRow ? todayRow.audioCalls || 0 : 0,
       brl: brl(todayRow ? todayRow.costUsd * rate : 0),
     },
     month: { calls: monthCalls, brl: brl(monthUsd * rate) },

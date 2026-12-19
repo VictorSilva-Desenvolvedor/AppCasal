@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  sourceLabel,
   buildStrip,
   mergeConversation,
   lastUndoable,
@@ -278,7 +279,7 @@ describe('UC13 — aba "Uso da IA"', () => {
     const s = usageSummary(usage, '2026-12-18');
     expect(s.empty).toBe(false);
     // Das 3 chamadas de hoje, 2 foram da IA dos avisos (texto-por-ia).
-    expect(s.today).toEqual({ calls: 3, notifyCalls: 2, brl: 'R$ 0,01' });
+    expect(s.today).toEqual({ calls: 3, notifyCalls: 2, audioCalls: 0, brl: 'R$ 0,01' });
     expect(s.month).toEqual({ calls: 13, brl: 'R$ 0,03' });
     expect(s.days.map((d) => [d.day, d.calls, d.brl])).toEqual([
       ['2026-12-18', 3, 'R$ 0,01'],
@@ -287,7 +288,7 @@ describe('UC13 — aba "Uso da IA"', () => {
   });
 
   test('hoje sem chamadas ainda dá zero', () => {
-    expect(usageSummary(usage, '2026-12-19').today).toEqual({ calls: 0, notifyCalls: 0, brl: 'R$ 0,00' });
+    expect(usageSummary(usage, '2026-12-19').today).toEqual({ calls: 0, notifyCalls: 0, audioCalls: 0, brl: 'R$ 0,00' });
   });
 
   test('lista vazia vira estado vazio', () => {
@@ -397,4 +398,23 @@ describe('rotina na faixa "hoje"', () => {
   test('sem a lista (servidor antigo), nada quebra', () => {
     expect(strip({}).mine).toEqual([]);
   });
+});
+
+describe('sourceLabel (robo-no-grupo, UC20)', () => {
+  test('fala do app: sem rótulo', () => {
+    expect(sourceLabel({ role: 'person', source: 'app' })).toBe('');
+    expect(sourceLabel({ role: 'bot', source: 'system' })).toBe('');
+  });
+
+  test('fala do grupo, de áudio, editada e apagada', () => {
+    expect(sourceLabel({ role: 'person', source: 'whatsapp' })).toBe('do grupo');
+    expect(sourceLabel({ role: 'person', source: 'whatsapp', fromAudio: true })).toBe('do grupo · de áudio');
+    expect(sourceLabel({ role: 'person', source: 'whatsapp', editedAt: '2026-12-18T15:00:00Z' })).toBe('do grupo · editada');
+    expect(sourceLabel({ role: 'person', source: 'whatsapp', deletedInGroupAt: '2026-12-18T15:00:00Z', editedAt: 'x' })).toBe('apagada no grupo · editada');
+  });
+});
+
+test('usageSummary conta as transcrições de áudio de hoje', () => {
+  const usage = { usdToBrl: 5, days: [{ day: '2026-12-18', calls: 3, notifyCalls: 1, audioCalls: 2, failures: 0, costUsd: 0.001 }] };
+  expect(usageSummary(usage, '2026-12-18').today).toMatchObject({ calls: 3, notifyCalls: 1, audioCalls: 2 });
 });

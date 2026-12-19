@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/index.js';
 import { Sapo } from '../../components/sapo/Sapo.jsx';
-import { messageMark, robotLabel } from './inicioUtils.js';
+import { messageMark, robotLabel, sourceLabel } from './inicioUtils.js';
 
 function hourOf(iso) {
   if (!iso) return '';
@@ -12,10 +12,12 @@ function PersonLine({ message, me, nameOf, onRetry }) {
   const mine = message.author?.id === me;
   const mark = messageMark(message);
   const who = mine ? 'Você' : nameOf(message.author?.id) || message.author?.name || 'Par';
+  const origin = sourceLabel(message);
   return (
     <li className={`inicio-msg is-person${mine ? ' is-mine' : ''}`}>
       <span className="inicio-msg-who">
         {who} · {hourOf(message.createdAt)}
+        {origin && ` · ${origin}`}
       </span>
       <p className="inicio-msg-text">
         {message.text}

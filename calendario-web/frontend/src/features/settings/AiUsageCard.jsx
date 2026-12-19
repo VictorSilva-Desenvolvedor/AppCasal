@@ -50,7 +50,8 @@ export function AiUsageCard() {
         <>
           <p>
             Hoje: {summary.today.calls} {summary.today.calls === 1 ? 'chamada' : 'chamadas'}
-            {summary.today.notifyCalls > 0 && ` (${summary.today.notifyCalls} dos avisos)`}, {summary.today.brl}.
+            {summary.today.notifyCalls > 0 && ` (${summary.today.notifyCalls} dos avisos)`}
+            {summary.today.audioCalls > 0 && ` (${summary.today.audioCalls} de áudio)`}, {summary.today.brl}.
             <br />
             No mês: {summary.month.calls} {summary.month.calls === 1 ? 'chamada' : 'chamadas'}, {summary.month.brl}.
           </p>
