@@ -245,7 +245,7 @@ As demais respostas da segunda rodada estão em
       não aparece se o app abriu por um aviso; há uma faixa "de madrugada" só dentro do app
       (19/12/2026; visual e conferência em aparelho ficam para depois)
       depends-on: [chat-inicio]
-- [ ] **enxugar-modulos** — Galeria e simulações saem (os dados das simulações ficam no
+- [x] **enxugar-modulos** (19/12/2026; publicada, Doces e Atualizações apagados) — Galeria e simulações saem (os dados das simulações ficam no
       banco); Doces e Atualizações são exportados e apagados; Atividades vira registro em Configurações; a tela Resumo sai e o resumo deixa
       de ler Doces (o convite já saiu em `chat-inicio`)
       depends-on: [chat-inicio]

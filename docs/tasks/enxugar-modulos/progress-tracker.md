@@ -314,3 +314,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Apagar imagens guardadas fora do banco.
 - Apagar os dados antigos das marcas de lembrete (`ReminderLog`, `HabitReminderLog`), que `avisos-essenciais` deixou no banco.
 - Qualquer mudança em Tarefas, Hábitos, Veículos ou no resto do Financeiro.
+
+## Operação no banco (19/12/2026)
+
+Com o OK do dono: exportados 18 Doces e 15 Atualizações (cópia fora da VPS, guardada pelo dono), apagados com `limparModulos.js apagar --confirmar` e conferido "Doces 0, Atualizações 0, simulações do Financeiro 2 (ficam). OK". Missões 14, 19 e 20 feitas. Falta numa limpeza futura: tirar limparModulos.js, moduleCleanup.js e os testes.
