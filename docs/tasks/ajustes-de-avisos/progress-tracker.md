@@ -1,6 +1,6 @@
 # Tarefa: Ajustes de avisos em Configurações
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: avisos-essenciais
+**Status**: Em andamento · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: avisos-essenciais
 
 Caminhos relativos a `calendario-web/`. "Família" é um assunto de aviso (Compromissos, Hábitos, Tarefas, Dinheiro e veículo, Casal, Lazer, Robô, Resumos; letras A a H em `costuras.md`). "Tipo" é um aviso específico dentro da família (por exemplo "1 hora antes"). "Grupo de som" é uma das quatro gavetas em que um aviso sai: `atencao` e `casal` tocam; `conversa` e `sistema` chegam em silêncio.
 
@@ -189,7 +189,7 @@ Só à mão, no aparelho: o som de cada grupo no Android; o estado dos canais li
 
 ## Missões
 
-- [ ] Missão 1: Backend — preferências novas de aviso em `Settings` (nível, tom, famílias, tipos desligados, som por família, hora marcada no silêncio), com valor padrão e conferência do que chega — verify: test (UC1)
+- [x] Missão 1: Backend — preferências novas de aviso em `Settings` (nível, tom, famílias, tipos desligados, som por família, hora marcada no silêncio), com valor padrão e conferência do que chega — verify: test (UC1)
 - [ ] Missão 2: Backend — tradução das cinco chaves antigas para as preferências novas, valendo até o primeiro salvamento — verify: test (UC2)
 - [ ] Missão 3: Backend — cada tipo do catálogo declara o nível mais leve em que aparece e seu nome para a tela — verify: test (UC3)
 - [ ] Missão 4: Backend — a pergunta única "esta pessoa pode receber este aviso agora?", no lugar das conferências espalhadas — verify: test (UC4)

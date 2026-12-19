@@ -1,4 +1,6 @@
 const Settings = require('../models/Settings');
+const catalog = require('../services/notify/catalog');
+const preferences = require('../services/notify/preferences');
 
 async function getSettingsDoc(userId) {
   let settings = await Settings.findOne({ user: userId });
@@ -8,9 +10,17 @@ async function getSettingsDoc(userId) {
   return settings;
 }
 
+// O que a tela recebe: o registro, com as preferências de aviso que valem
+// agora (traduzidas das chaves antigas enquanto a pessoa não salvou).
+function present(settings) {
+  const out = settings.toObject();
+  out.notify = preferences.effective(out);
+  return out;
+}
+
 async function get(req, res) {
   const settings = await getSettingsDoc(req.userId);
-  res.json(settings);
+  res.json(present(settings));
 }
 
 async function update(req, res) {
@@ -31,8 +41,19 @@ async function update(req, res) {
     hideFinanceValues,
     quietStart,
     quietEnd,
+    quietEnabled,
     pausedUntil,
+    notify,
   } = req.body;
+
+  if (notify !== undefined) {
+    const problem = preferences.validatePatch(notify, (code) => Boolean(catalog.getType(code)));
+    if (problem) return res.status(400).json({ message: problem });
+  }
+  if (quietEnabled !== undefined && typeof quietEnabled !== 'boolean') {
+    return res.status(400).json({ message: 'quietEnabled precisa ser sim ou não' });
+  }
+
   const settings = await getSettingsDoc(req.userId);
 
   if (theme !== undefined) settings.theme = theme;
@@ -51,10 +72,18 @@ async function update(req, res) {
   if (hideFinanceValues !== undefined) settings.hideFinanceValues = hideFinanceValues;
   if (quietStart !== undefined) settings.quietStart = quietStart;
   if (quietEnd !== undefined) settings.quietEnd = quietEnd;
+  if (quietEnabled !== undefined) settings.quietEnabled = quietEnabled;
   if (pausedUntil !== undefined) settings.pausedUntil = pausedUntil;
 
+  if (notify !== undefined) {
+    // O primeiro salvamento parte do que valia (inclusive a tradução das
+    // chaves antigas) e grava o formato novo inteiro.
+    const next = preferences.applyPatch(preferences.effective(settings.toObject()), notify);
+    settings.notify = { ...next, savedAt: new Date() };
+  }
+
   await settings.save();
-  res.json(settings);
+  res.json(present(settings));
 }
 
 module.exports = { get, update };
