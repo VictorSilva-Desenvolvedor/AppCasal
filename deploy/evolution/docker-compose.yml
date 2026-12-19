@@ -1,0 +1,96 @@
+# Evolution API do WhatsApp do robô (whatsapp-na-vps), na mesma VPS do
+# servidor do app (Hostinger KVM 1: 1 núcleo, 4 GB).
+#
+# - Versão FIXA (v2.3.8). A `latest` já é a linha 2.4, que exige licença num
+#   servidor de fora e recusa chamar endereços internos. Atualizar só de
+#   propósito, nunca automático.
+# - Sem endereço público: a porta 8080 só responde em 127.0.0.1 (o servidor do
+#   app fala com ela daí). O Postgres não publica porta nenhuma.
+# - Sem Redis: o defeito 2110 da linha 2.3 descarta mensagens novas como
+#   "repetidas" com o Redis ligado (docs/tasks/whatsapp-na-vps/pesquisa.md).
+# - Tetos de núcleo e memória: o servidor do app tem prioridade.
+# - Sem o "manager" do repositório oficial: ele usaria a porta 3000, que é a
+#   do servidor do app.
+#
+# Quem instala é o instalar.sh (gera o .env com os segredos na própria VPS).
+
+name: appcasal-evolution
+
+services:
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.8
+    container_name: evolution-api
+    restart: unless-stopped
+    depends_on:
+      evolution-postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # A sessão do WhatsApp. Sem este volume, todo reinício pede novo
+      # pareamento. Não precisa de cópia: se perder, pareia-se de novo.
+      - evolution_instances:/evolution/instances
+    networks:
+      - appcasal-wa
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 768M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  evolution-postgres:
+    image: postgres:16-alpine
+    container_name: evolution-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    command: ["postgres", "-c", "max_connections=50", "-c", "shared_buffers=32MB"]
+    volumes:
+      - evolution_postgres:/var/lib/postgresql/data
+    networks:
+      - appcasal-wa
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # Rede de endereços fixos: a Evolution chama o servidor do app pelo portão
+  # desta rede (172.31.240.1:3000), e o bloqueio de portas da máquina libera
+  # a 3000 só para esta faixa, por esta interface.
+  appcasal-wa:
+    name: appcasal-wa
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-appcasal-wa
+    ipam:
+      config:
+        - subnet: 172.31.240.0/24
+          gateway: 172.31.240.1
+
+volumes:
+  evolution_instances:
+    name: evolution_instances
+  evolution_postgres:
+    name: evolution_postgres

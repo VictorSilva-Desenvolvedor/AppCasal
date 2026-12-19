@@ -35,7 +35,7 @@ test('ensureInstance cria a ligação com as opções que mantêm o celular toca
   });
   expect(evo.instance.webhook).toEqual({
     enabled: true,
-    url: 'http://host.docker.internal:3000/api/bot/whatsapp',
+    url: 'http://172.31.240.1:3000/api/bot/whatsapp',
     headers: { 'x-appcasal-secret': 'segredo-dos-avisos' },
     byEvents: false,
     base64: false,

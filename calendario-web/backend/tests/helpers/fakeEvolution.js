@@ -15,7 +15,7 @@ const TEST_ENV = {
   EVOLUTION_API_KEY: 'chave-evolution-teste',
   EVOLUTION_INSTANCE: 'appcasal',
   WHATSAPP_WEBHOOK_SECRET: 'segredo-dos-avisos',
-  WHATSAPP_WEBHOOK_URL: 'http://host.docker.internal:3000/api/bot/whatsapp',
+  WHATSAPP_WEBHOOK_URL: 'http://172.31.240.1:3000/api/bot/whatsapp',
   WHATSAPP_TEAM: 'principal',
 };
 

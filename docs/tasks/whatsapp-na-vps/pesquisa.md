@@ -110,7 +110,7 @@ ainda é o da versão 1). Onde ela e o código discordam, vale o código da 2.3.
 - Reenvio: até 10 tentativas, sem reenviar 400/401/403/404/422 (`WEBHOOK_RETRY_*` no
   `.env.example` da 2.3.8). A rota responde 200 a tudo o que descarta, para não gerar reenvio.
 - A partir de onde a Evolution chama: ela roda num contêiner e o servidor do app fora. Endereço
-  `http://host.docker.internal:3000/api/bot/whatsapp` (com `extra_hosts: host-gateway`), numa rede
+  `http://172.31.240.1:3000/api/bot/whatsapp` (o portão da rede dos contêineres), numa rede
   de endereços fixos liberada só para a porta 3000 no bloqueio de portas da máquina (Missão 2).
 
 ## 8. Grupos e participantes
