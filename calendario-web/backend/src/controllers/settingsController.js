@@ -3,6 +3,8 @@ const catalog = require('../services/notify/catalog');
 const preferences = require('../services/notify/preferences');
 const queue = require('../services/notify/queue');
 
+const MAX_PAUSE_MINUTES = 24 * 60;
+
 async function getSettingsDoc(userId) {
   let settings = await Settings.findOne({ user: userId });
   if (!settings) {
@@ -44,12 +46,18 @@ async function update(req, res) {
     quietEnd,
     quietEnabled,
     pausedUntil,
+    pauseMinutes,
     notify,
   } = req.body;
 
   if (notify !== undefined) {
     const problem = preferences.validatePatch(notify, (code) => Boolean(catalog.getType(code)));
     if (problem) return res.status(400).json({ message: problem });
+  }
+  // "Pausar por N minutos": a hora é do servidor, para o relógio errado de um
+  // celular não esticar a pausa. 0 = retomar agora.
+  if (pauseMinutes !== undefined && !(Number.isInteger(pauseMinutes) && pauseMinutes >= 0 && pauseMinutes <= MAX_PAUSE_MINUTES)) {
+    return res.status(400).json({ message: `pauseMinutes precisa ser um inteiro de 0 a ${MAX_PAUSE_MINUTES}` });
   }
   if (quietEnabled !== undefined && typeof quietEnabled !== 'boolean') {
     return res.status(400).json({ message: 'quietEnabled precisa ser sim ou não' });
@@ -75,6 +83,9 @@ async function update(req, res) {
   if (quietEnd !== undefined) settings.quietEnd = quietEnd;
   if (quietEnabled !== undefined) settings.quietEnabled = quietEnabled;
   if (pausedUntil !== undefined) settings.pausedUntil = pausedUntil;
+  if (pauseMinutes !== undefined) {
+    settings.pausedUntil = pauseMinutes === 0 ? null : new Date(Date.now() + pauseMinutes * 60 * 1000);
+  }
 
   if (notify !== undefined) {
     // O primeiro salvamento parte do que valia (inclusive a tradução das

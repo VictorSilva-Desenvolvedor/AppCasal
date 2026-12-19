@@ -104,3 +104,29 @@ describe('UC2: chaves antigas na página nova', () => {
     expect(res.body.notify).toMatchObject({ level: 'medio', families: { A: false, B: true } });
   });
 });
+
+describe('UC8: pausar e retomar', () => {
+  test('"pausar por 120 minutos" grava a hora calculada pelo servidor', async () => {
+    const before = Date.now();
+    const res = await put({ pauseMinutes: 120 });
+    expect(res.status).toBe(200);
+    const until = new Date(res.body.pausedUntil).getTime();
+    expect(until).toBeGreaterThanOrEqual(before + 120 * 60 * 1000);
+    expect(until).toBeLessThanOrEqual(Date.now() + 120 * 60 * 1000);
+  });
+
+  test('retomar (0 minutos) limpa a pausa', async () => {
+    await put({ pauseMinutes: 120 });
+    const res = await put({ pauseMinutes: 0 });
+    expect(res.body.pausedUntil).toBeNull();
+  });
+
+  test.each([[-5], [1.5], ['120'], [24 * 60 + 1]])('recusa pausa de %p minutos', async (pauseMinutes) => {
+    expect((await put({ pauseMinutes })).status).toBe(400);
+  });
+
+  test('desligar a caixa de hora marcada', async () => {
+    const res = await put({ notify: { timedBreaksQuiet: false } });
+    expect(res.body.notify.timedBreaksQuiet).toBe(false);
+  });
+});
