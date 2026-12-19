@@ -171,6 +171,13 @@ async function sendText(number, text, { quoted } = {}) {
   return { id: body?.key?.id || null };
 }
 
+// Enquete (resumo-no-grupo). `selectableCount` 0: a pessoa marca quantas
+// quiser. A Evolution aceita de 2 a 10 opções, sem repetir.
+async function sendPoll(number, { name, values, selectableCount = 0 }) {
+  const { body } = await request('POST', `/message/sendPoll/${inst()}`, { json: { number, name, selectableCount, values } });
+  return { id: body?.key?.id || null };
+}
+
 async function sendReaction(key, reaction) {
   await request('POST', `/message/sendReaction/${inst()}`, {
     json: {
@@ -199,6 +206,7 @@ module.exports = {
   participants,
   sendText,
   sendReaction,
+  sendPoll,
   useTransport,
   resetTransport,
   WEBHOOK_EVENTS,

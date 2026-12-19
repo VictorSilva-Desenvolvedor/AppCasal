@@ -37,6 +37,8 @@ function createFake() {
     groups: [],
     sent: [], // { number, text, id }
     reactions: [],
+    // Enquetes enviadas (resumo-no-grupo): { number, name, values, selectableCount, id }.
+    polls: [],
     // Áudio de mentira devolvido por getBase64FromMediaMessage (robo-no-grupo).
     media: { base64: Buffer.from('audio de mentira').toString('base64'), mimetype: 'audio/ogg; codecs=opus' },
     restarts: 0,
@@ -119,6 +121,17 @@ function createFake() {
       seq += 1;
       const id = `ROBO${seq}`;
       api.sent.push({ number: req.json.number, text: req.json.text, id });
+      return json(201, { key: { remoteJid: req.json.number, fromMe: true, id }, status: 'PENDING' });
+    }
+    if (area === 'message' && action === 'sendPoll') {
+      // A validação da 2.3.8: de 2 a 10 opções, sem repetir.
+      const values = req.json?.values;
+      if (!Array.isArray(values) || values.length < 2 || values.length > 10 || new Set(values).size !== values.length) {
+        return json(400, { error: 'values inválido' });
+      }
+      seq += 1;
+      const id = `POLL${seq}`;
+      api.polls.push({ number: req.json.number, name: req.json.name, values, selectableCount: req.json.selectableCount, id });
       return json(201, { key: { remoteJid: req.json.number, fromMe: true, id }, status: 'PENDING' });
     }
     if (area === 'message' && action === 'sendReaction') {

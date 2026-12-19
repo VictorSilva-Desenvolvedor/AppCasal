@@ -50,6 +50,29 @@ async function openLink(team, to) {
   return link;
 }
 
+// Abre o disjuntor: "só app" forçado (só o dono religa) e o dono avisado por
+// push. Usado pelo teto de mensagens e pelas falhas seguidas das mensagens
+// automáticas (resumo-no-grupo).
+async function tripBreaker(link, { now = new Date(), reason = 'disjuntor' } = {}) {
+  const state = require('./state');
+  await state.setAppOnly(link.team, { mode: 'forced', on: true, now, reason });
+  if (link.owner) {
+    await require('../notify/queue')
+      .schedule({
+        type: 'G.robo-pausado',
+        team: link.team,
+        user: link.owner,
+        itemType: 'WhatsappLink',
+        itemId: link._id,
+        sendAt: now,
+        key: `G.robo-pausado:${link._id}:${Math.floor(now.getTime() / MIN)}`,
+        link: '/app/configuracoes',
+      })
+      .catch((err) => console.error('[whatsapp] falha ao avisar o disjuntor:', err.message));
+  }
+  console.warn(`[whatsapp] disjuntor (${reason}): robô foi para "só app"`);
+}
+
 // Conta uma saída; passou do teto, desliga o grupo e avisa o dono.
 async function countOrTrip(link) {
   const now = Date.now();
@@ -60,24 +83,7 @@ async function countOrTrip(link) {
     list.push(now);
     return;
   }
-  const state = require('./state');
-  const at = new Date(now);
-  await state.setAppOnly(link.team, { mode: 'forced', on: true, now: at, reason: 'disjuntor' });
-  if (link.owner) {
-    await require('../notify/queue')
-      .schedule({
-        type: 'G.robo-pausado',
-        team: link.team,
-        user: link.owner,
-        itemType: 'WhatsappLink',
-        itemId: link._id,
-        sendAt: at,
-        key: `G.robo-pausado:${link._id}:${Math.floor(now / MIN)}`,
-        link: '/app/configuracoes',
-      })
-      .catch((err) => console.error('[whatsapp] falha ao avisar o disjuntor:', err.message));
-  }
-  console.warn('[whatsapp] disjuntor: robô passou do teto de mensagens e foi para "só app"');
+  await tripBreaker(link, { now: new Date(now), reason: 'disjuntor' });
   throw refuse('CIRCUIT_OPEN', 'O robô passou do teto de mensagens e parou');
 }
 
@@ -103,4 +109,18 @@ async function reactInGroup({ team, key, emoji }) {
   await client.sendReaction(key, emoji);
 }
 
-module.exports = { sendToGroup, reactInGroup, resetCounters, prefixFor, MARK, PREFIX, LIMITS };
+// Enquete no grupo (resumo-no-grupo), com as mesmas travas. O nome leva a
+// marca e o prefixo; as opções vão como vieram.
+async function sendPollToGroup({ team, name, values }) {
+  const title = String(name || '').trim();
+  if (!title) throw refuse('EMPTY', 'Enquete sem nome');
+  const link = await openLink(team, null);
+  await countOrTrip(link);
+  const { id } = await client.sendPoll(link.groupJid, { name: `${MARK}${prefixFor(link)}${title}`, values });
+  if (id) {
+    await WhatsappLink.updateOne({ _id: link._id }, { $push: { sentIds: { $each: [id], $slice: -KEEP_SENT_IDS } } });
+  }
+  return { id };
+}
+
+module.exports = { sendToGroup, reactInGroup, sendPollToGroup, tripBreaker, resetCounters, prefixFor, MARK, PREFIX, LIMITS };
