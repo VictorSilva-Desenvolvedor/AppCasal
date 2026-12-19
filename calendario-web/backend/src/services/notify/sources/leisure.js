@@ -195,7 +195,7 @@ defineType({
 async function watchedNow(item, { now = new Date() } = {}) {
   const { schedule } = require('../queue');
   const day = addDaysToKey(dayKeyFromDate(now), 1);
-  const users = await User.find({ team: item.team, includeInHabits: true });
+  const users = await User.find({ team: item.team });
   for (const user of users) {
     await schedule({
       type: 'F.visto-sem-nota',

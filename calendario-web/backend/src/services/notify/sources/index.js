@@ -8,3 +8,4 @@ require('./couple');
 require('./habits');
 require('./tasks');
 require('./leisure');
+require('./bot');

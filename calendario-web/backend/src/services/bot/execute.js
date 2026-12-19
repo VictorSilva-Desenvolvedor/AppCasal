@@ -63,6 +63,12 @@ async function executeAction(action, { team, requesterId, confirmedBy = null, me
   const botAction = await stamp(out.botAction._id);
   const more = [];
   for (const extra of out.moreBotActions || []) more.push(summary(await stamp(extra._id)));
+  // Gravado com dúvida: avisa quem pediu para conferir (G.confira).
+  if (needsReview) {
+    await require('../notify/sources/bot')
+      .reviewNeeded(botAction, { now })
+      .catch((err) => console.error('[robô] falha ao agendar o "confira":', err.message));
+  }
   return { status: 'done', action: summary(botAction), more, line: out.line, note: out.note || null };
 }
 

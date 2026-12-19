@@ -54,7 +54,7 @@ function titleOf(pending) {
 }
 
 async function openPending({ team, userId, messageId, action, missing = [], question, guess, now = new Date() }) {
-  return BotPending.findOneAndUpdate(
+  const pending = await BotPending.findOneAndUpdate(
     { user: userId },
     {
       team,
@@ -68,6 +68,12 @@ async function openPending({ team, userId, messageId, action, missing = [], ques
     },
     { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
+  // Avisos da pergunta (G.pergunta e G.pergunta-vencendo). Falha no aviso não
+  // derruba a pergunta.
+  await require('../notify/sources/bot')
+    .questionAsked(pending, { now })
+    .catch((err) => console.error('[robô] falha ao agendar o aviso da pergunta:', err.message));
+  return pending;
 }
 
 // A pergunta é fechada sem resposta: grava o palpite com "confira" (ou nada,

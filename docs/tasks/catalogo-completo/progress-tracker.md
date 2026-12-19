@@ -327,7 +327,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [x] Missão 18: Backend — parcial de meta em quantidade e parcial da semana, só quando o número muda — verify: test (UC13)
 - [x] Missão 19: Backend — tarefas semanal, mensal e única paradas — verify: test (UC14)
 - [x] Missão 20: Backend — lazer: sugestão de filme, falta a sua nota, notas dos dois, visto sem nota e série parada — verify: test (UC15)
-- [ ] Missão 21: Backend — robô: pergunta pendente, pergunta vencendo, "confira", contador do dia e pergunta de humor por faixa — verify: test (UC16)
+- [x] Missão 21: Backend — robô: pergunta pendente, pergunta vencendo, "confira", contador do dia e pergunta de humor por faixa — verify: test (UC16)
 - [ ] Missão 22: Backend — registro diário do placar por pessoa, gravado antes de as tarefas diárias serem zeradas — verify: test (UC17)
 - [ ] Missão 23: Backend — placar do meio-dia e prévia de amanhã, sem repetir linha já avisada — verify: test (UC18)
 - [ ] Missão 24: Backend — resumo semanal e parcial do casal, de segunda a domingo, a partir das contas extraídas do resumo atual — verify: test (UC18)
@@ -365,6 +365,17 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
   - As rotas avisam o par depois de responder; os testes de rota esperam o fato com espera curta (`tests/helpers/waitFor.js`).
   - `E.humor` sai com a frase neutra ("Humor da {nome} nesta tarde"). A concordância de gênero pelo nome fica para quando `texto-por-ia` existir.
   - `habitNudgeService`: o empurrão vira `E.empurrao` ou `E.os-dois`; o check-in de hábito individual entra no agrupado, e o de rotina não (a rotina avisa uma vez).
+
+- Missão 21 (`sources/bot.js`):
+  - Não há sinal de "app aberto". `G.pergunta` sai 2 minutos depois da pergunta: se a pessoa responde no app antes, a pergunta fecha e o aviso some. O botão "Responder" do aviso repassa o texto a `receive`, ligado à pergunta.
+  - O agendamento fica em `openPending` (vale também para a pergunta de `attendance`) e em `executeAction` com `needsReview` (vale para o palpite gravado e para a ação marcada "confira").
+  - `G.confira-dia` vai para os dois do casal (o contador de `getToday` é do casal). Só é planejado se há item para conferir; um "confira" novo antes das 20h agenda o do dia. Não sai se o número é o mesmo do último aviso.
+  - `G.como-esta` é fonte leve (fatos do dia), como diz o planejador: só entra quando o planejador (Missão 25) chamar.
+  - `G.confira` diz só o nome do item ("Gravei "Dentista"" / "Confira."); o detalhe "como todo ano" fica para `texto-por-ia`.
+  - Os avisos de lazer e o contador do robô vão para todas as pessoas do casal, como `planDayForAll`.
+
+- Parada em ponto limpo depois da Missão 21 (18/12/2026). Faltam: Missão 22 (`DailyScore` gravado antes da virada em `taskItemResetService`), 23 (`H.placar` 12h30 e `H.previa` 20h30), 24 (`H.semanal` e `H.casal-semana`, com as contas extraídas de `weeklySummaryController.js`), 25 (planejador: conta das 6h45, piso 28, teto 40, níveis ungroup/facts/slow/extra, recontagem às 12h e 17h, `NotifyDayPlan`) e 26 (relógio). A Missão 4 (teste do catálogo) fica para o fim; as três variações de texto por tipo ficam para `texto-por-ia`.
+- A suíte completa do backend fica estável com `--maxWorkers=3`; com o padrão, sob carga, arquivos longos estouram o tempo e falham sem erro de lógica.
 
 ## Como saber que ficou pronto
 
