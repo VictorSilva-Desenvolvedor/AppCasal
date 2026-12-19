@@ -18,6 +18,10 @@ export function createBackStack() {
       top.onBack();
       return true;
     },
+    // Quantas peças estão abertas: a folha de emoções não sobe por cima delas.
+    size() {
+      return entries.length;
+    },
   };
 }
 

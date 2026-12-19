@@ -46,4 +46,14 @@ describe('createBackStack', () => {
     stack.handle();
     expect(sheet).toHaveBeenCalledTimes(1);
   });
+
+  test('conta o que está aberto por cima da tela', () => {
+    const stack = createBackStack();
+    expect(stack.size()).toBe(0);
+    const remove = stack.push(vi.fn());
+    stack.push(vi.fn());
+    expect(stack.size()).toBe(2);
+    remove();
+    expect(stack.size()).toBe(1);
+  });
 });
