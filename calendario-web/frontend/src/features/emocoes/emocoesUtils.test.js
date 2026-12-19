@@ -1,6 +1,11 @@
 import { describe, test, expect } from 'vitest';
 import {
+  askQuestion,
+  createAskedStore,
   currentPeriod,
+  decideEmotionAsk,
+  periodSlot,
+  shouldAskEmotion,
   describeJar,
   formatDayLabel,
   groupEntriesByDay,
@@ -23,8 +28,134 @@ describe('currentPeriod', () => {
     expect(currentPeriod(new Date(2026, 7, 3, 18, 0))).toBe('noite');
   });
 
-  test('a madrugada conta como manha', () => {
-    expect(currentPeriod(new Date(2026, 7, 3, 0, 0))).toBe('manha');
+  test('meia-noite as 4h59 e madrugada; 5h ja e manha', () => {
+    expect(currentPeriod(new Date(2026, 7, 3, 0, 0))).toBe('madrugada');
+    expect(currentPeriod(new Date(2026, 7, 3, 3, 0))).toBe('madrugada');
+    expect(currentPeriod(new Date(2026, 7, 3, 4, 59))).toBe('madrugada');
+    expect(currentPeriod(new Date(2026, 7, 3, 5, 0))).toBe('manha');
+  });
+});
+
+// UC1 — chave da faixa
+describe('periodSlot', () => {
+  test('dia, faixa e chave da faixa', () => {
+    expect(periodSlot(new Date(2026, 7, 3, 11, 59))).toEqual({ day: '2026-08-03', period: 'manha', key: '2026-08-03|manha' });
+    expect(periodSlot(new Date(2026, 7, 3, 12, 0)).key).toBe('2026-08-03|tarde');
+    expect(periodSlot(new Date(2026, 7, 3, 18, 0)).key).toBe('2026-08-03|noite');
+  });
+
+  test('a chave muda com o dia', () => {
+    expect(periodSlot(new Date(2026, 7, 4, 9, 0)).key).not.toBe(periodSlot(new Date(2026, 7, 3, 9, 0)).key);
+  });
+
+  test('3h e madrugada, com chave propria, diferente da manha do mesmo dia', () => {
+    const madrugada = periodSlot(new Date(2026, 7, 3, 3, 0));
+    expect(madrugada.key).toBe('2026-08-03|madrugada');
+    expect(madrugada.key).not.toBe(periodSlot(new Date(2026, 7, 3, 8, 0)).key);
+  });
+
+  test('a pergunta da folha fala da faixa', () => {
+    expect(askQuestion('tarde')).toBe('Como você está nesta tarde?');
+    expect(askQuestion('madrugada')).toBe('Como você está nesta madrugada?');
+  });
+});
+
+// UC2 — "devo perguntar agora?"
+describe('shouldAskEmotion', () => {
+  const base = { slotKey: '2026-08-03|tarde', lastAskedKey: '2026-08-03|manha', alreadyLogged: false, openedByNotice: false, somethingOpen: false };
+
+  test('sim na primeira vinda a frente da faixa', () => {
+    expect(shouldAskEmotion(base)).toBe(true);
+    expect(shouldAskEmotion({ ...base, lastAskedKey: null })).toBe(true);
+  });
+
+  test('nao se a anotacao ja e desta faixa', () => {
+    expect(shouldAskEmotion({ ...base, lastAskedKey: '2026-08-03|tarde' })).toBe(false);
+  });
+
+  test('nao se ja existe registro da pessoa na faixa, nem quando nao se sabe', () => {
+    expect(shouldAskEmotion({ ...base, alreadyLogged: true })).toBe(false);
+    expect(shouldAskEmotion({ ...base, alreadyLogged: null })).toBe(false);
+  });
+
+  test('nao se abriu por um aviso', () => {
+    expect(shouldAskEmotion({ ...base, openedByNotice: true })).toBe(false);
+  });
+
+  test('nao se ha outra folha aberta', () => {
+    expect(shouldAskEmotion({ ...base, somethingOpen: true })).toBe(false);
+  });
+
+  test('de madrugada pergunta uma vez, pela faixa propria, sem gastar a da manha', () => {
+    const madrugada = { ...base, slotKey: '2026-08-03|madrugada', lastAskedKey: '2026-08-02|noite' };
+    expect(shouldAskEmotion(madrugada)).toBe(true);
+    expect(shouldAskEmotion({ ...madrugada, lastAskedKey: '2026-08-03|madrugada' })).toBe(false);
+    expect(shouldAskEmotion({ ...base, slotKey: '2026-08-03|manha', lastAskedKey: '2026-08-03|madrugada' })).toBe(true);
+  });
+});
+
+function fakeLocal(initial = {}) {
+  const data = { ...initial };
+  return {
+    data,
+    getItem: (k) => (k in data ? data[k] : null),
+    setItem: (k, v) => {
+      data[k] = String(v);
+    },
+    removeItem: (k) => {
+      delete data[k];
+    },
+  };
+}
+
+// UC3 e UC4 — a anotacao "ja perguntei"
+describe('decideEmotionAsk e a anotacao por pessoa', () => {
+  const slotKey = '2026-08-03|tarde';
+  const ok = { alreadyLogged: false, openedByNotice: false, somethingOpen: false };
+
+  test('pergunta e anota no instante da decisao; a segunda vez nao pergunta', () => {
+    const store = createAskedStore(fakeLocal());
+    expect(decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok })).toBe(true);
+    expect(store.read('maria')).toBe(slotKey);
+    expect(decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok })).toBe(false);
+  });
+
+  test('aberto por aviso: nao pergunta e nao anota; a proxima vinda pergunta', () => {
+    const store = createAskedStore(fakeLocal());
+    expect(decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok, openedByNotice: true })).toBe(false);
+    expect(store.read('maria')).toBeNull();
+    expect(decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok })).toBe(true);
+  });
+
+  test('algo por cima: nao pergunta e nao anota', () => {
+    const store = createAskedStore(fakeLocal());
+    expect(decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok, somethingOpen: true })).toBe(false);
+    expect(store.read('maria')).toBeNull();
+  });
+
+  test('a anotacao da Maria nao impede a pergunta ao Victor no mesmo aparelho', () => {
+    const store = createAskedStore(fakeLocal());
+    decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok });
+    expect(decideEmotionAsk({ store, userId: 'victor', slotKey, ...ok })).toBe(true);
+  });
+
+  test('anotacao ilegivel e tratada como ausente', () => {
+    const local = fakeLocal({ 'emocao_perguntada:maria': '{lixo' });
+    const store = createAskedStore(local);
+    expect(store.read('maria')).toBeNull();
+    expect(decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok })).toBe(true);
+  });
+
+  test('sem pessoa nao pergunta', () => {
+    const store = createAskedStore(fakeLocal());
+    expect(decideEmotionAsk({ store, userId: '', slotKey, ...ok })).toBe(false);
+  });
+
+  test('armazenamento que falha nao derruba a decisao', () => {
+    const broken = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); }, removeItem: () => {} };
+    const store = createAskedStore(broken);
+    expect(store.read('maria')).toBeNull();
+    expect(decideEmotionAsk({ store, userId: 'maria', slotKey, ...ok })).toBe(true);
   });
 });
 

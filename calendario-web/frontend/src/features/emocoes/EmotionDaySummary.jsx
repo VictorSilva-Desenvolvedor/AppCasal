@@ -26,7 +26,8 @@ export function EmotionDaySummary({ entries, canDelete = false, onRequestDelete,
       <h2 className="emotion-summary-title">Seu dia emocional</h2>
 
       <div className="emotion-summary-periods">
-        {PERIODS.map((period) => (
+        {/* A madrugada só aparece quando tem registro. */}
+        {PERIODS.filter((period) => period !== 'madrugada' || byPeriod[period].length).map((period) => (
           <Card key={period} className="emotion-summary-period-card">
             <Icon name={PERIOD_ICONS[period]} className="emotion-summary-period-icon" />
             <div className="emotion-summary-period-body">

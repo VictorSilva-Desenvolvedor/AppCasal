@@ -160,7 +160,7 @@ Só em aparelho (roteiro manual): abrir pelo toque num aviso com o app fechado e
 
 ## Missões
 
-- [ ] Missão 1: Frontend — regras puras: chave da faixa, "devo perguntar agora?" e a anotação "já perguntei" por pessoa — verify: test (UC1, UC2, UC3, UC4)
+- [x] Missão 1: Frontend — regras puras: chave da faixa, "devo perguntar agora?" e a anotação "já perguntei" por pessoa — verify: test (UC1, UC2, UC3, UC4) — feita em 18/12/2026: `periodSlot`, `askQuestion`, `shouldAskEmotion`, `createAskedStore` e `decideEmotionAsk` em `emocoesUtils.js`; `currentPeriod` já ganhou a madrugada aqui (o UC1 pede), e o teste antigo "a madrugada conta como manhã" virou "meia-noite às 4h59 é madrugada"
 - [ ] Missão 2: Frontend — sinal único "o app abriu por um aviso", para Android e web, e o endereço que abre a folha direto — verify: test (UC5)
 - [ ] Missão 3: Frontend — protótipo descartável com as três variações, aprovado pelo dono e com a escolha anotada neste arquivo — verify: build
 - [ ] Missão 4: Frontend — a folha aparece na tela inicial depois de a faixa "hoje" carregar, na primeira abertura da faixa, e some com um toque — verify: build

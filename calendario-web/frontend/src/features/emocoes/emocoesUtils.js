@@ -1,13 +1,17 @@
 import { EMOTIONS } from '../../constants/emotions.js';
 
-export const PERIODS = ['manha', 'tarde', 'noite'];
-export const PERIOD_LABELS = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
-export const PERIOD_ICONS = { manha: 'sunrise', tarde: 'sun', noite: 'moon' };
+// "madrugada" (00:00–04:59) é a quarta faixa, só dentro do app: a folha
+// pergunta nela, mas não sai aviso nenhum (emocoes-popup).
+export const PERIODS = ['madrugada', 'manha', 'tarde', 'noite'];
+export const PERIOD_LABELS = { madrugada: 'Madrugada', manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+export const PERIOD_ICONS = { madrugada: 'moon', manha: 'sunrise', tarde: 'sun', noite: 'moon' };
 export const PERIOD_QUESTIONS = {
+  madrugada: 'Como você está nesta madrugada?',
   manha: 'Como você está se sentindo nesta manhã?',
   tarde: 'Como foi sua tarde emocionalmente?',
   noite: 'Como você termina o dia?',
 };
+const PERIOD_SHORT = { madrugada: 'nesta madrugada', manha: 'nesta manhã', tarde: 'nesta tarde', noite: 'nesta noite' };
 
 export function toDayKey(date) {
   const y = date.getFullYear();
@@ -16,16 +20,17 @@ export function toDayKey(date) {
   return `${y}-${m}-${d}`;
 }
 
-// 00:00–11:59 manhã · 12:00–17:59 tarde · 18:00–23:59 noite
+// 00:00–04:59 madrugada · 05:00–11:59 manhã · 12:00–17:59 tarde · 18:00–23:59 noite
 export function currentPeriod(date = new Date()) {
   const h = date.getHours();
+  if (h < 5) return 'madrugada';
   if (h < 12) return 'manha';
   if (h < 18) return 'tarde';
   return 'noite';
 }
 
 export function groupEntriesByPeriod(entries) {
-  const grouped = { manha: [], tarde: [], noite: [] };
+  const grouped = { madrugada: [], manha: [], tarde: [], noite: [] };
   entries.forEach((entry) => grouped[entry.period]?.push(entry));
   return grouped;
 }
@@ -96,4 +101,64 @@ export function formatDayLabel(dayKey) {
 export function formatEntryTime(date) {
   if (!date) return '';
   return new Date(date).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ---- Folha que o app abre sozinho (emocoes-popup)
+
+// Dia, faixa e a chave "dia|faixa" de um instante, pelo relógio do aparelho
+// (o mesmo que grava o registro).
+export function periodSlot(date = new Date()) {
+  const day = toDayKey(date);
+  const period = currentPeriod(date);
+  return { day, period, key: `${day}|${period}` };
+}
+
+// Título da folha: "Como você está nesta tarde?".
+export function askQuestion(period) {
+  return `Como você está ${PERIOD_SHORT[period] || 'agora'}?`;
+}
+
+// "Devo perguntar agora?". `alreadyLogged` null (não deu para saber) conta
+// como "não pergunta": na dúvida, a folha não aparece.
+export function shouldAskEmotion({ slotKey, lastAskedKey, alreadyLogged, openedByNotice, somethingOpen }) {
+  if (!slotKey) return false;
+  if (lastAskedKey === slotKey) return false;
+  if (alreadyLogged !== false) return false;
+  if (openedByNotice || somethingOpen) return false;
+  return true;
+}
+
+const ASKED_PREFIX = 'emocao_perguntada:';
+const SLOT_PATTERN = /^\d{4}-\d{2}-\d{2}\|(madrugada|manha|tarde|noite)$/;
+
+// Anotação "já perguntei nesta faixa", no aparelho, por pessoa. `local` é o
+// localStorage (ou um falso nos testes). Ilegível ou com falha = ausente.
+export function createAskedStore(local) {
+  return {
+    read(userId) {
+      try {
+        const raw = local.getItem(`${ASKED_PREFIX}${userId}`);
+        return raw && SLOT_PATTERN.test(raw) ? raw : null;
+      } catch {
+        return null;
+      }
+    },
+    mark(userId, slotKey) {
+      try {
+        local.setItem(`${ASKED_PREFIX}${userId}`, slotKey);
+      } catch {
+        // Sem armazenamento: o pior é a folha aparecer uma vez a mais.
+      }
+    },
+  };
+}
+
+// Decide e, se for perguntar, anota no mesmo instante (dispensar vale até a
+// próxima faixa). Quando não pergunta, não anota: a próxima vinda à frente
+// tenta de novo.
+export function decideEmotionAsk({ store, userId, slotKey, alreadyLogged, openedByNotice, somethingOpen }) {
+  if (!userId) return false;
+  const ask = shouldAskEmotion({ slotKey, lastAskedKey: store.read(userId), alreadyLogged, openedByNotice, somethingOpen });
+  if (ask) store.mark(userId, slotKey);
+  return ask;
 }
