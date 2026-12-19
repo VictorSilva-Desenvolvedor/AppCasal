@@ -132,8 +132,9 @@ let lastTick = null; // { at, ms, sent }
 // Tenta enviar um aviso já reservado. Devolve 'sent', 'skip' (não saiu, mas a
 // pessoa pode receber outro nesta rodada) ou 'stop' (erro passageiro: tenta na
 // próxima rodada).
-// `silent`: a pergunta "pode receber agora?" mandou sair sem som.
-async function sendOne(def, job, now, { silent = false } = {}) {
+// `silent`: a pergunta "pode receber agora?" mandou sair sem som. `prefs`: o
+// som que a pessoa escolheu para a família decide o grupo.
+async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
   const check = await recheck(def, job);
   if (!check.ok) {
     await setStatus(job, 'canceled', { reason: check.reason });
@@ -160,7 +161,7 @@ async function sendOne(def, job, now, { silent = false } = {}) {
       body: text.body,
       link: text.link || job.link,
       tag: job.tag,
-      soundGroup: silent ? 'sistema' : job.soundGroup,
+      soundGroup: silent ? 'sistema' : preferences.soundGroupFor(def.family, job.soundGroup, prefs),
       expiresAt: job.expiresAt,
       buttons,
     });
@@ -254,7 +255,7 @@ async function tickOnce(now) {
       );
       if (!claimed) continue;
 
-      const outcome = await sendOne(def, claimed, now, { silent: answer.silent });
+      const outcome = await sendOne(def, claimed, now, { silent: answer.silent, prefs });
       if (outcome === 'sent') {
         stats.sent++;
         break;

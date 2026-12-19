@@ -175,6 +175,18 @@ function canReceive(def, settings, now = new Date(), prefs = effective(settings)
   return { ok: true, silent: false };
 }
 
+// "O que toca": o app não muda o som de um canal do Android depois de criado,
+// então a escolha decide em que grupo o aviso sai.
+// - 'app': o grupo que o catálogo (ou o próprio aviso) escolheu
+// - 'on': atencao (Casal sai em casal)
+// - 'off': sistema (Robô sai em conversa)
+function soundGroupFor(family, group, prefs) {
+  const choice = prefs?.sound?.[family] || 'app';
+  if (choice === 'on') return family === 'E' ? 'casal' : 'atencao';
+  if (choice === 'off') return family === 'G' ? 'conversa' : 'sistema';
+  return group;
+}
+
 function pick(obj, keys) {
   const out = {};
   if (!obj) return out;
@@ -195,6 +207,7 @@ module.exports = {
   isPaused,
   allows,
   canReceive,
+  soundGroupFor,
   applyPatch,
   effective,
 };
