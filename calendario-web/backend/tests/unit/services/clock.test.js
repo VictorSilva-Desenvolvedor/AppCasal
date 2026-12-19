@@ -46,6 +46,8 @@ describe('despertadores (UC1)', () => {
       // texto-por-ia: o lote das 6h30 e o lote pequeno a cada 30 minutos, das 7h às 21h30.
       ['texto-dos-avisos', '30 6 * * *'],
       ['agenda-google', '* * * * *'],
+      // whatsapp-na-vps: a rodada de sinal a cada minuto.
+      ['sinal-do-whatsapp', '* * * * *'],
       ['refazer-textos', '*/30 7-21 * * *'],
     ]);
   });

@@ -57,6 +57,9 @@ function defaultJobs() {
     // O Google Agenda (agenda-google): confere o que mudou e envia um lote.
     // Sem as variáveis do Google, não faz nada.
     { name: 'agenda-google', cron: '* * * * *', run: () => require('./google/sync').runRound() },
+    // O sinal do WhatsApp do robô (whatsapp-na-vps): estado, "sem sinal",
+    // reinício dosado e avisos de queda. Sem as variáveis, não faz nada.
+    { name: 'sinal-do-whatsapp', cron: '* * * * *', run: () => require('./whatsapp/health').runSignalCheck() },
     { name: 'refazer-textos', cron: '*/30 7-21 * * *', run: () => require('./notify/text/batch').writeForAll({ kind: 'refresh' }) },
   ];
 }
