@@ -243,6 +243,15 @@ Pendências:
 - `toneAvailable` é sempre falso até `texto-por-ia`; essa tarefa liga o sinal e lê `Settings.notify.tone`.
 - Nenhuma conversão de banco: as chaves antigas são lidas e traduzidas enquanto a pessoa não salva a página.
 
+### Pergunta aberta (18/12/2026, noite): aviso do par que cai no silêncio
+
+Hoje o fato do par feito no silêncio (ex.: tarefa concluída às 22h30) é criado e fica segurado, mas os tipos da família Casal valem 2 ou 3 horas: às 4h30 já venceram e não saem (o sino guarda). Isso segue `fila-de-avisos` ("a validade curta faz o que ficou preso vencer antes das 4h30", para não acordar ninguém) e `avisos-essenciais` ("aviso do parceiro perdido à noite"). A coordenação pediu que saia no fim do silêncio. Opções:
+
+- (a) Manter como está: vence na noite e fica só no sino. Custo: o par não fica sabendo pelo celular do que foi feito à noite.
+- (b) O que fica preso no silêncio passa a valer até o fim dele e sai às 4h30 (ou no fim do silêncio da pessoa), em silêncio (grupo `sistema`). Custo: uma regra na fila; aviso velho de madrugada, sem som.
+- (c) Juntar o que ficou preso num aviso só de manhã ("à noite, a Maria concluiu 2 tarefas"), junto do resumo da manhã. Custo: maior (um tipo novo ou mexer no resumo).
+- Recomendação: (c) se o resumo da manhã for fácil de estender; senão (b). **Sem valor provisório: fica (a), o comportamento de hoje, até o usuário decidir.**
+
 ## Como saber que ficou pronto
 
 1. Abrir Configurações → Avisos com uma conta que tinha "Silenciar lembretes de evento" marcado: a família Compromissos já aparece desligada, sem ter mexido em nada.
