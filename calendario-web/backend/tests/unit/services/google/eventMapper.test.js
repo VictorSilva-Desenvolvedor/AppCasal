@@ -126,3 +126,27 @@ describe('eventMapper — os casos que não batem com o Google (UC4 a UC7)', () 
     expect(g.start).toEqual({ date: '2026-12-25' });
   });
 });
+
+describe('eventMapper — datas puladas viram exceção da série (UC9)', () => {
+  const weekly = { recurring: true, recurrenceRule: { frequency: 'weekly', interval: 1, daysOfWeek: [], endDate: null, endCount: null } };
+
+  test('com hora: EXDATE no fuso de São Paulo, só da data pulada', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), time: '15:00', ...weekly, skippedDates: ['2027-01-06'] }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=WE;WKST=SU', 'EXDATE;TZID=America/Sao_Paulo:20270106T150000']);
+  });
+
+  test('dia inteiro: EXDATE como data; várias datas numa linha, em ordem', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), ...weekly, skippedDates: ['2027-01-13', '2027-01-06'] }));
+    expect(g.recurrence[1]).toBe('EXDATE;VALUE=DATE:20270106,20270113');
+  });
+
+  test('data que não é da série é ignorada (a exceção precisa ser uma ocorrência)', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), ...weekly, skippedDates: ['2027-01-07'] }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=WE;WKST=SU']);
+  });
+
+  test('compromisso que não se repete não leva exceção', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), skippedDates: ['2026-12-23'] }));
+    expect(g.recurrence).toBeUndefined();
+  });
+});

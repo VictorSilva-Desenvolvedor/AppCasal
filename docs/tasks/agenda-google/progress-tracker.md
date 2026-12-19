@@ -206,7 +206,7 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [x] Missão 3: Backend — tradutor: repetição simples, com intervalo, com fim em data, com fim após N vezes e o antigo "repete" — verify: test (UC3)
 - [x] Missão 4: Backend — tradutor: os casos que não batem (dia 31, dias 29 e 30, 29/02, semanal com intervalo, primeira data fora dos dias marcados) — verify: test (UC4, UC5, UC6, UC7)
 - [x] Missão 5: Backend — teste de comparação entre as datas do app e as da regra enviada, para uma lista de regras, em 3 anos — verify: test (UC8)
-- [ ] Missão 6: Backend — tradutor: cada data de `Event.skippedDates` (semana pulada da rotina ou "apagar só este dia") vira exceção da série — verify: test (UC9)
+- [x] Missão 6: Backend — tradutor: cada data de `Event.skippedDates` (semana pulada da rotina ou "apagar só este dia") vira exceção da série — verify: test (UC9)
 - [ ] Missão 7: Backend — registros `GoogleLink` (um por pessoa: cada um conecta a própria conta) e `GoogleEventLink` (um por compromisso e por pessoa), com espaço do casal e chaves únicas — verify: test (UC10)
 - [ ] Missão 8: Backend — autorização por pessoa: montar o endereço de consentimento, trocar o código, guardar cifrado, renovar o acesso; a conta de um não dá acesso à do outro — verify: test (UC11)
 - [ ] Missão 9: Backend — autorização retirada ou vencida: estado "precisa reconectar" só daquela pessoa e um aviso pela fila só para ela; a agenda do par segue recebendo — verify: test (UC12)

@@ -61,3 +61,14 @@ describe('eventMapper — as datas do app e as da regra enviada são as mesmas (
     expect(googleDays(toGoogleEvent(event))).toEqual(occurrenceDays(event, FROM, TO));
   });
 });
+
+test('UC9: as datas puladas somem nos dois lados', () => {
+  const event = {
+    _id: '65a1b2c3d4e5f60718293a4b', title: 'x', date: day('2026-02-11'), time: '', recurring: true,
+    recurrenceRule: { frequency: 'weekly', interval: 2, daysOfWeek: [3, 5], endDate: null, endCount: null },
+    skippedDates: ['2026-02-13', '2026-03-11', '2026-03-12'],
+  };
+  const appDays = occurrenceDays(event, FROM, TO);
+  expect(appDays).not.toContain('2026-03-11');
+  expect(googleDays(toGoogleEvent(event))).toEqual(appDays);
+});

@@ -98,13 +98,31 @@ function firstOccurrenceKey(event, rule) {
   return first ? eventDayKey(first) : null;
 }
 
+// As datas puladas da série (Event.skippedDates: semana pulada da rotina ou
+// "apagar só este dia"). Num lugar só, para trocar fácil se a fonte mudar.
+function skippedDaysOf(event) {
+  return event.skippedDates || [];
+}
+
+// Cada data pulada vira exceção (EXDATE). Só entram as que são ocorrência da
+// regra (o Google exige); com hora, no fuso de São Paulo; sem hora, como data.
+function exdateLine(event, rule) {
+  const days = [...new Set(skippedDaysOf(event))]
+    .filter((key) => getOccurrencesInRange(event.date, rule, keyDate(key), keyDate(key)).length > 0)
+    .sort();
+  if (!days.length) return null;
+  if (!event.time) return `EXDATE;VALUE=DATE:${days.map(compact).join(',')}`;
+  const hhmm = event.time.replace(':', '');
+  return `EXDATE;TZID=${TIMEZONE}:${days.map((key) => `${compact(key)}T${hhmm}00`).join(',')}`;
+}
+
 // O evento do Google, ou null quando não há nada para mostrar (série sem
 // nenhuma data).
 function toGoogleEvent(event) {
   const rule = normalizeRule(event);
   const firstKey = firstOccurrenceKey(event, rule);
   if (!firstKey) return null;
-  const recurrence = rule.frequency === 'none' ? undefined : [rrule(event, rule, firstKey)];
+  const recurrence = rule.frequency === 'none' ? undefined : [rrule(event, rule, firstKey), exdateLine(event, rule)].filter(Boolean);
   return {
     ...(recurrence ? { recurrence } : {}),
     id: String(event._id),
