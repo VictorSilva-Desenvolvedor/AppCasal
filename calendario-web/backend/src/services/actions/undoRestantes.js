@@ -10,6 +10,7 @@ const WatchlistItem = require('../../models/WatchlistItem');
 const WatchlistRating = require('../../models/WatchlistRating');
 const Event = require('../../models/Event');
 const User = require('../../models/User');
+const EmotionEntry = require('../../models/EmotionEntry');
 const { logActivity } = require('../activityLogger');
 const { dayOfWeekFromKey } = require('../../utils/dayKey');
 
@@ -31,6 +32,11 @@ const MONTH_CLOSED_REFUSAL = 'O mês deste lançamento já foi fechado no Financ
 function entryDayLabel(date) {
   const iso = new Date(date).toISOString();
   return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+}
+
+// "DD/MM" de um dia "AAAA-MM-DD".
+function entryDayKeyLabel(dayKey) {
+  return `${dayKey.slice(8, 10)}/${dayKey.slice(5, 7)}`;
 }
 
 // Apaga um lançamento criado por uma ação, devolvendo o objetivo ligado.
@@ -179,6 +185,31 @@ function buildHandlers({ touchedSince, SOMEONE_CHANGED }) {
             item: event,
             details: 'Desfez a correção do evento',
             team: actor.team,
+          });
+        },
+      };
+    },
+
+    // Registro de emoção: o desfazer apaga. Como na tela, só a própria pessoa
+    // apaga o registro dela (o par não desfaz o humor do outro).
+    async createEmotionEntry(action, actor) {
+      const entry = await EmotionEntry.findById(action.itemId);
+      if (!entry) return { refusal: 'O registro de emoção já foi apagado' };
+      if (actor && String(entry.user) !== String(actor.userId)) {
+        return { refusal: 'Só quem registrou a emoção pode desfazer' };
+      }
+      if (touchedSince('EmotionEntry', action.after, entry)) return { refusal: SOMEONE_CHANGED.EmotionEntry };
+      return {
+        changes: [`apaga o registro de emoção de ${entryDayKeyLabel(entry.day)}`],
+        async apply(who) {
+          await EmotionEntry.deleteOne({ _id: entry._id });
+          await logActivity({
+            actor: who.userId,
+            action: 'deleted',
+            module: 'emocao',
+            itemTitle: 'um registro de emoção',
+            details: 'Desfez o registro de emoção',
+            team: who.team,
           });
         },
       };

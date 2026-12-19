@@ -66,6 +66,7 @@ const WATCHED_FIELDS = {
   WatchlistItem: ['title', 'type', 'status', 'note'],
   Routine: ['name', 'daysOfWeek', 'time', 'owner', 'skippedWeeks', 'event', 'archived'],
   Habit: ['name', 'type', 'owner', 'frequency', 'active'],
+  EmotionEntry: ['day', 'period', 'emotion', 'intensity', 'note', 'reasons', 'reasonOther', 'helpText'],
 };
 
 function fieldValue(value) {
@@ -87,6 +88,7 @@ const SOMEONE_CHANGED = {
   WatchlistItem: 'Alguém já mexeu neste item da lista depois; não dá para desfazer',
   Routine: 'Alguém já mexeu nesta rotina depois; não dá para desfazer',
   Habit: 'Alguém já mexeu neste hábito depois; não dá para desfazer',
+  EmotionEntry: 'Alguém já mexeu neste registro de emoção depois; não dá para desfazer',
 };
 
 // Cada tipo de ação sabe montar o seu desfazer: a lista do que vai mudar, em
@@ -108,6 +110,7 @@ const UNDO_CHANGE = {
   createRoutine: 'deleted',
   skipRoutineWeek: 'updated',
   createHabit: 'deleted',
+  createEmotionEntry: 'deleted',
 };
 
 const HANDLERS = {
@@ -222,7 +225,7 @@ async function loadPlan(actionId, actor) {
   // A ação de outro casal responde igual a uma que não existe.
   if (!action || action.team !== actor.team) return { refusal: 'Ação não encontrada' };
   if (action.undoneAt) return { refusal: 'Esta ação já foi desfeita' };
-  const plan = await HANDLERS[action.kind](action);
+  const plan = await HANDLERS[action.kind](action, actor);
   if (plan.refusal) return { refusal: plan.refusal };
   return { action, plan };
 }

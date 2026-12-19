@@ -21,8 +21,10 @@ const KINDS = [
   'createRoutine',
   'skipRoutineWeek',
   'createHabit',
+  // Registrar como a pessoa está (pedido do usuário, frase 41).
+  'createEmotionEntry',
 ];
-const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin', 'VehiclePayment', 'FinanceEntry', 'WatchlistItem', 'Routine', 'Habit'];
+const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin', 'VehiclePayment', 'FinanceEntry', 'WatchlistItem', 'Routine', 'Habit', 'EmotionEntry'];
 
 const botActionSchema = new mongoose.Schema(
   {
