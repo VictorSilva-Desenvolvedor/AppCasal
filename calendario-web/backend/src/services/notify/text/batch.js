@@ -219,4 +219,9 @@ function writeSoon(job, { now = new Date(), env = process.env } = {}) {
   });
 }
 
-module.exports = { writeForUser, writeForAll, writeSoon, MAX_TITLE, MAX_NOTICES };
+// Espera os lotes na fila terminarem (testes e desligamento).
+function idle() {
+  return chain;
+}
+
+module.exports = { writeForUser, writeForAll, writeSoon, idle, MAX_TITLE, MAX_NOTICES };

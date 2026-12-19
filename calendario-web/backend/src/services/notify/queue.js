@@ -18,6 +18,23 @@ const tuning = () => require('./tuning');
 // Pelo módulo (notify.deliver) para os testes poderem observar a chamada.
 const notify = require('./deliver');
 const { todayKeyInTimezone, dayKeyFromDate, zonedDateTime } = require('../../utils/dayKey');
+const { signatureOf } = require('./text/signature');
+
+// A segunda linha da IA (texto-por-ia): vale só se os fatos de agora são os
+// mesmos com que ela foi escrita; senão fica o texto fixo do build. Qualquer
+// erro aqui também fica com o fixo: a IA nunca segura nem derruba um aviso.
+async function withAiLine(def, job, item, text) {
+  if (!def.ai || !job.aiLine) return { text, aiReason: job.aiReason || '' };
+  try {
+    const facts = await def.ai.facts(job, item);
+    if (!facts || signatureOf(facts) !== job.aiFactsKey) return { text, aiReason: 'stale' };
+    const body = def.ai.compose ? def.ai.compose(job.aiLine, item, job) : job.aiLine;
+    return { text: { ...text, body, bodySource: 'ai' }, aiReason: '' };
+  } catch (err) {
+    console.error(`[fila] linha da IA de ${job.type} descartada:`, err.message);
+    return { text, aiReason: 'stale' };
+  }
+}
 
 // Assinatura de um fato: tipo + fatos com as chaves em ordem.
 function stableStringify(value) {
@@ -149,6 +166,7 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
   let buttons = [];
   let sentGroup = null;
   let measure = {};
+  let aiReason = '';
   try {
     text = await def.build(job, check.item, now);
     if (text && text.facts) {
@@ -158,6 +176,7 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
         return 'skip';
       }
     }
+    ({ text, aiReason } = await withAiLine(def, job, check.item, text));
     buttons = await catalog.buttonsFor(def, job, check.item, now);
     sentGroup = silent ? 'sistema' : preferences.soundGroupFor(def.family, job.soundGroup, prefs);
     measure = await marks.sendMarks(job.user, now);
@@ -183,6 +202,7 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
       title: text.title,
       body: text.body,
       bodySource: text.bodySource || 'fixed',
+      aiReason,
       link: text.link || job.link,
       actions: buttons.map((b) => b.code),
       sentGroup,

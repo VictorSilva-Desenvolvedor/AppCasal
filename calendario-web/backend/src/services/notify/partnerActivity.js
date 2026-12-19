@@ -181,7 +181,7 @@ async function addImmediate(recipient, fact, now) {
   const type = KINDS[fact.kind].type;
   const day = fact.day || dayKeyFromDate(now);
   const item = factOf(fact, now);
-  return schedule({
+  const job = await schedule({
     type, team: recipient.team, user: recipient._id, day,
     itemType: fact.itemType || null,
     itemId: fact.itemId || null,
@@ -192,6 +192,10 @@ async function addImmediate(recipient, fact, now) {
     tag: fact.tag || `${type}:${item.itemId || day}`,
     link: fact.link || '/app',
   });
+  // A segunda linha da IA (texto-por-ia), pedida já, sem esperar: se não
+  // chegar até a rodada que envia, sai o texto fixo.
+  require('./text/batch').writeSoon(job, { now });
+  return job;
 }
 
 // A entrada: `fact` = { actorId, kind, name?, itemType?, itemId?, link?,
