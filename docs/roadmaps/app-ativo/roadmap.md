@@ -240,9 +240,10 @@ As demais respostas da segunda rodada estão em
 - [x] **calendario-enxuto** — o calendário vira consulta com edição simples por toque
       (18/12/2026; visual, protótipo e filtros ficam para o redesenho)
       depends-on: [acoes-restantes]
-- [ ] **emocoes-popup** — Emoções sai da lista de módulos (a tela continua, escondida) e ganha
+- [x] **emocoes-popup** — Emoções sai da lista de módulos (a tela continua, escondida) e ganha
       uma folha de baixo que aparece depois de a faixa "hoje" carregar, some com um toque e
       não aparece se o app abriu por um aviso; há uma faixa "de madrugada" só dentro do app
+      (19/12/2026; visual e conferência em aparelho ficam para depois)
       depends-on: [chat-inicio]
 - [ ] **enxugar-modulos** — Galeria e simulações saem (os dados das simulações ficam no
       banco); Doces e Atualizações são exportados e apagados; Atividades vira registro em Configurações; a tela Resumo sai e o resumo deixa

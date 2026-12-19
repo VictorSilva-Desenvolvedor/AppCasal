@@ -1,6 +1,6 @@
 # Tarefa: Emoções vira uma folha que o app abre sozinho (manhã, tarde e noite)
 
-**Status**: Brainstormed · **Tipo**: Full-stack (quase tudo tela) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: chat-inicio
+**Status**: Feita no código em 19/12/2026 (missões 1 a 10 e 12; a 11 fica para o redesenho; falta conferir em aparelho) · **Tipo**: Full-stack (quase tudo tela) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: chat-inicio
 
 ## Problema
 
@@ -170,8 +170,21 @@ Só em aparelho (roteiro manual): abrir pelo toque num aviso com o app fechado e
 - [x] Missão 8: Backend — conferir para onde apontam os avisos de humor: o de "como você está" abre a folha na tela inicial; o do humor do par abre o registro dele na tela de Emoções — verify: test (UC6) — `G.como-esta` (já existia, de `catalogo-completo`, em `services/notify/sources/bot.js`) passou de `/app/emocoes` para `/app?emocao=1`; `E.humor` e `E.apoio` (em `sources/couple.js` e no controller) já apontavam para `/app/emocoes?item=<id>`, agora com teste. Os testes ficaram em `botTypes.test.js` e `partnerRoutes.test.js`, onde moram os tipos, e não em `emotionEntryController.test.js`
 - [x] Missão 9: Frontend — a tela de Emoções fica escondida: sai da lista de módulos e dos atalhos, mas a rota, o pote e as abas continuam — verify: build — saiu de `APP_MODULES` (folha "A casa" e barra lateral); os links do Resumo da Semana para `/app/emocoes` ficam (a tela continua)
 - [x] Missão 10: Full-stack — faixa "de madrugada" (meia-noite às 5h): o registro aceita a quarta faixa, a folha pergunta uma vez nela sem gastar a da manhã, e essa resposta não gera aviso nenhum — verify: test (UC7) — o relógio da tela ganhou a faixa na Missão 1; aqui o modelo `EmotionEntry` passou a aceitá-la. O controller já não avisava o par de madrugada (veio de `catalogo-completo`); agora há teste. A tela de Emoções só mostra a madrugada no resumo do dia quando há registro nela
-- [ ] Missão 11: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela, voltar do Android e "reduzir movimento" — verify: build
-- [ ] Missão 12: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build
+- [~] Missão 11: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela, voltar do Android e "reduzir movimento" — verify: build — **a parte visual espera o redesenho** (ordem do dono: só o funcional). O que já vem das peças reaproveitadas: o voltar do Android e o Esc fecham (`useDialogFocus`/`useCloseOnBack`), o foco vai para a folha e volta ao fechar, "reduzir movimento" corta o deslize (`emocoes.css`), o link tem 44 px de altura. Conferido em 390 px no navegador
+- [x] Missão 12: Full-stack — conferência final: testes do backend, testes do frontend e build — verify: build — backend 1790 → 1794, frontend 284 → 312, build sem erro
+
+## Resultado da execução (19/12/2026)
+
+- Testes: backend 1794 (4 novos: destino de `G.como-esta`, sem pergunta de madrugada, destino de `E.humor`, madrugada aceita e sem aviso); frontend 312 (28 novos: regras da folha, sinal do aviso, `backStack.size`, item de emoção). Build sem erro.
+- Conferência no navegador, banco em memória, servidor na 3100 e telas na 5599, em 390 px: 17 de 17. A folha subiu sozinha (era madrugada: "Como você está nesta madrugada?"), sem foco em campo de texto; Esc e toque fora fecham; não volta na mesma faixa; aberto com a marca de aviso não aparece nem anota, e a abertura seguinte pelo ícone aparece; `/app?emocao=1` abre a folha; "Como estou" abre a mesma; com registro na faixa não aparece; o servidor aceita madrugada; Emoções sumiu da lista; `/app/emocoes?item=<id>` abre o detalhe; nenhum erro de página.
+- **Defasagens do plano, seguidas pelo código:**
+  - O sinal "abriu por aviso" já existia em parte (`state.fromNotice`, de `medir-avisos`); na web o endereço sozinho não bastava, porque vários avisos apontam para `/app` sem `?item=`. Ver Missão 2.
+  - `G.como-esta` e a recusa de aviso de madrugada no controller já existiam (de `catalogo-completo`); só o destino e o modelo mudaram.
+  - O robô ainda **não registra emoção**: `createEmotionEntry` existe só como tipo de ação da Entrega 2 em `services/bot/actionTypes.js`, sem ação em `services/actions/`. Nada a costurar aqui; quando existir, deve usar a mesma faixa (`madrugada` incluída), e o registro feito pelo robô já impede a folha na faixa, porque a regra consulta o servidor.
+- **Pendente:**
+  - Em aparelho: abrir pelo toque num aviso no Android com o app fechado e com o app na memória (a folga de 1,5 s basta?), e voltar ao app depois da virada de faixa.
+  - Visual da folha, capturas "depois" e a Missão 11 inteira: no redesenho.
+  - Se a aba já está exatamente no endereço do aviso, o navegador só foca a aba, sem a marca; nesse caso raro a folha pode aparecer.
 
 ## Como saber que ficou pronto
 

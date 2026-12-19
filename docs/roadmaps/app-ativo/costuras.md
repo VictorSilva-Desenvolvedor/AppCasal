@@ -154,7 +154,7 @@ Acrescentado depois dos planos de `sem-vez-alternada`, `habito-tarefa`, `acoes-r
 | Semana da rotina | Começa na segunda; "início da semana" e "estado da rotina na semana" em `utils/dayKey.js` | habito-tarefa |
 | `payVehiclePayment`, `createFinanceEntry`, `saveWatchlistItem`, `updateEvent`, `deleteEvent` | As cinco ações restantes | acoes-restantes |
 | `PATCH /api/events/:id` | Mudança parcial de compromisso. Hoje a edição substitui tudo, e arrastar no calendário apaga a hora e a cor | calendario-enxuto |
-| Sinal "o app abriu por um aviso" | Para o popup de emoções não aparecer nesse caso. **Sem dono definido**: fica com `entrega-de-avisos`, que já trata o toque no aviso | entrega-de-avisos |
+| Sinal "o app abriu por um aviso" | Para o popup de emoções não aparecer nesse caso. Ponto único `noticeSignal` em `frontend/src/lib/noticeOpen.js` (feito por `emocoes-popup`, 19/12/2026): Android pelo ouvinte do toque, navegador pela marca `de=aviso` que o `sw.js` põe no endereço; vale até o app sair da tela | entrega-de-avisos, emocoes-popup |
 | `/app/configuracoes/atividades` | Novo endereço dentro de Configurações. O de Convites não existe mais: o convite sai do app em `chat-inicio` | enxugar-modulos |
 
 Peças usadas por mais de uma tarefa da Entrega 2, que só a última a rodar pode apagar:
@@ -240,7 +240,7 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `readItemLink`, `withoutItemLink` | Lê e tira o item do endereço no app | `frontend/src/lib/itemLink.js` |
 | `useItemHighlight(kind, ready)` | Tela que destaca o item vindo do aviso (elemento com `data-item-id`) | `frontend/src/hooks/useItemHighlight.js` |
 | `DeviceNotifications` | Registro do aparelho, ouvinte do toque e convite do navegador, na raiz das telas protegidas | `frontend/src/components/layout/DeviceNotifications.jsx` (dentro de `ProtectedRoute`) |
-| Sinal "o app abriu por um aviso" | No Android, `location.state.fromNotice === true` na tela aberta pelo toque | `frontend/src/hooks/useFcmRegistration.js` |
+| Sinal "o app abriu por um aviso" | No Android, `location.state.fromNotice === true` na tela aberta pelo toque; ponto único `noticeSignal.active()` (emocoes-popup) | `frontend/src/hooks/useFcmRegistration.js`, `frontend/src/lib/noticeOpen.js` |
 | `forgetThisDevice` | Desregistra celular e navegador ao sair da conta | `frontend/src/services/deviceRegistration.js` |
 | Payload do navegador | `sw.js` lê `title`, `body`, `link`, `tag`, `silent` (e guarda `id`) | `frontend/public/sw.js` |
 
@@ -365,3 +365,14 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `countDay`, `balanceDay`, `balanceDayForAll`, `FLOOR` (28), `CEILING` (40), `dayPlanFor` | O planejador do dia. Tipo leve declara `light` (`facts`, `slow`, `extra`) e `lightPlan`; rodízio lento declara `factRepeatDays` | `services/notify/planner.js` |
 | `NotifyDayPlan.cut` com `E.parceiro-fez` | Dia acima do teto mesmo com cortes: o agrupado do parceiro junta em 1 hora | `services/notify/partnerActivity.js` |
 | Despertadores novos | `contar-o-dia` (`45 6 * * *`), `recontar-o-dia` (`0 12,17 * * *`), `resumo-da-semana` (`0 19 * * 0`); na subida depois das 6h45 a conta roda de novo | `services/clock.js` |
+
+## Feito em emocoes-popup (19/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `noticeSignal`, `openedByNoticeFrom`, `withNoticeMark`, marca `de=aviso` | "O app abriu por um aviso", um ponto só; o `sw.js` tem uma cópia de `withNoticeMark` | `frontend/src/lib/noticeOpen.js`, `frontend/public/sw.js` |
+| `/app?emocao=1` | Endereço que abre a folha de emoções direto na tela inicial; é o destino de `G.como-esta` | `frontend/src/lib/noticeOpen.js` (`wantsEmotionSheet`), `backend/src/services/notify/sources/bot.js` |
+| Anotação `emocao_perguntada:<id da pessoa>` | "Já perguntei nesta faixa" (`dia\|faixa`), no aparelho; `ajustes-de-avisos` pode usar para uma chave de desligar a folha | `frontend/src/features/emocoes/emocoesUtils.js` (`createAskedStore`) |
+| `backStack.size()` | Quantas peças estão abertas por cima da tela | `frontend/src/hooks/backStack.js` |
+| `readItemLink` tipo `emotion` | `/app/emocoes?item=<id>` abre o detalhe do registro | `frontend/src/lib/itemLink.js`, `features/emocoes/EmocoesPage.jsx` |
+| `EmotionEntry.period` `madrugada` | Quarta faixa aceita pelo registro; o controller não avisa o par nela | `backend/src/models/EmotionEntry.js` |
