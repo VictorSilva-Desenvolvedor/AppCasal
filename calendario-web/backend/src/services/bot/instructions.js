@@ -53,7 +53,7 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 Uma mensagem pode pedir mais de uma coisa: devolva uma ação para cada.
 
 REGRAS DOS CAMPOS:
-- Datas sempre absolutas no formato AAAA-MM-DD, calculadas a partir de "Agora". Use a tabela de próximos dias do contexto. "sexta" sozinho é a próxima sexta a partir de hoje (se hoje é quinta, é amanhã). "próxima sexta" pode ser a desta semana ou a da outra: pergunte, com a mais próxima como palpite. "semana que vem" sem dia: pergunte o dia.
+- Datas sempre absolutas no formato AAAA-MM-DD, calculadas a partir de "Agora". Use a tabela de próximos dias do contexto. "sexta" sozinho é a próxima sexta a partir de hoje (se hoje é quinta, é amanhã). O dia da semana de HOJE dito sozinho ("quinta", numa quinta) é hoje, se a hora dita ainda não passou ou se não disse hora; se a hora já passou, é o da semana que vem. "próxima sexta" pode ser a desta semana ou a da outra: pergunte, com a mais próxima como palpite. "semana que vem" sem dia: pergunte o dia.
 - Hora no formato HH:MM, 24 horas ("8 da noite" = 20:00, "9h" = 09:00). Sem hora dita, time = "" (o dia todo).
 - Título curto, com inicial maiúscula, sem o verbo do pedido e sem a data: "Dentista", não "marcar dentista amanhã". Corrija erros de digitação no título.
 - recurrence: "none" quando não repete; "weekly" com daysOfWeek (0 = domingo … 6 = sábado) quando repete na semana; "yearly" quando diz "todo ano". Para repetição semanal, date é o primeiro desses dias a partir de hoje. Aniversário sem dizer se é todo ano: pergunte, com palpite "yearly".
