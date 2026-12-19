@@ -254,3 +254,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Retirar da tela do celular um aviso que perdeu o sentido (o plano de `botoes-no-aviso` cita como possível; não é medição).
 - Usar IA para decidir o que enviar.
 - Medir as mensagens do grupo de WhatsApp.
+
+## Publicação (18/12/2026)
+
+Publicada no main às 23h, deploy ok, saúde ok. APK versão 3 compilado no GitHub (assinado com a chave fixa) e entregue ao dono para instalar nos dois celulares. Pergunta 4 (fala do motor na conversa do casal): fica a opção (a) que já está no código até o dono dizer outra coisa.

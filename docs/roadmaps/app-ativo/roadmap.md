@@ -220,7 +220,7 @@ As demais respostas da segunda rodada estão em
       toca e o que não toca, nível, tom (direto, carinhoso, brincalhão), silêncio à noite e
       pausar por 2h
       depends-on: [avisos-essenciais]
-- [ ] **medir-avisos** — para cada aviso: foi tocado, virou "feito" em até 30 minutos, o grupo
+- [x] **medir-avisos** — (18/12/2026; publicada, APK 3; falta a medição de 2 semanas) para cada aviso: foi tocado, virou "feito" em até 30 minutos, o grupo
       de som está silenciado. O motor usa isso para mover horários e trocar tipo ignorado por
       outro, mantendo o total
       depends-on: [catalogo-completo]
