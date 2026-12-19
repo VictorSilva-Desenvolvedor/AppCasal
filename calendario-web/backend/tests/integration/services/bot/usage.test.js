@@ -79,3 +79,14 @@ test('leitura do mês: dias e total, só do casal, com custo estimado', async ()
   expect(out.total.costBrl).toBeCloseTo(2.8 * out.usdToBrl, 6);
   expect(out.pricesCheckedAt).toEqual(expect.any(String));
 });
+
+test('as chamadas da IA dos avisos (texto-por-ia) contam no total e aparecem separadas', async () => {
+  const attempt = [{ model: 'gemini-3.5-flash-lite', usage: { inputTokens: 10, outputTokens: 10 } }];
+  const now = new Date('2026-12-10T15:00:00Z');
+  await recordUsage({ team: 'principal', provider: 'gemini', attempts: attempt, now });
+  await recordUsage({ team: 'principal', purpose: 'notify', provider: 'gemini', attempts: attempt, now });
+  await recordUsage({ team: 'principal', purpose: 'notify', provider: 'gemini', attempts: attempt, now });
+  const out = await readUsage({ team: 'principal', month: '2026-12' });
+  expect(out.days[0]).toMatchObject({ calls: 3, notifyCalls: 2 });
+  expect(out.total).toMatchObject({ calls: 3, notifyCalls: 2 });
+});

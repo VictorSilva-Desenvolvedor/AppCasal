@@ -200,7 +200,12 @@ export function usageSummary(usage, todayKey) {
   const monthUsd = days.reduce((acc, d) => acc + d.costUsd, 0);
   return {
     empty: days.length === 0,
-    today: { calls: todayRow ? todayRow.calls : 0, brl: brl(todayRow ? todayRow.costUsd * rate : 0) },
+    today: {
+      calls: todayRow ? todayRow.calls : 0,
+      // Das chamadas, quantas foram da IA dos avisos (texto-por-ia).
+      notifyCalls: todayRow ? todayRow.notifyCalls || 0 : 0,
+      brl: brl(todayRow ? todayRow.costUsd * rate : 0),
+    },
     month: { calls: monthCalls, brl: brl(monthUsd * rate) },
     days: days.map((d) => ({ day: d.day, calls: d.calls, failures: d.failures || 0, brl: brl(d.costUsd * rate) })),
   };

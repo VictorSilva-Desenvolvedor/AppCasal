@@ -12,7 +12,7 @@ function dayLabel(key) {
   return `${d}/${m}`;
 }
 
-// "Uso da IA": quantas vezes o robô chamou a IA e quanto isso custou (estimativa
+// "Uso da IA": quantas vezes o robô e os avisos chamaram a IA e quanto isso custou (estimativa
 // em reais pela tabela de preços do servidor), hoje, no mês e dia a dia.
 export function AiUsageCard() {
   const [state, setState] = useState('loading');
@@ -49,7 +49,8 @@ export function AiUsageCard() {
       {state === 'ready' && !summary.empty && (
         <>
           <p>
-            Hoje: {summary.today.calls} {summary.today.calls === 1 ? 'chamada' : 'chamadas'}, {summary.today.brl}.
+            Hoje: {summary.today.calls} {summary.today.calls === 1 ? 'chamada' : 'chamadas'}
+            {summary.today.notifyCalls > 0 && ` (${summary.today.notifyCalls} dos avisos)`}, {summary.today.brl}.
             <br />
             No mês: {summary.month.calls} {summary.month.calls === 1 ? 'chamada' : 'chamadas'}, {summary.month.brl}.
           </p>

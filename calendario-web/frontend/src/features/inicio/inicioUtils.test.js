@@ -269,7 +269,7 @@ describe('UC13 — aba "Uso da IA"', () => {
     usdToBrl: 5,
     days: [
       { day: '2026-12-17', calls: 10, failures: 1, costUsd: 0.004 },
-      { day: '2026-12-18', calls: 3, failures: 0, costUsd: 0.0015 },
+      { day: '2026-12-18', calls: 3, notifyCalls: 2, failures: 0, costUsd: 0.0015 },
     ],
     total: { calls: 13, failures: 1, costUsd: 0.0055, costBrl: 0.0275 },
   };
@@ -277,7 +277,8 @@ describe('UC13 — aba "Uso da IA"', () => {
   test('soma de hoje e do mês a partir da lista por dia', () => {
     const s = usageSummary(usage, '2026-12-18');
     expect(s.empty).toBe(false);
-    expect(s.today).toEqual({ calls: 3, brl: 'R$ 0,01' });
+    // Das 3 chamadas de hoje, 2 foram da IA dos avisos (texto-por-ia).
+    expect(s.today).toEqual({ calls: 3, notifyCalls: 2, brl: 'R$ 0,01' });
     expect(s.month).toEqual({ calls: 13, brl: 'R$ 0,03' });
     expect(s.days.map((d) => [d.day, d.calls, d.brl])).toEqual([
       ['2026-12-18', 3, 'R$ 0,01'],
@@ -286,7 +287,7 @@ describe('UC13 — aba "Uso da IA"', () => {
   });
 
   test('hoje sem chamadas ainda dá zero', () => {
-    expect(usageSummary(usage, '2026-12-19').today).toEqual({ calls: 0, brl: 'R$ 0,00' });
+    expect(usageSummary(usage, '2026-12-19').today).toEqual({ calls: 0, notifyCalls: 0, brl: 'R$ 0,00' });
   });
 
   test('lista vazia vira estado vazio', () => {
