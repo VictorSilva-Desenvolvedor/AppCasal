@@ -31,12 +31,13 @@ public class NoticeRetryWorker extends Worker {
     private static final String KEY_LINK = "link";
     private static final String KEY_CHANNEL = "channel";
     private static final String KEY_EXPIRES_AT = "expiresAt";
+    private static final String KEY_AT = "at";
 
     public NoticeRetryWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
     }
 
-    static void enqueue(Context context, String id, String action, String text, String tag, String link, String channel, long expiresAt) {
+    static void enqueue(Context context, String id, String action, String text, String tag, String link, String channel, long expiresAt, long touchedAt) {
         Data input = new Data.Builder()
             .putString(KEY_ID, id)
             .putString(KEY_ACTION, action)
@@ -45,6 +46,7 @@ public class NoticeRetryWorker extends Worker {
             .putString(KEY_LINK, link)
             .putString(KEY_CHANNEL, channel)
             .putLong(KEY_EXPIRES_AT, expiresAt)
+            .putLong(KEY_AT, touchedAt)
             .build();
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(NoticeRetryWorker.class)
             .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -67,15 +69,19 @@ public class NoticeRetryWorker extends Worker {
         String link = Notices.orEmpty(input.getString(KEY_LINK));
         String channel = input.getString(KEY_CHANNEL);
         long expiresAt = input.getLong(KEY_EXPIRES_AT, 0);
+        long touchedAt = input.getLong(KEY_AT, 0);
         if (Notices.isEmpty(id) || Notices.isEmpty(action)) return Result.failure();
 
-        // Passou da validade: nada é marcado, e o aviso diz que não vale mais.
-        if (expiresAt > 0 && System.currentTimeMillis() >= expiresAt) {
+        // Tocado depois da validade: nada é marcado, e o aviso diz que não vale
+        // mais. Tocado antes, vale mesmo chegando depois (o servidor confere a
+        // hora do toque).
+        long reference = touchedAt > 0 ? touchedAt : System.currentTimeMillis();
+        if (expiresAt > 0 && reference >= expiresAt) {
             Notices.showMessage(context, id, tag, link, channel, Notices.MSG_GONE);
             return Result.success();
         }
 
-        Notices.Result result = Notices.postAction(context, id, action, text);
+        Notices.Result result = Notices.postAction(context, id, action, text, touchedAt);
         if (!Notices.applyResult(context, result, id, tag, link, channel)) return Result.retry();
         return Result.success();
     }

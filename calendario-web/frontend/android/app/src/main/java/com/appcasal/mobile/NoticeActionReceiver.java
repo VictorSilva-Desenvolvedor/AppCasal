@@ -18,6 +18,21 @@ public class NoticeActionReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         final Context app = context.getApplicationContext();
+        // Aviso arrastado para fora: só relata (medir-avisos).
+        if (Notices.ACTION_DISMISSED.equals(intent.getAction())) {
+            final PendingResult dismissed = goAsync();
+            final String dismissedId = intent.getStringExtra(Notices.EXTRA_ID);
+            new Thread(() -> {
+                try {
+                    Notices.postEventNow(app, dismissedId, "dismissed");
+                } finally {
+                    dismissed.finish();
+                }
+            }).start();
+            return;
+        }
+        // A hora do toque vai junto do pedido, inclusive na nova tentativa.
+        final long touchedAt = System.currentTimeMillis();
         final String id = intent.getStringExtra(Notices.EXTRA_ID);
         final String action = intent.getStringExtra(Notices.EXTRA_ACTION);
         final String tag = Notices.tagOf(intent.getStringExtra(Notices.EXTRA_TAG), id);
@@ -41,10 +56,10 @@ public class NoticeActionReceiver extends BroadcastReceiver {
         final PendingResult pending = goAsync();
         new Thread(() -> {
             try {
-                Notices.Result result = Notices.postAction(app, id, action, text);
+                Notices.Result result = Notices.postAction(app, id, action, text, touchedAt);
                 if (!Notices.applyResult(app, result, id, tag, link, channel)) {
                     Notices.showMessage(app, id, tag, link, channel, Notices.MSG_OFFLINE);
-                    NoticeRetryWorker.enqueue(app, id, action, text, tag, link, channel, expiresAt);
+                    NoticeRetryWorker.enqueue(app, id, action, text, tag, link, channel, expiresAt, touchedAt);
                 }
             } finally {
                 pending.finish();

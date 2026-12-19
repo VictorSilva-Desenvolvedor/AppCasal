@@ -17,7 +17,11 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -42,6 +46,8 @@ final class Notices {
     static final String EXTRA_EXPIRES_AT = "expiresAt";
     static final String EXTRA_CHANNEL = "soundGroup";
     static final String REPLY_KEY = "reply_text";
+    // Ação do aviso arrastado para fora (medir-avisos).
+    static final String ACTION_DISMISSED = "com.appcasal.mobile.AVISO_DISPENSADO";
 
     static final String MSG_OFFLINE = "Sem internet. Vou registrar quando a conexão voltar.";
     static final String MSG_SESSION = "Abra o app para concluir.";
@@ -89,7 +95,8 @@ final class Notices {
             .setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(hasSound(channel) ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_LOW)
-            .setContentIntent(openIntent(context, id, tag, link));
+            .setContentIntent(openIntent(context, id, tag, link))
+            .setDeleteIntent(dismissIntent(context, id, tag));
         if ("1".equals(data.get("silent"))) builder.setSilent(true);
         // Some da tela quando a validade acaba.
         if (expiresAt > 0) builder.setTimeoutAfter(expiresAt - now);
@@ -104,7 +111,22 @@ final class Notices {
             builder.addAction(actionFor(context, code, label, id, tag, link, channel, expiresAt, i));
         }
 
-        notify(context, tag, builder);
+        // O Firebase chama show() fora da linha principal: dá para relatar aqui.
+        if (notify(context, tag, builder)) postEventNow(context, id, "shown");
+    }
+
+    // Arrastar o aviso para fora (ou limpar a gaveta) avisa o receptor, que
+    // relata "dispensado" ao servidor.
+    static PendingIntent dismissIntent(Context context, String id, String tag) {
+        Intent intent = new Intent(context, NoticeActionReceiver.class);
+        intent.setAction(ACTION_DISMISSED);
+        intent.putExtra(EXTRA_ID, id);
+        return PendingIntent.getBroadcast(
+            context,
+            ("dispensar:" + tag).hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
     }
 
     private static NotificationCompat.Action actionFor(
@@ -188,11 +210,15 @@ final class Notices {
         NotificationManagerCompat.from(context).cancel(tag, NOTICE_ID);
     }
 
-    private static void notify(Context context, String tag, NotificationCompat.Builder builder) {
+    private static boolean notify(Context context, String tag, NotificationCompat.Builder builder) {
         try {
-            NotificationManagerCompat.from(context).notify(tag, NOTICE_ID, builder.build());
+            NotificationManagerCompat manager = NotificationManagerCompat.from(context);
+            if (!manager.areNotificationsEnabled()) return false;
+            manager.notify(tag, NOTICE_ID, builder.build());
+            return true;
         } catch (SecurityException e) {
             // Sem permissão de avisos (Android 13+): nada a mostrar.
+            return false;
         }
     }
 
@@ -252,13 +278,49 @@ final class Notices {
         }
     }
 
-    static Result postAction(Context context, String id, String action, String text) {
+    static Result postAction(Context context, String id, String action, String text, long at) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("action", action);
+            if (!isEmpty(text)) body.put("text", text);
+            if (at > 0) body.put("at", isoTime(at));
+        } catch (JSONException e) {
+            return new Result(0, "");
+        }
+        return post(context, "/notifications/" + id + "/action", body);
+    }
+
+    /**
+     * Relato de medição (medir-avisos): "shown" ou "dismissed". Uma tentativa
+     * só; sem internet, a marca fica vazia ("não sei"). Chamar fora da linha
+     * principal (o recebimento do Firebase e o receptor com goAsync já são).
+     */
+    static void postEventNow(Context context, String id, String event) {
+        if (isEmpty(id)) return;
+        JSONObject body = new JSONObject();
+        try {
+            body.put("event", event);
+            body.put("from", "android");
+            body.put("at", isoTime(System.currentTimeMillis()));
+        } catch (JSONException e) {
+            return;
+        }
+        post(context.getApplicationContext(), "/notifications/" + id + "/event", body);
+    }
+
+    static String isoTime(long millis) {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
+        format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return format.format(new Date(millis));
+    }
+
+    private static Result post(Context context, String path, JSONObject body) {
         String token = sessionToken(context);
         if (isEmpty(token)) return new Result(401, MSG_SESSION);
 
         HttpURLConnection connection = null;
         try {
-            URL url = new URL(apiBase(context) + "/notifications/" + id + "/action");
+            URL url = new URL(apiBase(context) + path);
             connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
@@ -267,9 +329,6 @@ final class Notices {
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Authorization", "Bearer " + token);
 
-            JSONObject body = new JSONObject();
-            body.put("action", action);
-            if (!isEmpty(text)) body.put("text", text);
             try (OutputStream out = connection.getOutputStream()) {
                 out.write(body.toString().getBytes(StandardCharsets.UTF_8));
             }
@@ -285,7 +344,7 @@ final class Notices {
                 }
             }
             return new Result(status, message);
-        } catch (IOException | JSONException e) {
+        } catch (IOException e) {
             return new Result(0, "");
         } finally {
             if (connection != null) connection.disconnect();
