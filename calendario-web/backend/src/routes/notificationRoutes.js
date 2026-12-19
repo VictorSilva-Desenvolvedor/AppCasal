@@ -1,5 +1,5 @@
 const express = require('express');
-const { action, list, unreadCount, markRead, markAllRead, feed, markFeedSeen } = require('../controllers/notificationController');
+const { event, action, list, unreadCount, markRead, markAllRead, feed, markFeedSeen } = require('../controllers/notificationController');
 const auth = require('../middleware/auth');
 
 const router = express.Router();
@@ -13,5 +13,6 @@ router.patch('/feed/seen', markFeedSeen);
 router.patch('/read-all', markAllRead);
 router.patch('/:id/read', markRead);
 router.post('/:id/action', action);
+router.post('/:id/event', event);
 
 module.exports = router;

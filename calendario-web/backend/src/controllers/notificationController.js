@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Notification = require('../models/Notification');
 const NotificationJob = require('../models/NotificationJob');
 const { answerNotice } = require('../services/notify/answer');
+const { reportEvent } = require('../services/notify/marks');
 
 const FEED_PAGE = 30;
 const SENT = ['sent', 'answered'];
@@ -149,4 +150,16 @@ async function action(req, res) {
   }
 }
 
-module.exports = { action, list, unreadCount, markRead, markAllRead, feed, markFeedSeen };
+// POST /api/notifications/:id/event { event, at?, from? } (medir-avisos): o
+// aparelho relata que o aviso foi mostrado ('shown'), tocado ('opened') ou
+// dispensado ('dismissed'). Repetir responde igual, sem mudar a marca.
+async function event(req, res) {
+  try {
+    res.json(await reportEvent({ userId: req.userId, jobId: req.params.id, event: req.body?.event, at: req.body?.at, from: req.body?.from }));
+  } catch (err) {
+    if (!err.code || !err.status) throw err;
+    res.status(err.status).json({ code: err.code, message: err.message });
+  }
+}
+
+module.exports = { event, action, list, unreadCount, markRead, markAllRead, feed, markFeedSeen };
