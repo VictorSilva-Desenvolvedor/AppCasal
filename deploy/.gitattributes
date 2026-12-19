@@ -1,2 +1,2 @@
 # Arquivos que rodam na VPS (Linux): sempre com fim de linha LF, mesmo no Windows.
-deploy/** text eol=lf
+* text eol=lf
