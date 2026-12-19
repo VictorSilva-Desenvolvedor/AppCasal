@@ -41,6 +41,23 @@ const TIMES = {
   recovery: '08:00',
 };
 
+// Janela dos tipos de horário flexível (medir-avisos): quantos minutos o
+// motor pode adiantar (`early`) ou atrasar (`late`) o aviso a partir da hora
+// da grade. Só estes tipos andam; hora marcada, conta vencendo, pergunta do
+// robô e a hora do hábito (B.na-hora) nunca. O silêncio da pessoa também
+// limita (o motor nunca põe um aviso dentro dele).
+const FLEX_WINDOWS = {
+  'H.placar': { early: 60, late: 60 },
+  'H.previa': { early: 90, late: 45 },
+  'F.sugestao': { early: 120, late: 90 },
+  'B.parcial': { early: 60, late: 60 },
+  'B.parcial-semana': { early: 60, late: 60 },
+  'D.pulso': { early: 90, late: 90 },
+  'A.vespera': { early: 120, late: 60 },
+  'A.contagem': { early: 60, late: 120 },
+  'B.sequencia-em-risco': { early: 120, late: 30 },
+};
+
 // Períodos das tarefas diárias. O servidor não tinha essas horas; seguem as
 // fronteiras das telas (meio-dia e 18h) e o começo do silêncio (22h).
 const PERIODS = {
@@ -83,4 +100,4 @@ function summaryTimesFor(settings) {
   return out;
 }
 
-module.exports = { TIMES, PERIODS, PERIOD_KEYS, PARTNER_DELAY_MS, summaryTimesFor };
+module.exports = { FLEX_WINDOWS, TIMES, PERIODS, PERIOD_KEYS, PARTNER_DELAY_MS, summaryTimesFor };
