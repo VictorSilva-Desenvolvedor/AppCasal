@@ -51,4 +51,23 @@ defineType({
   }),
 });
 
+// O disjuntor (robo-no-grupo): o robô passou do teto de mensagens no grupo e
+// foi para "só app". Só para o dono do número.
+defineType({
+  code: 'G.robo-pausado',
+  family: 'G',
+  soundGroup: 'sistema',
+  priority: PRIORITY.bot,
+  validityMs: 12 * HOUR,
+  level: 'essencial',
+  label: 'Robô pausado no grupo',
+  load: loadLink,
+  isDone: (link) => !link || !link.appOnlyForced,
+  build: () => ({
+    title: 'Robô pausado no grupo',
+    body: 'Ele mandou mensagens demais em pouco tempo e parou, para proteger o seu número. Religue em Configurações.',
+    link: '/app/configuracoes',
+  }),
+});
+
 module.exports = { duration };

@@ -163,14 +163,20 @@ async function participants(groupJid) {
 }
 
 // Use sendToGroup: este envia para qualquer destino.
-async function sendText(number, text) {
-  const { body } = await request('POST', `/message/sendText/${inst()}`, { json: { number, text } });
+// `quoted`: { key: { id, remoteJid, fromMe, participant }, message } para
+// responder citando (sem banco na Evolution, a mensagem vai junto).
+async function sendText(number, text, { quoted } = {}) {
+  const json = quoted ? { number, text, quoted } : { number, text };
+  const { body } = await request('POST', `/message/sendText/${inst()}`, { json });
   return { id: body?.key?.id || null };
 }
 
 async function sendReaction(key, reaction) {
   await request('POST', `/message/sendReaction/${inst()}`, {
-    json: { key: { remoteJid: key.remoteJid, id: key.id, fromMe: Boolean(key.fromMe) }, reaction },
+    json: {
+      key: { remoteJid: key.remoteJid, id: key.id, fromMe: Boolean(key.fromMe), ...(key.participant ? { participant: key.participant } : {}) },
+      reaction,
+    },
   });
 }
 

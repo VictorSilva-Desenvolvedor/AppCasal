@@ -116,7 +116,10 @@ const chooseGroup = handle(async (req, res) => {
   const jid = String(req.body?.jid || '');
   const found = jid ? (await client.fetchGroups()).find((g) => g.jid === jid) : null;
   if (!found) return res.status(400).json({ message: 'Esse grupo não está na lista do número.' });
-  if (link.groupJid !== found.jid) link.members = [];
+  if (link.groupJid !== found.jid) {
+    link.members = [];
+    link.groupSince = new Date();
+  }
   link.groupJid = found.jid;
   link.groupName = found.name;
   await link.save();

@@ -44,6 +44,11 @@ const whatsappLinkSchema = new mongoose.Schema(
     // O grupo do casal, escolhido na lista dos grupos do número.
     groupJid: { type: String, default: '' },
     groupName: { type: String, default: '' },
+    // Quando o grupo foi cadastrado (robo-no-grupo): mensagem de antes disso
+    // não é tratada.
+    groupSince: { type: Date, default: null },
+    // O nome do robô, depois do 🤖 nas linhas do grupo (robo-no-grupo).
+    robotName: { type: String, default: '', maxlength: 20 },
     members: { type: [memberSchema], default: [] },
     // Identificadores das últimas mensagens que o robô mandou (para ele não
     // ler a si mesmo, em robo-no-grupo).

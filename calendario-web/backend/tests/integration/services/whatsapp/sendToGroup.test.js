@@ -73,3 +73,61 @@ test('guarda só os últimos 50 identificadores', async () => {
   expect(sentIds[0]).toBe('OLD1');
   expect(sentIds.at(-1)).toBe('ROBO1');
 });
+
+// robo-no-grupo: citar, reagir, o nome do robô e o disjuntor.
+describe('robo-no-grupo', () => {
+  const { reactInGroup, resetCounters, LIMITS } = require('../../../../src/services/whatsapp/sendToGroup');
+  const NotificationJob = require('../../../../src/models/NotificationJob');
+  const User = require('../../../../src/models/User');
+  const original = { remoteJid: GROUP, id: 'M1', fromMe: false, participant: '111@lid' };
+
+  beforeEach(() => resetCounters());
+
+  test('responde citando a mensagem original, com o autor', async () => {
+    await sendToGroup({ team: 'principal', text: 'Que dia?', quote: { key: original, text: 'dentista' } });
+    const call = evo.calls.find((c) => c.path.includes('sendText'));
+    expect(call.json.quoted).toEqual({ key: original, message: { conversation: 'dentista' } });
+  });
+
+  test('reage só no grupo cadastrado, com o autor no key', async () => {
+    await reactInGroup({ team: 'principal', key: original, emoji: '✅' });
+    expect(evo.reactions).toEqual([{ key: original, reaction: '✅' }]);
+    await expect(reactInGroup({ team: 'principal', key: { ...original, remoteJid: '5511@s.whatsapp.net' }, emoji: '✅' })).rejects.toMatchObject({
+      code: 'WRONG_DESTINATION',
+    });
+  });
+
+  test('UC23: o nome do robô entra depois do emoji', async () => {
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { robotName: 'Sapo' } });
+    await sendToGroup({ team: 'principal', text: 'Dentista, qui 24/12 às 15h' });
+    expect(evo.sent[0].text).toBe(`${MARK}🤖 Sapo: Dentista, qui 24/12 às 15h`);
+  });
+
+  test('UC14: passou do teto por minuto, o robô para, entra em "só app" e o dono é avisado', async () => {
+    const owner = await User.create({ name: 'Victor', password: 'x', team: 'principal' });
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { owner: owner._id } });
+    for (let i = 0; i < LIMITS.perMinute; i += 1) await sendToGroup({ team: 'principal', text: `linha ${i}` });
+    await expect(sendToGroup({ team: 'principal', text: 'uma a mais' })).rejects.toMatchObject({ code: 'CIRCUIT_OPEN' });
+    expect(evo.sent).toHaveLength(LIMITS.perMinute);
+    const link = await WhatsappLink.findOne({ team: 'principal' });
+    expect(link.appOnlyForced).toBe(true);
+    const job = await NotificationJob.findOne({ type: 'G.robo-pausado' });
+    expect(String(job.user)).toBe(String(owner._id));
+    await expect(reactInGroup({ team: 'principal', key: original, emoji: '✅' })).rejects.toMatchObject({ code: 'APP_ONLY' });
+  });
+
+  test('UC14: as reações contam no teto por hora', async () => {
+    const t0 = Date.now();
+    const spy = jest.spyOn(Date, 'now');
+    try {
+      for (let i = 0; i < LIMITS.perHour; i += 1) {
+        spy.mockReturnValue(t0 + i * 61 * 1000 / (LIMITS.perHour / 50));
+        await reactInGroup({ team: 'principal', key: { ...original, id: `M${i}` }, emoji: '✅' });
+      }
+      spy.mockReturnValue(t0 + 50 * 60 * 1000);
+      await expect(reactInGroup({ team: 'principal', key: original, emoji: '✅' })).rejects.toMatchObject({ code: 'CIRCUIT_OPEN' });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
