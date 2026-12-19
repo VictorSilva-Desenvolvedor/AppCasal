@@ -5,12 +5,13 @@ import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { usePendingIds } from '../../hooks/usePendingIds.js';
 import { useToast } from '../../hooks/useToast.js';
+import { useItemHighlight } from '../../hooks/useItemHighlight.js';
 import { WatchlistList } from './WatchlistList.jsx';
 import { WatchlistQuickAdd } from './WatchlistQuickAdd.jsx';
 import { WatchlistRatingForm } from './WatchlistRatingForm.jsx';
 import { WatchlistFilters } from './WatchlistFilters.jsx';
 import { WatchlistLogo } from './WatchlistLogo.jsx';
-import { filterByType, groupRatingsByItem, nextStatus, ratingByUser } from './watchlistUtils.js';
+import { filterByType, groupRatingsByItem, locateItem, nextStatus, ratingByUser } from './watchlistUtils.js';
 
 export function WatchlistPage() {
   const { users } = useCalendarData();
@@ -25,6 +26,7 @@ export function WatchlistPage() {
   const [typeFilter, setTypeFilter] = useState('');
   const [ratingItem, setRatingItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [openSection, setOpenSection] = useState(null);
 
   const reload = useCallback(async () => {
     try {
@@ -43,6 +45,20 @@ export function WatchlistPage() {
   useEffect(() => {
     reload().finally(() => setLoading(false));
   }, [reload]);
+
+  // Aviso tocado (`/app/watchlist?item=<id>`): mostra o item (tira o filtro
+  // de tipo e abre "Vistos" se for o caso) e, se falta a minha nota, já abre
+  // a avaliação. Identificador desconhecido não faz nada.
+  const highlightId = useItemHighlight('watchlist', !loading);
+  useEffect(() => {
+    if (!highlightId) return;
+    const found = locateItem(items, highlightId, groupRatingsByItem(ratings), user?._id);
+    if (!found) return;
+    setTypeFilter((current) => (current && current !== found.item.type ? '' : current));
+    setOpenSection(found.section);
+    if (found.needsRating) setRatingItem(found.item);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightId]);
 
   if (loading) {
     return (
@@ -133,6 +149,8 @@ export function WatchlistPage() {
                 ratingsByItem={ratingsByItem}
                 users={users}
                 currentUserId={user?._id}
+                highlightId={highlightId}
+                openSection={openSection}
                 isSaving={isPending}
                 onAdvance={handleAdvance}
                 onDelete={setDeleteTarget}
