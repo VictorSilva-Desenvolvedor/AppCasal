@@ -197,6 +197,10 @@ function dayCountEntry(userId, dayKey) {
   };
 }
 
+// O toque abre a folha de emoções na tela inicial (emocoes-popup). Não há
+// pergunta de madrugada: essa faixa é só dentro do app.
+const EMOTION_SHEET_LINK = '/app?emocao=1';
+
 const PERIODS = [
   ['manha', 'nesta manhã'],
   ['tarde', 'nesta tarde'],
@@ -214,7 +218,7 @@ defineType({
   build: (job) => ({
     title: `Como você está ${PERIODS.find(([p]) => p === job.basis.period)[1]}?`,
     body: 'Um toque e pronto.',
-    link: '/app/emocoes',
+    link: EMOTION_SHEET_LINK,
     facts: { period: job.basis.period },
   }),
   light: 'facts',
@@ -227,7 +231,7 @@ defineType({
         basis: { period },
         sendAt: zonedDateTime(dayKey, TIMES.checkIn[period]),
         tag: `G.como-esta:${dayKey}`,
-        link: '/app/emocoes',
+        link: EMOTION_SHEET_LINK,
       });
     }
     return entries;

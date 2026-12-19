@@ -142,4 +142,17 @@ describe('G.como-esta (UC16)', () => {
     await queue.runTick({ now: at('19:30') });
     expect(sent()).toHaveLength(0);
   });
+
+  test('o toque abre a folha de emoções na tela inicial (UC6, emocoes-popup)', async () => {
+    const entries = await catalog.getType('G.como-esta').lightPlan({ user: me, dayKey: DAY });
+    expect(entries.every((e) => e.link === '/app?emocao=1')).toBe(true);
+    await queue.schedule({ ...entries[1], type: 'G.como-esta', team: 'principal', user: me._id, day: DAY });
+    await queue.runTick({ now: at('13:00') });
+    expect(sent()).toEqual([expect.objectContaining({ type: 'G.como-esta', link: '/app?emocao=1' })]);
+  });
+
+  test('não há pergunta de madrugada (UC7, emocoes-popup)', async () => {
+    const entries = await catalog.getType('G.como-esta').lightPlan({ user: me, dayKey: DAY });
+    expect(entries.map((e) => e.basis.period)).toEqual(['manha', 'tarde', 'noite']);
+  });
 });
