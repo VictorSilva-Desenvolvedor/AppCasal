@@ -191,4 +191,27 @@ async function runRound({ now = new Date(), limit = DEFAULT_LIMIT } = {}) {
   }
 }
 
-module.exports = { hashFor, reconcileTeam, stillAhead, pushTeam, runRound, waitFor, DEFAULT_LIMIT };
+// Empurrão: uma rodada logo, sem esperar o minuto. Só no processo que tem o
+// relógio (a VPS); um computador de desenvolvimento não manda nada ao Google.
+// Se uma rodada já está correndo, roda mais uma quando ela terminar.
+let again = false;
+function requestRound() {
+  if (!require('../clock').isClockEnabled() || !googleConfig()) return false;
+  if (running) {
+    again = true;
+    return true;
+  }
+  setImmediate(async () => {
+    try {
+      do {
+        again = false;
+        await runRound();
+      } while (again);
+    } catch (err) {
+      console.error('[google] rodada do empurrão falhou:', err.message);
+    }
+  });
+  return true;
+}
+
+module.exports = { hashFor, reconcileTeam, stillAhead, pushTeam, runRound, requestRound, waitFor, DEFAULT_LIMIT };

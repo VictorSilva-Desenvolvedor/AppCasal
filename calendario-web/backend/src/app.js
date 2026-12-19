@@ -77,6 +77,7 @@ app.use('/api/vehicle-payments', vehiclePaymentRoutes);
 app.use('/api/bot', botRoutes);
 app.use('/api/today', todayRoutes);
 app.use('/api/routines', routineRoutes);
+app.use('/api/google', require('./routes/googleRoutes'));
 
 app.get('/api/health', async (req, res) => {
   let notifyQueue = null;
