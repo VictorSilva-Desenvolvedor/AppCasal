@@ -758,25 +758,10 @@
   background: var(--color-primary);
 }
 
-/* ---------- Visões de semana / dia / agenda ---------- */
-
-.calendar-week-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-}
-
-.calendar-week-day {
-  min-height: 160px;
-}
-
-.calendar-day-weekday {
-  @apply text-xs font-bold text-text-muted uppercase;
-}
+/* ---------- Agenda ---------- */
 
 /* max-w: em telas largas a lista ocupava toda a área principal e jogava o botão
    "Editar" a mais de mil pixels do título do evento. */
-.calendar-day-list,
 .calendar-agenda-list {
   @apply flex flex-col gap-[0.6rem] max-w-[46rem];
 }

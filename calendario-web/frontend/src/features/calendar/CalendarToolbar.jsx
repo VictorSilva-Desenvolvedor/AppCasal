@@ -1,17 +1,10 @@
+// Ficam o mês e a agenda dos próximos dias (calendario-enxuto, pergunta 1).
 const VIEW_MODES = [
   { value: 'month', label: 'Mês' },
-  { value: 'week', label: 'Semana' },
-  { value: 'day', label: 'Dia' },
   { value: 'agenda', label: 'Agenda' },
 ];
 
-function stepViewDate(mode, viewDate, direction) {
-  if (mode === 'week') {
-    return new Date(viewDate.getFullYear(), viewDate.getMonth(), viewDate.getDate() + direction * 7);
-  }
-  if (mode === 'day') {
-    return new Date(viewDate.getFullYear(), viewDate.getMonth(), viewDate.getDate() + direction);
-  }
+function stepViewDate(viewDate, direction) {
   return new Date(viewDate.getFullYear(), viewDate.getMonth() + direction, 1);
 }
 
@@ -20,22 +13,6 @@ function capitalizeFirst(text) {
 }
 
 function titleFor(mode, viewDate) {
-  if (mode === 'week') {
-    const weekStart = new Date(viewDate.getFullYear(), viewDate.getMonth(), viewDate.getDate() - viewDate.getDay());
-    const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
-    const startLabel = weekStart.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-    const endLabel = weekEnd.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    return `${startLabel} – ${endLabel}`;
-  }
-  if (mode === 'day') {
-    const label = viewDate.toLocaleDateString('pt-BR', {
-      weekday: 'long',
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    });
-    return capitalizeFirst(label);
-  }
   if (mode === 'agenda') return 'Próximos 60 dias';
   return capitalizeFirst(viewDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }));
 }
@@ -63,7 +40,7 @@ export function CalendarToolbar({ mode, onChangeMode, viewDate, onChangeViewDate
             type="button"
             className="btn btn-secondary"
             aria-label="Anterior"
-            onClick={() => onChangeViewDate(stepViewDate(mode, viewDate, -1))}
+            onClick={() => onChangeViewDate(stepViewDate(viewDate, -1))}
           >
             &larr;<span className="calendar-nav-text"> Anterior</span>
           </button>
@@ -72,7 +49,7 @@ export function CalendarToolbar({ mode, onChangeMode, viewDate, onChangeViewDate
             type="button"
             className="btn btn-secondary"
             aria-label="Próximo"
-            onClick={() => onChangeViewDate(stepViewDate(mode, viewDate, 1))}
+            onClick={() => onChangeViewDate(stepViewDate(viewDate, 1))}
           >
             <span className="calendar-nav-text">Próximo </span>&rarr;
           </button>

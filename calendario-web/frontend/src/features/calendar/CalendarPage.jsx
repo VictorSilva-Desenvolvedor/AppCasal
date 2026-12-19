@@ -4,8 +4,6 @@ import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { CalendarToolbar } from './CalendarToolbar.jsx';
 import { MonthView } from './MonthView.jsx';
-import { WeekView } from './WeekView.jsx';
-import { DayView } from './DayView.jsx';
 import { AgendaView } from './AgendaView.jsx';
 import { MobileMonthList } from './MobileMonthList.jsx';
 import { EventModal } from './EventModal.jsx';
@@ -169,12 +167,6 @@ export function CalendarPage() {
 
           {calendarViewMode === 'month' && (
             <MonthView viewDate={viewDate} filters={filters} onSelectDay={selectDay} onSelectEvent={openQuickEdit} />
-          )}
-          {calendarViewMode === 'week' && (
-            <WeekView viewDate={viewDate} filters={filters} onSelectDay={selectDay} />
-          )}
-          {calendarViewMode === 'day' && (
-            <DayView viewDate={viewDate} filters={filters} onEdit={openQuickEdit} onNew={openNewEventForm} />
           )}
           {calendarViewMode === 'agenda' && <AgendaView filters={filters} onEdit={openQuickEdit} />}
         </div>
