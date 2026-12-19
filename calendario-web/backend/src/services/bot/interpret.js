@@ -19,7 +19,7 @@ function defaultProvider() {
 }
 
 // Uma tentativa num modelo: devolve { ok: resultado } ou { error }.
-async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs, context) {
+async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs, context, message) {
   const started = Date.now();
   let reply;
   try {
@@ -38,7 +38,7 @@ async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs, 
   }
   const meta = { provider, model: reply.model, usage: reply.usage, ms: Date.now() - started, raw: reply.text };
   try {
-    return { ok: { ...checkAgainstContext(parseResult(reply.text), context), ...meta } };
+    return { ok: { ...checkAgainstContext(parseResult(reply.text), context, message), ...meta } };
   } catch (err) {
     Object.assign(err, meta);
     return { error: err };
@@ -89,7 +89,7 @@ async function interpret({
   const impl = load();
   const prompt = buildPrompt(message, context);
 
-  const first = await attempt(impl, provider, prompt, timeoutMs, undefined, retryDelaysMs, context);
+  const first = await attempt(impl, provider, prompt, timeoutMs, undefined, retryDelaysMs, context, message);
   const reserveModel = fallback && impl.fallbackModel ? impl.fallbackModel() : null;
 
   if (!reserveModel || !needsFallback(first)) {
@@ -97,7 +97,7 @@ async function interpret({
     return { ...first.ok, fallbackUsed: false, attempts: [describeAttempt(first)] };
   }
 
-  const second = await attempt(impl, provider, prompt, timeoutMs, reserveModel, retryDelaysMs, context);
+  const second = await attempt(impl, provider, prompt, timeoutMs, reserveModel, retryDelaysMs, context, message);
   const attempts = [describeAttempt(first), describeAttempt(second)];
   const firstSrc = first.ok || first.error;
   const secondSrc = second.ok || second.error;

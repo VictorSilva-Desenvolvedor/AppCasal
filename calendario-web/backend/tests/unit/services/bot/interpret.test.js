@@ -380,6 +380,48 @@ describe('conferência contra o contexto', () => {
   });
 });
 
+describe('dono do hábito ou da rotina nova pelo jeito de falar', () => {
+  beforeEach(() => {
+    process.env.GEMINI_API_KEY = 'chave-gemini';
+  });
+
+  const blank = goodResult.actions[0];
+  function withAction(fields) {
+    return JSON.stringify({ ...goodResult, actions: [{ ...blank, title: null, date: null, time: null, recurrence: null, ...fields }] });
+  }
+  const habit = { type: 'createHabit', title: 'Beber água', owner: 'casal' };
+  const routine = { type: 'createRoutine', title: 'Academia', time: '07:00', daysOfWeek: [1, 3, 5], owner: 'casal' };
+
+  async function ownerOf(message, sender, fields) {
+    global.fetch.mockResolvedValue(geminiReply(withAction(fields)));
+    const out = await interpret({ message, context: { ...context, sender }, provider: 'gemini', fallback: false });
+    return out.actions[0].owner;
+  }
+
+  test.each([
+    ['quero beber 2 litros de agua todo dia', 'maria', habit],
+    ['vou começar a meditar todo dia', 'victor', { ...habit, title: 'Meditar' }],
+    ['preciso ler 10 páginas por dia', 'maria', { ...habit, title: 'Ler' }],
+    ['quero ir na academia seg, qua e sex às 7h', 'maria', routine],
+  ])('"%s" (de %s): fica com quem mandou, mesmo que a IA diga casal', async (message, sender, fields) => {
+    expect(await ownerOf(message, sender, fields)).toBe(sender);
+  });
+
+  test.each([
+    ['a gente quer beber 2 litros de agua todo dia', 'maria', habit],
+    ['eu e a Clara queremos beber 2 litros de agua todo dia', 'victor', habit],
+    ['nós queremos meditar todo dia', 'victor', { ...habit, title: 'Meditar' }],
+    ['nós dois vamos na academia seg/qua/sex às 7h', 'maria', routine],
+    ['quero que eu e o Paulo bebamos 2 litros de agua', 'maria', habit],
+  ])('"%s" (de %s): continua do casal', async (message, sender, fields) => {
+    expect(await ownerOf(message, sender, fields)).toBe('casal');
+  });
+
+  test('dono de uma pessoa dito pela IA não muda', async () => {
+    expect(await ownerOf('quero beber 2 litros de agua todo dia', 'maria', { ...habit, owner: 'victor' })).toBe('victor');
+  });
+});
+
 test('fornecedor desconhecido', async () => {
   await expect(interpret({ message: 'x', context, provider: 'outro' })).rejects.toMatchObject({
     code: 'AI_UNKNOWN_PROVIDER',
