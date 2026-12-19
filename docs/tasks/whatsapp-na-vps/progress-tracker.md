@@ -262,3 +262,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 ## Missão 14 feita (19/12/2026)
 
 Instalada na VPS com `instalar.sh` (Docker 28 do Ubuntu, Evolution v2.3.8 e Postgres 16): 168 MB e 25 MB em repouso; máquina com 786 MB usados de 3915. Linhas do backend gravadas direto na VPS a partir de /opt/appcasal-evolution/.env (sem passar segredo pela conversa), serviço reiniciado. `conferir.sh`: "Tudo certo." Correção no conferir.sh: o wget do contêiner imprime duas linhas com HTTP/, e o código vinha da segunda ("server"); agora lê a primeira. Caddy com cópia em /etc/caddy/Caddyfile.antes-evolution-20261219-114904. Falta: o dono parear (passo 5 do ROTEIRO) e a pergunta 4.
+
+## Pareamento (19/12/2026)
+
+O dono pareou o número. Saúde: status connected; conferir.sh: "Tudo certo."; grupo do casal cadastrado. Faltam as Missões 18 (48 h de medição) e 19 (queda provocada).

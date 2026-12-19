@@ -252,10 +252,10 @@ As demais respostas da segunda rodada estão em
 
 ### Entrega 3 — Google e WhatsApp
 
-- [x] **agenda-google** (19/12/2026; publicada, desligada até o dono criar as credenciais do Google) — cada um conecta a própria conta, e o app envia para as duas agendas
+- [x] **agenda-google** (19/12/2026; código publicado e desligado; o dono deixou as credenciais do Google para o fim, junto do Extra) — cada um conecta a própria conta, e o app envia para as duas agendas
       o que marca (criar, corrigir, apagar, pular uma semana), com repetição de verdade
       depends-on: [calendario-enxuto, habito-tarefa]
-- [x] **whatsapp-na-vps** (19/12/2026; instalada na VPS, falta o dono parear) — a Evolution sobe na VPS, conectada no número do usuário; cadastro do
+- [x] **whatsapp-na-vps** (19/12/2026; instalada e pareada, grupo cadastrado) — a Evolution sobe na VPS, conectada no número do usuário; cadastro do
       grupo e de quem é cada número; aviso no app quando o robô está sem sinal; modo "só app"
       depends-on: [servidor-na-vps]
 - [x] **robo-no-grupo** (19/12/2026; publicada, falta conferir depois do pareamento) — as mensagens do grupo entram no motor; reação + linha curta com prefixo
