@@ -122,3 +122,17 @@ test('IA desligada: nenhuma chamada e nada muda', async () => {
   expect(await batch.writeForAll({ now: MORNING, kind: 'morning' })).toMatchObject({ calls: 0, skipped: 'off' });
   expect(spy).not.toHaveBeenCalled();
 });
+
+test('opções todas reprovadas: o lote pequeno não pede de novo para os mesmos fatos; falha da chamada pede', async () => {
+  const spy = notifyAiWrites((notices) => Object.fromEntries(notices.map((n) => [n.id, ['Amanhã tem mais.']])));
+  await batch.writeForUser({ user: me, now: MORNING, kind: 'morning' });
+  expect(spy).toHaveBeenCalledTimes(1);
+  await batch.writeForUser({ user: me, now: sp('13:00'), kind: 'refresh' });
+  expect(spy).toHaveBeenCalledTimes(1);
+
+  await NotificationJob.updateMany({ user: me._id }, { $set: { aiFactsKey: null, aiReason: '' } });
+  const failing = notifyAiFails('http-503');
+  await batch.writeForUser({ user: me, now: sp('13:00'), kind: 'refresh' });
+  await batch.writeForUser({ user: me, now: sp('13:30'), kind: 'refresh' });
+  expect(failing).toHaveBeenCalledTimes(3);
+});

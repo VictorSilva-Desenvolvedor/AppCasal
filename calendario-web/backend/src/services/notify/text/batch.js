@@ -56,7 +56,9 @@ async function candidateOf(job, now) {
   const text = await def.build(job, item, job.sendAt > now ? job.sendAt : now);
   if (!text || !text.title || text.title.length > MAX_TITLE) return null;
   const signature = signatureOf(facts);
-  if (job.aiLine && job.aiFactsKey === signature) return null; // já tem linha válida
+  // Já pedido com estes fatos: tem linha válida, ou todas as opções foram
+  // reprovadas (pedir de novo gastaria cota à toa; sai o texto fixo).
+  if (job.aiFactsKey === signature) return null;
   const sensitive = def.ai.sensitive ? Boolean(await def.ai.sensitive(item, facts)) : false;
   return { job, def, facts, title: text.title, signature, sensitive };
 }
@@ -154,7 +156,8 @@ async function writeForUser({ user, now = new Date(), kind = 'refresh', jobs: on
     }
     const update = line
       ? { aiLine: line, aiFactsKey: c.signature, aiTone: notices[i].tone, aiReason: '', aiWrittenAt: now }
-      : { aiLine: '', aiFactsKey: null, aiTone: null, aiReason: reason };
+      : // Chamada que falhou (prazo, 503) pode ser pedida de novo no lote seguinte.
+        { aiLine: '', aiFactsKey: out.ok ? c.signature : null, aiTone: null, aiReason: reason };
     await NotificationJob.updateOne({ _id: c.job._id, status: 'pending' }, { $set: update });
     if (line) {
       accepted += 1;
