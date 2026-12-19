@@ -292,3 +292,7 @@ Feito com a Evolution e a IA de mentira; nada foi mandado ao grupo de verdade e 
    aberto: voltar ao plano (reserva: reação com ✅).
 7. Ligar "resumo no grupo" no cartão e acompanhar uma manhã: resumo e enquetes juntos, sem
    repetir; depois, a missão 14 (uma semana de uso).
+
+### Conferência real da enquete (19/12/2026, autorizada pelo dono)
+
+Enquete "Teste de enquete (pode votar)" com "Teste A" e "Teste B" (tarefas diárias do Victor), mandada pelo servidor. No grupo, por enquanto, só o Victor (período de teste). Voto nas duas: as duas ficaram feitas no app, em nome do Victor. Tirou o voto do Teste A: ele voltou a ficar aberto e o Teste B continuou feito. Nenhum "voto ignorado" no log. Depois as tarefas, o registro da enquete e os 2 avisos ligados a elas foram apagados. Falta: conferir com a Clara no grupo (voto dela) e a semana de uso (Missão 14).
