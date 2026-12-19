@@ -35,13 +35,22 @@ function startEnd(event, firstKey) {
 const compact = (key) => key.replace(/-/g, '');
 const keyDate = (key) => new Date(`${key}T00:00:00.000Z`);
 
-// O dia da regra conforme o mês: mensal e anual (os casos que não batem com o
-// Google entram aqui na missão 4).
+// O dia da regra no mês. O app cai no último dia dos meses curtos; o Google
+// pularia o mês. Dia 31 vira "último dia"; 29 e 30 viram "o último entre 28,
+// 29 (e 30)", que dá o 28 ou 29 em fevereiro e o dia certo nos outros meses.
 function monthlyPart(dayOfMonth) {
+  if (dayOfMonth === 31) return 'BYMONTHDAY=-1';
+  if (dayOfMonth >= 29) {
+    const days = [];
+    for (let d = 28; d <= dayOfMonth; d += 1) days.push(d);
+    return `BYMONTHDAY=${days.join(',')};BYSETPOS=-1`;
+  }
   return `BYMONTHDAY=${dayOfMonth}`;
 }
 
+// 29/02: o app cai em 28/02 nos anos comuns; vira "último dia de fevereiro".
 function yearlyPart(month, dayOfMonth) {
+  if (month === 2 && dayOfMonth === 29) return 'BYMONTH=2;BYMONTHDAY=-1';
   return `BYMONTH=${month};BYMONTHDAY=${dayOfMonth}`;
 }
 

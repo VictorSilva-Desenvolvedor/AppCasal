@@ -90,3 +90,39 @@ describe('eventMapper — repetição simples (UC3)', () => {
     expect(g.start).toEqual({ date: '1990-05-14' });
   });
 });
+
+describe('eventMapper — os casos que não batem com o Google (UC4 a UC7)', () => {
+  const rule = (r) => ({ recurring: true, recurrenceRule: { interval: 1, daysOfWeek: [], endDate: null, endCount: null, ...r } });
+
+  test('UC4: mensal no dia 31 vira "último dia do mês"', () => {
+    const g = toGoogleEvent(ev({ date: day('2027-01-31'), ...rule({ frequency: 'monthly' }) }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1']);
+  });
+
+  test('UC5: mensal nos dias 29 e 30 cai no último dia de fevereiro', () => {
+    expect(toGoogleEvent(ev({ date: day('2027-01-29'), ...rule({ frequency: 'monthly' }) })).recurrence).toEqual([
+      'RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28,29;BYSETPOS=-1',
+    ]);
+    expect(toGoogleEvent(ev({ date: day('2027-01-30'), ...rule({ frequency: 'monthly' }) })).recurrence).toEqual([
+      'RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28,29,30;BYSETPOS=-1',
+    ]);
+  });
+
+  test('UC6: anual em 29/02 vira "último dia de fevereiro"', () => {
+    const g = toGoogleEvent(ev({ date: day('2028-02-29'), ...rule({ frequency: 'yearly' }) }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=YEARLY;INTERVAL=1;BYMONTH=2;BYMONTHDAY=-1']);
+  });
+
+  test('UC7: a cada 2 semanas com a primeira data fora dos dias marcados começa na primeira ocorrência real', () => {
+    // Criado numa quarta (23/12/2026), "segunda e terça, a cada 2 semanas":
+    // a semana da quarta não tem mais nenhum dia; a primeira é a segunda 04/01.
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), time: '10:00', ...rule({ frequency: 'weekly', interval: 2, daysOfWeek: [1, 2] }) }));
+    expect(g.start.dateTime).toBe('2027-01-04T10:00:00');
+    expect(g.recurrence).toEqual(['RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU;WKST=SU']);
+  });
+
+  test('UC7: semanal criado numa quarta para segunda e sexta começa na sexta', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), ...rule({ frequency: 'weekly', daysOfWeek: [1, 5] }) }));
+    expect(g.start).toEqual({ date: '2026-12-25' });
+  });
+});
