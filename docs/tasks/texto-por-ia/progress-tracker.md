@@ -1,6 +1,6 @@
 # Tarefa: Texto dos avisos escrito por IA
 
-**Status**: Brainstormed · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: avisos-essenciais, frases-de-teste
+**Status**: Missões 1 a 15 feitas (19/12/2026); falta a 16 (uso real) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: avisos-essenciais, frases-de-teste
 
 Caminhos relativos a `calendario-web/`. Um aviso tem duas linhas: o **título** (em negrito no celular) e a **segunda linha** (o texto abaixo dele). "Fato" é qualquer dado que vem do banco: nome, número, hora, dia. "Texto fixo" é a frase pronta que o código monta sozinho.
 
@@ -168,22 +168,56 @@ Só com IA de verdade (comando de avaliação, fora do `npm test`): taxa de desc
 
 ## Missões
 
-- [ ] Missão 1: Backend — o contrato do tipo de aviso passa a dizer se aceita IA, se o tom é sensível e quais fatos o texto usa — verify: test (UC1)
-- [ ] Missão 2: Backend — títulos com o fato principal nos tipos que aceitam IA, e três variações do texto fixo de reserva em rodízio — verify: test (UC1, UC2)
-- [ ] Missão 3: Backend — conferente da segunda linha: descarta número, hora, dia, quantidade por extenso e nome que não estão nos fatos do aviso — verify: test (UC3)
-- [ ] Missão 4: Backend — filtro de repetição contra as últimas 30 linhas enviadas à pessoa — verify: test (UC4)
-- [ ] Missão 5: Backend — contexto do dia por pessoa: o que já fez, sequências, nome do humor, o que o parceiro fez e as últimas linhas, sem dinheiro e sem notas — verify: test (UC5)
-- [ ] Missão 6: Backend — instruções e formato obrigatório de resposta, iguais para os dois fornecedores, com os três tons — verify: test (UC6)
-- [ ] Missão 7: Backend — chamada de escrita ao lado do `interpret`, pelos mesmos fornecedores, com prazo e contagem de tokens e tempo — verify: test (UC7)
-- [ ] Missão 8: Backend — lote da manhã: uma chamada por pessoa para os avisos do dia, guardando no aviso a linha aprovada e o resumo dos fatos — verify: test (UC8)
-- [ ] Missão 9: Backend — na hora do envio, a fila usa a linha da IA só se os fatos continuam os mesmos, e grava a origem — verify: test (UC9)
-- [ ] Missão 10: Backend — refazer quando algo muda: lotes pequenos para avisos novos ou alterados, e tentativa com prazo curto nos avisos imediatos — verify: test (UC10)
-- [ ] Missão 11: Backend — tom por pessoa, com a trava do tom sensível — verify: test (UC6)
-- [ ] Missão 12: Backend — trava de segurança: falhas seguidas, teto diário de chamadas e chave de desligar a IA dos avisos — verify: test (UC11)
-- [ ] Missão 13: Backend — registro de custo e demora de cada chamada e do motivo de cada descarte — verify: test (UC12)
-- [ ] Missão 14: Avaliação — comando que escreve avisos de exemplo nos três tons em cada IA e grava o placar em `docs/tasks/texto-por-ia/placar.md` — verify: build
-- [ ] Missão 15: Backend — ligar o lote das 6h30 e os lotes pequenos ao relógio, um de cada vez e fora da rodada do minuto — verify: test (UC8, UC10)
-- [ ] Missão 16: Verificação em uso — três dias com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
+- [x] Missão 1: Backend — o contrato do tipo de aviso passa a dizer se aceita IA, se o tom é sensível e quais fatos o texto usa — verify: test (UC1)
+- [x] Missão 2: Backend — títulos com o fato principal nos tipos que aceitam IA, e três variações do texto fixo de reserva em rodízio — verify: test (UC1, UC2)
+- [x] Missão 3: Backend — conferente da segunda linha: descarta número, hora, dia, quantidade por extenso e nome que não estão nos fatos do aviso — verify: test (UC3)
+- [x] Missão 4: Backend — filtro de repetição contra as últimas 30 linhas enviadas à pessoa — verify: test (UC4)
+- [x] Missão 5: Backend — contexto do dia por pessoa: o que já fez, sequências, nome do humor, o que o parceiro fez e as últimas linhas, sem dinheiro e sem notas — verify: test (UC5)
+- [x] Missão 6: Backend — instruções e formato obrigatório de resposta, iguais para os dois fornecedores, com os três tons — verify: test (UC6)
+- [x] Missão 7: Backend — chamada de escrita ao lado do `interpret`, pelos mesmos fornecedores, com prazo e contagem de tokens e tempo — verify: test (UC7)
+- [x] Missão 8: Backend — lote da manhã: uma chamada por pessoa para os avisos do dia, guardando no aviso a linha aprovada e o resumo dos fatos — verify: test (UC8)
+- [x] Missão 9: Backend — na hora do envio, a fila usa a linha da IA só se os fatos continuam os mesmos, e grava a origem — verify: test (UC9)
+- [x] Missão 10: Backend — refazer quando algo muda: lotes pequenos para avisos novos ou alterados, e tentativa com prazo curto nos avisos imediatos — verify: test (UC10)
+- [x] Missão 11: Backend — tom por pessoa, com a trava do tom sensível — verify: test (UC6)
+- [x] Missão 12: Backend — trava de segurança: falhas seguidas, teto diário de chamadas e chave de desligar a IA dos avisos — verify: test (UC11)
+- [x] Missão 13: Backend — registro de custo e demora de cada chamada e do motivo de cada descarte — verify: test (UC12)
+- [x] Missão 14 (comando pronto e testado com a IA de mentira; o placar com a IA de verdade fica para o roteiro de conferência): Avaliação — comando que escreve avisos de exemplo nos três tons em cada IA e grava o placar em `docs/tasks/texto-por-ia/placar.md` — verify: build
+- [x] Missão 15: Backend — ligar o lote das 6h30 e os lotes pequenos ao relógio, um de cada vez e fora da rodada do minuto — verify: test (UC8, UC10)
+- [ ] Missão 16 (pendente: precisa de três dias de uso com os dois celulares, com a IA de verdade): Verificação em uso — três dias com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
+
+## Como ficou no código (19/12/2026)
+
+O plano foi escrito antes de `catalogo-completo`, `ajustes-de-avisos`, `medir-avisos` e da escolha do Gemini. Onde ele dizia outra coisa, valeu o código de hoje:
+
+- **Contrato no catálogo.** Todo tipo tem `ai` (`null` ou `{ facts, sensitive?, compose?, immediate? }`), em `services/notify/catalog.js`. Aceitam IA: `A.vespera`, `A.1h`, `A.15min`, `A.na-hora`, `A.contagem`, `B.na-hora`, `B.sequencia-em-risco` (só com um hábito) e `E.bloco-fechado`, como o plano pedia, e mais `E.humor` (pedido de `catalogo-completo`: a IA concorda o gênero pelo nome, o motivo entra depois, pelo servidor). `E.direto` já não existe. `A.foi` ficou de fora: tem botões de resposta e a pergunta é o próprio fato. Os tipos de `catalogo-completo` continuam com texto fixo; para ligar um, basta declarar `ai.facts`.
+- **Títulos.** Os três de hora marcada passaram a trazer a hora no título ("Dentista às 15h, em 1 hora", "Dentista às 15h: é agora"). Os demais já traziam o fato principal. Título com mais de 45 caracteres não vai para a IA.
+- **Três variações** do texto fixo só nos tipos que aceitam IA (`wording.rotate`: uma por dia, nunca a de ontem). Nos tipos de lista, a segunda linha é a própria lista e continua uma só. As variações dos outros tipos de `catalogo-completo` ficam pendentes.
+- **Teto de chamadas: 40 por casal por dia** (o plano dizia 80). A cota gratuita do Gemini (`gemini-3.5-flash-lite`, cerca de 350 por dia) é dividida com o robô, que tem prioridade. Como é garantido, em `services/notify/text/guard.js`, antes de cada chamada:
+  - `NOTIFY_AI_DAILY_CALLS` (padrão 40) chamadas com o motivo `notify` no `AiUsage` do casal no dia;
+  - `NOTIFY_AI_SHARED_STOP` (padrão 250): somando robô e avisos, de todos os casais, no Gemini, no dia; a partir daí os avisos param e as cerca de 100 restantes ficam para o robô;
+  - três falhas seguidas param os avisos até o dia seguinte (contagem na memória do processo; o teto continua valendo depois de reiniciar);
+  - `NOTIFY_AI_ENABLED=false` desliga tudo; sem a chave do fornecedor, também fica desligado;
+  - a escrita não usa o modelo de reserva nem a nova tentativa em 503 do robô: cada tentativa seria mais uma chamada.
+- **Quantas chamadas num dia normal:** uma por pessoa às 6h30 (só se ela tem aviso com IA pendente), uma por pessoa ao ligar o servidor entre 6h30 e 22h (só se faltar linha), o lote pequeno a cada 30 minutos das 7h às 21h30 (só quando um aviso das próximas 3 horas ficou sem linha válida: compromisso remarcado, o par marcou o hábito do casal, aviso novo) e uma por humor do par registrado. Conta esperada: de 5 a 15 por dia para o casal.
+- **Lote por pessoa, até 20 avisos por chamada.** Opção reprovada pelo conferente ou pela repetição dá lugar à seguinte; nenhuma boa, o aviso fica com o texto fixo e o lote pequeno não pede de novo para os mesmos fatos. Falha da chamada (prazo, 503) deixa tentar de novo no lote seguinte, dentro do teto.
+- **Pergunta é sempre recusada** pelo conferente (nenhum tipo com IA tem botão de responder). O exemplo brincalhão do plano, que era pergunta, foi trocado.
+- **Últimas linhas:** as 15 mais recentes da IA vão no pedido; o filtro compara com as 30 mais recentes da IA e, por tipo, com as dos últimos 14 dias. Linhas do texto fixo não entram.
+- **O que vai para a IA:** nomes das duas pessoas, dia da semana e faixa do dia, contagens de tarefas, nomes dos hábitos do dia, só o nome da emoção de hoje (da pessoa e do par) e as últimas linhas. Nunca valores em dinheiro, a nota ou o motivo do humor (teste em `tests/integration/services/notify/text/context.test.js`).
+- **Medição:** cada chamada soma no `AiUsage` com o motivo `notify` (a aba "Uso da IA" mostra "(N dos avisos)" no dia) e grava o detalhe em `NotifyTextRun` (tempo, tokens, avisos, aceitos, descartes por motivo). Cada aviso enviado guarda `bodySource` e `aiReason`.
+- **Página Avisos:** o bloco "Como fala" aparece quando a IA dos avisos está ligada (`toneAvailable = guard.isEnabled()`), com exemplos novos que não inventam horário.
+- **Relógio:** `texto-dos-avisos` às 6h30, `refazer-textos` a cada 30 minutos das 7h às 21h30, e no boot (`writeTextsIfLate`, sem segurar o boot). Os lotes passam por uma fila única (`oneAtATime`) e nunca pela rodada do minuto.
+- **Testes:** a IA de mentira dos avisos é `tests/helpers/fakeNotifyAi.js`; `tests/setupEnv.js` deixa a IA dos avisos desligada em toda a suíte.
+
+## Conferência com a IA de verdade (para quando a cota voltar)
+
+Nenhum teste desta tarefa chamou o Gemini (a cota de 19/12 tinha acabado). Roteiro curto:
+
+1. Placar: `cd calendario-web/backend && npm run eval:notify -- --write`. Gasta **3 chamadas** (um lote de 9 avisos por tom, só no Gemini). Com `--days 3` mede a repetição entre dias e gasta 9. Conferir em `docs/tasks/texto-por-ia/placar.md` a taxa de descarte por tom (acima de um terço, ajustar as instruções ou desligar o tom) e ler as amostras.
+2. Na VPS, depois de publicar: confirmar que `NOTIFY_AI_ENABLED` não está `false`. No dia seguinte, depois das 6h30, a aba "Uso da IA" mostra "(N dos avisos)"; esperar de 2 a 3 chamadas da manhã. Testar só com a conta Teste.
+3. Com a conta Teste, registrar um humor difícil e conferir no aviso do par: frase concordando o gênero, "Motivo: ..." no fim, tom carinhoso mesmo com brincalhão escolhido. Gasta 1 chamada.
+4. Desligar com `NOTIFY_AI_ENABLED=false`, reiniciar e conferir que o próximo aviso sai no horário com o texto fixo e que o bloco "Como fala" some.
+
+Total do roteiro: cerca de 6 chamadas, fora as do uso normal.
 
 ## Como saber que ficou pronto
 
