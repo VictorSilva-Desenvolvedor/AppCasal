@@ -42,6 +42,9 @@ function defaultJobs() {
     // Perguntas do robô vencidas: grava o palpite com "confira" (cerebro-do-robo).
     // Não chama a IA.
     { name: 'perguntas-vencidas', cron: '* * * * *', run: () => require('./bot/pending').sweepExpiredPending() },
+    // Medição dos avisos (medir-avisos): o resumo de ontem por pessoa, tipo e
+    // hora, e a limpeza dos avisos com mais de 90 dias.
+    { name: 'resumo-dos-avisos', cron: '30 3 * * *', run: () => require('./notify/dailyStats').nightly() },
   ];
 }
 

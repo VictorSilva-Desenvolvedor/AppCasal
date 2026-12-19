@@ -40,6 +40,7 @@ describe('despertadores (UC1)', () => {
       ['recontar-o-dia', '0 12,17 * * *'],
       ['resumo-da-semana', '0 19 * * 0'],
       ['perguntas-vencidas', '* * * * *'],
+      ['resumo-dos-avisos', '30 3 * * *'],
     ]);
   });
 });
