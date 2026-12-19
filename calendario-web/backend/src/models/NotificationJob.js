@@ -44,6 +44,16 @@ const notificationJobSchema = new mongoose.Schema(
     title: { type: String, default: '' },
     body: { type: String, default: '' },
     bodySource: { type: String, enum: ['fixed', 'ai'], default: 'fixed' },
+    // Segunda linha escrita pela IA (texto-por-ia), guardada antes do envio
+    // com a assinatura dos fatos que ela usou: na hora de enviar, fatos
+    // diferentes jogam a linha fora e sai o texto fixo. `aiReason`: por que
+    // não há linha ou por que ela não saiu ('stale', 'check:number', 'repeat',
+    // 'no-line', 'cap', 'failing', 'timeout'...).
+    aiLine: { type: String, default: '' },
+    aiFactsKey: { type: String, default: null },
+    aiTone: { type: String, default: null },
+    aiReason: { type: String, default: '' },
+    aiWrittenAt: { type: Date, default: null },
     via: { type: String, default: null },
 
     // Fatos do aviso (catalogo-completo; costuras.md "NotificationJob.facts"):
