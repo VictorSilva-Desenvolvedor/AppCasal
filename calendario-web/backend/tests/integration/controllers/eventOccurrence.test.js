@@ -182,3 +182,97 @@ describe('mudar só um dia (UC3)', () => {
     expect(await Event.countDocuments()).toBe(1);
   });
 });
+
+describe('este e os próximos (UC4)', () => {
+  test('mudar a hora: a série antiga termina na véspera e a nova começa no dia tocado', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'following', changes: { time: '16:00' } });
+
+    expect(res.status).toBe(200);
+    const old = await Event.findById(event._id);
+    expect(old.time).toBe('15:00');
+    expect(old.recurrenceRule.endDate.toISOString()).toBe('2026-12-15T00:00:00.000Z');
+
+    const next = await Event.findById(res.body.created._id);
+    expect(next.date.toISOString()).toBe('2026-12-16T00:00:00.000Z');
+    expect(next.time).toBe('16:00');
+    expect(next.recurring).toBe(true);
+    expect(next.recurrenceRule.frequency).toBe('weekly');
+    expect(next.recurrenceRule.daysOfWeek).toEqual([3]);
+    expect(next.color).toBe('#00aa00');
+    expect(next.attachments).toHaveLength(1);
+    expect(String(next.onlyFor)).toBe(String(partner._id));
+    expect(String(next.seriesOf)).toBe(String(event._id));
+
+    expect(daysOf([old, next], '2026-12-01', '2026-12-31')).toEqual([
+      '2026-12-02 15:00',
+      '2026-12-09 15:00',
+      '2026-12-16 16:00',
+      '2026-12-23 16:00',
+      '2026-12-30 16:00',
+    ]);
+  });
+
+  test('mudar o dia da semana leva a série junto', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'following', changes: { date: '2026-12-17' } });
+
+    expect(res.status).toBe(200);
+    const old = await Event.findById(event._id);
+    const next = await Event.findById(res.body.created._id);
+    expect(next.recurrenceRule.daysOfWeek).toEqual([4]);
+    expect(daysOf([old, next], '2026-12-01', '2026-12-31')).toEqual([
+      '2026-12-02 15:00',
+      '2026-12-09 15:00',
+      '2026-12-17 15:00',
+      '2026-12-24 15:00',
+      '2026-12-31 15:00',
+    ]);
+  });
+
+  test('a contagem de vezes continua de onde parou', async () => {
+    const event = await psicologo({ recurrenceRule: { frequency: 'weekly', daysOfWeek: [3], endCount: 4 } });
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'following', changes: { time: '16:00' } });
+
+    const old = await Event.findById(event._id);
+    const next = await Event.findById(res.body.created._id);
+    expect(next.recurrenceRule.endCount).toBe(2);
+    expect(daysOf([old, next])).toEqual(['2026-12-02 15:00', '2026-12-09 15:00', '2026-12-16 16:00', '2026-12-23 16:00']);
+  });
+
+  test('os dias pulados ficam com a série de cada lado', async () => {
+    const event = await psicologo({ skippedDates: ['2026-12-09', '2026-12-23'] });
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'following', changes: { time: '16:00' } });
+
+    expect((await Event.findById(event._id)).skippedDates).toEqual(['2026-12-09']);
+    expect((await Event.findById(res.body.created._id)).skippedDates).toEqual(['2026-12-23']);
+  });
+
+  test('a partir da primeira vez muda a série inteira, sem criar outra', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-02', scope: 'following', changes: { time: '16:00' } });
+
+    expect(res.status).toBe(200);
+    expect(res.body.created).toBeNull();
+    expect(await Event.countDocuments()).toBe(1);
+    expect((await Event.findById(event._id)).time).toBe('16:00');
+  });
+
+  test('apagar este e os próximos termina a série na véspera', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'following', remove: true });
+
+    expect(res.status).toBe(200);
+    const old = await Event.findById(event._id);
+    expect(daysOf([old])).toEqual(['2026-12-02 15:00', '2026-12-09 15:00']);
+    expect(await Event.countDocuments()).toBe(1);
+  });
+
+  test('apagar a partir da primeira vez apaga o compromisso', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-02', scope: 'following', remove: true });
+
+    expect(res.status).toBe(200);
+    expect(await Event.countDocuments()).toBe(0);
+  });
+});
