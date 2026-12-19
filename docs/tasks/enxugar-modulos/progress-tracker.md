@@ -1,6 +1,6 @@
 # Tarefa: Enxugar os módulos (o que sai, o que muda de lugar e o que é exportado e apagado)
 
-**Status**: Brainstormed · **Tipo**: Full-stack (com passos de operação no banco) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: chat-inicio
+**Status**: Código feito; falta a operação no banco (missões 19 e 20) · **Tipo**: Full-stack (com passos de operação no banco) · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 2 · **Depende de**: chat-inicio
 
 ## Problema
 
@@ -213,35 +213,58 @@ Testes que já existem e precisam continuar passando:
 
 Mudar de lugar e tirar o que não tem dado:
 
-- [ ] Missão 1: Frontend — testes das listas como devem ficar: módulos que permanecem e seção de cada endereço — verify: test (UC7, UC8)
-- [ ] Missão 2: Frontend — protótipo descartável de Configurações com as três variações, aprovado pelo dono e com a escolha anotada neste arquivo — verify: build
-- [ ] Missão 3: Frontend — o registro de atividades passa a morar em Configurações; o endereço antigo leva ao novo; rótulos antigos preservados — verify: test (UC9)
-- [ ] Missão 4: Full-stack — conferir que o convite saiu inteiro em `chat-inicio` e apagar o que tiver sobrado (estilos sem uso, seção do calendário, leitura no fornecedor de dados) — verify: test (UC6)
-- [ ] Missão 5: Frontend — Atividades sai da lista de módulos e das seções do calendário — verify: test (UC7, UC8)
-- [ ] Missão 6: Frontend — a Galeria sai: telas, rota, entrada na lista e estilos — verify: build
-- [ ] Missão 7: Frontend — a aba de simulações sai do Financeiro: tela, chamadas e estilos — verify: build
-- [ ] Missão 8: Frontend — saem a página antiga da tela inicial, os estilos dela e os textos que ainda dizem "lobby" — verify: build
-- [ ] Missão 9: Backend — o resumo da semana deixa de ler Doces — verify: test (UC1)
-- [ ] Missão 10: Frontend — a tela Resumo sai (quando o aviso semanal existir, conforme a pergunta 3) — verify: build
+- [x] Missão 1: Frontend — testes das listas como devem ficar: módulos que permanecem e seção de cada endereço — verify: test (UC7, UC8)
+- [x] Missão 2: Frontend — protótipo descartável de Configurações com as três variações, aprovado pelo dono e com a escolha anotada neste arquivo — verify: build
+- [x] Missão 3: Frontend — o registro de atividades passa a morar em Configurações; o endereço antigo leva ao novo; rótulos antigos preservados — verify: test (UC9)
+- [x] Missão 4: Full-stack — conferir que o convite saiu inteiro em `chat-inicio` e apagar o que tiver sobrado (estilos sem uso, seção do calendário, leitura no fornecedor de dados) — verify: test (UC6)
+- [x] Missão 5: Frontend — Atividades sai da lista de módulos e das seções do calendário — verify: test (UC7, UC8)
+- [x] Missão 6: Frontend — a Galeria sai: telas, rota, entrada na lista e estilos — verify: build
+- [x] Missão 7: Frontend — a aba de simulações sai do Financeiro: tela, chamadas e estilos — verify: build
+- [x] Missão 8: Frontend — saem a página antiga da tela inicial, os estilos dela e os textos que ainda dizem "lobby" — verify: build
+- [x] Missão 9: Backend — o resumo da semana deixa de ler Doces — verify: test (UC1)
+- [x] Missão 10: Frontend — a tela Resumo sai (quando o aviso semanal existir, conforme a pergunta 3) — verify: build
 
 Copiar e conferir:
 
-- [ ] Missão 11: Backend — rota de exportação de Doces e Atualizações, só do próprio casal, com contagem (as simulações não entram: ficam no banco) — verify: test (UC2)
-- [ ] Missão 12: Backend — a exportação entrega também uma planilha simples por módulo — verify: test (UC3)
-- [ ] Missão 13: Frontend — botão "Baixar meus dados" em Configurações, um por módulo — verify: build
+- [x] Missão 11: Backend — rota de exportação de Doces e Atualizações, só do próprio casal, com contagem (as simulações não entram: ficam no banco) — verify: test (UC2)
+- [x] Missão 12: Backend — a exportação entrega também uma planilha simples por módulo — verify: test (UC3)
+- [x] Missão 13: Frontend — botão "Baixar meus dados" em Configurações, um por módulo — verify: build
 - [ ] Missão 14: Operação — o dono baixa os arquivos, abre cada um e confere a contagem com o que as telas de Doces e Atualizações ainda mostram — verify: build
 
 Tirar o código dos módulos apagados:
 
-- [ ] Missão 15: Frontend — Doces sai: telas, rota, entrada na lista, chamadas, estilos e o teste dele — verify: build
-- [ ] Missão 16: Frontend — Atualizações sai: telas, rota, entrada na lista e chamadas; os estilos usados por Convites ficam — verify: build
-- [ ] Missão 17: Backend — saem as rotas e os controllers de Doces, Atualizações e Simulações; a exportação e os modelos ficam até o fim, e o modelo das simulações fica de vez — verify: test (UC5)
-- [ ] Missão 18: Backend — comando de apagar que exige o arquivo de cópia e confere tudo antes de apagar — verify: test (UC4)
+- [x] Missão 15: Frontend — Doces sai: telas, rota, entrada na lista, chamadas, estilos e o teste dele — verify: build
+- [x] Missão 16: Frontend — Atualizações sai: telas, rota, entrada na lista e chamadas; os estilos usados por Convites ficam — verify: build
+- [x] Missão 17: Backend — saem as rotas e os controllers de Doces, Atualizações e Simulações; a exportação e os modelos ficam até o fim, e o modelo das simulações fica de vez — verify: test (UC5)
+- [x] Missão 18: Backend — comando de apagar que exige o arquivo de cópia e confere tudo antes de apagar — verify: test (UC4)
 
 Apagar, por último:
 
 - [ ] Missão 19: Operação — apagar do banco os dados de Doces e Atualizações com o comando e os arquivos da missão 14; os dados das simulações não são tocados — verify: build
 - [ ] Missão 20: Full-stack — conferência depois de apagar: contagem zero de Doces e Atualizações no banco, simulações intactas, arquivos guardados, app sem os módulos; saem do código os modelos de Doces e Atualizações, as sementes, a exportação, o botão e o comando; testes e build — verify: build
+
+## Execução (19/12/2026)
+
+O plano estava defasado em vários pontos; valeu o código de hoje e o pedido do coordenador:
+
+- **Missão 2 (protótipo).** Não houve protótipo: a regra da execução foi "telas: só o funcional". Ficou a **Variação C**: a página de Configurações de hoje, com uma linha "Registro de atividades" no fim (mesmo padrão da linha "Avisos"), que abre `/app/configuracoes/atividades`. O filtro por pessoa continua; as linhas antigas de Doces e Convites mantêm o rótulo (`features/settings/activityLabels.js`). Não há botão "Baixar meus dados" (ver missões 11 a 13).
+- **Missões 1, 3 e 5.** `ActivityPage` virou `features/settings/AtividadesPage.jsx`; `/app/atividades` redireciona. A lista de módulos e as seções já saíram enxutas de uma vez (Resumo, Doces, Galeria, Atividades e Atualizações); as telas foram saindo nas missões seguintes. Configurações ganhou seção própria (`configuracoes`): os atalhos do calendário não aparecem mais lá.
+- **Missão 4.** O convite já tinha saído inteiro em `chat-inicio` (sem modelo, rota, tela ou chamada). Sobraram só as classes `update-*`, que saíram na missão 16 porque mais ninguém as usava. O campo `notifyOnInvite` de `Settings` ficou (é dado gravado; sem tela).
+- **Missão 8.** `LobbyPage.jsx` já não existia; `lobby.css` só tinha os estilos de juntar o casal e virou `casal.css`.
+- **Missões 9 e 10.** O aviso `H.semanal` já existia (`catalogo-completo`), então a tela Resumo saiu junto com a rota `/api/weekly-summary` e o controller. As contas continuam em `services/weeklySummary.js` (sem Doces); o teste foi para `tests/integration/services/weeklySummary.test.js`.
+- **Missões 11 a 14 (trocadas).** Em vez de rota de exportação e botão no app, a cópia é feita por um comando no servidor, no padrão de `migrateAlternado.js`: `src/limparModulos.js` (não lê o `.env`; endereço em `--banco=`). `exportar` grava em `backups/` a cópia fiel (`modulos-<banco>-<data>.json`, EJSON: volta com os mesmos tipos) e uma planilha por módulo (`-doces.csv`, `-atualizacoes.csv`, separador `;`, datas do Brasil). As regras ficam em `src/services/moduleCleanup.js` e leem as coleções direto (`candyentries`, `updaterequests`), sem modelo. A missão 14 (conferência do dono) passa a ser abrir os arquivos gerados pelo `exportar` na VPS.
+- **Missões 15 a 17.** Saíram as telas, rotas, controllers e **também os modelos** de Doces e Atualizações (o comando não precisa deles), `candyLimits.js`, `seedUpdateRequests.js`, a menção em `migrateTeams.js`, `generateTaskDraft` (sem outro uso) e `MoveControls` (a Watchlist já não usava). O modelo `FinanceSimulation` fica e passou a ser carregado por `coupleService.js`, para a junção de dois espaços continuar levando as simulações. O código publicado não lê essas coleções: funciona com os dados ainda no banco e depois de apagados.
+- **Missão 18.** `apagar` usa a cópia mais recente do mesmo banco em `backups/` e recusa se ela tiver mais de 24 horas, se a contagem de algum módulo não bater ou se algum registro do banco não estiver nela (diz qual). Sem `--confirmar` só mostra; com `--confirmar` apaga só os registros que estão na cópia e roda a conferência. `conferir` termina com erro se sobrou Doce ou Atualização e mostra as simulações (que ficam). Testado de ponta a ponta num banco em memória.
+
+**Missões 19 e 20 (operação, depois de publicar e com a confirmação do dono), na VPS, em `calendario-web/backend`:**
+
+1. `node src/limparModulos.js exportar --banco=<endereço>` e guardar os três arquivos de `backups/` fora da VPS;
+2. abrir as planilhas e conferir as contagens;
+3. `node src/limparModulos.js apagar --banco=<endereço>` (só mostra);
+4. `node src/limparModulos.js apagar --banco=<endereço> --confirmar` (no mesmo dia da cópia);
+5. `node src/limparModulos.js conferir --banco=<endereço>`: deve dizer "Doces 0, Atualizações 0 ... OK".
+
+Depois disso, numa limpeza futura, saem `limparModulos.js` e `services/moduleCleanup.js` (com os testes).
 
 ## Como saber que ficou pronto
 

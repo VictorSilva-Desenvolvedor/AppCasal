@@ -160,6 +160,9 @@ Acrescentado depois dos planos de `sem-vez-alternada`, `habito-tarefa`, `acoes-r
 Peças usadas por mais de uma tarefa da Entrega 2, que só a última a rodar pode apagar:
 `useEmotionJarPhysics.js` e `useDeviceTilt.js` (Doces e o pote de emoções), `MoveControls.jsx`
 (Atualizações e Watchlist), e os estilos `update-*`, que Convites também usava (o convite sai em `chat-inicio`, que deixa esses estilos onde estão).
+Situação em 19/12/2026 (`enxugar-modulos`): `MoveControls.jsx` e os estilos `update-*` foram apagados; `useEmotionJarPhysics.js` e `useDeviceTilt.js` ficam (o pote continua).
+
+Comandos avulsos do servidor ficam em `calendario-web/backend/src/`, ao lado de `seed.js`, não leem o `.env` (endereço em `--banco=`) e gravam cópias em `backups/` (fora do git): `migrateAlternado.js` (`sem-vez-alternada`) e `limparModulos.js` (`enxugar-modulos`: `exportar`, `apagar`, `conferir` de Doces e Atualizações).
 
 ## Google e WhatsApp
 
