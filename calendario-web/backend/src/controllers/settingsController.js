@@ -95,8 +95,9 @@ async function update(req, res) {
   }
 
   await settings.save();
-  // Vale na hora, também para o que já estava na fila.
-  if (notify !== undefined) {
+  // Vale na hora, também para o que já estava na fila (o silêncio mexe na
+  // hora dos resumos do dia).
+  if (notify !== undefined || quietStart !== undefined || quietEnd !== undefined || quietEnabled !== undefined) {
     try {
       await queue.preferencesChanged({ user: req.userId });
     } catch (err) {

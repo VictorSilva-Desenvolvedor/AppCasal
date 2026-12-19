@@ -53,4 +53,34 @@ const PERIOD_KEYS = Object.keys(PERIODS);
 // Aviso do parceiro: espera para dar tempo de desmarcar um toque errado.
 const PARTNER_DELAY_MS = 2 * 60 * 1000;
 
-module.exports = { TIMES, PERIODS, PERIOD_KEYS, PARTNER_DELAY_MS };
+// "HH:MM" <-> minutos do dia.
+const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const toTime = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const NOON = 12 * 60;
+
+// Hora dos dois resumos para uma pessoa (ajustes-de-avisos): o da manhã sai na
+// mais tarde entre 7h e o fim do silêncio; o fechamento, na mais cedo entre
+// 21h45 e 15 minutos antes do silêncio. Só conta o silêncio que acaba de
+// manhã ou começa à tarde/noite; silêncio desligado não mexe.
+function summaryTimesFor(settings) {
+  const out = {
+    morning: TIMES.morningSummary,
+    morningUntil: TIMES.morningSummaryUntil,
+    night: TIMES.nightSummary,
+    nightUntil: TIMES.nightSummaryUntil,
+  };
+  if (settings?.quietEnabled === false) return out;
+  const end = toMin(settings?.quietEnd || '04:30');
+  const start = toMin(settings?.quietStart || '22:00');
+  if (end < NOON && end > toMin(out.morning)) {
+    out.morning = toTime(end);
+    out.morningUntil = toTime(Math.max(toMin(TIMES.morningSummaryUntil), end + 60));
+  }
+  if (start >= NOON && start - 15 < toMin(out.night)) {
+    out.night = toTime(start - 15);
+    out.nightUntil = toTime(start);
+  }
+  return out;
+}
+
+module.exports = { TIMES, PERIODS, PERIOD_KEYS, PARTNER_DELAY_MS, summaryTimesFor };

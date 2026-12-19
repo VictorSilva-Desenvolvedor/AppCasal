@@ -5,7 +5,8 @@ const User = require('../../../models/User');
 const { PRIORITY, defineType } = require('../catalog');
 const { zonedDateTime } = require('../../../utils/dayKey');
 const { buildMorningSummary, buildNightSummary } = require('../summaries');
-const { TIMES } = require('../timetable');
+const Settings = require('../../../models/Settings');
+const { summaryTimesFor } = require('../timetable');
 
 function summaryType({ code, build, at, until, validityMs }) {
   defineType({
@@ -23,11 +24,13 @@ function summaryType({ code, build, at, until, validityMs }) {
     build: (job, data) => ({ title: data.summary.title, body: data.summary.body, link: '/app' }),
     planDay: async ({ user, dayKey }) => {
       if (!(await build({ user, dayKey }))) return [];
+      // A hora acompanha o silêncio da pessoa (ajustes-de-avisos).
+      const times = summaryTimesFor(await Settings.findOne({ user: user._id }).lean());
       return [
         {
           key: [code, user._id, dayKey].join(':'),
-          sendAt: zonedDateTime(dayKey, TIMES[at]),
-          expiresAt: zonedDateTime(dayKey, TIMES[until]),
+          sendAt: zonedDateTime(dayKey, times[at]),
+          expiresAt: zonedDateTime(dayKey, times[until]),
           tag: `${code}:${dayKey}`,
           link: '/app',
         },
@@ -36,5 +39,5 @@ function summaryType({ code, build, at, until, validityMs }) {
   });
 }
 
-summaryType({ code: 'H.manha', build: buildMorningSummary, at: 'morningSummary', until: 'morningSummaryUntil', validityMs: 4 * 60 * 60 * 1000 });
-summaryType({ code: 'H.fechamento', build: buildNightSummary, at: 'nightSummary', until: 'nightSummaryUntil', validityMs: 105 * 60 * 1000 });
+summaryType({ code: 'H.manha', build: buildMorningSummary, at: 'morning', until: 'morningUntil', validityMs: 4 * 60 * 60 * 1000 });
+summaryType({ code: 'H.fechamento', build: buildNightSummary, at: 'night', until: 'nightUntil', validityMs: 105 * 60 * 1000 });
