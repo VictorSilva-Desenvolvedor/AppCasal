@@ -217,7 +217,7 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [x] Missão 14: Backend — rodada no relógio de minuto, sem sobreposição e com lote máximo; uma conferência completa por dia, de madrugada — verify: test (UC20) (sem a conferência de madrugada: a rodada do minuto já compara tudo)
 - [x] Missão 15: Backend — as ações de compromisso pedem uma rodada imediata — verify: test (UC21) (o empurrão fica em `actions/announce.js`, por onde todas passam)
 - [ ] Missão 16: Frontend — cartão "Google Agenda" em Configurações, um por pessoa: conectar (pelo navegador), estado, última ida, erro, reconectar, desconectar, reenviar tudo; mostra se o par já conectou a dele — verify: build
-- [ ] Missão 17: Frontend — texto de estado do cartão como função pura — verify: test (UC22)
+- [x] Missão 17: Frontend — texto de estado do cartão como função pura — verify: test (UC22)
 - [ ] Missão 18: Infra — cadastro do app no Google (tela de consentimento publicada, endereço de retorno no domínio da VPS), chaves e chave de cifra nas variáveis da VPS — verify: build
 - [ ] Missão 19: Verificação — nas duas contas Google reais, criar no app os casos estranhos da tabela, um compromisso dos dois e um só de uma pessoa, e conferir as datas e quem recebeu no Google Agenda ao longo de um ano; anotar o resultado em `docs/tasks/agenda-google/pesquisa.md` — verify: build
 
