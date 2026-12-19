@@ -202,7 +202,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 Missões de pesquisa e de infraestrutura não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou", e a conferência de verdade está em "Como saber que ficou pronto".
 
 - [x] Missão 1: Pesquisa — confirmar na documentação do Google: permissões mínimas para criar agenda própria e escrever eventos; validade da autorização em modo teste e em produção; identificador de evento escolhido pelo app e o que acontece ao recriar um apagado; lembretes por pessoa; formato aceito de repetição, exceção e data extra (`WKST`, `BYSETPOS`, `EXDATE`, `RDATE`); bloqueio de login em janela embutida; limites de uso, agora com duas contas escrevendo. Registrar em `docs/tasks/agenda-google/pesquisa.md` e corrigir este plano — verify: build
-- [ ] Missão 2: Backend — tradutor: compromisso com hora (início em São Paulo, fim 1h depois) e compromisso de dia inteiro — verify: test (UC1, UC2)
+- [x] Missão 2: Backend — tradutor: compromisso com hora (início em São Paulo, fim 1h depois) e compromisso de dia inteiro — verify: test (UC1, UC2)
 - [ ] Missão 3: Backend — tradutor: repetição simples, com intervalo, com fim em data, com fim após N vezes e o antigo "repete" — verify: test (UC3)
 - [ ] Missão 4: Backend — tradutor: os casos que não batem (dia 31, dias 29 e 30, 29/02, semanal com intervalo, primeira data fora dos dias marcados) — verify: test (UC4, UC5, UC6, UC7)
 - [ ] Missão 5: Backend — teste de comparação entre as datas do app e as da regra enviada, para uma lista de regras, em 3 anos — verify: test (UC8)
