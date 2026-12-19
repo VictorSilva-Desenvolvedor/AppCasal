@@ -198,14 +198,50 @@ Só à mão, no aparelho: o som de cada grupo no Android; o estado dos canais li
 - [x] Missão 7: Backend — ligar e desligar o silêncio, a caixa de hora marcada, e pausar e retomar com a hora calculada pelo servidor — verify: test (UC7, UC8)
 - [x] Missão 8: Backend — resumo da manhã e fechamento acompanham o início e o fim do silêncio de cada pessoa — verify: test (UC9)
 - [x] Missão 9: Backend — a resposta das preferências passa a trazer a lista de famílias e tipos e a estimativa de avisos por nível — verify: test (UC10)
-- [ ] Missão 10: Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build
-- [ ] Missão 11: Frontend — frases e contas da página em funções puras, e o app passando a ler e gravar as preferências novas — verify: test (UC11)
-- [ ] Missão 12: Frontend — interruptor e seletor de opções na biblioteca de componentes, nos temas claro, escuro e de cor — verify: build
-- [ ] Missão 13: Frontend — página "Avisos" com a entrada em Configurações e os blocos "Agora", "Quanto" e "À noite" — verify: build
-- [ ] Missão 14: Frontend — bloco "O que avisar": famílias, "Mais opções" por tipo e a escolha de som — verify: build
-- [ ] Missão 15: Frontend — blocos "Como fala" e "Este aparelho", com ativar e teste movidos para cá e os estados de bloqueado e sem suporte — verify: build
-- [ ] Missão 16: Frontend — retirar as cinco caixas antigas de "Preferências do sistema" e a chave de canal que ninguém lê — verify: build
-- [ ] Missão 17: Verificação em uso — roteiro de "Como saber que ficou pronto" nos dois celulares e num navegador — verify: build
+- [~] Missão 10 (cancelada em 18/12/2026: a tela de Configurações vai ser refeita no redesign; agora só o funcional, com os componentes que existem): Frontend — protótipo descartável com as três variações, aprovado pelo dono do projeto e com a escolha anotada neste arquivo — verify: build
+- [x] Missão 11: Frontend — frases e contas da página em funções puras, e o app passando a ler e gravar as preferências novas — verify: test (UC11)
+- [~] Missão 12 (cancelada pelo mesmo motivo: a página usa caixa de marcar, botão de opção e `select` que já existem; interruptor e seletor ficam para o redesign): Frontend — interruptor e seletor de opções na biblioteca de componentes, nos temas claro, escuro e de cor — verify: build
+- [x] Missão 13: Frontend — página "Avisos" com a entrada em Configurações e os blocos "Agora", "Quanto" e "À noite" — verify: build
+- [x] Missão 14: Frontend — bloco "O que avisar": famílias, "Mais opções" por tipo e a escolha de som — verify: build
+- [x] Missão 15: Frontend — blocos "Como fala" e "Este aparelho", com ativar e teste movidos para cá e os estados de bloqueado e sem suporte — verify: build
+- [x] Missão 16: Frontend — retirar as cinco caixas antigas de "Preferências do sistema" e a chave de canal que ninguém lê — verify: build
+- [ ] Missão 17 (pendente, no celular, com a conta Teste): Verificação em uso — roteiro de "Como saber que ficou pronto" nos dois celulares e num navegador — verify: build
+
+## Como ficou no código (18/12/2026)
+
+O plano foi escrito antes de `fila-de-avisos`, `avisos-essenciais`, `botoes-no-aviso` e `catalogo-completo`. Onde estava defasado, valeu o código:
+
+| O plano dizia | Como ficou |
+|---|---|
+| `E.direto` provisório e três linhas na família Casal | `E.direto` já não existe (`catalogo-completo`): a família Casal lista os tipos de verdade, lidos do catálogo |
+| "Cada tipo declara o nível" | Uma tabela só, `services/notify/typeInfo.js` (código -> nível e nome). `defineType` junta; um tipo pode declarar `level`/`label` na própria definição. O teste UC3 pega tipo novo sem nível |
+| `Settings.notify` com `level`, `tone`, `families`, `mutedTypes`, `sound`, `timedBreaksQuiet` | Igual, mais `notify.savedAt` (nulo = nunca salvou a página: vale a tradução das chaves antigas). O silêncio ligado ou não é `Settings.quietEnabled`, ao lado de `quietStart`/`quietEnd` |
+| A "chave que desliga" de cada tipo some depois da Missão 5 | Saiu (`offSwitch` e `catalog.isMutedBy`). Quem decide é `preferences.canReceive` |
+| Piso 28 só depois de `catalogo-completo` | `catalogo-completo` já entrou: o planejador (`planner.js`) só completa o dia parado e só desagrupa o parceiro de quem está no nível Completo; os tipos leves desligados não entram. `belowFloor` só conta no Completo |
+| Pausa com hora marcada (pergunta 1: a) | Sai pelo grupo `sistema` (sem som). Na fila de antes a pausa segurava tudo; o teste da fila foi atualizado |
+| Mudar a preferência cancela e recria | `queue.preferencesChanged`: cancela os pendentes que a pessoa não quer mais (motivo `muted`) e replaneja o dia (o que foi religado volta pela mesma chave). Também roda quando muda o silêncio, porque a hora dos resumos acompanha |
+| Estimativa por nível | `preferencesView.estimatesFor`: avisos de hoje da pessoa (inclusive os desligados hoje), por nível, mais a média dos avisos de reação do Médio para cima; o Completo tem o piso do planejador (28) e o teto (40) |
+| Protótipo com três variações e componentes novos (Missões 10 e 12) | Cancelados: a página é só funcional, em `/app/configuracoes/avisos`, com caixas de marcar, botões de opção e `select`. O redesign refaz a tela |
+
+Nomes novos:
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `preferences.effective(settings)` | As preferências que valem (tradução das chaves antigas até o primeiro salvamento) | `backend/src/services/notify/preferences.js` |
+| `preferences.canReceive(def, settings, now)` | A pergunta única. `{ ok, silent }` ou `{ ok: false, reason, hold }`; `reason`: `family-off`, `type-off`, `level`, `quiet`, `pause`; `hold` = espera (silêncio, pausa), senão cancela. `G.teste` sempre passa | idem |
+| `preferences.allows(def, prefs)` | Só família, tipo e nível (usado ao planejar) | idem |
+| `preferences.soundGroupFor(family, group, prefs)` | "Como toca": `app` mantém, `on` -> `atencao` (Casal `casal`), `off` -> `sistema` (Robô `conversa`) | idem |
+| `summaryTimesFor(settings)` | Hora dos dois resumos presa ao silêncio | `backend/src/services/notify/timetable.js` |
+| `queue.preferencesChanged({ user })` | Aplica a mudança ao que já está na fila | `backend/src/services/notify/queue.js` |
+| `GET/PUT /api/settings` | Devolvem `notify` (o que vale) e `notifyCatalog` (`families`, `estimates`, `hasPartner`, `toneAvailable`). O `PUT` aceita `notify` (parcial), `quietEnabled` e `pauseMinutes` (0 a 1440; 0 = retomar) | `backend/src/controllers/settingsController.js`, `services/notify/preferencesView.js` |
+| Página Avisos | `/app/configuracoes/avisos`; frases em `avisosUtils.js` | `frontend/src/features/settings/AvisosPage.jsx` |
+
+Pendências:
+
+- Missão 17 no celular, com a conta Teste: o roteiro abaixo, a página em 390 px e nos temas, o estado "bloqueado" no Android.
+- Ler o estado dos canais do Android (`listChannels`) para mostrar "você silenciou este grupo no Android": não feito, fica só a frase fixa. A confirmar no aparelho se a lista devolve a situação atual.
+- `toneAvailable` é sempre falso até `texto-por-ia`; essa tarefa liga o sinal e lê `Settings.notify.tone`.
+- Nenhuma conversão de banco: as chaves antigas são lidas e traduzidas enquanto a pessoa não salva a página.
 
 ## Como saber que ficou pronto
 

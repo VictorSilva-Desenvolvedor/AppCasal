@@ -113,9 +113,10 @@ Acrescentado depois dos planos de `catalogo-completo`, `texto-por-ia`, `ajustes-
 | `POST /api/notifications/:id/event` | O aparelho relata `shown`, `opened` e `dismissed`. A rota `/action` fica só para os botões | medir-avisos |
 | Módulos em `services/notify/` | `sources`, `planner`, `partnerActivity` (catalogo-completo); `text` (texto-por-ia); `preferences` (ajustes-de-avisos); `metrics`, `tuning` (medir-avisos) | — |
 | Registros novos | `DailyScore` (placar do dia), `NotifyDayPlan` (a conta do dia de cada pessoa: previsão, dia parado, o que o planejador ligou ou cortou), `NotifyDailyStat` e `NotifyAdjustment` (medição e ajustes feitos pelo motor) | catalogo-completo, medir-avisos |
-| `Settings.notify` | `level`, `tone`, `families`, `mutedTypes`, `sound`, `timedBreaksQuiet`. O campo antigo `notificationChannel` é aposentado | ajustes-de-avisos |
-| "Pode receber agora?" | Função única em `preferences` que a fila consulta antes de enviar | ajustes-de-avisos |
-| Nível por tipo | Cada tipo do catálogo diz o nível mais leve em que aparece. **Os níveis não usam a prioridade** | ajustes-de-avisos |
+| `Settings.notify` | `level`, `tone`, `families`, `mutedTypes`, `sound`, `timedBreaksQuiet` e `savedAt` (nulo: valem as chaves antigas traduzidas). Silêncio ligado ou não: `Settings.quietEnabled`. O campo antigo `notificationChannel` é aposentado | ajustes-de-avisos |
+| "Pode receber agora?" | `preferences.canReceive(def, settings, now)`: a fila consulta ao planejar (`allows`, não cria) e antes de enviar (cancela ou segura). Motivos: `family-off`, `type-off`, `level`, `quiet`, `pause` | ajustes-de-avisos |
+| Nível por tipo | Cada tipo do catálogo diz o nível mais leve em que aparece (`essencial`, `medio`, `completo`) e o nome para a tela, na tabela `services/notify/typeInfo.js`. **Os níveis não usam a prioridade** | ajustes-de-avisos |
+| Página Avisos | `/app/configuracoes/avisos`; `GET /api/settings` traz `notifyCatalog` (famílias, tipos, estimativa por nível). O `PUT` aceita `pauseMinutes` (a hora da pausa é do servidor) | ajustes-de-avisos |
 | "O que toca" | Como o Android não deixa o app mudar o som de um grupo já criado, a escolha é em que grupo cada família sai: como o app sugere, sempre com som, sempre em silêncio | ajustes-de-avisos |
 
 Dependências acrescentadas a `medir-avisos`: `ajustes-de-avisos` (página onde o bloco aparece) e
