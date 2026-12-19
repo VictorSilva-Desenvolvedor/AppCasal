@@ -5,6 +5,9 @@ const CoupleCode = require('../models/CoupleCode');
 const FinanceCategory = require('../models/FinanceCategory');
 const FinanceEntry = require('../models/FinanceEntry');
 const FinanceMonth = require('../models/FinanceMonth');
+// Sem tela desde enxugar-modulos, mas os dados ficam: carregado aqui para a
+// junção de dois espaços (modelNames, abaixo) continuar levando as simulações.
+require('../models/FinanceSimulation');
 
 // Sem 0/O e 1/I: o código é lido e digitado à mão.
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

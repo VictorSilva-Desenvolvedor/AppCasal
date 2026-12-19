@@ -13,7 +13,6 @@ const FinanceCategory = require('./models/FinanceCategory');
 const FinanceMonth = require('./models/FinanceMonth');
 const Reimbursement = require('./models/Reimbursement');
 const ActivityLog = require('./models/ActivityLog');
-const UpdateRequest = require('./models/UpdateRequest');
 const WatchlistItem = require('./models/WatchlistItem');
 const WatchlistRating = require('./models/WatchlistRating');
 
@@ -34,7 +33,6 @@ const MODELS = [
   FinanceMonth,
   Reimbursement,
   ActivityLog,
-  UpdateRequest,
   WatchlistItem,
   WatchlistRating,
 ];

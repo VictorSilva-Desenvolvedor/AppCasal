@@ -5,8 +5,7 @@ const watchlistItemSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, maxlength: 140 },
     type: { type: String, enum: ['filme', 'serie', 'jogo'], required: true },
 
-    // Kanban: mesmo espírito do UpdateRequest.status — sem endpoint dedicado de
-    // "mover", o drag-and-drop do board só dá um PUT genérico trocando este campo.
+    // Kanban: sem endpoint dedicado de "mover", o drag-and-drop do board só dá um PUT genérico trocando este campo.
     status: {
       type: String,
       enum: ['quero_ver', 'em_andamento', 'visto_ouvido'],
