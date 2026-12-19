@@ -129,9 +129,60 @@ async function repliedMessage(team, replyToId) {
   return BotMessage.findOne({ team, source: 'whatsapp', groupReplyIds: replyToId });
 }
 
+const UNDO_WORDS = /^(desfaz|desfazer|desfaca|desfaze)( isso| ai| por favor| pfv)?$/;
+
+function isUndo(text) {
+  return UNDO_WORDS.test(require('../bot/pending').normalizeText(text));
+}
+
+// "Desfaz" citando a linha do robô desfaz aquela mensagem; solto, a última
+// mensagem de quem escreveu que ainda tem algo feito. Pelo código, sem IA.
+async function handleUndo({ team, msg, authorId, at }) {
+  const quoted = await repliedMessage(team, msg.replyToId);
+  let target = quoted;
+  if (!target && !msg.replyToId) {
+    const recent = await BotMessage.find({ team, source: 'whatsapp', author: authorId, undoneAt: null, outcome: { $in: ['done', 'asked'] } })
+      .sort({ _id: -1 })
+      .limit(10)
+      .select('_id');
+    for (const m of recent) {
+      if (await BotAction.exists({ team, message: m._id, undoneAt: null })) {
+        target = m;
+        break;
+      }
+    }
+  }
+  // Grava a mensagem "desfaz" (a mesma entregue de novo não desfaz outra).
+  let record;
+  try {
+    record = await BotMessage.create({ team, source: 'whatsapp', clientId: msg.id, author: authorId, text: msg.text, outcome: 'done' });
+  } catch (err) {
+    if (err.code === 11000) return;
+    throw err;
+  }
+  if (!target) {
+    await BotMessage.updateOne({ _id: record._id }, { outcome: 'not_understood', reason: 'nada para desfazer' });
+    return;
+  }
+  const described = await describe((await BotAction.find({ team, message: target._id, undoneAt: null }).select('_id')).map((a) => a._id));
+  const { undo } = require('../bot/undo');
+  const out = await undo({ team, userId: authorId, messageId: target._id, now: at });
+  let line;
+  if (out.status === 'undone') line = `Desfeito: ${shortLine(described)}`;
+  else if (out.status === 'needsConfirmation') line = 'Faz mais de 3 dias: desfaça pelo app.';
+  else line = out.refusals[0] || 'Não deu para desfazer.';
+  await BotMessage.updateOne({ _id: record._id }, { reply: line, outcome: out.status === 'undone' ? 'done' : 'refused' });
+  if (out.status === 'undone') await safely('reagir', () => reactInGroup({ team, key: msg.key, emoji: '✅' }));
+  const sent = await safely('escrever', () =>
+    sendToGroup({ team, text: line, quote: out.status === 'undone' ? null : { key: msg.key, text: msg.text } })
+  );
+  if (sent?.id) await BotMessage.updateOne({ _id: record._id }, { $addToSet: { groupReplyIds: sent.id } });
+}
+
 async function handleText({ team, link, msg, authorId, at }) {
   const existing = await BotMessage.findOne({ team, source: 'whatsapp', clientId: msg.id }).select('outcome');
   if (existing && existing.outcome !== 'error') return; // repetida
+  if (isUndo(msg.text)) return handleUndo({ team, msg, authorId, at });
   const { receive } = require('../bot/receive');
 
   const quoted = await repliedMessage(team, msg.replyToId);

@@ -180,7 +180,7 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [x] Missão 6: Backend — `receive` aceita a hora de envio; mensagens velhas e de antes do cadastro ficam de fora — verify: test (UC6, UC7)
 - [x] Missão 7: Backend — a resposta no grupo: ✅ e linha curta quando fez, pergunta citando quando falta dado, silêncio no resto — verify: test (UC8, UC9)
 - [x] Missão 8: Backend — responder citando: `receive` aceita "em resposta a" e a resposta do par vale para a pergunta citada — verify: test (UC10)
-- [ ] Missão 9: Backend — "desfaz" pelo grupo, citando ou solto — verify: test (UC11)
+- [x] Missão 9: Backend — "desfaz" pelo grupo, citando ou solto — verify: test (UC11)
 - [ ] Missão 10: Backend — mensagem editada: desfazer e refazer, ou "confira" — verify: test (UC12)
 - [ ] Missão 11: Backend — mensagem apagada: marcar na conversa e cancelar a pergunta nascida dela — verify: test (UC13)
 - [ ] Missão 12: Backend — tetos de mensagens do robô, disjuntor para "só app" e respeito ao "grupo ativo?" — verify: test (UC14, UC15)

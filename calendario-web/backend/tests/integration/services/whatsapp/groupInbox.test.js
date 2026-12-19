@@ -311,3 +311,39 @@ describe('UC10: responder citando a pergunta do robô', () => {
     expect(evo.reactions).toHaveLength(0);
   });
 });
+
+describe('UC11: "desfaz" pelo grupo', () => {
+  test('citando a linha do robô: desfaz aquela mensagem e confirma numa linha', async () => {
+    dentist();
+    await post(textMsg('dentista quinta 15h', { id: 'WU1' }));
+    aiReturns({ actions: [action('createEvent', { title: 'Mercado', date: '2026-12-19', time: '10:00', recurrence: 'none' })] });
+    await post(textMsg('mercado amanhã 10h', { id: 'WU2' }));
+    const dentistLine = evo.sent[0];
+
+    await post(textMsg('desfaz', { from: 'victor', id: 'WU3', replyTo: dentistLine.id }));
+    expect(await Event.countDocuments({ title: 'Dentista' })).toBe(0);
+    expect(await Event.countDocuments({ title: 'Mercado' })).toBe(1);
+    expect(evo.sent.at(-1).text).toBe(`${MARK}🤖 Desfeito: Dentista, qui 24/12 às 15h`);
+    expect(evo.reactions.at(-1)).toMatchObject({ key: { id: 'WU3' }, reaction: '✅' });
+    expect(aiSpy()).toHaveBeenCalledTimes(2);
+  });
+
+  test('"desfaz" solto desfaz a última de quem escreveu, uma vez só mesmo repetido', async () => {
+    dentist();
+    await post(textMsg('dentista quinta 15h', { id: 'WS1' }));
+    aiReturns({ actions: [action('createEvent', { title: 'Mercado', date: '2026-12-19', time: '10:00', recurrence: 'none' })] });
+    await post(textMsg('mercado amanhã 10h', { id: 'WS2' }));
+    const undoMsg = textMsg('Desfaz', { id: 'WS3' });
+    await post(undoMsg);
+    await post(undoMsg);
+    expect(await Event.countDocuments({ title: 'Mercado' })).toBe(0);
+    expect(await Event.countDocuments({ title: 'Dentista' })).toBe(1);
+    expect(evo.sent.filter((s) => s.text.includes('Desfeito'))).toHaveLength(1);
+  });
+
+  test('"desfaz" sem nada para desfazer: fica quieto', async () => {
+    await post(textMsg('desfaz'));
+    expect(evo.sent).toHaveLength(0);
+    expect(evo.reactions).toHaveLength(0);
+  });
+});
