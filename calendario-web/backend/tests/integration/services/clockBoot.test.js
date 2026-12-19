@@ -4,12 +4,19 @@ const User = require('../../../src/models/User');
 const { recoverMissedWork } = require('../../../src/services/clock');
 const { todayKeyInTimezone, addDaysToKey } = require('../../../src/utils/dayKey');
 const db = require('../../helpers/db');
+const { fixDayClock, releaseClock } = require('../../helpers/dayClock');
 
 beforeAll(async () => {
   await db.connect();
 });
 
+beforeEach(() => {
+  // Hora de dia: o silêncio da noite não pode segurar os avisos do teste.
+  fixDayClock();
+});
+
 afterEach(async () => {
+  releaseClock();
   await db.clearDatabase();
 });
 

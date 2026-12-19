@@ -1,6 +1,7 @@
 // Casal, família E: bloco fechado e tarefa feita (avisos-essenciais, UC16, UC17).
 // As ações rodam com o relógio de verdade; a rodada recebe a hora.
 const db = require('../../../helpers/db');
+const { fixDayClock, releaseClock } = require('../../../helpers/dayClock');
 const User = require('../../../../src/models/User');
 const TaskItem = require('../../../../src/models/TaskItem');
 const Settings = require('../../../../src/models/Settings');
@@ -24,11 +25,14 @@ beforeAll(async () => {
 afterAll(db.closeDatabase);
 
 beforeEach(async () => {
+  // Hora de dia: o silêncio da noite não pode segurar os avisos do teste.
+  fixDayClock();
   me = await User.create({ name: 'Victor', password: 'senha123', team: 'principal' });
   partner = await User.create({ name: 'Maria', password: 'senha123', team: 'principal' });
   deliverSpy = jest.spyOn(notify, 'deliver').mockResolvedValue({ delivered: true, via: 'android', reason: null });
 });
 afterEach(async () => {
+  releaseClock();
   deliverSpy.mockRestore();
   await db.clearDatabase();
 });
@@ -112,6 +116,16 @@ describe('E.bloco-fechado (UC16)', () => {
 });
 
 describe('E.tarefa-feita (UC17)', () => {
+  test('concluída às 22h30, dentro do silêncio: o aviso é criado e fica segurado, sem sair', async () => {
+    fixDayClock('2026-12-19T01:30:00.000Z'); // 22h30 em São Paulo
+    await done(partner, await task('Comprar ração', partner, { kind: 'unica', period: 'dia-todo' }));
+    const [job] = await jobsOf('E.tarefa-feita');
+    expect(job).toBeTruthy();
+    await queue.runTick({ now: new Date(job.sendAt.getTime() + 30 * 60 * 1000) });
+    expect(sent()).toHaveLength(0);
+    expect((await NotificationJob.findById(job._id)).status).toBe('pending');
+  });
+
   test('concluir uma tarefa sem bloco agenda o aviso ao par com o título, 2 minutos depois', async () => {
     const t = await task('Comprar ração', partner, { kind: 'unica', period: 'dia-todo' });
     await done(partner, t);

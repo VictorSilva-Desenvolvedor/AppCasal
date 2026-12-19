@@ -2,6 +2,7 @@
 const request = require('supertest');
 const app = require('../../../../src/app');
 const db = require('../../../helpers/db');
+const { fixDayClock, releaseClock } = require('../../../helpers/dayClock');
 const { tokenFor } = require('../../../helpers/authToken');
 const User = require('../../../../src/models/User');
 const FinanceGoal = require('../../../../src/models/FinanceGoal');
@@ -21,11 +22,14 @@ beforeAll(async () => {
 });
 afterAll(db.closeDatabase);
 beforeEach(async () => {
+  // Hora de dia: o silêncio da noite não pode segurar os avisos do teste.
+  fixDayClock();
   me = await User.create({ name: 'Victor', password: 'senha123', team: 'principal' });
   partner = await User.create({ name: 'Maria', password: 'senha123', team: 'principal' });
   deliverSpy = jest.spyOn(notify, 'deliver').mockResolvedValue({ delivered: true, via: 'android', reason: null });
 });
 afterEach(async () => {
+  releaseClock();
   deliverSpy.mockRestore();
   await db.clearDatabase();
 });
