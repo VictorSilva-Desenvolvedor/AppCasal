@@ -124,6 +124,19 @@ describe('UC1 e UC9: o resumo da manhã sai uma vez', () => {
   });
 });
 
+describe('UC11: o push de cada um não depende do grupo', () => {
+  test('com o resumo no grupo ligado e enviado, o H.manha das duas pessoas continua na fila', async () => {
+    await event();
+    await task(maria, 'Lixo');
+    fixDayClock(at('00:10').toISOString());
+    await require('../../../../src/services/notify/queue').planDayForAll({ dayKey: '2026-12-24', now: at('00:10') });
+    await round('07:10');
+    const jobs = await NotificationJob.find({ type: 'H.manha' }).select('user').lean();
+    expect(jobs.map((j) => String(j.user)).sort()).toEqual([String(victor._id), String(maria._id)].sort());
+    expect(evo.sent).toHaveLength(1);
+  });
+});
+
 describe('UC4: dia vazio', () => {
   test('sem compromisso e sem conta, o grupo não recebe nada', async () => {
     await round('07:10');
