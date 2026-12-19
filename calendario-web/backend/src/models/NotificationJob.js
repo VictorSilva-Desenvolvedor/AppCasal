@@ -66,11 +66,31 @@ const notificationJobSchema = new mongoose.Schema(
     answerMessage: { type: String, default: '' },
     snoozeCount: { type: Number, default: 0 },
 
-    // Medição (medir-avisos, botoes-no-aviso) e sino.
+    // Medição (medir-avisos, botoes-no-aviso) e sino. Cada marca é gravada
+    // uma vez só (services/notify/marks.js). Vazio quer dizer "não sei",
+    // nunca "ignorou".
     sentAt: { type: Date, default: null },
+    // Tocado no aviso (o corpo, não um botão).
     openedAt: { type: Date, default: null },
     answeredAt: { type: Date, default: null },
     seenAt: { type: Date, default: null },
+    // Mostrado na tela e dispensado (arrastado para fora): só o app relata.
+    shownAt: { type: Date, default: null },
+    dismissedAt: { type: Date, default: null },
+    // A pessoa fez o que o aviso pedia em até 30 minutos.
+    doneAfterAt: { type: Date, default: null },
+    // A pessoa abriu o app em até 10 minutos depois do envio.
+    appOpenedAt: { type: Date, default: null },
+    // O aviso chegou com o app aberto: fica fora da conta.
+    withAppOpen: { type: Boolean, default: false },
+    // De onde veio o último relato do aparelho ('android' ou 'web').
+    reportedFrom: { type: String, default: null },
+    // Medido desde o envio (os enviados antes da medição ficam "não sei").
+    tracked: { type: Boolean, default: false },
+    // Algum aparelho da pessoa relata "mostrado" (app com versão 3 ou maior).
+    canReportShown: { type: Boolean, default: false },
+    // O grupo de som em que o aviso saiu de fato (depois das preferências).
+    sentGroup: { type: String, default: null },
   },
   { timestamps: true }
 );
