@@ -36,6 +36,9 @@ describe('despertadores (UC1)', () => {
       ['virada-das-tarefas', '5 0 * * *'],
       ['fila-de-avisos', '* * * * *'],
       ['planejar-o-dia', '10 0 * * *'],
+      ['contar-o-dia', '45 6 * * *'],
+      ['recontar-o-dia', '0 12,17 * * *'],
+      ['resumo-da-semana', '0 19 * * 0'],
       ['perguntas-vencidas', '* * * * *'],
     ]);
   });

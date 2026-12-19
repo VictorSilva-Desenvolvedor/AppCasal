@@ -20,7 +20,7 @@ async function planTheDay() {
   return queue.planDayForAll();
 }
 
-// A virada do dia (sequências e tarefas) e a fila de avisos: a rodada a cada
+// A virada do dia (sequências, placar e tarefas) e a fila de avisos: a rodada a cada
 // minuto e o planejamento do dia logo depois da virada das tarefas. Os
 // lembretes antigos (compromisso às 8h e hábito por minuto) saíram: agora são
 // tipos da fila (avisos-essenciais).
@@ -33,6 +33,12 @@ function defaultJobs() {
     { name: 'virada-das-tarefas', cron: '5 0 * * *', run: resetTaskItems },
     { name: 'fila-de-avisos', cron: '* * * * *', run: () => queue.runTick() },
     { name: 'planejar-o-dia', cron: '10 0 * * *', run: planTheDay },
+    // O planejador do dia (catalogo-completo): a conta das 6h45, com piso e
+    // teto, e a recontagem ao meio-dia e às 17h.
+    { name: 'contar-o-dia', cron: '45 6 * * *', run: () => require('./notify/planner').balanceDayForAll() },
+    { name: 'recontar-o-dia', cron: '0 12,17 * * *', run: () => require('./notify/planner').balanceDayForAll() },
+    // Domingo, 19h: o resumo inteiro da semana na conversa, junto do aviso.
+    { name: 'resumo-da-semana', cron: '0 19 * * 0', run: () => require('./notify/sources/weekly').postWeeklyForAllTeams({ dayKey: require('../utils/dayKey').todayKeyInTimezone() }) },
     // Perguntas do robô vencidas: grava o palpite com "confira" (cerebro-do-robo).
     // Não chama a IA.
     { name: 'perguntas-vencidas', cron: '* * * * *', run: () => require('./bot/pending').sweepExpiredPending() },
@@ -116,6 +122,7 @@ async function recoverMissedWork({ logger = console } = {}) {
     ['virada das tarefas', resetTaskItems],
     ['sequências de hábito', evaluateHabitStreaks],
     ['planejamento do dia', planTheDay],
+    ['conta do dia', countTheDayIfLate],
     ['rodada da fila', () => queue.runTick()],
   ];
   for (const [label, run] of steps) {
@@ -125,6 +132,14 @@ async function recoverMissedWork({ logger = console } = {}) {
       logger.error(`Falha ao recuperar ${label} no boot:`, err.message);
     }
   }
+}
+
+// Subiu depois das 6h45: a conta do dia ainda não rodou (ou rodou antes da
+// queda). Rodar de novo não duplica: as chaves são únicas.
+async function countTheDayIfLate() {
+  const { timeKeyFromDate } = require('../utils/dayKey');
+  if (timeKeyFromDate(new Date()) < '06:45') return null;
+  return require('./notify/planner').balanceDayForAll();
 }
 
 // O relógio em uso pelo processo (um só), para a rota de saúde ler.
