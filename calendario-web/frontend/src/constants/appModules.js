@@ -1,10 +1,11 @@
 // Lista única dos módulos do app: usada na folha "A casa" da tela inicial e na navegação da
 // barra lateral, para as duas nunca saírem de sincronia.
+// Emoções não entra (emocoes-popup): a folha da tela inicial pergunta, e a
+// tela /app/emocoes continua, aberta pelo link "Ver meu histórico" da folha.
 export const APP_MODULES = [
   { to: '/app/resumo', icon: 'sunrise', label: 'Resumo da Semana' },
   { to: '/app/calendario', icon: 'calendar', label: 'Calendário' },
   { to: '/app/financeiro', icon: 'wallet', label: 'Financeiro' },
-  { to: '/app/emocoes', icon: 'smile', label: 'Emoções do Dia' },
   { to: '/app/habitos', icon: 'repeat', label: 'Hábitos' },
   { to: '/app/watchlist', icon: 'film', label: 'Watchlist a Dois' },
   { to: '/app/doces', icon: 'candy', label: 'Doces' },
