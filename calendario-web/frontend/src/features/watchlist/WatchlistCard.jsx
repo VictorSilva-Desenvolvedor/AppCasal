@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, IconButton } from '../../components/ui/index.js';
 import { personColorFor, personTextColorFor } from '../calendar/calendarUtils.js';
-import { TYPE_META, RATING_SCALE, ratingByUser, isFullyRated, initialOf, nextStatus } from './watchlistUtils.js';
+import { TYPE_META, RATING_SCALE, ratingByUser, isFullyRated, initialOf, nextStatus, needsMyRating } from './watchlistUtils.js';
 
 function HeartsDisplay({ hearts }) {
   return (
@@ -30,6 +30,7 @@ export function WatchlistCard({
   const authorTextColor = item.creator ? personTextColorFor(users, item.creator._id) : '#fff';
   const canRate = item.status === 'visto_ouvido';
   const fullyRated = canRate && isFullyRated(ratings, users);
+  const missingMine = needsMyRating(item, ratings, currentUserId);
 
   const wasFullyRatedRef = useRef(fullyRated);
   const [celebrate, setCelebrate] = useState(false);
@@ -50,6 +51,7 @@ export function WatchlistCard({
     'watchlist-card',
     item.posterUrl && 'has-poster',
     highlighted && 'is-highlighted',
+    missingMine && 'is-missing-my-rating',
     fullyRated && 'is-fully-rated',
     celebrate && 'watchlist-celebrate',
     saving && 'is-saving',
@@ -75,6 +77,8 @@ export function WatchlistCard({
       </IconButton>
 
       <h4 className="watchlist-card-title">{item.title}</h4>
+
+      {missingMine && <span className="watchlist-missing-rating">Falta a sua nota</span>}
 
       {(item.genres?.length > 0 || item.duration || item.rating != null) && (
         <div className="watchlist-card-meta">
@@ -147,8 +151,12 @@ export function WatchlistCard({
               </div>
             );
           })}
-          <button type="button" className="btn btn-secondary watchlist-rate-btn" onClick={() => onRate(item)}>
-            {ratingByUser(ratings, currentUserId) ? 'Editar minha nota' : 'Avaliar'}
+          <button
+            type="button"
+            className={`btn ${missingMine ? 'btn-primary' : 'btn-secondary'} watchlist-rate-btn`}
+            onClick={() => onRate(item)}
+          >
+            {missingMine ? 'Dar nota' : 'Editar minha nota'}
           </button>
         </div>
       )}

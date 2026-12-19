@@ -127,7 +127,7 @@ Testes que já existem e precisam continuar passando: todos os `*.test.js` de `c
 - [x] Missão 3: Backend — criar item só com título e tipo passa a completar capa e dados sozinho — verify: test (UC5)
 - [x] Missão 4: Frontend — lista por seções no lugar do quadro de três colunas, sem arrastar, com carregando, vazio e erro — verify: build
 - [x] Missão 5: Frontend — ações do item com um toque: começar, marcar como visto e apagar com confirmação — verify: build
-- [ ] Missão 6: Frontend — nota: abrir a avaliação a partir do item e destacar "falta a sua nota" — verify: build
+- [x] Missão 6: Frontend — nota: abrir a avaliação a partir do item e destacar "falta a sua nota" — verify: build
 - [ ] Missão 7: Frontend — adicionar enxuto e estado vazio que ensina a frase da conversa; o formulário grande deixa de ser usado — verify: build
 - [ ] Missão 8: Frontend — abrir a tela por um aviso: ir até o item e abrir a nota quando for o caso — verify: build
 - [ ] Missão 9: Frontend — apagar o quadro, o formulário grande, o filtro "só pendentes" e os estilos sem uso — verify: build

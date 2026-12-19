@@ -224,6 +224,12 @@
   @apply flex items-center justify-between gap-2;
 }
 
+.watchlist-missing-rating {
+  @apply self-start text-xs font-bold px-2 py-[0.1rem] rounded-full;
+  background: color-mix(in oklch, var(--watch-vinho) 16%, var(--color-surface));
+  color: var(--watch-vinho);
+}
+
 .watchlist-card-actions {
   @apply flex flex-wrap gap-2;
 }
