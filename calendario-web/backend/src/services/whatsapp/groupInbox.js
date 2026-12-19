@@ -108,7 +108,9 @@ async function describe(actionIds) {
 
 // A resposta no grupo: ✅ e linha curta quando fez; a pergunta citando a
 // mensagem quando falta um dado; ❌ no erro; silêncio no resto.
-async function respond({ team, msg, result, botMessage }) {
+// `heard`: o texto transcrito de um áudio. Toda ação nascida de áudio diz o
+// que foi entendido, para a pessoa conferir nomes e números.
+async function respond({ team, msg, result, botMessage, heard = null }) {
   const sent = [];
   if (result.outcome === 'error') {
     await safely('reagir', () => reactInGroup({ team, key: msg.key, emoji: '❌' }));
@@ -120,7 +122,8 @@ async function respond({ team, msg, result, botMessage }) {
     // Gravado só com "confira" (dúvida em conversa solta): só a reação; o
     // aviso vai em silêncio para quem escreveu.
     const reviewOnly = result.actions.every((a) => a.needsReview);
-    const line = reviewOnly ? null : shortLine(await describe(ids));
+    let line = reviewOnly && !heard ? null : shortLine(await describe(ids));
+    if (heard) line = `Ouvi: "${heard.length > 120 ? `${heard.slice(0, 117)}...` : heard}". ${line}`;
     const out = line ? await safely('escrever', () => sendToGroup({ team, text: line })) : null;
     if (out?.id) sent.push(out.id);
   }
@@ -192,7 +195,20 @@ async function handleUndo({ team, msg, authorId, at }) {
   if (sent?.id) await BotMessage.updateOne({ _id: record._id }, { $addToSet: { groupReplyIds: sent.id } });
 }
 
-async function handleText({ team, link, msg, authorId, at }) {
+// Áudio: baixado e transcrito; o texto segue o caminho de uma mensagem comum.
+// Vazio, longo demais ou com falha: nada é criado e nada reage.
+async function handleAudio({ team, link, msg, authorId, at }) {
+  if (await BotMessage.exists({ team, source: 'whatsapp', clientId: msg.id, outcome: { $ne: 'error' } })) return;
+  const { transcribeGroupAudio, withinLimits } = require('./audio');
+  if (!withinLimits(msg.audio)) return log('áudio fora do limite');
+  const text = await transcribeGroupAudio({ team, msg, now: at });
+  if (!text) return;
+  const { MAX_TEXT } = require('../bot/receive');
+  if (text.length > MAX_TEXT) return log('áudio longo demais');
+  await handleText({ team, link, msg: { ...msg, kind: 'text', text }, authorId, at, fromAudio: true });
+}
+
+async function handleText({ team, link, msg, authorId, at, fromAudio = false }) {
   const existing = await BotMessage.findOne({ team, source: 'whatsapp', clientId: msg.id }).select('outcome');
   if (existing && existing.outcome !== 'error') return; // repetida
   if (isUndo(msg.text)) return handleUndo({ team, msg, authorId, at });
@@ -212,7 +228,8 @@ async function handleText({ team, link, msg, authorId, at }) {
     group: { questionsAllowed: await questionsAllowed(team, at) },
     now: at,
   });
-  await respond({ team, msg, result, botMessage: result.messageId });
+  if (fromAudio) await BotMessage.updateOne({ _id: result.messageId }, { fromAudio: true });
+  await respond({ team, msg, result, botMessage: result.messageId, heard: fromAudio ? msg.text : null });
 }
 
 // Marca "confira" no que a mensagem fez e avisa quem pediu (G.confira).
@@ -299,6 +316,7 @@ async function process(team, event, data, at) {
   if (tooOld(msg, link, at)) return log('antiga');
 
   if (msg.kind === 'text') await handleText({ team, link, msg, authorId, at });
+  else if (msg.kind === 'audio') await handleAudio({ team, link, msg, authorId, at });
 }
 
 // A fala iniciada pelo robô (pergunta vencida) sobre uma mensagem que veio do

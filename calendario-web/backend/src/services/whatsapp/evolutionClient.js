@@ -180,7 +180,16 @@ async function sendReaction(key, reaction) {
   });
 }
 
+// Baixa a mídia de uma mensagem (áudio do grupo, robo-no-grupo). A mensagem
+// inteira vai no corpo: a Evolution não guarda mensagens, então não acharia
+// pelo identificador. Devolve { base64, mimetype }.
+async function getMediaBase64(message) {
+  const { body } = await request('POST', `/chat/getBase64FromMediaMessage/${inst()}`, { json: { message, convertToMp4: false } });
+  return { base64: typeof body?.base64 === 'string' ? body.base64 : '', mimetype: String(body?.mimetype || '') };
+}
+
 module.exports = {
+  getMediaBase64,
   ensureInstance,
   connectionState,
   connect,

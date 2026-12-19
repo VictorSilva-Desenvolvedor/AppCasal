@@ -78,4 +78,38 @@ async function summarizeGameSynopsis(rawText) {
   return draft.synopsis;
 }
 
-module.exports = { summarizeGameSynopsis, callGemini, notConfigured, GEMINI_MODEL };
+// Transcrição de áudio (robo-no-grupo): o áudio vai inline no generateContent
+// do Gemini e volta como texto puro. O arquivo só passa pela memória.
+const TRANSCRIBE_PROMPT =
+  'Transcreva este áudio em português do Brasil, palavra por palavra, sem comentar nem resumir. ' +
+  'Se não houver fala, responda com uma linha vazia.';
+
+async function transcribeAudio({ base64, mimetype, model, signal }) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw notConfigured('GEMINI_API_KEY');
+  const response = await fetch(`${GEMINI_BASE_URL}/${model}:generateContent?key=${apiKey}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: mimetype, data: base64 } }, { text: TRANSCRIBE_PROMPT }] }],
+    }),
+    signal,
+  });
+  if (!response.ok) {
+    const err = new Error(`Gemini respondeu ${response.status}`);
+    err.status = response.status;
+    throw err;
+  }
+  const data = await response.json();
+  const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+  return {
+    text,
+    usage: {
+      inputTokens: data.usageMetadata?.promptTokenCount ?? null,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? null,
+    },
+    model: data.modelVersion || model,
+  };
+}
+
+module.exports = { summarizeGameSynopsis, callGemini, transcribeAudio, notConfigured, GEMINI_MODEL };

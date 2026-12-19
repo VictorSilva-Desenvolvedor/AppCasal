@@ -37,6 +37,8 @@ function createFake() {
     groups: [],
     sent: [], // { number, text, id }
     reactions: [],
+    // Áudio de mentira devolvido por getBase64FromMediaMessage (robo-no-grupo).
+    media: { base64: Buffer.from('audio de mentira').toString('base64'), mimetype: 'audio/ogg; codecs=opus' },
     restarts: 0,
     pairingCode: 'ABCD1234',
     setState(state) {
@@ -122,6 +124,10 @@ function createFake() {
     if (area === 'message' && action === 'sendReaction') {
       api.reactions.push(req.json);
       return json(201, { key: { id: `R${seq}` } });
+    }
+    if (area === 'chat' && action === 'getBase64FromMediaMessage') {
+      if (!req.json?.message?.message) return json(400, { error: 'mensagem obrigatória (sem banco na Evolution)' });
+      return json(201, { mediaType: 'audioMessage', mimetype: api.media.mimetype, base64: api.media.base64 });
     }
     return json(404, { error: 'rota de mentira desconhecida' });
   }

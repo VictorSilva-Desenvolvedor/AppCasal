@@ -541,3 +541,69 @@ describe('UC17: o que nasceu no grupo e o robô diz depois', () => {
     expect(evo.sent).toHaveLength(1);
   });
 });
+
+describe('UC21 e UC22: áudio', () => {
+  const aiService = require('../../../../src/services/aiService');
+  const AiUsage = require('../../../../src/models/AiUsage');
+  let transcribe;
+
+  function audioMsg({ from = 'maria', id, seconds = 10, sentOffsetMs = 0 } = {}) {
+    const body = textMsg('x', { from, id, sentOffsetMs });
+    body.data.message = { audioMessage: { seconds, fileLength: '30000', mimetype: 'audio/ogg; codecs=opus', ptt: true, url: 'https://mmg', mediaKey: { 0: 1 } } };
+    return body;
+  }
+
+  beforeEach(() => {
+    transcribe = jest
+      .spyOn(aiService, 'transcribeAudio')
+      .mockResolvedValue({ text: 'marca dentista quinta às três da tarde', model: 'gemini-3.5-flash-lite', usage: { inputTokens: 500, outputTokens: 20 } });
+  });
+
+  test('áudio curto do par: baixado, transcrito, entra no motor como texto e o uso soma em "áudio"', async () => {
+    dentist();
+    await post(audioMsg({ id: 'WA1' }));
+    const download = evo.calls.find((c) => c.path.includes('getBase64FromMediaMessage'));
+    expect(download.json.message.message.audioMessage.seconds).toBe(10);
+    expect(transcribe).toHaveBeenCalledWith(expect.objectContaining({ base64: evo.media.base64, mimetype: 'audio/ogg' }));
+    expect(aiSpy().mock.calls[0][0].message).toBe('marca dentista quinta às três da tarde');
+    const msg = await BotMessage.findOne({ clientId: 'WA1' });
+    expect(msg).toMatchObject({ text: 'marca dentista quinta às três da tarde', fromAudio: true, author: maria._id });
+    expect(await AiUsage.findOne({ purpose: 'audio' })).toMatchObject({ calls: 1, inputTokens: 500 });
+    // O arquivo não fica guardado em lugar nenhum.
+    expect(JSON.stringify(await BotMessage.find().lean())).not.toContain(evo.media.base64);
+  });
+
+  test('UC22: ação nascida de áudio responde com a linha do que foi entendido', async () => {
+    dentist();
+    await post(audioMsg());
+    expect(evo.reactions.map((r) => r.reaction)).toEqual(['✅']);
+    expect(evo.sent.at(-1).text).toBe(`${MARK}🤖 Ouvi: "marca dentista quinta às três da tarde". Dentista, qui 24/12 às 15h`);
+  });
+
+  test('áudio longo demais, de desconhecido ou de antes do cadastro: ignorado sem baixar', async () => {
+    await post(audioMsg({ seconds: 300 }));
+    await post(audioMsg({ from: '999@lid' }));
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { groupSince: new Date() } });
+    await post(audioMsg({ sentOffsetMs: -60 * 1000 }));
+    expect(evo.calls.some((c) => c.path.includes('getBase64FromMediaMessage'))).toBe(false);
+    expect(transcribe).not.toHaveBeenCalled();
+    expect(await BotMessage.countDocuments()).toBe(0);
+  });
+
+  test('UC22: transcrição vazia ou com falha não cria nada e não reage', async () => {
+    transcribe.mockResolvedValueOnce({ text: '  ', model: 'gemini-3.5-flash-lite', usage: {} });
+    await post(audioMsg());
+    transcribe.mockRejectedValueOnce(Object.assign(new Error('fora'), { code: 'AI_TIMEOUT' }));
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await post(audioMsg());
+    } finally {
+      spy.mockRestore();
+    }
+    expect(aiSpy()).not.toHaveBeenCalled();
+    expect(await BotMessage.countDocuments()).toBe(0);
+    expect(evo.reactions).toHaveLength(0);
+    expect(evo.sent).toHaveLength(0);
+    expect((await AiUsage.findOne({ purpose: 'audio' })).failures).toBe(1);
+  });
+});

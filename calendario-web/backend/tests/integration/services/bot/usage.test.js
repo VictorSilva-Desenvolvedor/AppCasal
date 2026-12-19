@@ -90,3 +90,13 @@ test('as chamadas da IA dos avisos (texto-por-ia) contam no total e aparecem sep
   expect(out.days[0]).toMatchObject({ calls: 3, notifyCalls: 2 });
   expect(out.total).toMatchObject({ calls: 3, notifyCalls: 2 });
 });
+
+test('as transcrições de áudio do grupo (robo-no-grupo) contam no total e aparecem separadas', async () => {
+  const attempt = [{ model: 'gemini-3.5-flash-lite', usage: { inputTokens: 10, outputTokens: 10 } }];
+  const now = new Date('2026-12-10T15:00:00Z');
+  await recordUsage({ team: 'principal', provider: 'gemini', attempts: attempt, now });
+  await recordUsage({ team: 'principal', purpose: 'audio', provider: 'gemini', attempts: attempt, now });
+  const out = await readUsage({ team: 'principal', month: '2026-12' });
+  expect(out.days[0]).toMatchObject({ calls: 2, audioCalls: 1, notifyCalls: 0 });
+  expect(out.total).toMatchObject({ calls: 2, audioCalls: 1 });
+});
