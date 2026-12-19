@@ -16,10 +16,6 @@ function CheckboxField({ id, label, checked, onChange }) {
 
 export function PreferencesForm() {
   const {
-    remindersMuted,
-    habitRemindersMuted,
-    notifyOnHabitNudge,
-    notifyOnPartnerActivity,
     hidePastEventsByDefault,
     financeDefaultScope,
     activityLogLimit,
@@ -27,20 +23,12 @@ export function PreferencesForm() {
   } = useTheme();
   const { showToast } = useToast();
 
-  const [muted, setMuted] = useState(remindersMuted);
-  const [habitMuted, setHabitMuted] = useState(habitRemindersMuted);
-  const [notifyHabitNudge, setNotifyHabitNudge] = useState(notifyOnHabitNudge);
-  const [notifyPartnerActivity, setNotifyPartnerActivity] = useState(notifyOnPartnerActivity);
   const [hidePast, setHidePast] = useState(hidePastEventsByDefault);
   const [financeScope, setFinanceScope] = useState(financeDefaultScope);
   const [logLimit, setLogLimit] = useState(activityLogLimit);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => setMuted(remindersMuted), [remindersMuted]);
-  useEffect(() => setHabitMuted(habitRemindersMuted), [habitRemindersMuted]);
-  useEffect(() => setNotifyHabitNudge(notifyOnHabitNudge), [notifyOnHabitNudge]);
-  useEffect(() => setNotifyPartnerActivity(notifyOnPartnerActivity), [notifyOnPartnerActivity]);
   useEffect(() => setHidePast(hidePastEventsByDefault), [hidePastEventsByDefault]);
   useEffect(() => setFinanceScope(financeDefaultScope), [financeDefaultScope]);
   useEffect(() => setLogLimit(activityLogLimit), [activityLogLimit]);
@@ -51,10 +39,6 @@ export function PreferencesForm() {
     setSaving(true);
     try {
       await updatePreferences({
-        remindersMuted: muted,
-        habitRemindersMuted: habitMuted,
-        notifyOnHabitNudge: notifyHabitNudge,
-        notifyOnPartnerActivity: notifyPartnerActivity,
         hidePastEventsByDefault: hidePast,
         financeDefaultScope: financeScope,
         activityLogLimit: Number(logLimit),
@@ -71,35 +55,8 @@ export function PreferencesForm() {
   return (
     <div className="card settings-form">
       <h3>Preferências do sistema</h3>
+      <p className="field-hint">Os ajustes de avisos ficam na página Avisos.</p>
       <form onSubmit={handleSubmit}>
-        <CheckboxField
-          id="pref-reminders-muted"
-          label="Silenciar lembretes de evento"
-          checked={muted}
-          onChange={(event) => setMuted(event.target.checked)}
-        />
-
-        <CheckboxField
-          id="pref-habit-reminders-muted"
-          label="Silenciar lembretes de hábito no horário configurado"
-          checked={habitMuted}
-          onChange={(event) => setHabitMuted(event.target.checked)}
-        />
-
-        <CheckboxField
-          id="pref-notify-habit-nudge"
-          label="Notificar quando meu parceiro já fizer o hábito dele"
-          checked={notifyHabitNudge}
-          onChange={(event) => setNotifyHabitNudge(event.target.checked)}
-        />
-
-        <CheckboxField
-          id="pref-notify-partner-activity"
-          label="Notificar quando meu parceiro fizer algo no app (hábitos, watchlist, financeiro, etc.)"
-          checked={notifyPartnerActivity}
-          onChange={(event) => setNotifyPartnerActivity(event.target.checked)}
-        />
-
         <CheckboxField
           id="pref-hide-past-default"
           label="Ocultar eventos passados por padrão em novos eventos"

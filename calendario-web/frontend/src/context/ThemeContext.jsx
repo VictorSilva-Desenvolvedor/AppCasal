@@ -10,11 +10,6 @@ export function ThemeProvider({ children }) {
   const [colorTheme, setColorThemeState] = useState('indigo');
   const [background, setBackground] = useState('');
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(false);
-  const [notificationChannel, setNotificationChannelState] = useState('both');
-  const [remindersMuted, setRemindersMutedState] = useState(false);
-  const [habitRemindersMuted, setHabitRemindersMutedState] = useState(false);
-  const [notifyOnHabitNudge, setNotifyOnHabitNudgeState] = useState(true);
-  const [notifyOnPartnerActivity, setNotifyOnPartnerActivityState] = useState(true);
   const [hidePastEventsByDefault, setHidePastEventsByDefaultState] = useState(false);
   const [financeDefaultScope, setFinanceDefaultScopeState] = useState('self');
   const [activityLogLimit, setActivityLogLimitState] = useState(200);
@@ -40,11 +35,6 @@ export function ThemeProvider({ children }) {
         setColorThemeState(settings.colorTheme || 'indigo');
         setBackground(settings.background || '');
         setSidebarCollapsedState(settings.sidebarCollapsed || false);
-        setNotificationChannelState(settings.notificationChannel || 'both');
-        setRemindersMutedState(settings.remindersMuted || false);
-        setHabitRemindersMutedState(settings.habitRemindersMuted || false);
-        setNotifyOnHabitNudgeState(settings.notifyOnHabitNudge !== false);
-        setNotifyOnPartnerActivityState(settings.notifyOnPartnerActivity !== false);
         setHidePastEventsByDefaultState(settings.hidePastEventsByDefault || false);
         setFinanceDefaultScopeState(settings.financeDefaultScope || 'self');
         setActivityLogLimitState(settings.activityLogLimit || 200);
@@ -94,11 +84,6 @@ export function ThemeProvider({ children }) {
 
   async function updatePreferences(partial) {
     const settings = await api.updateSettings(partial);
-    if (partial.notificationChannel !== undefined) setNotificationChannelState(settings.notificationChannel);
-    if (partial.remindersMuted !== undefined) setRemindersMutedState(settings.remindersMuted);
-    if (partial.habitRemindersMuted !== undefined) setHabitRemindersMutedState(settings.habitRemindersMuted);
-    if (partial.notifyOnHabitNudge !== undefined) setNotifyOnHabitNudgeState(settings.notifyOnHabitNudge);
-    if (partial.notifyOnPartnerActivity !== undefined) setNotifyOnPartnerActivityState(settings.notifyOnPartnerActivity);
     if (partial.hidePastEventsByDefault !== undefined) setHidePastEventsByDefaultState(settings.hidePastEventsByDefault);
     if (partial.financeDefaultScope !== undefined) setFinanceDefaultScopeState(settings.financeDefaultScope);
     if (partial.activityLogLimit !== undefined) setActivityLogLimitState(settings.activityLogLimit);
@@ -116,11 +101,6 @@ export function ThemeProvider({ children }) {
     saveThemeAndBackground,
     sidebarCollapsed,
     setSidebarCollapsed,
-    notificationChannel,
-    remindersMuted,
-    habitRemindersMuted,
-    notifyOnHabitNudge,
-    notifyOnPartnerActivity,
     hidePastEventsByDefault,
     financeDefaultScope,
     activityLogLimit,
