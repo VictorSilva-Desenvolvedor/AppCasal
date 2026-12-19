@@ -68,6 +68,15 @@
   min-height: 36px;
 }
 
+/* Faixa "robô sem sinal" / "só app" (whatsapp-na-vps). */
+.inicio-whatsapp-banner {
+  @apply block text-sm font-bold rounded-lg px-3 py-2 no-underline;
+  background: var(--color-warning-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-warning);
+  min-height: 44px;
+}
+
 .inicio-welcome {
   @apply flex flex-col gap-2 p-4 rounded-lg bg-surface border border-border;
 }

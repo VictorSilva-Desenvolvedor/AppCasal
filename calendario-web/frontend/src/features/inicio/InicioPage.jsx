@@ -26,6 +26,7 @@ import { Conversa } from './Conversa.jsx';
 import { AtalhosRapidos } from './AtalhosRapidos.jsx';
 import { FolhaEmocao } from './FolhaEmocao.jsx';
 import { useEmotionAsk } from './useEmotionAsk.js';
+import { whatsappBanner } from '../settings/whatsappUtils.js';
 
 const SP_TIME = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
@@ -86,6 +87,31 @@ export function InicioPage() {
   useEffect(() => {
     loadToday();
   }, [loadToday]);
+
+  // ---- faixa do WhatsApp do robô (whatsapp-na-vps): só quando há problema.
+  // Quem não é do espaço dono do número recebe 404 e não vê nada.
+  const [whatsapp, setWhatsapp] = useState(null);
+  useEffect(() => {
+    let stopped = false;
+    async function loadWhatsapp() {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const data = await api.getWhatsappStatus();
+        if (!stopped) setWhatsapp(data);
+      } catch {
+        if (!stopped) setWhatsapp(null);
+      }
+    }
+    loadWhatsapp();
+    const timer = setInterval(loadWhatsapp, 2 * 60 * 1000);
+    document.addEventListener('visibilitychange', loadWhatsapp);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', loadWhatsapp);
+    };
+  }, []);
+  const whatsappNotice = whatsappBanner(whatsapp);
 
   const me = today?.me ?? String(user?._id ?? user?.id ?? '');
   const people = today?.people ?? [];
@@ -318,6 +344,12 @@ export function InicioPage() {
             </button>
           )}
         </div>
+
+        {whatsappNotice && (
+          <Link to="/app/configuracoes" className="inicio-whatsapp-banner" role="status">
+            {whatsappNotice}
+          </Link>
+        )}
 
         {peopleLoaded && !partner && (
           <section className="inicio-welcome" aria-labelledby="inicio-welcome-title">
