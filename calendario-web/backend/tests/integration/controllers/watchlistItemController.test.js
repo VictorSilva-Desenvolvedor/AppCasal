@@ -6,6 +6,7 @@ const User = require('../../../src/models/User');
 const WatchlistItem = require('../../../src/models/WatchlistItem');
 const ActivityLog = require('../../../src/models/ActivityLog');
 const db = require('../../helpers/db');
+const posterSearch = require('../../../src/services/posterSearch');
 const { tokenFor } = require('../../helpers/authToken');
 const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
 
@@ -24,6 +25,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  jest.restoreAllMocks();
   await db.clearDatabase();
 });
 
@@ -36,6 +38,11 @@ function post(body) {
 }
 
 describe('POST /api/watchlist-items (UC3)', () => {
+  beforeEach(() => {
+    // Sem rede nos testes: a busca de capa responde vazio, salvo onde o teste diz outra coisa.
+    jest.spyOn(posterSearch, 'searchPoster').mockResolvedValue([]);
+  });
+
   test('cria como "quero ver", com os padrões e quem criou', async () => {
     const res = await post({ title: 'Duna', type: 'filme' });
 
@@ -110,5 +117,46 @@ describe('POST /api/watchlist-items (UC3)', () => {
     const { fact } = await waitForPartnerFact({ recipient: maria._id, kind: 'watchlist-added' });
     expect(fact.name).toBe('Duna');
     expect(await countPartnerFactsAfterWait({ recipient: victor._id })).toBe(0);
+  });
+});
+
+describe('POST /api/watchlist-items só com título e tipo (UC5)', () => {
+  test('completa capa e dados quando a busca responde', async () => {
+    jest.spyOn(posterSearch, 'searchPoster').mockResolvedValue([{ id: 7, title: 'Duna', posterUrl: 'https://img/duna.jpg' }]);
+    jest.spyOn(posterSearch, 'getDetails').mockResolvedValue({ genres: ['Ficção científica'], duration: '2h 35min', director: 'Denis' });
+
+    const res = await post({ title: 'Duna', type: 'filme' });
+
+    expect(res.status).toBe(201);
+    expect(posterSearch.searchPoster).toHaveBeenCalledWith('filme', 'Duna');
+    expect(res.body.posterUrl).toBe('https://img/duna.jpg');
+    expect(res.body.genres).toEqual(['Ficção científica']);
+    expect(res.body.duration).toBe('2h 35min');
+    expect(res.body.creator.name).toBe('Victor');
+    const saved = await WatchlistItem.findById(res.body._id);
+    expect(saved.posterUrl).toBe('https://img/duna.jpg');
+    expect(saved.director).toBe('Denis');
+  });
+
+  test('busca fora do ar salva só o título', async () => {
+    jest.spyOn(posterSearch, 'searchPoster').mockRejectedValue(new Error('fora do ar'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const res = await post({ title: 'Duna', type: 'filme' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.title).toBe('Duna');
+    expect(res.body.posterUrl).toBe('');
+    expect(await WatchlistItem.countDocuments()).toBe(1);
+  });
+
+  test('com capa já informada, não chama a busca', async () => {
+    const spy = jest.spyOn(posterSearch, 'searchPoster');
+
+    const res = await post({ title: 'Duna', type: 'filme', posterUrl: 'https://img/minha.jpg' });
+
+    expect(res.status).toBe(201);
+    expect(spy).not.toHaveBeenCalled();
+    expect(res.body.posterUrl).toBe('https://img/minha.jpg');
   });
 });

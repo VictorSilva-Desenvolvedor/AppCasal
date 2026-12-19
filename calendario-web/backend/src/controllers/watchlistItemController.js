@@ -19,8 +19,18 @@ async function list(req, res) {
   res.json(items);
 }
 
+// Pedido sem capa (a tela enxuta manda só título e tipo): o servidor completa
+// capa e dados pela mesma busca da ação do robô, esperando no máximo o limite
+// dela. Sem resposta, o item fica só com o título.
 async function create(req, res) {
-  const { item } = await saveWatchlistItem(appActor(req), req.body || {});
+  const body = req.body || {};
+  const lookup = !body.posterUrl;
+  const { item, enrichment } = await saveWatchlistItem(appActor(req), body, { lookup });
+  const enriched = lookup ? await enrichment : null;
+  if (enriched) {
+    res.status(201).json(await enriched.populate(POPULATE));
+    return;
+  }
   res.status(201).json(item);
 }
 
