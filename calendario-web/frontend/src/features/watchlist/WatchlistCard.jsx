@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon, IconButton, MoveControls } from '../../components/ui/index.js';
+import { Icon, IconButton } from '../../components/ui/index.js';
 import { personColorFor, personTextColorFor } from '../calendar/calendarUtils.js';
 import { TYPE_META, RATING_SCALE, ratingByUser, isFullyRated, initialOf } from './watchlistUtils.js';
 
@@ -18,13 +18,8 @@ export function WatchlistCard({
   ratings,
   users,
   currentUserId,
-  dragging,
-  justDropped,
+  highlighted,
   saving,
-  dragProps,
-  prevColumn,
-  nextColumn,
-  onMove,
   onDelete,
   onRate,
 }) {
@@ -53,8 +48,7 @@ export function WatchlistCard({
     'card',
     'watchlist-card',
     item.posterUrl && 'has-poster',
-    dragging && 'dragging',
-    justDropped && 'just-dropped',
+    highlighted && 'is-highlighted',
     fullyRated && 'is-fully-rated',
     celebrate && 'watchlist-celebrate',
     saving && 'is-saving',
@@ -63,7 +57,7 @@ export function WatchlistCard({
     .join(' ');
 
   return (
-    <div className={classes} data-type={item.type} style={{ '--watch-type-color': `var(${meta.colorVar})` }} {...dragProps}>
+    <div className={classes} data-type={item.type} data-item-id={item._id} style={{ '--watch-type-color': `var(${meta.colorVar})` }}>
       {item.posterUrl && <img className="watchlist-card-poster" src={item.posterUrl} alt="" aria-hidden="true" />}
 
       <span className="watchlist-card-badge" aria-hidden="true">
@@ -74,7 +68,7 @@ export function WatchlistCard({
         className="watchlist-card-delete"
         aria-label="Remover item"
         loading={saving}
-        onClick={() => onDelete(item._id)}
+        onClick={() => onDelete(item)}
       >
         <Icon name="trash" />
       </IconButton>
@@ -109,13 +103,6 @@ export function WatchlistCard({
           </span>
           sugerido por {authorName}
         </span>
-        <MoveControls
-          prevLabel={prevColumn?.label}
-          nextLabel={nextColumn?.label}
-          disabled={saving}
-          onMovePrev={() => onMove(item._id, prevColumn.status)}
-          onMoveNext={() => onMove(item._id, nextColumn.status)}
-        />
       </div>
 
       {canRate && (

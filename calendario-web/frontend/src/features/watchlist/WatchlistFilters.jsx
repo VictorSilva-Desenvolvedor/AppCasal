@@ -1,6 +1,6 @@
 import { TYPE_META } from './watchlistUtils.js';
 
-export function WatchlistFilters({ typeFilter, onTypeFilterChange, onlyPending, onOnlyPendingChange }) {
+export function WatchlistFilters({ typeFilter, onTypeFilterChange }) {
   return (
     <div className="watchlist-filters">
       <div className="watchlist-type-toggle" role="group" aria-label="Filtrar por tipo">
@@ -26,15 +26,6 @@ export function WatchlistFilters({ typeFilter, onTypeFilterChange, onlyPending, 
           </button>
         ))}
       </div>
-
-      <button
-        type="button"
-        className={`watchlist-type-toggle-btn watchlist-pending-toggle${onlyPending ? ' is-active' : ''}`}
-        aria-pressed={onlyPending}
-        onClick={() => onOnlyPendingChange(!onlyPending)}
-      >
-        Só o que falta ver/jogar
-      </button>
     </div>
   );
 }

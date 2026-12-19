@@ -1,34 +1,44 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Icon, Modal, HeartLoader } from '../../components/ui/index.js';
+import { Button, ConfirmDialog, Icon, Modal, HeartLoader } from '../../components/ui/index.js';
 import { api } from '../../services/api.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { useAuth } from '../../hooks/useAuth.js';
-import { WatchlistBoard } from './WatchlistBoard.jsx';
+import { usePendingIds } from '../../hooks/usePendingIds.js';
+import { useToast } from '../../hooks/useToast.js';
+import { WatchlistList } from './WatchlistList.jsx';
 import { WatchlistForm } from './WatchlistForm.jsx';
 import { WatchlistRatingForm } from './WatchlistRatingForm.jsx';
 import { WatchlistFilters } from './WatchlistFilters.jsx';
 import { WatchlistLogo } from './WatchlistLogo.jsx';
-import { groupRatingsByItem, ratingByUser } from './watchlistUtils.js';
+import { filterByType, groupRatingsByItem, ratingByUser } from './watchlistUtils.js';
 
 export function WatchlistPage() {
   const { users } = useCalendarData();
   const { user } = useAuth();
+  const { showToast } = useToast();
+  const { isPending, run } = usePendingIds();
 
   const [items, setItems] = useState([]);
   const [ratings, setRatings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [typeFilter, setTypeFilter] = useState('');
-  const [onlyPending, setOnlyPending] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [ratingItem, setRatingItem] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const reload = useCallback(async () => {
-    const [itemsData, ratingsData] = await Promise.all([
-      api.getWatchlistItems(),
-      api.getWatchlistRatings(),
-    ]);
-    setItems(itemsData);
-    setRatings(ratingsData);
+    try {
+      const [itemsData, ratingsData] = await Promise.all([
+        api.getWatchlistItems(),
+        api.getWatchlistRatings(),
+      ]);
+      setItems(itemsData);
+      setRatings(ratingsData);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err.message);
+    }
   }, []);
 
   useEffect(() => {
@@ -44,10 +54,7 @@ export function WatchlistPage() {
   }
 
   const ratingsByItem = groupRatingsByItem(ratings);
-
-  const visibleItems = items
-    .filter((item) => !typeFilter || item.type === typeFilter)
-    .filter((item) => !onlyPending || item.status !== 'visto_ouvido');
+  const visibleItems = filterByType(items, typeFilter);
 
   function handleFormSaved() {
     setFormOpen(false);
@@ -57,6 +64,18 @@ export function WatchlistPage() {
   function handleRatingSaved() {
     setRatingItem(null);
     reload();
+  }
+
+  async function handleConfirmDelete() {
+    const id = deleteTarget._id;
+    setDeleteTarget(null);
+    try {
+      await run(id, () => api.deleteWatchlistItem(id));
+      await reload();
+      showToast('Item removido', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   }
 
   const myExistingRating = ratingItem
@@ -72,21 +91,31 @@ export function WatchlistPage() {
         </div>
       </div>
 
-      <WatchlistFilters
-        typeFilter={typeFilter}
-        onTypeFilterChange={setTypeFilter}
-        onlyPending={onlyPending}
-        onOnlyPendingChange={setOnlyPending}
-      />
+      {loadError && (
+        <div className="tarefas-load-error" role="alert">
+          <p>Não deu para carregar a lista.</p>
+          <p className="tarefas-load-error-detail">{loadError}</p>
+          <Button variant="secondary" onClick={reload}>
+            Tentar de novo
+          </Button>
+        </div>
+      )}
 
-      <WatchlistBoard
-        items={visibleItems}
-        ratingsByItem={ratingsByItem}
-        users={users}
-        currentUserId={user?._id}
-        onChanged={reload}
-        onRate={setRatingItem}
-      />
+      {!loadError && (
+        <>
+          <WatchlistFilters typeFilter={typeFilter} onTypeFilterChange={setTypeFilter} />
+
+          <WatchlistList
+            items={visibleItems}
+            ratingsByItem={ratingsByItem}
+            users={users}
+            currentUserId={user?._id}
+            isSaving={isPending}
+            onDelete={setDeleteTarget}
+            onRate={setRatingItem}
+          />
+        </>
+      )}
 
       <button type="button" className="watchlist-fab" onClick={() => setFormOpen(true)} aria-label="Adicionar item">
         <Icon name="plus" />
@@ -106,6 +135,15 @@ export function WatchlistPage() {
           />
         )}
       </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Remover da watchlist"
+        message={deleteTarget ? `"${deleteTarget.title}" será removido da lista, com as notas. Não dá pra desfazer.` : ''}
+        confirmLabel="Remover"
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </section>
   );
 }

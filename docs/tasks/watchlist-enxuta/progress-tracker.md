@@ -125,7 +125,7 @@ Testes que já existem e precisam continuar passando: todos os `*.test.js` de `c
 - [x] Missão 1: Frontend — regras puras da lista enxuta: seções, ordem, próximo estado, "falta a sua nota" e item do endereço — verify: test (UC1, UC2, UC3, UC4)
 - [~] Missão 2: Frontend — protótipo descartável com as três variações, aprovado pelo dono e com a escolha anotada neste arquivo — verify: build — **pulada**: o visual vai ser refeito depois (instrução da execução de 18/12/2026). A tela foi feita na variação A (lista em seções, a mais simples), só o funcional, com os componentes que já existem; o protótipo fica para a rodada visual.
 - [x] Missão 3: Backend — criar item só com título e tipo passa a completar capa e dados sozinho — verify: test (UC5)
-- [ ] Missão 4: Frontend — lista por seções no lugar do quadro de três colunas, sem arrastar, com carregando, vazio e erro — verify: build
+- [x] Missão 4: Frontend — lista por seções no lugar do quadro de três colunas, sem arrastar, com carregando, vazio e erro — verify: build
 - [ ] Missão 5: Frontend — ações do item com um toque: começar, marcar como visto e apagar com confirmação — verify: build
 - [ ] Missão 6: Frontend — nota: abrir a avaliação a partir do item e destacar "falta a sua nota" — verify: build
 - [ ] Missão 7: Frontend — adicionar enxuto e estado vazio que ensina a frase da conversa; o formulário grande deixa de ser usado — verify: build
