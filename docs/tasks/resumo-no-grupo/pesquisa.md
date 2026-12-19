@@ -68,3 +68,52 @@ saídas:
 
 Recomendação do assistente: A, guardando só o necessário e apagando o que tiver mais de 7 dias,
 depois de um teste no grupo real.
+
+## Conferência no código da 2.3.8 (19/12/2026)
+
+Lido no código da tag `2.3.8` (clone raso de `github.com/EvolutionAPI/evolution-api`), não no
+ramo principal. Links com as linhas:
+
+- **Enviar:** `POST /message/sendPoll/{instância}` com `{ number, name, selectableCount, values }`
+  ([rota](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/routes/sendMessage.router.ts#L155-L160),
+  [envio](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts#L2651-L2664)).
+  A validação exige **de 2 a 10 opções, sem repetir**, e `selectableCount` de 0 a 10
+  ([esquema](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/validate/message.schema.ts#L307-L322)).
+  O limite é 10, não os 12 do WhatsApp; e **enquete de uma opção só é recusada** (mínimo 2).
+- **A enquete enviada é guardada** no banco da Evolution quando `DATABASE_SAVE_DATA_NEW_MESSAGE`
+  está ligado ([linha 2458](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts#L2458)),
+  com o segredo dela (`messageContextInfo.messageSecret`).
+- **O voto chega em `messages.upsert`** com `messageType: 'pollUpdateMessage'`. Antes de mandar o
+  aviso, a Evolution procura a enquete no banco dela pelo identificador
+  (`getMessage`, [linhas 523-553](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts#L523-L553)),
+  **abre o voto** tentando as combinações de autor da enquete e de votante (número e
+  identificador anônimo) e troca `message.pollUpdateMessage.vote.selectedOptions` pelos **nomes**
+  das opções escolhidas; acrescenta `pollUpdates: [{ name, voters }]`, só com o voto desta pessoa
+  ([linhas 1206-1304](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts#L1206-L1304),
+  aviso na [linha 1483](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts#L1483)).
+- **Quem votou:** a chave do aviso (`key.participant` e `key.participantAlt`; `key.fromMe` quando é
+  o dono do número votando do celular), como em qualquer mensagem do grupo. O app usa o cadastro
+  de quem é quem (`WhatsappLink.members`), não o `voters` da Evolution.
+- **Enquete que não está no banco** (mais de 24 horas, apagada pela limpeza): a Evolution não abre
+  o voto e `selectedOptions` não vem como lista de nomes (fica o conteúdo cifrado). O app ignora.
+- **Falha ao abrir com a enquete no banco:** `selectedOptions` vem como lista vazia, igual a
+  "tirou todos os votos". Não há campo que diferencie.
+- **`messages.update` com `pollUpdates`** também pode chegar, com a soma feita pelo Baileys
+  ([linhas 1600-1619](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts#L1600-L1619)),
+  mas só quando a enquete está guardada, sujeito ao descarte de "repetido" no mesmo segundo
+  ([linhas 1575-1581](https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts#L1575-L1581)),
+  e sem dizer quem tirou o voto. O app lê só o `messages.upsert`.
+- **`getPollVote` não existe na 2.3.8** (nenhuma ocorrência no código da tag). A pesquisa de
+  17/12 leu o ramo principal. Não há como "conferir o placar" pela Evolution.
+
+### O que isso muda no plano
+
+- Tirar o voto: cada aviso traz a escolha inteira da pessoa. Lista com nomes: o que saiu é
+  desmarcado. **Lista vazia também desmarca**, porque sem `getPollVote` não há placar a conferir,
+  e o risco do "falhou ao abrir" fica pequeno: a falha depende da enquete e da pessoa, e a mesma
+  pessoa já teve um voto anterior aberto nesta enquete (senão não haveria o que desmarcar). Só se
+  desmarca o que a própria enquete marcou e que ninguém mais deixou escolhido; tarefa concluída
+  pelo app nunca é desmarcada por voto.
+- Pessoa com uma tarefa só: a enquete leva uma segunda opção, "Ainda nenhuma", que não marca nada.
+- Mais de 10 tarefas: as 10 primeiras (na ordem da lista) viram opções; o nome da enquete diz
+  "+N no app".
