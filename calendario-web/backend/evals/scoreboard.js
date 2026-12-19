@@ -81,6 +81,11 @@ function summarizeProvider(runs, phrases, prices, { messagesPerDay = 60 } = {}) 
     all: countPhrases(perPhrase, ns),
     groups,
     gravePhrases: ns.filter((n) => perPhrase[n].grave >= majority(perPhrase[n].rounds)),
+    // robo-no-grupo: frases em que o robô devia ficar quieto e não ficou.
+    spokeWhenQuiet: phrases
+      .filter((p) => p.expect?.decision === 'ignore' && perPhrase[p.n])
+      .filter((p) => perPhrase[p.n].decisionOk < majority(perPhrase[p.n].rounds))
+      .map((p) => p.n),
     consistent: ns.filter((n) => {
       const sigs = perPhrase[n].signatures;
       return sigs[0] !== null && sigs.every((s) => s === sigs[0]);
@@ -173,6 +178,8 @@ function renderScoreboard({ date, rounds, prices, summaries, choice, phrases, no
     );
   }
 
+  lines.push('', '## Falou quando devia ficar quieto', '');
+  for (const s of summaries) lines.push(`- ${s.provider}: ${s.spokeWhenQuiet.length ? `frases ${s.spokeWhenQuiet.join(', ')}` : 'nenhuma'}`);
   lines.push('', '## Grupo de ajuste e grupo de prova', '', '| Grupo | Fornecedor | Acerto total | Decisão certa | Erros graves |', '|---|---|---|---|---|');
   for (const s of summaries) lines.push(groupRow('Grupo de ajuste (A)', s, s.groups.A));
   for (const s of summaries) lines.push(groupRow('Grupo de prova (P)', s, s.groups.P));

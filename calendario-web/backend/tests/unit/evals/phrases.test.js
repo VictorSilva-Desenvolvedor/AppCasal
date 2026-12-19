@@ -101,6 +101,14 @@ test('as 36 frases do plano estão lá, mais as do usuário', () => {
   expect(phrases.filter((p) => p.source === 'usuario').length).toBeGreaterThanOrEqual(5);
 });
 
+test('robo-no-grupo (UC18): frases do grupo com sinais do dia a dia e conversa a ignorar', () => {
+  const grupo = phrases.filter((p) => p.source === 'grupo');
+  expect(grupo.length).toBeGreaterThanOrEqual(8);
+  expect(grupo.find((p) => p.text === 'saindo da academia').expect.actions[0]).toMatchObject({ type: 'checkinHabit', person: 'victor' });
+  expect(grupo.find((p) => p.text === 'amanhã vou na academia').expect.decision).toBe('ignore');
+  expect(grupo.filter((p) => p.expect.decision === 'ignore').length).toBeGreaterThanOrEqual(5);
+});
+
 test('há frases nos dois grupos', () => {
   expect(phrases.filter((p) => p.group === 'A').length).toBeGreaterThan(0);
   expect(phrases.filter((p) => p.group === 'P').length).toBeGreaterThan(0);
@@ -119,7 +127,7 @@ describe.each(phrases.map((p) => [p.n, p]))('frase %i', (_n, phrase) => {
   test('autor, grupo, texto e decisão válidos', () => {
     expect(people).toContain(phrase.from);
     expect(['A', 'P']).toContain(phrase.group);
-    expect(['plano', 'usuario']).toContain(phrase.source);
+    expect(['plano', 'usuario', 'grupo']).toContain(phrase.source);
     expect(typeof phrase.text).toBe('string');
     expect(phrase.text.trim()).not.toBe('');
     expect(DECISIONS).toContain(phrase.expect.decision);

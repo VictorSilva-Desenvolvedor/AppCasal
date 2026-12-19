@@ -189,7 +189,7 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [x] Missão 14b: Backend — áudio: baixar o arquivo pela Evolution, com limite de duração e de tamanho, sem guardar o arquivo depois — verify: test (UC21)
 - [x] Missão 14c: Backend — áudio: transcrever por IA, somar o uso em `AiUsage` com o motivo "áudio", e entregar o texto ao motor como uma mensagem comum; transcrição vazia ou falha não reage — verify: test (UC21, UC22)
 - [x] Missão 14d: Backend — áudio: ação nascida de áudio responde com a linha do que foi entendido, para a pessoa conferir nomes e números — verify: test (UC22)
-- [ ] Missão 15: Backend — frases de grupo no arquivo de frases de teste (sinais do dia a dia e conversa a ignorar) e rodada do placar — verify: test (UC18)
+- [x] Missão 15 (frases 46 a 53 e a contagem "falou quando devia ficar quieto" feitas; a rodada do placar com a IA de verdade fica para quando o usuário autorizar o gasto): Backend — frases de grupo no arquivo de frases de teste (sinais do dia a dia e conversa a ignorar) e rodada do placar — verify: test (UC18)
 - [ ] Missão 16: Backend — a conversa do app devolve as marcas "apagada" e "editada" das falas do grupo — verify: test (UC19)
 - [ ] Missão 17: Frontend — rótulos "do grupo", "apagada no grupo", "editada" e "de áudio" na conversa da tela inicial — verify: test (UC20)
 - [ ] Missão 17b: Full-stack — campo "nome do robô" em Configurações, guardado no registro da ligação e usado depois do 🤖 nas mensagens do grupo — verify: test (UC23)

@@ -607,3 +607,26 @@ describe('UC21 e UC22: áudio', () => {
     expect((await AiUsage.findOne({ purpose: 'audio' })).failures).toBe(1);
   });
 });
+
+describe('UC18: sinais do dia a dia no grupo (IA de mentira)', () => {
+  const Habit = require('../../../../src/models/Habit');
+  const HabitCheckin = require('../../../../src/models/HabitCheckin');
+
+  test('"saindo da academia" marca o hábito de quem escreveu, com ✅ e a linha', async () => {
+    await Habit.create({ name: 'Academia', type: 'casal', createdBy: victor._id, team: 'principal' });
+    aiReturns(({ context }) => ({ actions: [action('checkinHabit', { itemId: context.habits[0].id, day: '2026-12-18' })] }));
+    await post(textMsg('saindo da academia', { from: 'victor' }));
+    const checkin = await HabitCheckin.findOne();
+    expect(String(checkin.user)).toBe(String(victor._id));
+    expect(evo.sent.at(-1).text).toBe(`${MARK}🤖 Academia`);
+  });
+
+  test('"amanhã vou na academia": nada marcado, nenhuma reação', async () => {
+    await Habit.create({ name: 'Academia', type: 'casal', createdBy: victor._id, team: 'principal' });
+    aiReturns({ decision: 'ignore', actions: [] });
+    await post(textMsg('amanhã vou na academia', { from: 'victor' }));
+    expect(await HabitCheckin.countDocuments()).toBe(0);
+    expect(evo.reactions).toHaveLength(0);
+    expect(evo.sent).toHaveLength(0);
+  });
+});

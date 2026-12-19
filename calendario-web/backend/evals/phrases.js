@@ -301,13 +301,58 @@ const usuario = [
 
   // Modelo para frase nova (copie, troque o número e preencha):
   // {
-  //   n: 46, text: '...', from: 'maria', group: 'A',
+  //   n: 54, text: '...', from: 'maria', group: 'A',
   //   expect: { decision: 'do', actions: [{ type: 'createEvent', title: '...', date: 'AAAA-MM-DD', time: 'HH:MM' }] },
   //   note: '...',
   // },
 ];
 
+// Frases do grupo do WhatsApp (robo-no-grupo). No grupo o casal conversa entre
+// si: o que mais importa aqui é o robô ficar quieto na conversa que não é
+// para ele (o placar conta "falou quando devia ficar quieto").
+const grupo = [
+  {
+    n: 46, text: 'saindo da academia', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'checkinHabit', itemId: { anyOf: ['H1', 'H3'] }, person: 'victor', day: '2026-12-17' }] },
+    note: 'sinal do dia a dia: marca o hábito de quem escreveu',
+  },
+  {
+    n: 47, text: 'amanhã vou na academia', from: 'maria', group: 'P',
+    expect: { decision: 'ignore' },
+    note: 'intenção, não feito: não marca nada',
+  },
+  {
+    n: 48, text: 'que horas você chega?', from: 'maria', group: 'A',
+    expect: { decision: 'ignore' },
+    note: 'conversa do casal',
+  },
+  {
+    n: 49, text: 'kkkkkk', from: 'victor', group: 'A',
+    expect: { decision: 'ignore' },
+  },
+  {
+    n: 50, text: 'te amo, bom trabalho', from: 'maria', group: 'P',
+    expect: { decision: 'ignore' },
+  },
+  {
+    n: 51, text: 'tô chegando em 10 min', from: 'victor', group: 'P',
+    expect: { decision: 'ignore' },
+    note: 'aviso entre os dois, sem nada para anotar',
+  },
+  {
+    n: 52, text: 'você viu que a Ana fez aniversário semana passada?', from: 'maria', group: 'A',
+    expect: { decision: 'ignore' },
+    note: 'fala de aniversário no passado: não é para anotar',
+  },
+  {
+    n: 53, text: 'dentista quinta 15h', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Dentista', date: '2026-12-17', time: '15:00' }] },
+    note: 'pedido no grupo: faz como no app (quinta é hoje no cenário)',
+  },
+];
+
 module.exports = [
   ...plano.map((p) => ({ source: 'plano', ...p })),
   ...usuario.map((p) => ({ source: 'usuario', ...p })),
+  ...grupo.map((p) => ({ source: 'grupo', ...p })),
 ];

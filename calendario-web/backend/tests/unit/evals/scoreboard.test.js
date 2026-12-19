@@ -190,3 +190,15 @@ test('renderScoreboard traz cada fornecedor, a prova à parte e a escolha', () =
   expect(md).toContain('Escolhido: claude');
   expect(md).toContain('2026-12-18');
 });
+
+test('robo-no-grupo (UC18): conta as frases em que o robô falou quando devia ficar quieto', () => {
+  const quiet = [
+    { n: 1, group: 'A', expect: { decision: 'ignore' } },
+    { n: 2, group: 'P', expect: { decision: 'ignore' } },
+  ];
+  const runs = [
+    run(1, 1, {}), run(1, 2, {}), run(1, 3, { decisionOk: false, fullOk: false }),
+    run(2, 1, { decisionOk: false, fullOk: false }), run(2, 2, { decisionOk: false, fullOk: false }), run(2, 3, {}),
+  ];
+  expect(summarizeProvider(runs, quiet, prices).spokeWhenQuiet).toEqual([2]);
+});
