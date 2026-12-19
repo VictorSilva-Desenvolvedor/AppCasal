@@ -151,6 +151,7 @@ describe('estado da ligação', () => {
   });
 
   test('queda comum abre a queda; desconectado no celular (401) liga o "só app"', async () => {
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { lastSignalAt: new Date() } });
     await post({ event: 'connection.update', instance: 'appcasal', data: { state: 'close', statusReason: 428 } });
     let link = await WhatsappLink.findOne({ team: 'principal' });
     expect(link).toMatchObject({ state: 'disconnected', lastStatusReason: 428, appOnlyAuto: false });

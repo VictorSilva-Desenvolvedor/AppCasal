@@ -53,6 +53,8 @@ async function notifyAll(link, type, now, facts = undefined) {
 
 // O problema de agora, ou null.
 function problemOf(link, reachable, now) {
+  // Nunca funcionou (pareamento começado e largado): não é queda.
+  if (!link.lastSignalAt) return null;
   if (!reachable) return 'evolution-fora';
   if (link.state === 'disconnected') return 'desconectado';
   if (link.state !== 'connected' || !isDaytime(now)) return null;

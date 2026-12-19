@@ -93,6 +93,15 @@ describe('UC6: sem sinal e reinício', () => {
     expect(evo.calls).toHaveLength(0);
   });
 
+  test('pareamento largado (nunca funcionou): não é queda nem aviso', async () => {
+    await connected({ state: 'disconnected', lastSignalAt: null, stateSince: at(NOON, -60) });
+    evo.setState('close');
+    await state.applyConnection('principal', { state: 'disconnected', statusReason: 408 }, at(NOON, -30));
+    await health.runSignalCheck(NOON);
+    expect((await link()).outageStartedAt).toBeNull();
+    expect(await NotificationJob.countDocuments({})).toBe(0);
+  });
+
   test('a Evolution fora do ar abre a queda, sem reinício', async () => {
     await connected({ lastSignalAt: at(NOON, -1) });
     evo.failNext('network');

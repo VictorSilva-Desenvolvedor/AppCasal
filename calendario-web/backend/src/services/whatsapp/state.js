@@ -42,7 +42,8 @@ async function applyConnection(team, { state, statusReason = null, phone = '' },
   if (statusReason !== null) link.lastStatusReason = statusReason;
   if (phone) link.phone = phone;
   if (state === 'connected') link.lastSignalAt = now;
-  if (state === 'disconnected' && !link.outageStartedAt) link.outageStartedAt = now;
+  // Queda só conta se a ligação já funcionou alguma vez.
+  if (state === 'disconnected' && !link.outageStartedAt && link.lastSignalAt) link.outageStartedAt = now;
   await link.save();
   if (state === 'disconnected' && PERMANENT_REASONS.has(statusReason)) {
     return setAppOnly(team, { mode: 'auto', on: true, now, reason: statusReason === 401 ? 'desconectado' : 'restrito' });
