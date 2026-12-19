@@ -96,10 +96,17 @@ async function reportEvent(id, eventCode) {
   }
 }
 
+// Marca "o app abriu por um aviso" (cópia de withNoticeMark em
+// src/lib/noticeOpen.js): a tela inicial não abre a folha de emoções sozinha.
+function withNoticeMark(link) {
+  const target = link || '/app';
+  return `${target}${target.includes('?') ? '&' : '?'}de=aviso`;
+}
+
 // Abre o item: foca uma aba do app já aberta e a leva ao endereço; sem aba
 // aberta, abre uma nova.
 async function openItem(link) {
-  const url = new URL(link || '/app', self.location.origin).href;
+  const url = new URL(withNoticeMark(link), self.location.origin).href;
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const sameOrigin = windows.filter((client) => new URL(client.url).origin === self.location.origin);
   for (const client of sameOrigin) {

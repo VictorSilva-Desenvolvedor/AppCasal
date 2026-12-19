@@ -7,6 +7,7 @@ import { api } from '../services/api.js';
 import { useAuth } from './useAuth.js';
 import { channelOptions, mutedGroupsFrom, permissionCode } from '../lib/notifyChannels.js';
 import { readDeviceToken, rememberDeviceToken } from '../services/deviceRegistration.js';
+import { noticeSignal } from '../lib/noticeOpen.js';
 
 // Estado do aparelho (medir-avisos): a cada abertura o app conta ao servidor
 // se as notificações estão liberadas e quais grupos a pessoa calou no
@@ -42,6 +43,26 @@ export function useFcmRegistration() {
     let cancelled = false;
 
     async function register() {
+      // O ouvinte do toque vem antes de tudo: com o app fechado, o toque que
+      // abriu o app chega assim que ele é ligado, e a folha de emoções da
+      // tela inicial espera esse sinal para decidir (emocoes-popup).
+      actionListener = await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+        const link = action.notification?.data?.link;
+        // Medição (medir-avisos): o toque no corpo do aviso conta como "tocado".
+        const id = action.notification?.data?.id;
+        if (id && action.actionId === 'tap') {
+          api.reportNoticeEvent(id, 'opened', 'android').catch(() => {});
+        }
+        // Sinal "o app abriu por um aviso" (costuras.md): o ponto único é
+        // lib/noticeOpen.js; `state.fromNotice` continua na navegação.
+        noticeSignal.mark();
+        if (link) navigateRef.current(link, { state: { fromNotice: true } });
+      });
+      if (cancelled) {
+        actionListener.remove();
+        return;
+      }
+
       const status = await PushNotifications.checkPermissions();
       let granted = status.receive === 'granted';
       if (!granted) {
@@ -74,18 +95,6 @@ export function useFcmRegistration() {
           .registerDeviceToken(token.value, appVersion)
           .then(() => reportState(token.value, 'granted'))
           .catch((err) => console.error('Falha ao registrar token FCM:', err.message));
-      });
-
-      actionListener = await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-        const link = action.notification?.data?.link;
-        // Medição (medir-avisos): o toque no corpo do aviso conta como "tocado".
-        const id = action.notification?.data?.id;
-        if (id && action.actionId === 'tap') {
-          api.reportNoticeEvent(id, 'opened', 'android').catch(() => {});
-        }
-        // `fromNotice` é o sinal "o app abriu por um aviso" (costuras.md),
-        // para telas que não devem se intrometer nesse caso.
-        if (link) navigateRef.current(link, { state: { fromNotice: true } });
       });
 
       await PushNotifications.register();
