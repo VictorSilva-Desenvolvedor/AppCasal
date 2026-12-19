@@ -162,7 +162,17 @@ describe('UC10: lista de famílias e tipos, e estimativa', () => {
     expect((await get()).body.notifyCatalog.hasPartner).toBe(true);
   });
 
-  test('o tom só aparece quando a IA dos avisos existir', async () => {
+  test('o tom só aparece quando a IA dos avisos está ligada (texto-por-ia)', async () => {
     expect((await get()).body.notifyCatalog.toneAvailable).toBe(false);
+    const saved = { enabled: process.env.NOTIFY_AI_ENABLED, key: process.env.GEMINI_API_KEY };
+    process.env.NOTIFY_AI_ENABLED = 'true';
+    process.env.GEMINI_API_KEY = 'chave-de-mentira';
+    try {
+      expect((await get()).body.notifyCatalog.toneAvailable).toBe(true);
+    } finally {
+      process.env.NOTIFY_AI_ENABLED = saved.enabled;
+      if (saved.key === undefined) delete process.env.GEMINI_API_KEY;
+      else process.env.GEMINI_API_KEY = saved.key;
+    }
   });
 });

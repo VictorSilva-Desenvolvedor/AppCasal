@@ -7,7 +7,7 @@
 // - estimates: perto de quantos avisos por dia em cada nível, com o que está
 //   ligado agora (os avisos de hoje mais a média dos que nascem de alguém agir)
 // - hasPartner: a conta tem par (sem par, a família Casal não vale)
-// - toneAvailable: o tom só faz efeito com a IA dos avisos (texto-por-ia)
+// - toneAvailable: o tom só faz efeito com a IA dos avisos ligada (texto-por-ia)
 const NotificationJob = require('../../models/NotificationJob');
 const User = require('../../models/User');
 const catalog = require('./catalog');
@@ -85,7 +85,7 @@ async function describeFor(user, settings, now = new Date()) {
     families,
     estimates: await estimatesFor(person ? person._id : user, now),
     hasPartner,
-    toneAvailable: false,
+    toneAvailable: require('./text/guard').isEnabled(),
   };
 }
 

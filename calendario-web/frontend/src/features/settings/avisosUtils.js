@@ -8,9 +8,11 @@ export const LEVELS = [
 ];
 
 export const TONES = [
-  { value: 'direto', label: 'Direto', example: 'Dentista em 1 hora. Sai até 14h20.' },
-  { value: 'carinhoso', label: 'Carinhoso', example: 'Dentista daqui a 1 hora. Dá tempo de sair com calma até 14h20.' },
-  { value: 'brincalhao', label: 'Brincalhão', example: 'Dentista em 1 hora! Os dentes agradecem se você sair até 14h20.' },
+  // Exemplos da segunda linha para "Academia às 18h", com o par já tendo ido
+  // (texto-por-ia: a IA só escreve a linha de baixo; título e horário são do app).
+  { value: 'direto', label: 'Direto', example: 'Seu par já foi. Falta você.' },
+  { value: 'carinhoso', label: 'Carinhoso', example: 'Seu par já fez a parte dele. Vai lá, a sequência te espera.' },
+  { value: 'brincalhao', label: 'Brincalhão', example: 'Seu par já suou hoje. Não vai deixar ganhar sozinho.' },
 ];
 
 export const SOUND_CHOICES = [

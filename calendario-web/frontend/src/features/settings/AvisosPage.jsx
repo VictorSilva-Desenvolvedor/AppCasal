@@ -414,6 +414,9 @@ export function AvisosPage() {
       {catalog.toneAvailable && (
         <div className="card settings-form">
           <h3>Como fala</h3>
+          <p className="field-hint">
+            Muda só a segunda linha do aviso. O título, os nomes e os horários vêm sempre do app.
+          </p>
           <div role="radiogroup" aria-label="Tom dos avisos">
             {TONES.map((tone) => (
               <RadioRow
