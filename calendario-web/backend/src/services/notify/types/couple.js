@@ -17,7 +17,7 @@ const User = require('../../../models/User');
 const { ensureTaskItemsReset } = require('../../taskItemResetService');
 const { dayKeyFromDate } = require('../../../utils/dayKey');
 const { PERIODS, PERIOD_KEYS, PARTNER_DELAY_MS } = require('../timetable');
-const { plural } = require('../wording');
+const { plural, rotate } = require('../wording');
 
 const HOUR = 60 * MIN;
 
@@ -49,11 +49,21 @@ defineType({
   },
   // Alguma tarefa voltou a ficar pendente, ou quem fechou foi quem receberia.
   isDone: (data, job) => !data.closed || sameUser(data.last.completedBy, job.user),
-  build: (job, data) => ({
-    title: `${data.owner.name} fechou a ${PERIODS[job.basis.period].label.toLowerCase()}`,
-    body: `${data.tasks.length} de ${plural(data.tasks.length, 'tarefa feita', 'tarefas feitas')}.`,
-    link: '/app/tarefas',
-  }),
+  build: (job, data) => {
+    const n = data.tasks.length;
+    return {
+      title: `${data.owner.name} fechou a ${PERIODS[job.basis.period].label.toLowerCase()}`,
+      body: rotate(job.day || dayKeyFromDate(new Date()), [
+        `${n} de ${plural(n, 'tarefa feita', 'tarefas feitas')}.`,
+        n === 1 ? 'A única tarefa do bloco está feita.' : `Todas as ${n} tarefas do bloco feitas.`,
+        n === 1 ? 'Bloco com 1 tarefa, feita.' : `Bloco completo: ${n} tarefas.`,
+      ]),
+      link: '/app/tarefas',
+    };
+  },
+  ai: {
+    facts: (job, data) => ({ partner: data.owner.name, period: PERIODS[job.basis.period].label.toLowerCase(), tasks: data.tasks.length }),
+  },
   planDay: async ({ user, dayKey }) => {
     const owners = await User.find({ team: user.team, _id: { $ne: user._id } }, 'name');
     const entries = [];

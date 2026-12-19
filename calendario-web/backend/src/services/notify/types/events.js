@@ -14,7 +14,7 @@ const { addDaysToKey, daysBetweenKeys, dayKeyFromDate, zonedDateTime } = require
 const { isEventForUser } = require('../eventRecipients');
 const { itemLink } = require('../itemLink');
 const { TIMES } = require('../timetable');
-const { hourLabel, weekdayDate, inLabel } = require('../wording');
+const { hourLabel, weekdayDate, weekdayName, inLabel, rotate } = require('../wording');
 
 const MIN = 60 * 1000;
 const DEFAULT_OFFSETS = Event.DEFAULT_REMINDER_OFFSETS;
@@ -62,6 +62,8 @@ function entryFor(code, event, user, day, sendAt, { applies, keyExtra = event.ti
 
 // --- Hora marcada -----------------------------------------------------------
 
+// O título traz o fato principal (o nome e a hora), para a segunda linha
+// poder ser escrita pela IA (texto-por-ia); a reserva tem três variações.
 const TIMED = [
   {
     code: 'A.1h',
@@ -69,9 +71,9 @@ const TIMED = [
     validityMin: 40, // vale até 20 minutos antes
     planGraceMs: 5 * MIN, // não nasce atrasado: a 30 minutos, "em 1 hora" é mentira
     applies: () => true,
-    text: (event, minutesLeft) => ({
-      title: `${event.title} em ${inLabel(minutesLeft)}`,
-      body: `Começa às ${hourLabel(event.time)}.`,
+    text: (event, minutesLeft, day) => ({
+      title: `${event.title} às ${hourLabel(event.time)}, em ${inLabel(minutesLeft)}`,
+      body: rotate(day, [`Começa às ${hourLabel(event.time)}.`, `Marcado para as ${hourLabel(event.time)}.`, 'Dá tempo de se preparar.']),
     }),
   },
   {
@@ -79,9 +81,9 @@ const TIMED = [
     beforeMin: 15,
     validityMin: 15,
     applies: (event) => !repeatsOften(event),
-    text: (event, minutesLeft) => ({
-      title: `${event.title} em ${inLabel(Math.min(15, minutesLeft))}`,
-      body: `Começa às ${hourLabel(event.time)}.`,
+    text: (event, minutesLeft, day) => ({
+      title: `${event.title} às ${hourLabel(event.time)}, em ${inLabel(Math.min(15, minutesLeft))}`,
+      body: rotate(day, [`Começa às ${hourLabel(event.time)}.`, 'Falta pouco.', 'Hora de ir se ajeitando.']),
     }),
   },
   {
@@ -89,9 +91,15 @@ const TIMED = [
     beforeMin: 0,
     validityMin: 15,
     applies: (event) => !repeatsOften(event),
-    text: (event) => ({ title: `${event.title}: é agora`, body: `Marcado para as ${hourLabel(event.time)}.` }),
+    text: (event, minutesLeft, day) => ({
+      title: `${event.title} às ${hourLabel(event.time)}: é agora`,
+      body: rotate(day, [`Marcado para as ${hourLabel(event.time)}.`, 'Chegou a hora.', 'Começa agora.']),
+    }),
   },
 ];
+
+// Os fatos que a IA pode usar: o nome e a hora (os mesmos do título).
+const timedFacts = (job, event) => ({ item: event.title, time: hourLabel(event.time) });
 
 for (const spec of TIMED) {
   defineType({
@@ -107,8 +115,9 @@ for (const spec of TIMED) {
     build: (job, event, now) => {
       const at = occurrenceInstant(event, job.basis.day);
       const minutesLeft = Math.round((at.getTime() - now.getTime()) / MIN);
-      return spec.text(event, minutesLeft);
+      return spec.text(event, minutesLeft, job.day || job.basis.day);
     },
+    ai: { facts: timedFacts },
     // Avisos que SAEM neste dia: o compromisso pode ser hoje ou amanhã cedo
     // (o "em 1 hora" de um compromisso à 0h30 sai às 23h30 da véspera).
     planDay: async ({ user, dayKey }) => {
@@ -138,10 +147,16 @@ defineType({
   validityMs: 150 * MIN,
   load,
   basisOf: (event, job) => basisFor(event, job.basis.day, job.user, eveApplies),
-  build: (job, event) =>
-    event.time
-      ? { title: `Amanhã: ${event.title} às ${hourLabel(event.time)}`, body: `${weekdayDate(job.basis.day)}.` }
-      : { title: `Amanhã: ${event.title}`, body: 'O dia todo.' },
+  build: (job, event) => {
+    const date = weekdayDate(job.basis.day);
+    const day = job.day || job.basis.day;
+    return event.time
+      ? { title: `Amanhã: ${event.title} às ${hourLabel(event.time)}`, body: rotate(day, [`${date}.`, `Na agenda: ${date.toLowerCase()}.`, `Fica para ${date.toLowerCase()}.`]) }
+      : { title: `Amanhã: ${event.title}`, body: rotate(day, ['O dia todo.', 'Sem hora marcada.', 'Vale o dia inteiro.']) };
+  },
+  ai: {
+    facts: (job, event) => ({ item: event.title, time: event.time ? hourLabel(event.time) : null, day: 'amanhã', weekday: weekdayName(job.basis.day) }),
+  },
   planDay: async ({ user, dayKey }) => {
     const tomorrow = addDaysToKey(dayKey, 1);
     const entries = [];
@@ -174,10 +189,16 @@ defineType({
     const n = daysBetweenKeys(job.day, job.basis.day);
     return { ...basisFor(event, job.basis.day, job.user, eveApplies), n: countdownOffsets(event).includes(n) ? n : null };
   },
-  build: (job, event) => ({
-    title: `Faltam ${job.basis.n} dias: ${event.title}`,
-    body: `${weekdayDate(job.basis.day)}.`,
-  }),
+  build: (job, event) => {
+    const date = weekdayDate(job.basis.day);
+    return {
+      title: `Faltam ${job.basis.n} dias: ${event.title}`,
+      body: rotate(job.day || job.basis.day, [`${date}.`, `Na agenda: ${date.toLowerCase()}.`, `Marcado para ${date.toLowerCase()}.`]),
+    };
+  },
+  ai: {
+    facts: (job, event) => ({ item: event.title, daysLeft: job.basis.n, weekday: weekdayName(job.basis.day) }),
+  },
   planDay: async ({ user, dayKey }) => {
     const entries = [];
     for (const event of await eventsFor(user)) {

@@ -20,7 +20,8 @@ const User = require('../../../models/User');
 const { PRIORITY, defineType } = require('../catalog');
 const { KINDS } = require('../partnerActivity');
 const { PERIODS } = require('../timetable');
-const { plural, joinList } = require('../wording');
+const { plural, joinList, rotate } = require('../wording');
+const { dayKeyFromDate } = require('../../../utils/dayKey');
 const { EMOTION_LABELS, REASON_LABELS } = require('../../../constants/emotions');
 
 const HOUR = 60 * 60 * 1000;
@@ -188,8 +189,13 @@ function reasonsText(entry) {
 }
 
 // O humor do par: a emoção e o motivo; a nota escrita nunca entra. A frase
-// concordando o gênero pelo nome é da IA (texto-por-ia); sem ela, sai a frase
-// neutra. Emoção trocada: sai um novo no lugar, com a mesma etiqueta.
+// é da IA (texto-por-ia), que concorda o gênero pelo nome ("Maria está
+// cansada"); para ela vão só o nome, a emoção e a faixa do dia. O motivo entra
+// depois, pelo servidor. Sem a IA, sai a frase neutra. Emoção trocada: sai um
+// novo no lugar, com a mesma etiqueta.
+const emotionOf = (entry) => EMOTION_LABELS[entry.emotion] || { label: entry.emotion, emoji: '', category: 'neutra' };
+const reasonsLine = (entry) => reasonsText(entry).join(', ').toLowerCase();
+
 defineType({
   code: 'E.humor',
   family: 'E',
@@ -203,14 +209,30 @@ defineType({
   },
   isDone: ({ entry }, job) => entry.emotion !== job.basis.emotion,
   build: (job, { entry, name }) => {
-    const emotion = EMOTION_LABELS[entry.emotion] || { label: entry.emotion, emoji: '' };
+    const emotion = emotionOf(entry);
     const reasons = reasonsText(entry);
+    const feeling = [`${emotion.emoji} ${emotion.label}`.trim(), ...(reasons.length ? [reasons.join(', ').toLowerCase()] : [])].join(' · ');
     return {
       title: `Humor da ${name} ${PERIOD_TEXT[entry.period] || 'hoje'}`,
-      body: [`${emotion.emoji} ${emotion.label}`.trim(), ...(reasons.length ? [reasons.join(', ').toLowerCase()] : [])].join(' · '),
+      body: rotate(job.day || dayKeyFromDate(new Date()), [feeling, `Registrou: ${feeling}`, `Como está: ${feeling}`]),
       link: `/app/emocoes?item=${entry._id}`,
       facts: { name, emotion: entry.emotion, period: entry.period, reasons },
     };
+  },
+  ai: {
+    immediate: true,
+    facts: (job, { entry, name }) => ({
+      name,
+      emotion: emotionOf(entry).label.toLowerCase(),
+      period: PERIOD_TEXT[entry.period] || 'hoje',
+    }),
+    // Emoção difícil nunca sai em tom brincalhão.
+    sensitive: ({ entry }) => emotionOf(entry).category === 'dificil',
+    compose: (line, { entry }) => {
+      const reasons = reasonsLine(entry);
+      if (!reasons) return line;
+      return `${/[.!…]$/.test(line) ? line : `${line}.`} Motivo: ${reasons}.`;
+    },
   },
 });
 

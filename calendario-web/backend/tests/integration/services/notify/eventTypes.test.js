@@ -90,9 +90,10 @@ describe('textos de hora marcada (UC14)', () => {
     await queue.runTick({ now: sp('23:00') });
     const sent = deliverSpy.mock.calls.map(([, n]) => [n.title, n.body]);
     expect(sent).toEqual([
-      ['Dentista em 1 hora', 'Começa às 23h.'],
-      ['Dentista em 15 minutos', 'Começa às 23h.'],
-      ['Dentista: é agora', 'Marcado para as 23h.'],
+      // O título traz a hora (texto-por-ia); a segunda linha é a variação do dia.
+      ['Dentista às 23h, em 1 hora', 'Dá tempo de se preparar.'],
+      ['Dentista às 23h, em 15 minutos', 'Hora de ir se ajeitando.'],
+      ['Dentista às 23h: é agora', 'Começa agora.'],
     ]);
     expect(deliverSpy.mock.calls[0][1].soundGroup).toBe('atencao');
   });
@@ -136,7 +137,7 @@ describe('véspera e contagem (UC2, UC3)', () => {
     expect(jobs[0].expiresAt.toISOString()).toBe(sp('20:00').toISOString());
 
     await queue.runTick({ now: sp('09:30') });
-    expect(deliverSpy.mock.calls[0][1]).toMatchObject({ title: 'Faltam 3 dias: Dentista', body: 'Domingo, 20/12.', soundGroup: 'sistema' });
+    expect(deliverSpy.mock.calls[0][1]).toMatchObject({ title: 'Faltam 3 dias: Dentista', body: 'Marcado para domingo, 20/12.', soundGroup: 'sistema' });
   });
 
   test('a conta de dias é pelo dia de São Paulo: depois de amanhã está a 2 dias', async () => {
@@ -154,8 +155,8 @@ describe('véspera e contagem (UC2, UC3)', () => {
     await queue.runTick({ now: sp('19:10') });
     const sent = deliverSpy.mock.calls.map(([, n]) => [n.title, n.body]).sort();
     expect(sent).toEqual([
-      ['Amanhã: Dentista às 15h', 'Sexta-feira, 18/12.'],
-      ['Amanhã: Folga', 'O dia todo.'],
+      ['Amanhã: Dentista às 15h', 'Fica para sexta-feira, 18/12.'],
+      ['Amanhã: Folga', 'Vale o dia inteiro.'],
     ]);
   });
 

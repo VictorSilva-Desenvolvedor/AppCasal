@@ -1,7 +1,7 @@
 // Pedaços dos textos fixos dos avisos (avisos-essenciais). O título é montado
 // pelo código a partir dos fatos do banco; a segunda linha por IA é de
 // `texto-por-ia`, e estes textos são a reserva dela.
-const { dayOfWeekFromKey } = require('../../utils/dayKey');
+const { dayOfWeekFromKey, daysBetweenKeys } = require('../../utils/dayKey');
 
 const WEEKDAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
@@ -50,4 +50,12 @@ function weekdayName(dayKey) {
   return WEEKDAY_SHORT[dayOfWeekFromKey(dayKey)];
 }
 
-module.exports = { plural, joinList, hourLabel, weekdayDate, inLabel, money, MONTHS, weekdayName };
+// Rodízio do texto fixo de reserva (texto-por-ia): uma das variações por dia,
+// contando os dias desde uma data fixa. Dias seguidos nunca caem na mesma.
+function rotate(dayKey, options) {
+  if (options.length <= 1) return options[0];
+  const n = daysBetweenKeys('2026-01-01', dayKey);
+  return options[((n % options.length) + options.length) % options.length];
+}
+
+module.exports = { plural, joinList, hourLabel, weekdayDate, inLabel, money, MONTHS, weekdayName, rotate };

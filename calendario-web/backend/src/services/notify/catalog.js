@@ -33,6 +33,19 @@
 // - onAction: { done({ job, item, actor }), reply({ job, item, actor, text }) }
 //   -> { message } (frase curta que o aparelho mostra). O 'snooze' é da rota.
 // - snoozeUntil(job): até quando faz sentido adiar (sem isso, não adia).
+//
+// Segunda linha escrita pela IA (texto-por-ia). Todo tipo tem `ai`: null (só
+// texto fixo; o padrão) ou:
+// - facts(job, item): os fatos que a IA pode usar, num objeto simples (nomes,
+//   números, horas). null = agora não (ex.: lista com vários itens). A linha
+//   aprovada vale só enquanto estes fatos forem os mesmos.
+// - sensitive(item, facts) (opcional): momento delicado; nunca em tom brincalhão
+// - compose(line, item, job) (opcional): monta a segunda linha a partir da
+//   linha aprovada (ex.: o humor acrescenta o motivo, que não vai para a IA)
+// - immediate (opcional): o aviso nasce de alguém agir e sai em minutos; a
+//   linha é pedida assim que ele entra na fila
+// O título é sempre do código e traz o fato principal; a reserva é o `body`
+// do build, em três variações que mudam por dia (wording.rotate).
 
 // Ordem quando dois caem juntos (roadmap): hora marcada, dinheiro vencendo,
 // robô, parceiro, hábito e tarefa, resumo, lazer. O teste fica por último.
@@ -71,7 +84,8 @@ function defineType(def) {
     }
   }
   if (!/^[A-H]\.[a-z0-9-]+$/.test(def.code)) throw new Error(`Código de tipo inválido: ${def.code}`);
-  types.set(def.code, { timed: false, ...def, ...infoFor(def) });
+  if (def.ai && typeof def.ai.facts !== 'function') throw new Error(`Tipo de aviso ${def.code} aceita IA sem dizer os fatos`);
+  types.set(def.code, { timed: false, ...def, ai: def.ai || null, ...infoFor(def) });
   return types.get(def.code);
 }
 

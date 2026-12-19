@@ -13,7 +13,7 @@ const { addDaysToKey, dayOfWeekFromKey, zonedDateTime } = require('../../../util
 const { habitStateFor, habitsForUserOnDay, isWeekly } = require('../habitDay');
 const { learnUsualSchedule, USUAL } = require('../habitUsualTime');
 const { itemLink } = require('../itemLink');
-const { plural, joinList } = require('../wording');
+const { plural, joinList, rotate } = require('../wording');
 const { TIMES } = require('../timetable');
 
 const HOUR = 60 * 60 * 1000;
@@ -44,10 +44,27 @@ async function reminderTimeFor(habit, user, dayKey, settings) {
 const ONE_TAP_TYPES = ['individual', 'casal', 'espelhado'];
 const isOneTap = (habit) => habit.goalType !== 'quantitativo' && ONE_TAP_TYPES.includes(habit.type);
 
-function streakLine(habit) {
-  if (!habit.currentStreak) return 'Hoje ainda não foi marcado.';
+// A reserva do texto da IA (texto-por-ia): três variações, uma por dia.
+function streakLine(habit, day) {
+  if (!habit.currentStreak) return rotate(day, ['Hoje ainda não foi marcado.', 'Ainda falta marcar hoje.', 'Ainda sem marcação hoje.']);
+  const n = habit.currentStreak;
   const unit = isWeekly(habit) ? ['semana', 'semanas'] : ['dia', 'dias'];
-  return `Sequência de ${plural(habit.currentStreak, ...unit)}.`;
+  const row = isWeekly(habit) ? ['semana seguida', 'semanas seguidas'] : ['dia seguido', 'dias seguidos'];
+  return rotate(day, [`Sequência de ${plural(n, ...unit)}.`, `${plural(n, ...row)} até agora.`, `Vem de ${plural(n, ...row)}.`]);
+}
+
+const SHARED = ['casal', 'espelhado', 'colaborativo'];
+
+// O que a IA pode usar no lembrete: o hábito, a sequência e, no hábito dos
+// dois, o nome do par e se ele já fez hoje. Mudou (o par marcou): a linha
+// escrita antes não vale mais.
+async function habitFacts(job, habit) {
+  const facts = { habit: habit.name, streak: habit.currentStreak || 0, unit: isWeekly(habit) ? 'semanas' : 'dias' };
+  if (!SHARED.includes(habit.type)) return facts;
+  const partner = await User.findOne({ team: habit.team, _id: { $ne: job.user }, includeInHabits: true }, 'name');
+  if (!partner) return facts;
+  const done = await HabitCheckin.exists({ habit: habit._id, user: partner._id, day: job.day });
+  return { ...facts, partner: partner.name, partnerDone: Boolean(done) };
 }
 
 defineType({
@@ -67,7 +84,8 @@ defineType({
     return !state || state.done;
   },
   basisOf: (habit) => ({ reminderTime: habit.reminderTime || null }),
-  build: (job, habit) => ({ title: `Hora de ${habit.name}`, body: streakLine(habit), link: itemLink('habit', habit._id) }),
+  build: (job, habit) => ({ title: `Hora de ${habit.name}`, body: streakLine(habit, job.day), link: itemLink('habit', habit._id) }),
+  ai: { facts: habitFacts },
   buttons: (job, habit) => [isOneTap(habit) ? BUTTONS.done : BUTTONS.open, BUTTONS.snooze],
   // Adiar vale até o fim do dia (o silêncio da noite a rota confere).
   snoozeUntil: (job) => zonedDateTime(job.day, '23:59'),
@@ -125,14 +143,19 @@ async function habitsAtRisk(user, dayKey) {
   return atRisk;
 }
 
-function riskText(items) {
+function riskText(items, day) {
   if (items.length === 1) {
     const [{ habit, streak }] = items;
-    if (!streak) return { title: `${habit.name}: ainda não foi marcado hoje`, body: 'Vale até meia-noite.' };
+    if (!streak) {
+      return {
+        title: `${habit.name}: ainda não foi marcado hoje`,
+        body: rotate(day, ['Vale até meia-noite.', 'Ainda dá tempo hoje.', 'Dá para marcar até meia-noite.']),
+      };
+    }
     const unit = isWeekly(habit) ? ['semana', 'semanas'] : ['dia', 'dias'];
     return {
       title: `${habit.name}: ${plural(streak, ...unit)} em risco`,
-      body: 'Ainda não foi marcado hoje. Vale até meia-noite.',
+      body: rotate(day, ['Ainda não foi marcado hoje. Vale até meia-noite.', 'Ainda dá tempo: vale até meia-noite.', 'Falta marcar hoje, até meia-noite.']),
     };
   }
   const labels = items.map(({ habit, streak }) => (streak ? `${habit.name} (${streak})` : habit.name));
@@ -156,7 +179,15 @@ defineType({
     return user ? { items: await habitsAtRisk(user, job.day) } : null;
   },
   isDone: (data) => data.items.length === 0,
-  build: (job, data) => ({ ...riskText(data.items), link: '/app/habitos' }),
+  build: (job, data) => ({ ...riskText(data.items, job.day), link: '/app/habitos' }),
+  // Só com um hábito: com vários, a segunda linha é a lista (fica fixa).
+  ai: {
+    facts: (job, data) => {
+      if (data.items.length !== 1) return null;
+      const [{ habit, streak }] = data.items;
+      return { habit: habit.name, streak: streak || 0, unit: isWeekly(habit) ? 'semanas' : 'dias', until: 'meia-noite' };
+    },
+  },
   // Às 21h, adiar 1h cai no silêncio: sem "Adiar".
   buttons: (job, data) => [data.items.length === 1 && isOneTap(data.items[0].habit) ? BUTTONS.done : BUTTONS.open],
   onAction: {
