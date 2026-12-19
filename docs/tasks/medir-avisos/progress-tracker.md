@@ -174,12 +174,40 @@ Só à mão, no aparelho: relato de mostrado e dispensado com o app fechado e co
 - [~] Missão 8 (código feito; falta gerar o APK, sem Android nesta máquina): Android nativo — as peças nativas relatam "mostrado" e "dispensado", e a versão do app sobe — verify: build
 - [x] Missão 9: Backend — resumo diário por pessoa, tipo e hora, e limpeza dos avisos com mais de 90 dias — verify: test (UC6)
 - [x] Missão 10: Backend — a regra do que conta como "reagiu" e "ignorou" para cada tipo, tratando marca vazia como "não sei" — verify: test (UC7)
-- [ ] Missão 11: Backend — motor, parte 1: mover o horário dos tipos flexíveis para perto da hora em que a pessoa reage — verify: test (UC8)
-- [ ] Missão 12: Backend — motor, parte 2: descanso do tipo leve ignorado e reposição pelo planejador, mantendo o total — verify: test (UC9)
-- [ ] Missão 13: Backend — travas do motor: amostra mínima, limite de mudanças por semana, parar para quem bloqueou o app e chaves de desligar — verify: test (UC10)
-- [ ] Missão 14: Backend — passada diária no relógio, registro de cada mudança com desfazer, e a fala semanal do robô contando o que mudou — verify: test (UC11)
-- [ ] Missão 15: Frontend — bloco "Como estão meus avisos", sem números (decisão do usuário): só as mudanças do motor com "Desfazer" e o interruptor "Ajustar sozinho" — verify: test (UC12)
-- [ ] Missão 16: Verificação em uso — duas semanas com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
+- [x] Missão 11: Backend — motor, parte 1: mover o horário dos tipos flexíveis para perto da hora em que a pessoa reage — verify: test (UC8)
+- [x] Missão 12: Backend — motor, parte 2: descanso do tipo leve ignorado e reposição pelo planejador, mantendo o total — verify: test (UC9)
+- [x] Missão 13: Backend — travas do motor: amostra mínima, limite de mudanças por semana, parar para quem bloqueou o app e chaves de desligar — verify: test (UC10)
+- [x] Missão 14: Backend — passada diária no relógio, registro de cada mudança com desfazer, e a fala semanal do robô contando o que mudou — verify: test (UC11)
+- [x] Missão 15: Frontend — bloco "Como estão meus avisos", sem números (decisão do usuário): só as mudanças do motor com "Desfazer" e o interruptor "Ajustar sozinho" — verify: test (UC12)
+- [ ] Missão 16 (pendente: precisa de duas semanas de uso com os dois celulares e do APK novo): Verificação em uso — duas semanas com os dois celulares, pelo roteiro de "Como saber que ficou pronto" — verify: build
+
+## Como ficou no código (18/12/2026)
+
+Onde o plano estava defasado, valeu o código de hoje:
+
+- **Ordem**: a Missão 10 (regra de "reagiu" e "ignorou") foi feita antes da 9, porque o resumo diário usa a regra.
+- **Marcas** (Missão 1): campos novos em `NotificationJob` (`shownAt`, `dismissedAt`, `doneAfterAt`, `appOpenedAt`, `withAppOpen`, `reportedFrom`); `openedAt` é o "tocado". O envio grava também `tracked` (aviso medido; os de antes ficam "não sei"), `canReportShown` (algum aparelho com versão 3 ou maior) e `sentGroup` (o grupo de som em que saiu de fato). Quem grava é `services/notify/marks.js` (módulo novo, fora da lista do plano).
+- **Rota de relato** (Missão 2): `POST /api/notifications/:id/event { event, at?, from? }`. A hora do aparelho vale se estiver entre o envio e agora.
+- **"Feito em até 30 minutos"** (Missão 3): `itemChanged` não sabe quem agiu, então a marca é feita nas ações que concluem: `completeTask` (tarefa e o aviso do período dela), `checkinHabit` (hábito e rotina) e `payVehiclePayment`. A rota dos botões passou a aceitar `at` (hora do toque): vale para a validade, para `answeredAt` e para o "feito depois", como decidido em 17/12.
+- **"Abriu o app logo depois"** (Missão 4): `User.lastSeenAt`, gravado pelo porteiro só quando o pedido traz `X-App-Visible: 1`. As telas mandam o cabeçalho só com o app na tela, porque o sino consulta o servidor a cada minuto e uma aba esquecida no computador contaria como "app aberto". Aviso que sai até 2 minutos depois do último "visto" fica `withAppOpen` (fora da conta).
+- **Estado do aparelho** (Missões 6 e 7): rota própria `POST /api/push/device-state`, e não a de registro (com as notificações bloqueadas o app não registra o aparelho). Grupo calado = canal com importância 0 na lista do plugin (`listChannels`); a confirmar no aparelho se a lista reflete o que a pessoa mudou. A página Avisos mostra os grupos calados no Android; a faixa de "avisos bloqueados" aparece em qualquer tela ao abrir o app.
+- **Android** (Missão 8): `Notices.show` relata "mostrado"; o aviso ganhou `setDeleteIntent` e o `NoticeActionReceiver` relata "dispensado"; o botão e o `NoticeRetryWorker` mandam a hora do toque. Versão 3 (`versionCode 3`, `1.2`). O "tocado" continua pelas telas (`useFcmRegistration`); se no aparelho, com o app fechado, o toque não chegar às telas, passa para a peça nativa (risco já previsto). **Não deu para gerar o APK nesta máquina (sem Android/Java)**: falta rodar `./gradlew assembleDebug` ou o fluxo `build-android.yml` no GitHub.
+- **Resumo e limpeza** (Missão 9): `NotifyDailyStat` e `services/notify/dailyStats.js`; despertador `resumo-dos-avisos` às 3h30 (resumo de ontem e limpeza dos avisos com mais de 90 dias, que entram no resumo antes de sair).
+- **Janelas** (Missão 11): ficam numa tabela só, `timetable.FLEX_WINDOWS`, e não espalhadas pelos tipos. Além dos marcados `flexible` em `catalogo-completo`, entram `D.pulso`, `A.vespera`, `A.contagem` e `B.sequencia-em-risco`. O deslocamento é por tipo (o `B.parcial`, com várias horas, anda inteiro).
+- **Motor** (Missões 11 a 14): `services/notify/tuning.js` e `NotifyAdjustment`. Para um tipo flexível, o motor tenta primeiro mudar a hora; sem hora melhor, o descanso. Depois de uma mudança, só contam os avisos que saíram depois dela (e depois da volta do descanso). Pode descansar: tipo em silêncio (`sistema`), fora de A e G, fora de conta vencendo e do nível Essencial.
+- **Mantendo o total** (Missão 12): o planejador conta, uma vez por dia, quantos avisos os tipos em descanso dariam (`NotifyDayPlan.restGap`) e repõe com as fontes leves com fato (`restAdded`); o que faltar fica em `restShort`. Valem para qualquer nível; o desagrupar do parceiro só conta para o piso.
+- **Fala do robô** (Missão 14): despertadores `ajustar-avisos` (0h, antes do planejamento das 0h10) e `contar-ajustes` (10h). A conversa é do casal, então a fala diz o que mudou e para quem, **sem números**; os números ficam na página de cada um. Ver pergunta 4.
+- **Desfazer**: `POST /api/settings/notify/adjustments/:id/undo` replaneja o dia na hora.
+- **Tela** (Missão 15): só o funcional. As capturas "antes/depois" da seção Aparência não foram feitas (redesign depois).
+
+### Pergunta 4 (nova, 18/12/2026): a fala do robô na conversa do casal
+
+A conversa com o robô é uma só para o casal, e o plano diz que cada pessoa vê só os próprios números.
+
+- (a) A fala diz o que mudou, com o nome da pessoa e sem números ("Victor, ajustei seus avisos: ..."). Custo: o par fica sabendo que o placar dele mudou de hora.
+- (b) Sem fala; a pessoa só vê na página Avisos. Custo: a mudança parece defeito ("cadê o placar?").
+- (c) A fala só aparece para a pessoa (precisa de mensagem com destinatário na conversa). Custo: mexer no modelo da conversa e na tela.
+- Recomendação: (a). **Valor provisório: (a), já no código.**
 
 ## Como saber que ficou pronto
 
