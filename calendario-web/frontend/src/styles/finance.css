@@ -431,57 +431,6 @@
   @apply cursor-default opacity-70;
 }
 
-/* ---------- Simulação ---------- */
-
-.finance-simulation-tab {
-  @apply flex flex-col gap-4;
-}
-
-.finance-simulation-scenario-bar {
-  @apply flex flex-wrap items-center gap-2 mb-2;
-}
-
-.finance-simulation-scenario-bar select,
-.finance-simulation-scenario-bar input[type='text'] {
-  @apply rounded-sm border border-border bg-bg px-2 py-1.5 text-sm;
-}
-
-.finance-simulation-scenario-bar input[type='text'] {
-  @apply flex-1 min-w-[160px];
-}
-
-.finance-simulation-entry-row {
-  @apply flex items-center gap-2.5 p-2 rounded-sm cursor-pointer hover:bg-bg;
-}
-
-.finance-simulation-entry-row span:nth-child(2) {
-  @apply flex-1;
-}
-
-.finance-simulation-hypo-row {
-  @apply flex items-center gap-2.5 p-2 rounded-sm bg-bg;
-}
-
-.finance-simulation-hypo-row span:first-child {
-  @apply flex-1;
-}
-
-.finance-simulation-hypo-row button {
-  @apply bg-transparent border-none cursor-pointer text-text-muted;
-}
-
-.finance-simulation-add-form {
-  @apply flex flex-wrap items-center gap-2 mt-2;
-}
-
-.finance-simulation-add-form input[type='text'] {
-  @apply flex-1 min-w-[180px] rounded-sm border border-border bg-bg px-3 py-[0.4rem];
-}
-
-.finance-simulation-add-form input[type='number'] {
-  @apply w-28 rounded-sm border border-border bg-bg px-3 py-[0.4rem];
-}
-
 /* ---------- Importar planilha ---------- */
 
 .finance-import-body {

@@ -79,24 +79,6 @@ export function goalCurrentAmount(goal) {
   return goal.currentAmount;
 }
 
-export function computeSimulatedTotals(entries, excludedIds, hypotheticalEntries) {
-  let totalReceitas = 0;
-  let totalDespesas = 0;
-
-  entries.forEach((entry) => {
-    if (excludedIds.has(entry._id)) return;
-    if (entry.type === 'receita') totalReceitas += entry.amount;
-    else totalDespesas += entry.amount;
-  });
-
-  hypotheticalEntries.forEach((entry) => {
-    if (entry.type === 'receita') totalReceitas += entry.amount;
-    else totalDespesas += entry.amount;
-  });
-
-  return { totalReceitas, totalDespesas, saldo: totalReceitas - totalDespesas };
-}
-
 // Valor digitado no formato brasileiro ("1.234,56", "187,50") ou com ponto
 // ("187.50"). Com vírgula presente, o ponto é separador de milhar. Devolve NaN
 // quando não dá pra ler um número.
