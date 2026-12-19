@@ -36,6 +36,10 @@ const { queueStatus } = require('./services/notify/queue');
 const app = express();
 
 app.use(cors());
+// Os avisos da Evolution (whatsapp-na-vps) entram antes de tudo, com leitor e
+// tratamento de erro próprios: sem login, e nada do corpo vai para o registro
+// (nem num JSON malformado).
+app.use('/api/bot/whatsapp', require('./routes/whatsappWebhookRoutes'));
 app.use(express.json());
 
 // Conecta (ou reaproveita a conexão já aberta) antes de cada requisição —
