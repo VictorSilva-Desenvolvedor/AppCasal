@@ -367,4 +367,5 @@ module.exports = {
   runTick,
   queueStatus,
   isQuiet,
+  stillPlannable,
 };

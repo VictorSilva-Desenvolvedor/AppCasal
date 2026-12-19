@@ -99,11 +99,15 @@ function factOf(fact, now) {
   };
 }
 
-// O dia está "parado" para esta pessoa? (planner.js grava a decisão do dia.)
-async function isUngrouped(user, day) {
+// A decisão do dia da pessoa (planner.js): dia parado desagrupa; dia acima
+// do teto alarga a janela do agrupado.
+async function groupingFor(user, day) {
   const { dayPlanFor } = require('./planner');
   const plan = await dayPlanFor(user, day);
-  return Boolean(plan?.ungroup);
+  return {
+    ungrouped: Boolean(plan?.ungroup),
+    windowMs: (plan?.cut || []).includes(GROUP_TYPE) ? 2 * GROUP_WINDOW_MS : GROUP_WINDOW_MS,
+  };
 }
 
 // Acrescenta um fato ao agrupado da pessoa. Devolve o aviso, ou null quando
@@ -113,7 +117,8 @@ async function addToGroup(recipient, fact, now) {
   const day = dayKeyFromDate(now);
   const item = factOf(fact, now);
 
-  if (await isUngrouped(recipient._id, day)) {
+  const grouping = await groupingFor(recipient._id, day);
+  if (grouping.ungrouped) {
     const last = await NotificationJob.findOne({ user: recipient._id, type: GROUP_TYPE, day, status: { $ne: 'canceled' } }).sort({ sendAt: -1 });
     const earliest = now.getTime() + PARTNER_DELAY_MS;
     const sendAt = new Date(Math.max(earliest, last ? last.sendAt.getTime() + UNGROUPED_GAP_MS : 0));
@@ -138,7 +143,7 @@ async function addToGroup(recipient, fact, now) {
   if (today >= GROUP_MAX_PER_DAY) return null;
   return schedule({
     type: GROUP_TYPE, team: recipient.team, user: recipient._id, day,
-    sendAt: new Date(now.getTime() + GROUP_WINDOW_MS),
+    sendAt: new Date(now.getTime() + grouping.windowMs),
     key: [GROUP_TYPE, recipient._id, now.toISOString()].join(':'),
     facts: [item], tag: `${GROUP_TYPE}:${day}`, link: '/app',
   });
