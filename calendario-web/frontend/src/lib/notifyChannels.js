@@ -48,3 +48,16 @@ export function channelOptions() {
     vibration: channel.importance >= 4,
   }));
 }
+
+// Estado do aparelho (medir-avisos). Os grupos que a pessoa calou nas
+// configurações do Android: canal com importância 0 ("nenhuma").
+export function mutedGroupsFrom(channels) {
+  const ids = new Set(NOTIFY_CHANNELS.map((c) => c.id));
+  return (channels || []).filter((c) => ids.has(c.id) && c.importance === 0).map((c) => c.id);
+}
+
+// A permissão do plugin (ou do navegador) no código que o servidor aceita.
+export function permissionCode(value) {
+  if (value === 'granted' || value === 'denied') return value;
+  return 'prompt';
+}

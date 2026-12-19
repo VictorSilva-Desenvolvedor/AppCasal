@@ -1,5 +1,6 @@
 import { useFcmRegistration } from '../../hooks/useFcmRegistration.js';
 import { WebPushInvite } from './WebPushInvite.jsx';
+import { BlockedNoticesBanner } from './BlockedNoticesBanner.jsx';
 
 // Registro do aparelho para receber avisos e o ouvinte do toque no aviso.
 // Mora na raiz das telas protegidas (ProtectedRoute), e não na moldura interna
@@ -9,5 +10,10 @@ import { WebPushInvite } from './WebPushInvite.jsx';
 // convida (WebPushInvite).
 export function DeviceNotifications() {
   useFcmRegistration();
-  return <WebPushInvite />;
+  return (
+    <>
+      <WebPushInvite />
+      <BlockedNoticesBanner />
+    </>
+  );
 }

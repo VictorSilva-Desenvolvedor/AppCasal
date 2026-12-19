@@ -18,7 +18,7 @@ export function rememberDeviceToken(token) {
   }
 }
 
-function readDeviceToken() {
+export function readDeviceToken() {
   if (currentToken) return currentToken;
   try {
     return localStorage.getItem(TOKEN_KEY);

@@ -5,8 +5,21 @@ import { PushNotifications } from '@capacitor/push-notifications';
 import { App } from '@capacitor/app';
 import { api } from '../services/api.js';
 import { useAuth } from './useAuth.js';
-import { channelOptions } from '../lib/notifyChannels.js';
-import { rememberDeviceToken } from '../services/deviceRegistration.js';
+import { channelOptions, mutedGroupsFrom, permissionCode } from '../lib/notifyChannels.js';
+import { readDeviceToken, rememberDeviceToken } from '../services/deviceRegistration.js';
+
+// Estado do aparelho (medir-avisos): a cada abertura o app conta ao servidor
+// se as notificações estão liberadas e quais grupos a pessoa calou no
+// Android. Falha não incomoda ninguém.
+async function reportState(token, permission) {
+  if (!token) return;
+  let mutedGroups = [];
+  if (permission === 'granted') {
+    const { channels } = await PushNotifications.listChannels().catch(() => ({ channels: [] }));
+    mutedGroups = mutedGroupsFrom(channels);
+  }
+  await api.reportDeviceState({ token, permission, mutedGroups }).catch(() => {});
+}
 
 // Registra o token FCM do app Android nativo (Capacitor) para receber push
 // mesmo com o app totalmente fechado — o Web Push (usePushSubscription) não
@@ -35,7 +48,12 @@ export function useFcmRegistration() {
         const requested = await PushNotifications.requestPermissions();
         granted = requested.receive === 'granted';
       }
-      if (!granted || cancelled) return;
+      if (!granted) {
+        // Bloqueado: relata pelo token já conhecido deste celular, se houver.
+        await reportState(readDeviceToken(), permissionCode(status.receive));
+        return;
+      }
+      if (cancelled) return;
 
       // Um canal por grupo de som (lib/notifyChannels.js), com os mesmos ids
       // que o backend manda (services/notify/soundGroups.js), mais o antigo.
@@ -52,7 +70,10 @@ export function useFcmRegistration() {
 
       registrationListener = await PushNotifications.addListener('registration', (token) => {
         rememberDeviceToken(token.value);
-        api.registerDeviceToken(token.value, appVersion).catch((err) => console.error('Falha ao registrar token FCM:', err.message));
+        api
+          .registerDeviceToken(token.value, appVersion)
+          .then(() => reportState(token.value, 'granted'))
+          .catch((err) => console.error('Falha ao registrar token FCM:', err.message));
       });
 
       actionListener = await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {

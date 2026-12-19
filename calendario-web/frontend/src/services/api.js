@@ -424,6 +424,11 @@ function reportNoticeEvent(id, event, from, at = new Date()) {
   });
 }
 
+// Estado do aparelho (medir-avisos): permissão e grupos calados no Android.
+function reportDeviceState({ token, permission, mutedGroups }) {
+  return request('/push/device-state', { method: 'POST', body: { token, permission, mutedGroups } });
+}
+
 function unregisterDeviceToken(token) {
   return request('/push/device-token', { method: 'DELETE', body: { token } });
 }
@@ -708,6 +713,7 @@ export const api = {
   unsubscribePush,
   registerDeviceToken,
   reportNoticeEvent,
+  reportDeviceState,
   unregisterDeviceToken,
   testPush,
   testQueuedPush,
