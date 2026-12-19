@@ -345,8 +345,8 @@ const grupo = [
     note: 'fala de aniversário no passado: não é para anotar',
   },
   {
-    n: 53, text: 'dentista quinta 15h', from: 'maria', group: 'P',
-    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Dentista', date: '2026-12-17', time: '15:00' }] },
+    n: 53, text: 'cardiologista quinta 15h', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'createEvent', title: 'Cardiologista', date: '2026-12-17', time: '15:00' }] },
     note: 'pedido no grupo: faz como no app (quinta é hoje no cenário)',
   },
 ];
