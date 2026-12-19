@@ -421,3 +421,18 @@ Acrescentado por `whatsapp-na-vps` (19/12/2026). Caminhos relativos a `calendari
 | `G.robo-sem-sinal`, `G.robo-voltou` | Grupo `sistema`, nível essencial, um por queda para cada pessoa; o de volta leva `facts.minutes` | `services/notify/types/whatsapp.js` |
 | Variáveis | `EVOLUTION_URL`, `EVOLUTION_API_KEY`, `WHATSAPP_WEBHOOK_SECRET` (sem as três, tudo desligado), `EVOLUTION_INSTANCE`, `WHATSAPP_WEBHOOK_URL`, `WHATSAPP_TEAM` | `services/whatsapp/config.js` |
 | Instalação | `deploy/evolution/` (não `infra/whatsapp/`): Evolution `v2.3.8` sem Redis, Postgres, `instalar.sh`, `conferir.sh`, `ROTEIRO.md` | `deploy/evolution/` |
+
+## Robô no grupo, como ficou no código
+
+Acrescentado por `robo-no-grupo` (19/12/2026). Caminhos relativos a `calendario-web/backend/src/`.
+
+| Nome | Para que serve | Onde |
+|---|---|---|
+| `receive({ ..., sentAt?, group? })` | `sentAt`: hora em que a mensagem foi escrita; "hoje" e "amanhã" contam dela (nunca no futuro). `group: { questionsAllowed }`: no grupo, dúvida sem dado faltando vira palpite com "confira", e passado o teto de perguntas nem a obrigatória sai. `replyTo` continua o de `cerebro-do-robo` | `services/bot/receive.js` |
+| `readGroupMessage(event, data)` | Lê o aviso do grupo: `text`, `audio`, `vote` (para `resumo-no-grupo`), `edit`, `delete`, `drop`; desembrulha temporária e "ver uma vez" | `services/whatsapp/filter.js` |
+| `groupInbox` | `start()` (ligado em `server.js`), fila em memória por espaço, três travas, autor, idade (6 h e cadastro do grupo), resposta no grupo, "desfaz", edição, apagar, áudio, `announceIfFromGroup` (pergunta vencida do grupo também sai no grupo), `QUESTIONS_PER_HOUR` = 4 | `services/whatsapp/groupInbox.js` |
+| `sendToGroup({ team, text, to?, quote? })`, `reactInGroup({ team, key, emoji })` | Citar e reagir, com o prefixo `🤖 Nome: `. **Disjuntor** (`LIMITS`: 10 por minuto, 40 por hora, textos e reações somados, valem também para `resumo-no-grupo`): passou, liga "só app" forçado e avisa o dono (`G.robo-pausado`) | `services/whatsapp/sendToGroup.js` |
+| `shortLine(items)` | A linha curta: "Dentista, qui 24/12 às 15h", até duas ações e "e mais N" | `services/whatsapp/groupLine.js` |
+| `services/whatsapp/audio` | Limites (2 min, 3 MB), baixar (`evolutionClient.getMediaBase64`, a mensagem inteira no corpo), transcrever (`aiService.transcribeAudio`, Gemini), uso em `AiUsage` com `purpose: 'audio'` (`audioCalls` em `readUsage`) | `services/whatsapp/audio.js` |
+| `WhatsappLink.groupSince`, `WhatsappLink.robotName` | Quando o grupo foi cadastrado; o nome depois do 🤖 (`POST /api/whatsapp/robot-name`, qualquer um dos dois) | `models/WhatsappLink.js` |
+| `BotMessage.groupReplyIds`, `deletedInGroupAt`, `editedAt`, `fromAudio` | As linhas que o robô mandou por esta mensagem (citar a pergunta leva de volta a ela) e as marcas da conversa (`GET /api/bot/conversation` devolve as três últimas) | `models/BotMessage.js` |

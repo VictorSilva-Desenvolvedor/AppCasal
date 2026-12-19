@@ -196,6 +196,20 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [ ] Missão 18: Frontend — conferir a conversa com falas do grupo nas duas contas e no Android — verify: build
 - [ ] Missão 19: Verificação — três dias de uso real no grupo, anotando o que o robô fez, o que deixou passar e quando falou sem dever; ajustar tetos e faixas — verify: build
 
+## Notas da execução (19/12/2026)
+
+Onde o plano estava defasado, vale o código; o que foi decidido dentro do que o plano deixava aberto:
+
+- **As linhas do robô não voltam como `messages.upsert`** (pesquisa, `emitOwnEvents: false`): saem só como `send.message`, que o tratamento descarta. As três travas ficam, para outro aparelho do dono.
+- **A edição chega em dois avisos** (`messages.edited` e `messages.update`); o refeito ganha o identificador `<id>#<resumo do texto>`, e o segundo aviso para nele. A fala refeita aparece na conversa como uma fala nova, "editada"; a antiga fica desfeita.
+- **"Desfaz" no grupo** é lido pelo código (sem IA) e fica gravado como fala (a mesma entregue duas vezes não desfaz outra). Passados 3 dias: "desfaça pelo app".
+- **Recusa** ("isso eu ainda não faço"): a frase vai no grupo, citando a mensagem.
+- **Dúvida em conversa solta**: o item é gravado com "confira" e o grupo vê só o ✅, sem linha; o aviso vai em silêncio para quem escreveu (`G.confira`).
+- **Tetos de partida**: 10 saídas por minuto e 40 por hora (textos e reações); 4 perguntas por hora; áudio até 2 minutos e 3 MB. O disjuntor liga o "só app" forçado (desligar à mão zera a contagem) e avisa o dono com o tipo novo `G.robo-pausado`.
+- **`chat-inicio` não mostrava de onde veio a fala** (o plano dizia que sim): o rótulo "do grupo" entrou na Missão 17, junto dos outros.
+- **Áudio no "Uso da IA"**: `readUsage` devolve `audioCalls`, e o cartão mostra "(N de áudio)".
+- **Pendente**: a parte da Missão 1 que olha avisos de verdade, as Missões 18 e 19 (esperam o pareamento) e a rodada do placar com a IA de verdade (`npm run eval:bot`, gasto de IA).
+
 ## Como saber que ficou pronto
 
 1. A Maria escreve no grupo "dentista quinta 15h". Em alguns segundos aparece ✅ na mensagem dela e uma linha "🤖 Dentista, qui … às 15h". O compromisso está no Calendário e a conversa do app mostra a fala dela com "do grupo".
