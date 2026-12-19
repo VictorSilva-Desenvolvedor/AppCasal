@@ -157,48 +157,48 @@ As demais respostas da segunda rodada estão em
 
 ### Entrega 1 — robô no app e base das notificações
 
-- [ ] **sessao-login** — a sessão renova sozinha; quando o servidor recusa, o app volta para a
+- [x] **sessao-login** (publicada) — a sessão renova sozinha; quando o servidor recusa, o app volta para a
       tela de entrar em vez de mostrar telas vazias
       depends-on: []
-- [ ] **servidor-na-vps** — o servidor do app passa a rodar na VPS, com endereço seguro,
+- [x] **servidor-na-vps** (publicada; falta medir uma semana e a limpeza depois de 25/12/2026) — o servidor do app passa a rodar na VPS, com endereço seguro,
       publicação a cada mudança e reinício automático; relógio de minuto ligado; as telas seguem
       na Vercel apontando para ele
       depends-on: []
-- [ ] **entrega-de-avisos** — um caminho só para avisar a pessoa (Android + web), sem aviso em
+- [x] **entrega-de-avisos** (publicada; APK instalado e funcionando nos dois celulares) — um caminho só para avisar a pessoa (Android + web), sem aviso em
       dobro para quem tem os dois. Registro do aparelho também na tela inicial. Cada aviso ganha
       identificador, etiqueta por item (o novo substitui o velho em vez de empilhar) e validade
       (aviso atrasado não é entregue). O toque abre o item, não só a tela. Grupos de som no
       Android
       depends-on: []
-- [ ] **fila-de-avisos** — fila por pessoa: tipo, item, hora, validade, chave única e estado. O
+- [x] **fila-de-avisos** (publicada) — fila por pessoa: tipo, item, hora, validade, chave única e estado. O
       relógio envia o que venceu desde a última rodada. Na hora de enviar, relê o item: feito
       (por qualquer um dos dois), apagado ou alterado cancela. Um aviso por pessoa por rodada,
       com distância mínima e ordem de prioridade. Todas as horas em horário de São Paulo
       depends-on: [servidor-na-vps, entrega-de-avisos]
-- [ ] **botoes-no-aviso** — "Feito", "Adiar 1h" e "Responder" na própria notificação: código
+- [x] **botoes-no-aviso** (publicada; APK instalado e funcionando) — "Feito", "Adiar 1h" e "Responder" na própria notificação: código
       nativo no Android, botões na web, e a rota do servidor que recebe a ação sem abrir o app
       depends-on: [fila-de-avisos]
-- [ ] **avisos-essenciais** — os lembretes de hoje passam para a fila, com texto fixo:
+- [x] **avisos-essenciais** (publicada; falta um dia de uso conferido) — os lembretes de hoje passam para a fila, com texto fixo:
       compromisso (véspera, 1h antes, 15 min antes, na hora, contagem regressiva), hábito (na
       hora e só nos dias certos, hora de costume para o hábito sem horário, sequência em risco),
       tarefas (abre e fecha cada período; bloco fechado para o par), resumo da manhã e
       fechamento do dia às 21h45
       depends-on: [fila-de-avisos]
-- [ ] **frases-de-teste** — 36 mensagens, revisadas pelo usuário, com o resultado esperado, incluindo
+- [x] **frases-de-teste** (41/45; falta a rodada completa com a cota do Gemini) — 36 mensagens, revisadas pelo usuário, com o resultado esperado, incluindo
       "aniversário da X amanhã" (pergunta se é todo ano), "saindo da academia", "amanhã vou na
       academia" e "parcela da moto paga"; placar de acerto e preço por IA
       depends-on: []
-- [ ] **acoes-do-robo** — quatro regras saem de dentro das rotas e viram funções que o robô
+- [x] **acoes-do-robo** (publicada) — quatro regras saem de dentro das rotas e viram funções que o robô
       chama, cada uma com seu desfazer: criar compromisso, criar tarefa, concluir tarefa, marcar
       hábito. Antes de mexer, escrever os testes das rotas de compromisso e de hábito, que hoje
       não têm. Cada ação avisa a fila, para cancelar ou criar avisos. Cria o campo "é só de
       fulano" no compromisso e tira o aviso de tarefa concluída uma a uma
       depends-on: []
-- [ ] **cerebro-do-robo** — o motor, só com texto: recebe a mensagem, decide as ações, guarda a
+- [x] **cerebro-do-robo** (publicada) — o motor, só com texto: recebe a mensagem, decide as ações, guarda a
       pergunta pendente (uma por pessoa, com prazo de 1 hora e palpite "confira"), registra o
       que fez para desfazer, não grava a mesma coisa duas vezes e conta o uso da IA
       depends-on: [frases-de-teste, acoes-do-robo]
-- [ ] **chat-inicio** — a tela nova: faixa "hoje" marcável, conversa do casal, desfazer, contador
+- [x] **chat-inicio** (publicada; o acabamento fica para o redesenho) — a tela nova: faixa "hoje" marcável, conversa do casal, desfazer, contador
       de itens "confira", e botões rápidos que abrem os formulários que já existem (Compromisso,
       Tarefa, Gasto, Como estou, Desfazer último). Tira o convite do app (o formulário passa a
       perguntar "de quem é") e cria a aba "Uso da IA" em Configurações
