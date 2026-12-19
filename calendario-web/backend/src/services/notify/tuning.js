@@ -244,13 +244,10 @@ async function tunePerson(person, now = new Date()) {
     const from = last ? Math.max(new Date(last.createdAt).getTime(), last.until ? new Date(last.until).getTime() : 0) : 0;
     const typeJobs = list.filter((j) => new Date(j.sentAt).getTime() >= from);
     const ctx = { now, mutedGroups: state.mutedGroups, blocked: state.blocked };
-    const rest = decideRest({ def, typeJobs, ...ctx, previousRests: history.filter((a) => a.type === code && a.kind === 'rest' && !a.undoneAt).length });
-    if (rest) {
-      candidates.push(rest);
-      continue;
-    }
+    // Primeiro tenta mudar a hora (mais leve); sem hora melhor, o descanso.
     const move = decideMove({ def, typeJobs, allJobs: jobs, settings, ...ctx, currentDelta: active.shifts[code] || 0 });
-    if (move) candidates.push(move);
+    const rest = move ? null : decideRest({ def, typeJobs, ...ctx, previousRests: history.filter((a) => a.type === code && a.kind === 'rest' && !a.undoneAt).length });
+    if (move || rest) candidates.push(move || rest);
   }
 
   const chosen = gate({

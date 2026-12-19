@@ -45,6 +45,10 @@ function defaultJobs() {
     // Medição dos avisos (medir-avisos): o resumo de ontem por pessoa, tipo e
     // hora, e a limpeza dos avisos com mais de 90 dias.
     { name: 'resumo-dos-avisos', cron: '30 3 * * *', run: () => require('./notify/dailyStats').nightly() },
+    // O motor dos avisos: a passada do dia antes do planejamento (00h10), e a
+    // fala da semana contando o que mudou, de manhã (no máximo uma por semana).
+    { name: 'ajustar-avisos', cron: '0 0 * * *', run: () => require('./notify/tuning').runPass() },
+    { name: 'contar-ajustes', cron: '0 10 * * *', run: () => require('./notify/tuning').announceChanges() },
   ];
 }
 

@@ -114,4 +114,20 @@ async function update(req, res) {
   res.json(await present(settings));
 }
 
-module.exports = { get, update };
+// GET /api/settings/notify/adjustments (medir-avisos): o que o motor mudou
+// nos avisos da pessoa, para a página Avisos. Só os da própria pessoa.
+async function adjustments(req, res) {
+  res.json(await require('../services/notify/tuning').listFor(req.userId));
+}
+
+// POST /api/settings/notify/adjustments/:id/undo: desfaz uma mudança do motor.
+async function undoAdjustment(req, res) {
+  try {
+    res.json(await require('../services/notify/tuning').undo({ userId: req.userId, id: req.params.id }));
+  } catch (err) {
+    if (!err.code || !err.status) throw err;
+    res.status(err.status).json({ code: err.code, message: err.message });
+  }
+}
+
+module.exports = { get, update, adjustments, undoAdjustment };

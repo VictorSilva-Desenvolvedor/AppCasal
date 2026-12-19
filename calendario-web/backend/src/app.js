@@ -97,7 +97,9 @@ app.get('/api/health', async (req, res) => {
   } catch (err) {
     notifyQueue = { error: 'indisponível' };
   }
-  res.json({ ok: true, fcm: isFcmReady(), clock: currentClockStatus(), notifyQueue });
+  // A última passada do motor dos avisos (medir-avisos), ou null.
+  const notifyTuning = require('./services/notify/tuning').passStatus();
+  res.json({ ok: true, fcm: isFcmReady(), clock: currentClockStatus(), notifyQueue, notifyTuning });
 });
 
 app.use((err, req, res, next) => {
