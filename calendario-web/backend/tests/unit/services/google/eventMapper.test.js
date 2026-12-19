@@ -39,3 +39,54 @@ describe('eventMapper — hora e dia inteiro (UC1, UC2)', () => {
     expect(toGoogleEvent(ev({ date: day('2026-12-23') })).description).toBe('Marcado pelo AppCasal; para mudar, use o app.');
   });
 });
+
+describe('eventMapper — repetição simples (UC3)', () => {
+  const rule = (r) => ({ recurring: true, recurrenceRule: { interval: 1, daysOfWeek: [], endDate: null, endCount: null, ...r } });
+
+  test('diária, com intervalo', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), time: '08:00', ...rule({ frequency: 'daily', interval: 3 }) }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=DAILY;INTERVAL=3']);
+  });
+
+  test('semanal sem dias marcados usa o dia da primeira data, semana no domingo', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), time: '15:00', ...rule({ frequency: 'weekly' }) }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=WE;WKST=SU']);
+  });
+
+  test('semanal com dias marcados', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-21'), ...rule({ frequency: 'weekly', daysOfWeek: [5, 1] }) }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,FR;WKST=SU']);
+  });
+
+  test('mensal num dia comum e anual', () => {
+    expect(toGoogleEvent(ev({ date: day('2026-12-10'), ...rule({ frequency: 'monthly', interval: 2 }) })).recurrence).toEqual([
+      'RRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=10',
+    ]);
+    expect(toGoogleEvent(ev({ date: day('2026-12-10'), ...rule({ frequency: 'yearly' }) })).recurrence).toEqual([
+      'RRULE:FREQ=YEARLY;INTERVAL=1;BYMONTH=12;BYMONTHDAY=10',
+    ]);
+  });
+
+  test('termina numa data: dia inteiro usa a data; com hora, o último instante do dia em São Paulo', () => {
+    const allDay = toGoogleEvent(ev({ date: day('2026-12-23'), ...rule({ frequency: 'daily', endDate: day('2027-01-05') }) }));
+    expect(allDay.recurrence).toEqual(['RRULE:FREQ=DAILY;INTERVAL=1;UNTIL=20270105']);
+    const timed = toGoogleEvent(ev({ date: day('2026-12-23'), time: '15:00', ...rule({ frequency: 'daily', endDate: day('2027-01-05') }) }));
+    expect(timed.recurrence).toEqual(['RRULE:FREQ=DAILY;INTERVAL=1;UNTIL=20270106T025959Z']);
+  });
+
+  test('termina após N vezes', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), ...rule({ frequency: 'weekly', endCount: 4 }) }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=WE;WKST=SU;COUNT=4']);
+  });
+
+  test('data final e N vezes juntos: vale o que acaba antes, como UNTIL', () => {
+    const g = toGoogleEvent(ev({ date: day('2026-12-23'), ...rule({ frequency: 'daily', endCount: 3, endDate: day('2027-01-30') }) }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=DAILY;INTERVAL=1;UNTIL=20261225']);
+  });
+
+  test('antigo "repete" sem regra vira anual', () => {
+    const g = toGoogleEvent(ev({ date: day('1990-05-14'), recurring: true, recurrenceRule: { frequency: 'none' } }));
+    expect(g.recurrence).toEqual(['RRULE:FREQ=YEARLY;INTERVAL=1;BYMONTH=5;BYMONTHDAY=14']);
+    expect(g.start).toEqual({ date: '1990-05-14' });
+  });
+});
