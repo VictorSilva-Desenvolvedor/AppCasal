@@ -10,3 +10,4 @@ require('./tasks');
 require('./leisure');
 require('./bot');
 require('./scores');
+require('./weekly');

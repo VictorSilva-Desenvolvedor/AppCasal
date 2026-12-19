@@ -330,7 +330,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - [x] Missão 21: Backend — robô: pergunta pendente, pergunta vencendo, "confira", contador do dia e pergunta de humor por faixa — verify: test (UC16)
 - [x] Missão 22: Backend — registro diário do placar por pessoa, gravado antes de as tarefas diárias serem zeradas — verify: test (UC17)
 - [x] Missão 23: Backend — placar do meio-dia e prévia de amanhã, sem repetir linha já avisada — verify: test (UC18)
-- [ ] Missão 24: Backend — resumo semanal e parcial do casal, de segunda a domingo, a partir das contas extraídas do resumo atual — verify: test (UC18)
+- [x] Missão 24: Backend — resumo semanal e parcial do casal, de segunda a domingo, a partir das contas extraídas do resumo atual — verify: test (UC18)
 - [ ] Missão 25: Backend — planejador do dia: conta da manhã, piso e teto, regra do dia parado e recontagem ao meio-dia e às 17h — verify: test (UC19)
 - [ ] Missão 26: Backend — ligar as fontes de hora certa ao relógio de minuto e as fontes de reação às ações — verify: test (UC20)
 
@@ -377,6 +377,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - Parada em ponto limpo depois da Missão 21 (18/12/2026). Faltam: Missão 22 (`DailyScore` gravado antes da virada em `taskItemResetService`), 23 (`H.placar` 12h30 e `H.previa` 20h30), 24 (`H.semanal` e `H.casal-semana`, com as contas extraídas de `weeklySummaryController.js`), 25 (planejador: conta das 6h45, piso 28, teto 40, níveis ungroup/facts/slow/extra, recontagem às 12h e 17h, `NotifyDayPlan`) e 26 (relógio). A Missão 4 (teste do catálogo) fica para o fim; as três variações de texto por tipo ficam para `texto-por-ia`.
 - Missão 22: `models/DailyScore.js` e `services/dailyScore.js` (`scoreFor`, `recordScoresBeforeReset`). A virada grava o placar de ontem de quem ainda tem diária por zerar (e de quem não tem diária, pelos hábitos), antes de zerar; rodar de novo não troca por zeros. Rotina conta como hábito. Tarefa de rotina fica fora das diárias.
 - Missão 23: `sources/scores.js`. `H.placar` (12h30, vale até 13h30) soma tarefas diárias e hábitos (rotina conta como hábito) de cada um e diz o que falta. `H.previa` (20h30, vale até 21h40) monta compromissos, tarefas da manhã, hábitos e contas de amanhã; tira o compromisso cuja `A.vespera` saiu hoje e a conta cuja `D.conta-vespera` saiu hoje (a agrupada tira todas). `eventsOfDay` passou a ser exportada de `summaries.js`.
+- Missão 24: as quatro contas da tela Resumo foram para `services/weeklySummary.js` (a rota usa de lá). `sources/weekly.js`: `weekScore` soma o placar gravado de segunda até ontem, o dia de hoje contado na hora e as tarefas não diárias concluídas na semana. `H.semanal` (domingo 19h) e `H.casal-semana` (quarta 20h, pontos = tarefas + hábitos). O resumo inteiro do casal vai para a conversa por `announce` (`postWeeklyToConversation`, uma vez por semana; sem valores se alguém esconde valores); quem chama é o relógio (Missão 26). `H.casal-semana` ficou de horário fixo, como na tabela, e não no rodízio lento.
 - A suíte completa do backend fica estável com `--maxWorkers=3`; com o padrão, sob carga, arquivos longos estouram o tempo e falham sem erro de lógica.
 
 ## Como saber que ficou pronto
