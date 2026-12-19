@@ -80,11 +80,10 @@
   color: var(--color-text);
 }
 
-/* ---------- Botão circular de ícone (fecha modal/lightbox, exclui item) ---------- */
+/* ---------- Botão circular de ícone (fecha modal, exclui item) ---------- */
 
 .icon-btn,
-.modal-close,
-.update-card-delete {
+.modal-close {
   @apply inline-flex items-center justify-center rounded-full border-none bg-transparent cursor-pointer
     text-text-muted transition-[background,color] duration-150
     hover:bg-surface-alt hover:text-primary;
@@ -97,21 +96,6 @@
     min-width: 40px;
     min-height: 40px;
   }
-}
-
-/* ---------- Setas de mover card entre colunas do kanban (alternativa ao arrastar) ---------- */
-
-.move-controls {
-  @apply flex items-center gap-1 flex-shrink-0;
-}
-
-.move-controls-btn {
-  @apply w-[30px] h-[30px] text-base;
-}
-
-/* Sozinho (primeira coluna), o "avançar" ainda encosta na direita do rodapé. */
-.move-controls-btn--next {
-  @apply ml-auto;
 }
 
 /* ---------- Ícone de ajuda com popover (clique, não hover — funciona em toque) ---------- */
@@ -404,93 +388,6 @@
   outline-offset: -5px;
 }
 
-/* ---------- Cards de kanban (pedidos de atualização / convites) ---------- */
-
-.update-card {
-  @apply relative bg-surface border border-border rounded-md p-3 pl-8 flex flex-col gap-2 cursor-grab shadow-sm
-    transition-[border-color,background,transform,box-shadow] duration-150
-    hover:border-primary hover:shadow-md hover:-translate-y-px;
-}
-
-.update-card-title {
-  @apply font-bold text-base;
-}
-
-.update-card-description {
-  @apply text-sm text-text-muted whitespace-pre-wrap;
-}
-
-.update-card-footer {
-  @apply flex items-center justify-between gap-2;
-}
-
-.update-card-meta {
-  @apply flex items-center text-xs text-text-muted;
-}
-
-.update-card-actions {
-  @apply flex items-center gap-[0.4rem];
-}
-
-.update-card-delete {
-  @apply w-[26px] h-[26px] text-sm hover:bg-danger-bg hover:text-danger;
-}
-
-/* Cor por status: a coluna já diz o estado, a cor só reforça visualmente */
-.update-card[data-status='todo'] {
-  --marker: var(--color-border);
-}
-
-.update-card[data-status='in_progress'] {
-  --marker: var(--color-warning);
-  @apply bg-warning-bg;
-}
-
-.update-card[data-status='done'] {
-  --marker: var(--color-success);
-  @apply bg-success-bg;
-}
-
-.update-card.dragging {
-  @apply opacity-50 cursor-grabbing;
-}
-
-.update-card.is-saving {
-  @apply opacity-60 pointer-events-none;
-}
-
-.update-card-notes-toggle {
-  @apply text-xs text-primary self-start hover:underline;
-}
-
-.update-card-notes {
-  @apply flex flex-col gap-2 pt-2 border-t border-border;
-}
-
-.update-card-notes-list {
-  @apply flex flex-col gap-2 max-h-[180px] overflow-y-auto;
-}
-
-.update-card-note {
-  @apply bg-surface-alt rounded-md p-2;
-}
-
-.update-card-note-meta {
-  @apply text-xs text-text-muted;
-}
-
-.update-card-note-text {
-  @apply text-sm whitespace-pre-wrap;
-}
-
-.update-card-note-form {
-  @apply flex flex-col gap-2;
-}
-
-.update-card-note-form textarea {
-  @apply text-sm min-h-[60px];
-}
-
 /* ---------- Toasts ---------- */
 
 .toast-container {
@@ -547,10 +444,9 @@
 }
 
 
-/* Marcador de status (atividade, convite, pedido): um nó de linha na cor do
+/* Marcador de status do registro de atividades: um nó de linha na cor do
    status, no lugar da barra lateral colorida grossa. */
-.activity-feed-item::before,
-.update-card::before {
+.activity-feed-item::before {
   content: '';
   position: absolute;
   left: 0.85rem;

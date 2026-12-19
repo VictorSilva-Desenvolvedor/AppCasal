@@ -52,10 +52,8 @@ h3 {
 .view > h2:first-child,
 .finance-page-header h2,
 .vehicle-page-header h2,
-.candy-page-header h2,
 .emotion-page-title,
 .habit-page-title,
-.resumo-header h2,
 .tarefas-header h2,
 .watchlist-page-title {
   font-family: var(--font-display);
@@ -68,7 +66,6 @@ h3 {
 
 .finance-page-header h2 + p,
 .vehicle-page-header h2 + p,
-.candy-page-header h2 + p,
 .view > h2:first-child + p {
   font-size: var(--text-md);
   margin-bottom: 0;

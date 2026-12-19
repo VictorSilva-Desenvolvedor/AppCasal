@@ -171,30 +171,6 @@ function getActivityLog(actorId) {
   return request(actorId ? `/activity-logs?actor=${actorId}` : '/activity-logs');
 }
 
-function getUpdateRequests() {
-  return request('/update-requests');
-}
-
-function generateUpdateRequestDraft(text) {
-  return request('/update-requests/generate', { method: 'POST', body: { text } });
-}
-
-function createUpdateRequest(payload) {
-  return request('/update-requests', { method: 'POST', body: payload });
-}
-
-function updateUpdateRequest(id, payload) {
-  return request(`/update-requests/${id}`, { method: 'PUT', body: payload });
-}
-
-function deleteUpdateRequest(id) {
-  return request(`/update-requests/${id}`, { method: 'DELETE' });
-}
-
-function addUpdateRequestNote(id, text) {
-  return request(`/update-requests/${id}/notes`, { method: 'POST', body: { text } });
-}
-
 function getFinanceCategories() {
   return request('/finance-categories');
 }
@@ -510,28 +486,6 @@ function deleteWatchlistRating(id) {
   return request(`/watchlist-ratings/${id}`, { method: 'DELETE' });
 }
 
-function getCandyEntries(filters = {}) {
-  const query = new URLSearchParams(
-    Object.entries(filters).filter(([, value]) => value !== undefined && value !== '')
-  ).toString();
-  return request(`/candy-entries${query ? `?${query}` : ''}`);
-}
-
-function createCandyEntry({ durationMs }) {
-  return request('/candy-entries', { method: 'POST', body: { durationMs } });
-}
-
-function deleteCandyEntry(id) {
-  return request(`/candy-entries/${id}`, { method: 'DELETE' });
-}
-
-function getCandyRanking({ period, date } = {}) {
-  const query = new URLSearchParams(
-    Object.entries({ period, date }).filter(([, value]) => value !== undefined && value !== '')
-  ).toString();
-  return request(`/candy-entries/ranking${query ? `?${query}` : ''}`);
-}
-
 function getTaskItems(filters = {}) {
   const query = new URLSearchParams(
     Object.entries(filters).filter(([, value]) => value !== undefined && value !== '')
@@ -597,10 +551,6 @@ function confirmBotReview(actionId) {
 
 function getBotUsage(month) {
   return request(`/bot/usage${month ? `?month=${encodeURIComponent(month)}` : ''}`);
-}
-
-function getWeeklySummary() {
-  return request('/weekly-summary');
 }
 
 function getVehicles(filters = {}) {
@@ -700,12 +650,6 @@ export const api = {
   updateProfile,
   updateCurrentUser,
   getActivityLog,
-  getUpdateRequests,
-  generateUpdateRequestDraft,
-  createUpdateRequest,
-  updateUpdateRequest,
-  deleteUpdateRequest,
-  addUpdateRequestNote,
   getVapidPublicKey,
   subscribePush,
   unsubscribePush,
@@ -770,17 +714,12 @@ export const api = {
   createWatchlistRating,
   updateWatchlistRating,
   deleteWatchlistRating,
-  getCandyEntries,
-  createCandyEntry,
-  deleteCandyEntry,
-  getCandyRanking,
   getTaskItems,
   createTaskItem,
   updateTaskItem,
   reorderTaskItems,
   toggleTaskItem,
   deleteTaskItem,
-  getWeeklySummary,
   getToday,
   getRoutines,
   deleteRoutine,

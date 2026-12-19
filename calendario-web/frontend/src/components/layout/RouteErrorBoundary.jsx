@@ -4,7 +4,7 @@ import { Button, Card } from '../ui/index.js';
 
 // Um erro de render numa tela derrubava a árvore inteira e deixava a página em
 // branco, sem saída. Aqui ele fica contido no conteúdo: sidebar e topbar
-// continuam de pé e a pessoa pode tentar de novo ou voltar ao lobby. O AppShell
+// continuam de pé e a pessoa pode tentar de novo ou voltar à tela inicial. O AppShell
 // troca a `key` a cada navegação, o que limpa o erro ao mudar de tela.
 export class RouteErrorBoundary extends Component {
   constructor(props) {

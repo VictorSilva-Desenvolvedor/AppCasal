@@ -535,7 +535,7 @@
   @apply opacity-50;
 }
 
-/* Mesmo destaque visual do .update-column-list.drag-over dos quadros kanban. */
+/* Destaque de onde o item vai cair ao arrastar. */
 .finance-entry-section.drag-over,
 .finance-entry-subsection.drag-over,
 .finance-report-card.drag-over {

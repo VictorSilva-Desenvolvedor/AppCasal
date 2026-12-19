@@ -9,7 +9,6 @@ import { InicioPage } from './features/inicio/InicioPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
 import { RegisterPage } from './features/auth/RegisterPage.jsx';
 import { CalendarPage } from './features/calendar/CalendarPage.jsx';
-import { UpdatesPage } from './features/updates/UpdatesPage.jsx';
 import { SettingsPage } from './features/settings/SettingsPage.jsx';
 import { AvisosPage } from './features/settings/AvisosPage.jsx';
 import { AtividadesPage } from './features/settings/AtividadesPage.jsx';
@@ -17,9 +16,7 @@ import { FinanceiroPage } from './features/financeiro/FinanceiroPage.jsx';
 import { EmocoesPage } from './features/emocoes/EmocoesPage.jsx';
 import { HabitosPage } from './features/habitos/HabitosPage.jsx';
 import { WatchlistPage } from './features/watchlist/WatchlistPage.jsx';
-import { DocesPage } from './features/doces/DocesPage.jsx';
 import { TarefasPage } from './features/tarefas/TarefasPage.jsx';
-import { ResumoPage } from './features/resumo/ResumoPage.jsx';
 import { VeiculosPage } from './features/veiculos/VeiculosPage.jsx';
 import { useAuth } from './hooks/useAuth.js';
 
@@ -50,12 +47,9 @@ export default function App() {
                 <Route path="/app/emocoes" element={<EmocoesPage />} />
                 <Route path="/app/habitos" element={<HabitosPage />} />
                 <Route path="/app/watchlist" element={<WatchlistPage />} />
-                <Route path="/app/doces" element={<DocesPage />} />
                 <Route path="/app/tarefas" element={<TarefasPage />} />
-                <Route path="/app/resumo" element={<ResumoPage />} />
                 <Route path="/app/veiculos" element={<VeiculosPage />} />
                 <Route path="/app/atividades" element={<Navigate to="/app/configuracoes/atividades" replace />} />
-                <Route path="/app/atualizacoes" element={<UpdatesPage />} />
                 <Route path="/app/configuracoes" element={<SettingsPage />} />
                 <Route path="/app/configuracoes/avisos" element={<AvisosPage />} />
                 <Route path="/app/configuracoes/atividades" element={<AtividadesPage />} />

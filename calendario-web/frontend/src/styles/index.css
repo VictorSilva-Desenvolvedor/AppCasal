@@ -12,14 +12,12 @@
 @import "./loading.css" layer(components);
 @import "./calendar.css" layer(components);
 @import "./auth.css" layer(components);
-@import "./lobby.css" layer(components);
+@import "./casal.css" layer(components);
 @import "./finance.css" layer(components);
 @import "./emocoes.css" layer(components);
 @import "./habitos.css" layer(components);
 @import "./watchlist.css" layer(components);
-@import "./doces.css" layer(components);
 @import "./tarefas.css" layer(components);
-@import "./resumo.css" layer(components);
 @import "./veiculos.css" layer(components);
 @import "./inicio.css" layer(components);
 @import "./sapo.css" layer(components);

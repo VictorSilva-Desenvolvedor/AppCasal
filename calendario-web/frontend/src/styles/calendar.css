@@ -1,7 +1,6 @@
 /*
   @layer components — layout específico da tela do calendário: barra
-  lateral, grid do mês, board de kanban (estrutura, não os
-  cards em si — esses estão em components.css) e os ajustes mobile-first
+  lateral, grid do mês e os ajustes mobile-first
   (breakpoints min-width, do menor pro maior; o antigo padrão "desktop
   primeiro com overrides em max-width" foi invertido aqui).
 */
@@ -566,55 +565,6 @@
 .settings-link {
   @apply flex items-center justify-between gap-3 no-underline text-text;
   min-height: 40px;
-}
-
-/* ---------- Pedidos de atualização / Convites (estrutura do board) ---------- */
-
-.update-form {
-  @apply p-6 max-w-[480px] mt-4 mb-6;
-}
-
-.update-board {
-  @apply flex flex-col md:flex-row gap-4 items-stretch md:items-start;
-}
-
-.update-column {
-  @apply flex-1 min-w-0 rounded-md shadow-sm flex flex-col gap-3;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  padding: 0.75rem;
-}
-
-@media (min-width: 768px) {
-  .update-column {
-    padding: 1rem;
-  }
-}
-
-.update-column h3 {
-  @apply flex items-center gap-2 text-sm uppercase tracking-wide text-text-muted m-0;
-}
-
-.update-column-count {
-  @apply text-xs px-2 py-[0.1rem] rounded-full font-bold;
-  background: var(--color-primary-light);
-  color: var(--color-primary-hover);
-}
-
-.update-column-list {
-  @apply flex flex-col gap-[0.6rem];
-  min-height: 40px;
-}
-
-.update-empty {
-  @apply text-sm text-text-muted;
-}
-
-.update-column-list.drag-over {
-  @apply rounded-sm transition-[background,outline-color] duration-200;
-  background: var(--color-primary-light);
-  outline: 2px dashed var(--color-primary);
-  outline-offset: -2px;
 }
 
 /* ---------- Lista de meses (mobile) ---------- */

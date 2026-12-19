@@ -1,7 +1,6 @@
 /*
   Identidade visual própria da feature (título serifado + acentos por tipo de
-  tarefa), no mesmo espírito de .candy-page em doces.css — mas diferente de lá,
-  aqui o fundo da página e os cards continuam nos tokens de tema
+  tarefa). O fundo da página e os cards continuam nos tokens de tema
   (--color-bg/--color-surface/--color-text/--color-border), então respeitam os
   ~15 temas de cor e o claro/escuro normalmente. Só os acentos abaixo são fixos.
 */
