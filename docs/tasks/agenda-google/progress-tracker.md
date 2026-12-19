@@ -212,7 +212,7 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [x] Missão 9: Backend — autorização retirada ou vencida: estado "precisa reconectar" só daquela pessoa e um aviso pela fila só para ela; a agenda do par segue recebendo — verify: test (UC12)
 - [x] Missão 10: Backend — cliente do Google: criar a agenda do app na conta de cada pessoa (sem compartilhar com ninguém), criar, corrigir e apagar evento — verify: test (UC13)
 - [x] Missão 11: Backend — conferência por pessoa: o que mudou desde o último envio, com o recorte dos compromissos antigos; compromisso dos dois vai para as duas agendas, o de `onlyFor` só para a do dono, e mudar "de quem é" tira o evento da agenda de quem deixou de receber — verify: test (UC14, UC15)
-- [ ] Missão 12: Backend — envio com fila de reenvio por pessoa: espera crescente, sem duplicar, apagado que já não existe, correções seguidas; a falha numa conta não segura o envio para a outra — verify: test (UC16, UC17, UC18)
+- [x] Missão 12: Backend — envio com fila de reenvio por pessoa: espera crescente, sem duplicar, apagado que já não existe, correções seguidas; a falha numa conta não segura o envio para a outra — verify: test (UC16, UC17, UC18)
 - [ ] Missão 13: Backend — rotas `/api/google/*`, sempre da pessoa logada: estado (o dela e, só para ver, o do par), conectar, retorno do Google, desconectar, reenviar tudo — verify: test (UC19)
 - [ ] Missão 14: Backend — rodada no relógio de minuto, sem sobreposição e com lote máximo; uma conferência completa por dia, de madrugada — verify: test (UC20)
 - [ ] Missão 15: Backend — as ações de compromisso pedem uma rodada imediata — verify: test (UC21)

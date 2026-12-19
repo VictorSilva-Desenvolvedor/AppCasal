@@ -60,8 +60,17 @@ const eventsPath = (calendarId, eventId = '') =>
   `/calendars/${encodeURIComponent(calendarId)}/events${eventId ? `/${encodeURIComponent(eventId)}` : ''}?sendUpdates=none`;
 
 // Cria; se o identificador já existe (resposta perdida, ou um apagado que o
-// desfazer recriou), corrige o existente, o que também o reativa.
-async function upsertEvent(userId, calendarId, event) {
+// desfazer recriou), corrige o existente, o que também o reativa. Com
+// `known` (já foi enviado antes), corrige direto e só cria se o Google não o
+// tiver mais.
+async function upsertEvent(userId, calendarId, event, { known = false } = {}) {
+  if (known) {
+    try {
+      return (await call(userId, { method: 'PUT', path: eventsPath(calendarId, event.id), json: event })).body;
+    } catch (err) {
+      if (err.status !== 404) throw err;
+    }
+  }
   try {
     return (await call(userId, { method: 'POST', path: eventsPath(calendarId), json: event })).body;
   } catch (err) {
