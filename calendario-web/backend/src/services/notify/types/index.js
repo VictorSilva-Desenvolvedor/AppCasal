@@ -7,4 +7,5 @@ require('./summaries');
 require('./couple');
 require('./routines');
 require('./attendance');
+require('./google');
 require('../sources');

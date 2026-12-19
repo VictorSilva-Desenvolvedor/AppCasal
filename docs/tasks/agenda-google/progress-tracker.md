@@ -209,7 +209,7 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [x] Missão 6: Backend — tradutor: cada data de `Event.skippedDates` (semana pulada da rotina ou "apagar só este dia") vira exceção da série — verify: test (UC9)
 - [x] Missão 7: Backend — registros `GoogleLink` (um por pessoa: cada um conecta a própria conta) e `GoogleEventLink` (um por compromisso e por pessoa), com espaço do casal e chaves únicas — verify: test (UC10)
 - [x] Missão 8: Backend — autorização por pessoa: montar o endereço de consentimento, trocar o código, guardar cifrado, renovar o acesso; a conta de um não dá acesso à do outro — verify: test (UC11)
-- [ ] Missão 9: Backend — autorização retirada ou vencida: estado "precisa reconectar" só daquela pessoa e um aviso pela fila só para ela; a agenda do par segue recebendo — verify: test (UC12)
+- [x] Missão 9: Backend — autorização retirada ou vencida: estado "precisa reconectar" só daquela pessoa e um aviso pela fila só para ela; a agenda do par segue recebendo — verify: test (UC12)
 - [ ] Missão 10: Backend — cliente do Google: criar a agenda do app na conta de cada pessoa (sem compartilhar com ninguém), criar, corrigir e apagar evento — verify: test (UC13)
 - [ ] Missão 11: Backend — conferência por pessoa: o que mudou desde o último envio, com o recorte dos compromissos antigos; compromisso dos dois vai para as duas agendas, o de `onlyFor` só para a do dono, e mudar "de quem é" tira o evento da agenda de quem deixou de receber — verify: test (UC14, UC15)
 - [ ] Missão 12: Backend — envio com fila de reenvio por pessoa: espera crescente, sem duplicar, apagado que já não existe, correções seguidas; a falha numa conta não segura o envio para a outra — verify: test (UC16, UC17, UC18)
