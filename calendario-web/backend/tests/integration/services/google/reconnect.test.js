@@ -74,6 +74,9 @@ test('reconectar limpa o estado, e uma nova queda avisa de novo', async () => {
   expect(link.status).toBe('connected');
   expect(link.reconnectNotifiedAt).toBeNull();
 
+  // A chave do aviso leva a hora em milissegundos: a segunda queda acontece
+  // depois, não no mesmo milissegundo (no CI rápido as duas empatavam).
+  jest.setSystemTime(new Date(Date.now() + 60 * 1000));
   google.revoke('sub-victor');
   await expireAccess();
   await expect(auth.accessTokenFor(victor._id)).rejects.toThrow();
