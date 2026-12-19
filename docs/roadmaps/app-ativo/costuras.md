@@ -393,3 +393,16 @@ Cada pessoa pode trocar o que toca e o que não toca em Configurações (tarefa 
 | `periodAt(date)` | A faixa de um instante pela hora de São Paulo, mesma regra de `currentPeriod` da tela | `backend/src/services/actions/createEmotionEntry.js` |
 | Robô: `createEmotionEntry` | Só de quem manda (a do par vira recusa explicada); faixa sem dizer, ou que ainda não chegou, é a de agora (de madrugada, `madrugada`); intensidade 3 quando não dita; emoção fora da lista e dia futuro são descartados | `backend/src/services/bot/actionTable.js`, `validate.js`, `replies.js` |
 | Desfazer `createEmotionEntry` | Apaga o registro; só quem registrou desfaz; recusa se alguém mexeu (ideia de apoio, emoção trocada). `BotAction` ganhou o tipo `createEmotionEntry` e o item `EmotionEntry` | `backend/src/services/actions/undoRestantes.js`, `undoAction.js` |
+
+## Google Agenda, como ficou no código (agenda-google, 19/12/2026)
+
+| Nome | O que é | Onde |
+|---|---|---|
+| `GoogleLink` | A conexão de uma pessoa: `status` (`disconnected`, `connected`, `needs-reconnect`), e-mail, tokens cifrados, `calendarId` da agenda "AppCasal", última ida e último erro | `backend/src/models/GoogleLink.js` |
+| `GoogleEventLink` | Um compromisso enviado à agenda de uma pessoa (`event`, `user`, `googleId` = `_id` do compromisso, `sentHash`, `pending` `upsert`/`delete`, tentativas). Sobrevive ao apagar; é a fila de reenvio | `backend/src/models/GoogleEventLink.js` |
+| `services/google/transport.send` | O único caminho de rede até o Google; os testes trocam por `tests/helpers/fakeGoogle.js` | `backend/src/services/google/transport.js` |
+| `toGoogleEvent(event)` | Compromisso → evento do Google (fim 1 hora depois, dia inteiro, repetição, `Event.skippedDates` como `EXDATE`); null = série sem datas | `backend/src/services/google/eventMapper.js` |
+| `sync.runRound()` / `sync.requestRound()` | A rodada (confere e envia um lote; despertador `agenda-google`, a cada minuto) e o empurrão. O empurrão sai de `actions/announce.js` para todo `itemType: 'Event'` e só roda onde o relógio está ligado | `backend/src/services/google/sync.js` |
+| `G.google-reconectar` | Aviso "Google Agenda desconectado", só para a pessoa cuja autorização caiu, uma vez por queda | `backend/src/services/notify/types/google.js` |
+| `/api/google/status`, `connect`, `callback`, `disconnect`, `resend` | Da pessoa logada; `callback` vem do Google sem sessão e lê a pessoa da marca assinada (`state`) | `backend/src/routes/googleRoutes.js` |
+| Variáveis | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_TOKEN_KEY`, `GOOGLE_TEAMS` (opcional). Sem as quatro primeiras, tudo desligado | `backend/src/services/google/config.js` |
