@@ -2,6 +2,47 @@
 
 **Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: calendario-enxuto, habito-tarefa (e, por meio delas, acoes-do-robo, acoes-restantes, fila-de-avisos, servidor-na-vps)
 
+## Pesquisa e diferenças do código (19/12/2026)
+
+O detalhe, com os links, está em [pesquisa.md](pesquisa.md). O que mudou no plano por causa dela e do código de hoje:
+
+- **Escopos:** `openid email https://www.googleapis.com/auth/calendar.app.created`. O último é o menor que cria a agenda e escreve nela, e não enxerga as outras agendas da pessoa.
+- **Endereço de retorno:** `https://app-casal-puce.vercel.app/api/google/callback` (a Vercel repassa `/api` para a VPS), e não o domínio da VPS. Se o Console recusar o domínio da Vercel, o corte é o da VPS.
+- **Identificador:** o `_id` do compromisso (24 caracteres `0-9a-f`) já é um identificador válido no Google. Criar com identificador já usado (resposta perdida, ou recriar um apagado pelo desfazer) dá 409; o app cai em `update` com `status: confirmed`.
+- **`WKST`, `BYSETPOS`, `BYMONTHDAY=-1` e `EXDATE;TZID`** não aparecem na documentação, mas são do RFC 5545, que ela diz seguir. O plano segue com eles; a missão 19 confere.
+- **A data do compromisso é gravada à meia-noite universal** (comentário em `utils/recurrence.js`, `eventDayKey`), não ao meio-dia. Não muda nada: o dia é lido pelos dígitos universais.
+- **`dayKey.js` já exporta `TIMEZONE`, `dayKeyFromDate` e `zonedDateTime`.** Não há o que estender.
+- **Empurrão:** todas as ações de compromisso (criar, corrigir, apagar, pular dia, "só este dia", rotina, desfazer) já passam por `services/actions/announce.js` (`announceItemChanged`). O empurrão entra ali, uma vez, para `itemType: 'Event'`.
+- **Conferência:** a rodada do minuto já compara tudo (é barato para um casal), então a "conferência completa de madrugada" da missão 14 não é necessária; o lote máximo por rodada continua.
+- **Ligado só com as variáveis:** sem `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` e `GOOGLE_TOKEN_KEY`, a função fica desligada: a rodada não faz nada e o cartão diz "ainda não configurado".
+- **Telas:** só o funcional (pedido do dono em 19/12/2026); o roteiro de "Aparência" fica para depois.
+
+### Passo a passo para o dono criar as credenciais
+
+1. Entrar em https://console.cloud.google.com com a conta Google do Victor. No topo, "Selecionar projeto" → "Novo projeto" → nome `AppCasal` → Criar. Deixar esse projeto selecionado.
+2. Menu ☰ → "APIs e serviços" → "Biblioteca" → buscar "Google Calendar API" → Ativar.
+3. Menu ☰ → "Google Auth Platform" (ou "APIs e serviços" → "Tela de permissão OAuth") → "Primeiros passos":
+   - Nome do app: `AppCasal`; e-mail de suporte: o seu.
+   - Público: **Externo**.
+   - Contato: o seu e-mail. Aceitar e Criar.
+4. Em "Branding" (Marca) → "Domínios autorizados" → adicionar `app-casal-puce.vercel.app` → Salvar.
+5. Em "Público" (Audience): o status fica **Em teste**. Em "Usuários de teste" → "Adicionar usuários" → o e-mail Google do Victor e o da Clara → Salvar.
+6. Em "Acesso a dados" (Data Access) → "Adicionar ou remover escopos" → marcar `openid`, `.../auth/userinfo.email` e, em "Adicionar escopos manualmente", colar `https://www.googleapis.com/auth/calendar.app.created` → Atualizar → Salvar.
+7. Em "Clientes" → "Criar cliente":
+   - Tipo: **Aplicativo da Web**; nome `AppCasal web`.
+   - "URIs de redirecionamento autorizados" → adicionar exatamente `https://app-casal-puce.vercel.app/api/google/callback` (sem barra no fim).
+   - "Origens JavaScript" fica vazio. Criar.
+8. Copiar o "ID do cliente" e a "Chave secreta do cliente" (aparece só agora; dá para baixar o JSON). Não colar em nenhum arquivo do repositório.
+9. Na VPS, no `.env` do servidor, pôr as quatro variáveis (lista abaixo) e reiniciar o servidor.
+10. Modo teste: a conexão vence a cada 7 dias e o cartão pede "Reconectar". Para não vencer: em "Público" → "Publicar app". Ao conectar aparece "O Google não verificou este app" → "Avançado" → "Acessar AppCasal (não seguro)". Não precisa pedir verificação.
+
+Variáveis da VPS:
+
+- `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`: do passo 8.
+- `GOOGLE_REDIRECT_URI=https://app-casal-puce.vercel.app/api/google/callback`
+- `GOOGLE_TOKEN_KEY`: chave de cifra dos tokens, 32 bytes em hexadecimal. Gerar na VPS com `openssl rand -hex 32`. Trocar essa chave obriga os dois a reconectarem.
+- `GOOGLE_TEAMS` (opcional): espaços de casal que podem conectar, separados por vírgula; padrão `principal` (a conta de teste pública não gasta a cota).
+
 ## Problema
 
 Hoje um compromisso marcado no AppCasal só existe dentro do AppCasal. Quem olha o Google Agenda no celular (o widget da tela inicial, o relógio, o carro) não vê nada do que foi marcado aqui, e teria de digitar tudo de novo lá. O app também não sabe o e-mail de ninguém (o login é por nome de usuário), então hoje não teria nem com quem compartilhar uma agenda.
@@ -160,7 +201,7 @@ Caso concreto: alguém marca "Psicólogo, toda quarta às 15h" pelo formulário 
 
 Missões de pesquisa e de infraestrutura não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou", e a conferência de verdade está em "Como saber que ficou pronto".
 
-- [ ] Missão 1: Pesquisa — confirmar na documentação do Google: permissões mínimas para criar agenda própria e escrever eventos; validade da autorização em modo teste e em produção; identificador de evento escolhido pelo app e o que acontece ao recriar um apagado; lembretes por pessoa; formato aceito de repetição, exceção e data extra (`WKST`, `BYSETPOS`, `EXDATE`, `RDATE`); bloqueio de login em janela embutida; limites de uso, agora com duas contas escrevendo. Registrar em `docs/tasks/agenda-google/pesquisa.md` e corrigir este plano — verify: build
+- [x] Missão 1: Pesquisa — confirmar na documentação do Google: permissões mínimas para criar agenda própria e escrever eventos; validade da autorização em modo teste e em produção; identificador de evento escolhido pelo app e o que acontece ao recriar um apagado; lembretes por pessoa; formato aceito de repetição, exceção e data extra (`WKST`, `BYSETPOS`, `EXDATE`, `RDATE`); bloqueio de login em janela embutida; limites de uso, agora com duas contas escrevendo. Registrar em `docs/tasks/agenda-google/pesquisa.md` e corrigir este plano — verify: build
 - [ ] Missão 2: Backend — tradutor: compromisso com hora (início em São Paulo, fim 1h depois) e compromisso de dia inteiro — verify: test (UC1, UC2)
 - [ ] Missão 3: Backend — tradutor: repetição simples, com intervalo, com fim em data, com fim após N vezes e o antigo "repete" — verify: test (UC3)
 - [ ] Missão 4: Backend — tradutor: os casos que não batem (dia 31, dias 29 e 30, 29/02, semanal com intervalo, primeira data fora dos dias marcados) — verify: test (UC4, UC5, UC6, UC7)
