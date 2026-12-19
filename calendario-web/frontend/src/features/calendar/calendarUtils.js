@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '../../services/api.js';
-import { getOccurrencesInRange, isSkippedDay, normalizeRule } from '../../lib/recurrence.js';
+import { eventOccurrences, normalizeRule } from '../../lib/recurrence.js';
 import { compareDateOnly, dateOnlyKey, localDateKey, parseDateOnly } from '../../lib/dateOnly.js';
 import { CATEGORIES } from '../../constants/categories.js';
 import { readableTextOn } from '../../lib/contrast.js';
@@ -100,9 +100,7 @@ export function filteredEvents(events, filters) {
 
 // Os dias pulados de um compromisso que se repete ficam de fora.
 function occurrencesOf(event, rangeStart, rangeEnd) {
-  return getOccurrencesInRange(parseDateOnly(event.date), normalizeRule(event), rangeStart, rangeEnd).filter(
-    (occurrence) => !isSkippedDay(event, toDateKey(occurrence))
-  );
+  return eventOccurrences(event, rangeStart, rangeEnd);
 }
 
 // Expande as ocorrências de cada evento dentro do intervalo [rangeStart, rangeEnd]

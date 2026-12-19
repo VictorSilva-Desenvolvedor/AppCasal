@@ -1,4 +1,4 @@
-import { parseDateOnly } from './dateOnly.js';
+import { localDateKey, parseDateOnly } from './dateOnly.js';
 
 const GUARD_MAX = 20000;
 
@@ -130,4 +130,12 @@ export function getNextOccurrence(originalDate, rule, fromDate) {
 // tem", pedido ao robô): lista de AAAA-MM-DD em event.skippedDates.
 export function isSkippedDay(event, dateKey) {
   return Array.isArray(event?.skippedDates) && event.skippedDates.includes(dateKey);
+}
+
+// As vezes de um compromisso entre duas datas, sem os dias pulados. É a conta
+// que o calendário das telas usa (calendarUtils.js).
+export function eventOccurrences(event, rangeStart, rangeEnd) {
+  return getOccurrencesInRange(parseDateOnly(event.date), normalizeRule(event), rangeStart, rangeEnd).filter(
+    (occurrence) => !isSkippedDay(event, localDateKey(occurrence))
+  );
 }

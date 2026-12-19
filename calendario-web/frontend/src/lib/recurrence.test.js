@@ -82,3 +82,32 @@ describe('isSkippedDay (dias pulados)', () => {
     expect(isSkippedDay({ skippedDates: null }, '2026-12-22')).toBe(false);
   });
 });
+
+describe('dias pulados na conta das telas (calendario-enxuto, UC9)', () => {
+  const psicologo = {
+    _id: 'p1',
+    date: '2026-12-02T00:00:00.000Z',
+    recurring: true,
+    recurrenceRule: { frequency: 'weekly', interval: 1, daysOfWeek: [3] },
+  };
+
+  test('o mês não mostra a quarta pulada; as outras continuam', async () => {
+    const { eventOccurrences } = await import('./recurrence.js');
+    const event = { ...psicologo, skippedDates: ['2026-12-16'] };
+    const days = eventOccurrences(event, new Date(2026, 11, 1, 12), new Date(2026, 11, 31, 12));
+    expect(keys(days)).toEqual(['2026-12-02', '2026-12-09', '2026-12-23', '2026-12-30']);
+  });
+
+  test('a série encerrada na véspera para ali', async () => {
+    const { eventOccurrences } = await import('./recurrence.js');
+    const event = { ...psicologo, recurrenceRule: { ...psicologo.recurrenceRule, endDate: '2026-12-15T00:00:00.000Z' } };
+    const days = eventOccurrences(event, new Date(2026, 11, 1, 12), new Date(2026, 11, 31, 12));
+    expect(keys(days)).toEqual(['2026-12-02', '2026-12-09']);
+  });
+
+  test('lista vazia de puladas não muda nada', async () => {
+    const { eventOccurrences } = await import('./recurrence.js');
+    const days = eventOccurrences({ ...psicologo, skippedDates: [] }, new Date(2026, 11, 1, 12), new Date(2026, 11, 31, 12));
+    expect(days).toHaveLength(5);
+  });
+});
