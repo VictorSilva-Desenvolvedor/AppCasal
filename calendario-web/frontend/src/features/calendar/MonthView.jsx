@@ -11,7 +11,6 @@ import {
   buildMonthCells,
   buildOccurrenceMap,
   compareDateOnly,
-  dateKeyToNoonISO,
   dateOnlyKey,
   dayCellAriaLabel,
   dayIconBadgeSrcs,
@@ -47,15 +46,8 @@ export function MonthView({ viewDate, filters, onSelectDay, onSelectEvent }) {
 
     try {
       await run(eventId, () =>
-        api.updateEvent(eventId, {
-          title: event.title,
-          description: event.description || '',
-          date: dateKeyToNoonISO(dateKey),
-          attachments: event.attachments || [],
-          recurrenceRule: event.recurrenceRule,
-          category: event.category || null,
-          hideWhenPast: Boolean(event.hideWhenPast),
-        }),
+        // Só o dia muda: hora, cor e lembretes ficam (antes o pedido apagava).
+        api.patchEvent(eventId, { date: dateKey }),
       );
       await refetchEvents();
       showToast('Evento reagendado', 'success');
@@ -64,6 +56,8 @@ export function MonthView({ viewDate, filters, onSelectDay, onSelectEvent }) {
     }
   }
 
+  // O que se repete não arrasta (decisão do usuário, pergunta 3): muda pela
+  // edição simples, com a pergunta de alcance.
   const dnd = useDragAndDrop({
     canDrag: (item) => !isEventRecurring(item.event),
     onDrop: (eventId, dateKey) => rescheduleEvent(eventId, dateKey),
