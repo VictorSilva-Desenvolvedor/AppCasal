@@ -32,6 +32,13 @@ async function resetTaskItems() {
     { $set: { lastResetKey: todayKey } }
   );
 
+  // O placar de ontem, antes de zerar: a diária não guarda histórico.
+  try {
+    await require('./dailyScore').recordScoresBeforeReset(todayKey);
+  } catch (err) {
+    console.error('[placar] gravar antes da virada falhou:', err.message);
+  }
+
   // 'unica' nunca entra: nunca reseta sozinha.
   const diaria = await resetKind('diaria', todayKey, todayKey);
   const semanal = await resetKind('semanal', mondayStartKey(todayKey), todayKey);
