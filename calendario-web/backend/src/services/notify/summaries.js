@@ -83,4 +83,4 @@ async function buildNightSummary({ user, dayKey }) {
   };
 }
 
-module.exports = { buildMorningSummary, buildNightSummary };
+module.exports = { buildMorningSummary, buildNightSummary, eventsOfDay };
