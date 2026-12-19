@@ -259,3 +259,7 @@ Total do roteiro: cerca de 6 chamadas, fora as do uso normal.
 - Apelidos e gênero no texto; a concordância do aviso de humor é a pergunta 1 de `catalogo-completo`.
 - Outros fornecedores além de Gemini e Claude Haiku.
 - Texto por IA nas mensagens do grupo de WhatsApp.
+
+## Publicação (19/12/2026)
+
+Publicada no main (cc8ef69), deploy ok. Na VPS, `NOTIFY_AI_ENABLED=false` no .env até rodar o roteiro "Conferência com a IA de verdade" (cerca de 6 chamadas) num dia com cota. Depois, trocar para true e reiniciar o serviço.

@@ -212,7 +212,7 @@ As demais respostas da segunda rodada estão em
       pendente, "confira"); placar do meio-dia e resumo semanal. Inclui as fontes novas para dia
       parado: parcial de meta, prévia de amanhã, pulso do financeiro, marcos de sequência
       depends-on: [avisos-essenciais, cerebro-do-robo]
-- [ ] **texto-por-ia** — a IA escreve a segunda linha dos avisos, em lote por pessoa e refeito
+- [x] **texto-por-ia** (19/12/2026; publicada com NOTIFY_AI_ENABLED=false até a conferência com a IA de verdade) — a IA escreve a segunda linha dos avisos, em lote por pessoa e refeito
       quando algo muda, com o contexto do dia (o que já foi feito, sequências, humor, o que o
       parceiro fez, os últimos textos enviados) e o tom escolhido
       depends-on: [avisos-essenciais, frases-de-teste]
