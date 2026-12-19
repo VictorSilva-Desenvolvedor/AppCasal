@@ -200,3 +200,27 @@ describe('UC4 e UC5: entra no motor, uma vez e em ordem', () => {
     expect(order).toEqual(['começou primeira', 'terminou primeira', 'começou segunda', 'terminou segunda']);
   });
 });
+
+describe('UC6 e UC7: hora de envio', () => {
+  test('mensagem de antes do cadastro do grupo, ou com mais de 6 horas, é descartada sem gravar', async () => {
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { groupSince: new Date(Date.now() - 60 * 60 * 1000) } });
+    await post(textMsg('dentista quinta 15h', { sentOffsetMs: -2 * 60 * 60 * 1000 }));
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { groupSince: new Date(Date.now() - 24 * 60 * 60 * 1000) } });
+    await post(textMsg('dentista quinta 15h', { sentOffsetMs: -7 * 60 * 60 * 1000 }));
+    expect(aiSpy()).not.toHaveBeenCalled();
+    expect(await BotMessage.countDocuments()).toBe(0);
+    expect(evo.reactions).toHaveLength(0);
+  });
+
+  test('"amanhã" escrito às 23h50 e entregue 00h10 conta a partir da hora em que foi escrito', async () => {
+    releaseClock();
+    fixDayClock('2026-12-19T03:10:00.000Z'); // 00h10 de sábado em São Paulo
+    let seenNow = null;
+    aiReturns(({ context }) => {
+      seenNow = context.now;
+      return { decision: 'ignore', actions: [] };
+    });
+    await post(textMsg('mercado amanhã', { sentOffsetMs: -20 * 60 * 1000 }));
+    expect(seenNow).toBe('2026-12-18T23:50');
+  });
+});

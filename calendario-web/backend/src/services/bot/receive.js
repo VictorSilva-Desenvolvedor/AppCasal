@@ -241,8 +241,10 @@ async function callAi({ text, context, team, now }) {
   return ai;
 }
 
-async function handle({ msg, team, authorId, text, replyTo, now }) {
-  const today = dayKeyFromDate(now);
+// `now`: a hora de agora (validade das perguntas). `ref`: a hora em que a
+// mensagem foi escrita (robo-no-grupo): "amanhã" e "hoje" contam dela.
+async function handle({ msg, team, authorId, text, replyTo, now, ref = now }) {
+  const today = dayKeyFromDate(ref);
   let target = null;
   if (replyTo) {
     target = await findLinkedPending(team, replyTo, now);
@@ -252,15 +254,15 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
   }
 
   const scope = target && target.missing.includes('scope') ? parseScope(text) : null;
-  if (scope) return answerByCode({ answer: 'yes', target, team, authorId, msg, now, scope });
+  if (scope) return answerByCode({ answer: 'yes', target, team, authorId, msg, now: ref, scope });
 
   const answer = pendingModule.parseYesNo(text);
   if (answer) {
     if (!target) return notUnderstood('sim ou não sem pergunta em aberto');
-    return answerByCode({ answer, target, team, authorId, msg, now });
+    return answerByCode({ answer, target, team, authorId, msg, now: ref });
   }
 
-  const { context, refs } = await buildContext({ team, senderId: authorId, now, pending: target });
+  const { context, refs } = await buildContext({ team, senderId: authorId, now: ref, pending: target });
   const ai = await callAi({ text, context, team, now });
 
   const state = newState();
@@ -290,7 +292,7 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
       continue;
     }
     if (raw.type === 'answerPending') {
-      await answerByAi({ raw, target, refs, today, team, authorId, msg, now, state, askList });
+      await answerByAi({ raw, target, refs, today, team, authorId, msg, now: ref, state, askList });
       continue;
     }
     const checked = validateAction(raw, { refs, today });
@@ -316,7 +318,7 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
   }
 
   for (const action of doList) {
-    const out = await executeAction(action, { team, requesterId: authorId, messageId: msg._id, now });
+    const out = await executeAction(action, { team, requesterId: authorId, messageId: msg._id, now: ref });
     addResult(state, out);
     // A mensagem respondeu a um "qual?" com a ação de novo: a pergunta fecha.
     if (out.status === 'done' && target && target.missing.includes('which') && target.draft && target.draft.type === action.type) {
@@ -330,7 +332,7 @@ async function handle({ msg, team, authorId, text, replyTo, now }) {
       // Duas dúvidas na mesma mensagem: a segunda é gravada pelo palpite, com
       // "confira" (apagar nunca vai por palpite).
       if (item.guess && !NEVER_BY_GUESS.includes(item.guess.type)) {
-        addResult(state, await executeAction(item.guess, { team, requesterId, messageId: msg._id, needsReview: true, now }));
+        addResult(state, await executeAction(item.guess, { team, requesterId, messageId: msg._id, needsReview: true, now: ref }));
       }
       continue;
     }
@@ -375,7 +377,9 @@ function storedResult(msg) {
   };
 }
 
-async function receive({ source = 'app', team, authorId, text, clientId, replyTo = null, now = new Date() }) {
+// `sentAt` (opcional, robo-no-grupo): a hora em que a mensagem foi escrita,
+// quando chega depois (o WhatsApp entrega com atraso). Nunca no futuro.
+async function receive({ source = 'app', team, authorId, text, clientId, replyTo = null, sentAt = null, now = new Date() }) {
   const clean = String(text ?? '').trim();
   if (!clean) throw actionError(400, 'Mensagem vazia');
   if (clean.length > MAX_TEXT) throw actionError(400, 'Mensagem longa demais (até 1.000 caracteres)');
@@ -416,7 +420,8 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
 
   let out;
   try {
-    out = await handle({ msg, team, authorId: String(authorId), text: clean, replyTo, now });
+    const ref = sentAt instanceof Date && !Number.isNaN(sentAt.getTime()) && sentAt < now ? sentAt : now;
+    out = await handle({ msg, team, authorId: String(authorId), text: clean, replyTo, now, ref });
   } catch (err) {
     console.error('[robô] mensagem falhou:', err.code || '', err.message);
     out = { outcome: 'error', reason: err.code || err.message, reply: null, question: null, actions: [] };

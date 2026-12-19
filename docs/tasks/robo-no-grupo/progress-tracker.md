@@ -177,7 +177,7 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [x] Missão 3: Backend — o robô não lê a si mesmo: identificador guardado, marca invisível e prefixo (o 🤖 seguido do nome escolhido; a trava olha o emoji e a marca, nunca o nome) — verify: test (UC2)
 - [x] Missão 4: Backend — quem escreveu: dono do número e par, pelo identificador gravado no cadastro do grupo (`whatsapp-na-vps`); desconhecido ignorado — verify: test (UC3)
 - [x] Missão 5: Backend — a mensagem do grupo entra no motor, uma por vez e em ordem, sem tratar a repetida — verify: test (UC4, UC5)
-- [ ] Missão 6: Backend — `receive` aceita a hora de envio; mensagens velhas e de antes do cadastro ficam de fora — verify: test (UC6, UC7)
+- [x] Missão 6: Backend — `receive` aceita a hora de envio; mensagens velhas e de antes do cadastro ficam de fora — verify: test (UC6, UC7)
 - [ ] Missão 7: Backend — a resposta no grupo: ✅ e linha curta quando fez, pergunta citando quando falta dado, silêncio no resto — verify: test (UC8, UC9)
 - [ ] Missão 8: Backend — responder citando: `receive` aceita "em resposta a" e a resposta do par vale para a pergunta citada — verify: test (UC10)
 - [ ] Missão 9: Backend — "desfaz" pelo grupo, citando ou solto — verify: test (UC11)
