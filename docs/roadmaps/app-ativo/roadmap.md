@@ -206,7 +206,7 @@ As demais respostas da segunda rodada estão em
 
 ### Entrega 2 — notificações vivas, rotina e limpeza
 
-- [ ] **catalogo-completo** — as famílias que faltam: dinheiro e veículo (conta vencendo,
+- [x] **catalogo-completo** — (18/12/2026; publicada) as famílias que faltam: dinheiro e veículo (conta vencendo,
       manutenção, meta, reembolso, mês aberto); casal (o que o parceiro fez, agrupado; empurrão;
       humor do parceiro; reação); lazer (sugestão de filme, falta a sua nota); robô (pergunta
       pendente, "confira"); placar do meio-dia e resumo semanal. Inclui as fontes novas para dia

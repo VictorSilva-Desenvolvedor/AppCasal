@@ -431,3 +431,7 @@ Backend, com `npm test` (jest) em `calendario-web/backend`. Os testes usam banco
 - O aviso "foi?" depois do compromisso (`habito-tarefa`).
 - Aviso de tarefa concluída uma a uma, ou dentro do agrupado (decisão do usuário: só o bloco fechado avisa).
 - Aviso de convite (o convite saiu do app).
+
+## Publicação (18/12/2026)
+
+Publicada no main por volta das 21h40, deploy na VPS ok, saúde ok e sem erro no log. Fila na hora: 4 H.fechamento das 21h45 (casal e Teste). A H.previa de hoje saiu às 21h40, atrasada, porque o código entrou no ar depois das 20h30. Falta: conferir com a conta Teste os passos de "Como saber que ficou pronto" ao longo de um dia.
