@@ -25,11 +25,9 @@ async function updateMe(req, res) {
     }
   }
 
-  const user = await User.findByIdAndUpdate(
-    req.userId,
-    { whatsappNumber: String(whatsappNumber || '').trim() },
-    { new: true, runValidators: true }
-  );
+  // Sem o campo no pedido, o número guardado fica (antes ele era apagado).
+  const update = whatsappNumber === undefined ? {} : { whatsappNumber: String(whatsappNumber || '').trim() };
+  const user = await User.findByIdAndUpdate(req.userId, update, { new: true, runValidators: true });
   res.json(user);
 }
 
