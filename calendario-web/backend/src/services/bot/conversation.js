@@ -49,6 +49,10 @@ function messageView(m, actions, openPendingIds) {
     questionOpen: Boolean(m.pending && openPendingIds.has(String(m.pending))),
     createdAt: m.createdAt,
     undoneAt: m.undoneAt,
+    // Falas do grupo do WhatsApp (robo-no-grupo).
+    deletedInGroupAt: m.deletedInGroupAt || null,
+    editedAt: m.editedAt || null,
+    fromAudio: Boolean(m.fromAudio),
     actions: actions.map(actionView),
   };
 }

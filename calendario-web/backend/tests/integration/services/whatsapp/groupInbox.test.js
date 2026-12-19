@@ -630,3 +630,21 @@ describe('UC18: sinais do dia a dia no grupo (IA de mentira)', () => {
     expect(evo.sent).toHaveLength(0);
   });
 });
+
+describe('UC19: a conversa do app mostra as falas do grupo', () => {
+  const { listConversation } = require('../../../../src/services/bot/conversation');
+
+  test('origem, autor e as marcas "apagada", "editada" e "de áudio"', async () => {
+    dentist();
+    await post(textMsg('dentista quinta 15h', { id: 'WC1' }));
+    await post({ event: 'messages.delete', instance: 'appcasal', data: { remoteJid: GROUP, id: 'WC1', status: 'DELETED' } });
+    await BotMessage.create({ team: 'principal', source: 'whatsapp', clientId: 'WC2', author: victor._id, text: 'oi', outcome: 'not_understood', editedAt: new Date(), fromAudio: true });
+    const { messages } = await listConversation({ team: 'principal' });
+    const first = messages.find((m) => m.clientId === 'WC1');
+    expect(first).toMatchObject({ source: 'whatsapp', author: { id: String(maria._id), name: 'Maria' }, editedAt: null, fromAudio: false });
+    expect(first.deletedInGroupAt).not.toBeNull();
+    const second = messages.find((m) => m.clientId === 'WC2');
+    expect(second).toMatchObject({ deletedInGroupAt: null, fromAudio: true });
+    expect(second.editedAt).not.toBeNull();
+  });
+});
