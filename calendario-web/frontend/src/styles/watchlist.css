@@ -76,6 +76,28 @@
   color: #fff;
 }
 
+/* ---------- Adicionar enxuto e lista vazia ---------- */
+
+.watchlist-quick-add {
+  @apply flex flex-wrap gap-2 items-stretch;
+}
+
+.watchlist-quick-add input {
+  @apply flex-1;
+  min-width: 10rem;
+  min-height: 42px;
+}
+
+.watchlist-quick-add select,
+.watchlist-quick-add .btn {
+  min-height: 42px;
+}
+
+.watchlist-empty-state {
+  @apply flex flex-col gap-2 text-sm;
+  color: var(--watch-text-muted);
+}
+
 /* ---------- Lista em seções ---------- */
 
 .watchlist-list {

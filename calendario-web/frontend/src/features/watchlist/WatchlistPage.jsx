@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, ConfirmDialog, Icon, Modal, HeartLoader } from '../../components/ui/index.js';
+import { Button, ConfirmDialog, Modal, HeartLoader } from '../../components/ui/index.js';
 import { api } from '../../services/api.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { usePendingIds } from '../../hooks/usePendingIds.js';
 import { useToast } from '../../hooks/useToast.js';
 import { WatchlistList } from './WatchlistList.jsx';
-import { WatchlistForm } from './WatchlistForm.jsx';
+import { WatchlistQuickAdd } from './WatchlistQuickAdd.jsx';
 import { WatchlistRatingForm } from './WatchlistRatingForm.jsx';
 import { WatchlistFilters } from './WatchlistFilters.jsx';
 import { WatchlistLogo } from './WatchlistLogo.jsx';
@@ -23,7 +23,6 @@ export function WatchlistPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [typeFilter, setTypeFilter] = useState('');
-  const [formOpen, setFormOpen] = useState(false);
   const [ratingItem, setRatingItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -55,11 +54,6 @@ export function WatchlistPage() {
 
   const ratingsByItem = groupRatingsByItem(ratings);
   const visibleItems = filterByType(items, typeFilter);
-
-  function handleFormSaved() {
-    setFormOpen(false);
-    reload();
-  }
 
   function handleRatingSaved() {
     setRatingItem(null);
@@ -121,28 +115,33 @@ export function WatchlistPage() {
 
       {!loadError && (
         <>
-          <WatchlistFilters typeFilter={typeFilter} onTypeFilterChange={setTypeFilter} />
+          <WatchlistQuickAdd onAdded={reload} />
 
-          <WatchlistList
-            items={visibleItems}
-            ratingsByItem={ratingsByItem}
-            users={users}
-            currentUserId={user?._id}
-            isSaving={isPending}
-            onAdvance={handleAdvance}
-            onDelete={setDeleteTarget}
-            onRate={setRatingItem}
-          />
+          {items.length === 0 ? (
+            <div className="watchlist-empty-state">
+              <p>A lista está vazia.</p>
+              <p>
+                Na conversa, escreva <strong>"anota Duna pra gente assistir"</strong> e o filme entra aqui, com capa.
+              </p>
+            </div>
+          ) : (
+            <>
+              <WatchlistFilters typeFilter={typeFilter} onTypeFilterChange={setTypeFilter} />
+
+              <WatchlistList
+                items={visibleItems}
+                ratingsByItem={ratingsByItem}
+                users={users}
+                currentUserId={user?._id}
+                isSaving={isPending}
+                onAdvance={handleAdvance}
+                onDelete={setDeleteTarget}
+                onRate={setRatingItem}
+              />
+            </>
+          )}
         </>
       )}
-
-      <button type="button" className="watchlist-fab" onClick={() => setFormOpen(true)} aria-label="Adicionar item">
-        <Icon name="plus" />
-      </button>
-
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title="Novo item">
-        <WatchlistForm onSaved={handleFormSaved} onCancel={() => setFormOpen(false)} />
-      </Modal>
 
       <Modal open={!!ratingItem} onClose={() => setRatingItem(null)} title={`Avaliar: ${ratingItem?.title ?? ''}`}>
         {ratingItem && (
