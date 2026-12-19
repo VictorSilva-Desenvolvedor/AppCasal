@@ -217,22 +217,6 @@ export function buildMonthCells(viewDate) {
   return cells;
 }
 
-// ---------- Lembretes: estado de formulário <-> array da API ----------
-
-export const DEFAULT_REMINDER_OFFSETS = [10, 5, 3, 1];
-
-export function reminderOffsetsToString(offsets) {
-  return (offsets?.length ? offsets : DEFAULT_REMINDER_OFFSETS).join(', ');
-}
-
-export function parseReminderOffsets(text) {
-  const parsed = text
-    .split(',')
-    .map((part) => parseInt(part.trim(), 10))
-    .filter((n) => Number.isInteger(n) && n >= 1 && n <= 90);
-  return parsed.length ? parsed : DEFAULT_REMINDER_OFFSETS;
-}
-
 // ---------- Recorrência: estado de formulário <-> regra da API ----------
 
 export function initialRecurrenceState(event) {
