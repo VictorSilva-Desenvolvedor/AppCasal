@@ -121,7 +121,7 @@ export function buildStrip(today, nowTime) {
 
 // O que um toque faz no item da faixa.
 export function tapAction(item, me) {
-  if (item.kind === 'event') return { type: 'openCalendar', day: item.day };
+  if (item.kind === 'event') return { type: 'openCalendar', day: item.day, id: item.id };
   if (item.kind === 'task') return { type: 'toggleTask', id: item.id };
   if (item.kind === 'routine') {
     if (item.owner !== me) return { type: 'none' };

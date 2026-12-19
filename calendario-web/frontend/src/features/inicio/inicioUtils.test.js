@@ -228,9 +228,9 @@ describe('UC9 — o que um toque faz', () => {
     expect(tapAction(s.partner[0], ME)).toEqual({ type: 'none' });
   });
 
-  test('compromisso abre o Calendário no dia', () => {
+  test('compromisso abre o Calendário já na edição dele, no dia (calendario-enxuto)', () => {
     const item = strip({ events: [event({ title: 'Dentista', time: '14:00' })] }).mine[0];
-    expect(tapAction(item, ME)).toEqual({ type: 'openCalendar', day: '2026-12-18' });
+    expect(tapAction(item, ME)).toEqual({ type: 'openCalendar', day: '2026-12-18', id: item.id });
   });
 });
 

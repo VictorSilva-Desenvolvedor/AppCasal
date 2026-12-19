@@ -226,7 +226,13 @@ export function InicioPage() {
   const [quantityHabit, setQuantityHabit] = useState(null);
   async function handleTap(item) {
     const action = tapAction(item, me);
-    if (action.type === 'openCalendar') return navigate('/app/calendario', { state: { openDateKey: action.day } });
+    // Abre o Calendário já na edição simples do compromisso, no dia certo
+    // (mesmo endereço do aviso: ?item=&dia=).
+    if (action.type === 'openCalendar') {
+      const params = new URLSearchParams({ item: String(action.id) });
+      if (action.day) params.set('dia', action.day);
+      return navigate(`/app/calendario?${params.toString()}`);
+    }
     if (action.type === 'openHabits') return navigate('/app/habitos');
     if (action.type === 'none') {
       showToast('Esse é do seu par', 'warning');
