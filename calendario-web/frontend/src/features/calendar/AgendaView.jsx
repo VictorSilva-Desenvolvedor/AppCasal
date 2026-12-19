@@ -35,7 +35,7 @@ export function AgendaView({ filters, onEdit }) {
           <div className="agenda-day-group" key={key}>
             <h3 className="agenda-day-heading">{label}</h3>
             {dayEvents.map((event) => (
-              <EventListItem key={event._id} event={event} onEdit={onEdit} />
+              <EventListItem key={event._id} event={event} onEdit={(picked) => onEdit(picked, key)} />
             ))}
           </div>
         );

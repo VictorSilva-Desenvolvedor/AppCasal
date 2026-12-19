@@ -12,7 +12,7 @@ export function EventListPanel({ dateKey, onEdit, onNew }) {
       {dayEvents.length === 0 ? (
         <p>Nenhum evento neste dia ainda.</p>
       ) : (
-        dayEvents.map((event) => <EventListItem key={event._id} event={event} onEdit={onEdit} />)
+        dayEvents.map((event) => <EventListItem key={event._id} event={event} onEdit={(picked) => onEdit(picked, dateKey)} />)
       )}
       <Button block onClick={onNew} style={{ marginTop: '1rem' }}>
         <Icon name="plus" />

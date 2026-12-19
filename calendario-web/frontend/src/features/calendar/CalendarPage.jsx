@@ -10,7 +10,8 @@ import { AgendaView } from './AgendaView.jsx';
 import { MobileMonthList } from './MobileMonthList.jsx';
 import { EventModal } from './EventModal.jsx';
 import { Icon } from '../../components/ui/index.js';
-import { dateOnlyKey, parseDateOnly, toDateKey } from './calendarUtils.js';
+import { eventsByDateKey, parseDateOnly, toDateKey } from './calendarUtils.js';
+import { itemToOpen } from './quickEdit.js';
 import { readItemLink, withoutItemLink } from '../../lib/itemLink.js';
 
 const MOBILE_QUERY = '(max-width: 768px)';
@@ -28,6 +29,8 @@ export function CalendarPage() {
   const [selectedDateKey, setSelectedDateKey] = useState(null);
   const [modalMode, setModalMode] = useState('list');
   const [editingEventId, setEditingEventId] = useState(null);
+  // A vez tocada de um compromisso (num que se repete, o dia da ocorrência).
+  const [editingDayKey, setEditingDayKey] = useState(null);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -55,29 +58,49 @@ export function CalendarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
-  // Aviso tocado (endereço `?item=<id>&dia=<AAAA-MM-DD>`): abre o dia do
-  // compromisso. Sem `dia`, usa a data gravada do compromisso. Depois tira o
-  // item do endereço, para não abrir de novo ao recarregar.
+  // Aviso tocado ou compromisso da faixa "hoje" (endereço
+  // `?item=<id>&dia=<AAAA-MM-DD>`): abre já a edição simples daquele
+  // compromisso, no mês do dia. Sem `dia`, usa a data gravada. Espera os
+  // compromissos chegarem; depois tira o item do endereço, para não abrir de
+  // novo ao recarregar.
   useEffect(() => {
     const link = readItemLink(location.pathname, location.search);
     if (!link) return;
-
-    const event = events.find((e) => e._id === link.id);
-    const dayKey = link.day || (event ? dateOnlyKey(event.date) : null);
-    if (dayKey) {
-      setViewDate(parseDateOnly(`${dayKey}T00:00:00.000Z`));
-      setMobileListActive(false);
-      openDayModal(dayKey);
+    const target = itemToOpen(events, link);
+    if (!target && link.day) {
+      // Ainda carregando ou compromisso que não existe mais: mostra o mês do dia.
+      setViewDate(parseDateOnly(`${link.day}T00:00:00.000Z`));
     }
+    if (!target && !events.length) return;
 
+    if (target) {
+      setViewDate(parseDateOnly(`${target.dayKey}T00:00:00.000Z`));
+      setMobileListActive(false);
+      openQuickEdit(target.event, target.dayKey);
+    }
     navigate(`${location.pathname}${withoutItemLink(location.search)}`, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.key]);
+  }, [location.key, events]);
 
   function openDayModal(dateKey) {
     setSelectedDateKey(dateKey);
     setModalMode('list');
     setEditingEventId(null);
+    setDayModalOpen(true);
+  }
+
+  // Toque no dia: com compromissos, a lista do dia; vazio, já cria.
+  function selectDay(dateKey) {
+    if (eventsByDateKey(events, filters, dateKey).length) openDayModal(dateKey);
+    else openNewEventForm(dateKey);
+  }
+
+  // Toque no compromisso: a edição simples, na vez tocada.
+  function openQuickEdit(event, dayKey) {
+    setSelectedDateKey(dayKey);
+    setEditingEventId(event._id);
+    setEditingDayKey(dayKey);
+    setModalMode('quick');
     setDayModalOpen(true);
   }
 
@@ -88,8 +111,8 @@ export function CalendarPage() {
     setDayModalOpen(true);
   }
 
+  // "Mais detalhes" da edição simples: o formulário completo.
   function openEditEventForm(event) {
-    setSelectedDateKey(dateOnlyKey(event.date));
     setEditingEventId(event._id);
     setModalMode('form');
     setDayModalOpen(true);
@@ -101,8 +124,19 @@ export function CalendarPage() {
   }
 
   function backToList() {
+    if (!selectedDateKey || !eventsByDateKey(events, filters, selectedDateKey).length) {
+      closeModal();
+      return;
+    }
     setModalMode('list');
     setEditingEventId(null);
+  }
+
+  // Cancelar o formulário: da edição volta para a edição simples; do novo,
+  // para a lista do dia.
+  function cancelForm() {
+    if (editingEventId) setModalMode('quick');
+    else backToList();
   }
 
   function handleSelectMonth(monthDate) {
@@ -134,15 +168,15 @@ export function CalendarPage() {
           />
 
           {calendarViewMode === 'month' && (
-            <MonthView viewDate={viewDate} filters={filters} onSelectDay={openDayModal} />
+            <MonthView viewDate={viewDate} filters={filters} onSelectDay={selectDay} onSelectEvent={openQuickEdit} />
           )}
           {calendarViewMode === 'week' && (
-            <WeekView viewDate={viewDate} filters={filters} onSelectDay={openDayModal} />
+            <WeekView viewDate={viewDate} filters={filters} onSelectDay={selectDay} />
           )}
           {calendarViewMode === 'day' && (
-            <DayView viewDate={viewDate} filters={filters} onEdit={openEditEventForm} onNew={openNewEventForm} />
+            <DayView viewDate={viewDate} filters={filters} onEdit={openQuickEdit} onNew={openNewEventForm} />
           )}
-          {calendarViewMode === 'agenda' && <AgendaView filters={filters} onEdit={openEditEventForm} />}
+          {calendarViewMode === 'agenda' && <AgendaView filters={filters} onEdit={openQuickEdit} />}
         </div>
       )}
 
@@ -159,14 +193,16 @@ export function CalendarPage() {
         mode={modalMode}
         dateKey={selectedDateKey}
         editingEventId={editingEventId}
+        editingDayKey={editingDayKey}
         onClose={closeModal}
         onRequestNew={() => openNewEventForm(selectedDateKey)}
-        onRequestEdit={openEditEventForm}
+        onRequestEdit={openQuickEdit}
+        onRequestMore={openEditEventForm}
         // Salvar fecha o modal (o toast confirma): voltar pra lista do dia
         // dava a impressão de que nada tinha sido salvo.
         onSaved={closeModal}
         onDeleted={backToList}
-        onCancelForm={backToList}
+        onCancelForm={cancelForm}
       />
     </section>
   );

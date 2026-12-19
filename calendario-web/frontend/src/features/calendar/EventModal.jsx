@@ -2,6 +2,7 @@ import { Modal } from '../../components/ui/index.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { EventListPanel } from './EventListPanel.jsx';
 import { EventForm } from './EventForm.jsx';
+import { QuickEditPanel } from './QuickEditPanel.jsx';
 import { dateOnlyKey } from './calendarUtils.js';
 
 function formatDate(dateKey) {
@@ -10,6 +11,7 @@ function formatDate(dateKey) {
 }
 
 function formatModalTitle(mode, dateKey, isEditing) {
+  if (mode === 'quick') return 'Compromisso';
   if (mode === 'form') {
     if (isEditing) return 'Editar evento';
     return 'Novo evento';
@@ -23,7 +25,9 @@ export function EventModal({
   mode,
   dateKey,
   editingEventId,
+  editingDayKey,
   onClose,
+  onRequestMore,
   onRequestNew,
   onRequestEdit,
   onSaved,
@@ -35,9 +39,17 @@ export function EventModal({
 
   return (
     <Modal open={open} onClose={onClose} title={formatModalTitle(mode, dateKey, Boolean(editingEvent))}>
-      {mode === 'list' ? (
-        <EventListPanel dateKey={dateKey} onEdit={onRequestEdit} onNew={onRequestNew} />
-      ) : (
+      {mode === 'list' && <EventListPanel dateKey={dateKey} onEdit={onRequestEdit} onNew={onRequestNew} />}
+      {mode === 'quick' && editingEvent && (
+        <QuickEditPanel
+          key={`${editingEventId}-${editingDayKey}`}
+          event={editingEvent}
+          dayKey={editingDayKey}
+          onClose={onClose}
+          onMore={() => onRequestMore(editingEvent)}
+        />
+      )}
+      {mode === 'form' && (
         <EventForm
           key={editingEventId || `new-${dateKey}`}
           event={editingEvent}

@@ -23,7 +23,7 @@ import {
   toDateKey,
 } from './calendarUtils.js';
 
-export function MonthView({ viewDate, filters, onSelectDay }) {
+export function MonthView({ viewDate, filters, onSelectDay, onSelectEvent }) {
   const { events, users, refetchEvents } = useCalendarData();
   const { showToast } = useToast();
   const { isPending, run } = usePendingIds();
@@ -133,6 +133,13 @@ export function MonthView({ viewDate, filters, onSelectDay }) {
                     className={`event-pill${dnd.isDragging(event._id) ? ' is-dragging' : ''}${isPending(event._id) ? ' is-saving' : ''}`}
                     style={{ '--event': pillColorFor(event, users) }}
                     {...dnd.dragProps({ id: event._id, event })}
+                    // Toque no compromisso abre a edição simples daquela vez;
+                    // pelo teclado, a célula do dia abre a lista do dia.
+                    onClick={(clickEvent) => {
+                      if (!onSelectEvent) return;
+                      clickEvent.stopPropagation();
+                      onSelectEvent(event, dateKey);
+                    }}
                   >
                     {isEventRecurring(event) && <Icon name="repeat" className="icon-inline" />}
                     {event.title}

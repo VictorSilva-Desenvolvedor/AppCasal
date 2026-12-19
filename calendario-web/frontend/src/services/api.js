@@ -109,6 +109,17 @@ function updateEvent(id, event) {
   return request(`/events/${id}`, { method: 'PUT', body: event });
 }
 
+// Mudança parcial: só os campos enviados mudam (calendario-enxuto).
+function patchEvent(id, changes) {
+  return request(`/events/${id}`, { method: 'PATCH', body: changes });
+}
+
+// Uma vez de um compromisso que se repete: { day, scope: 'one' | 'following',
+// remove?, changes? }.
+function changeEventOccurrence(id, body) {
+  return request(`/events/${id}/occurrence`, { method: 'POST', body });
+}
+
 function deleteEvent(id) {
   return request(`/events/${id}`, { method: 'DELETE' });
 }
@@ -691,6 +702,8 @@ export const api = {
   getEvents,
   createEvent,
   updateEvent,
+  patchEvent,
+  changeEventOccurrence,
   deleteEvent,
   getUpcomingReminders,
   uploadFile,
