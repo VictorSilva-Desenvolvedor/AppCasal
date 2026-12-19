@@ -3,10 +3,38 @@ import { Button, Field } from '../../components/ui/index.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useToast } from '../../hooks/useToast.js';
 import { ColorThemeSwatches } from './ColorThemeSwatches.jsx';
-import { PushNotificationToggle } from './PushNotificationToggle.jsx';
-import { FcmTestButton } from './FcmTestButton.jsx';
+import { Link } from 'react-router-dom';
+import { api } from '../../services/api.js';
+import { settingsSummary } from './avisosUtils.js';
 import { PreferencesForm } from './PreferencesForm.jsx';
 import { AiUsageCard } from './AiUsageCard.jsx';
+
+// A linha que abre a página Avisos, com o resumo do estado.
+function AvisosLink() {
+  const [summary, setSummary] = useState('');
+  useEffect(() => {
+    api
+      .getSettings()
+      .then((settings) => setSummary(settingsSummary(settings)))
+      .catch(() => {});
+  }, []);
+  return (
+    <div className="card settings-form">
+      <Link to="/app/configuracoes/avisos" className="settings-link">
+        <span>
+          <strong>Avisos</strong>
+          {summary && (
+            <>
+              <br />
+              <small className="field-hint">{summary}</small>
+            </>
+          )}
+        </span>
+        <span aria-hidden="true">›</span>
+      </Link>
+    </div>
+  );
+}
 
 export function SettingsPage() {
   const { theme, background, saveThemeAndBackground } = useTheme();
@@ -76,8 +104,7 @@ export function SettingsPage() {
         </Button>
       </form>
 
-      <PushNotificationToggle />
-      <FcmTestButton />
+      <AvisosLink />
       <PreferencesForm />
       <AiUsageCard />
     </section>

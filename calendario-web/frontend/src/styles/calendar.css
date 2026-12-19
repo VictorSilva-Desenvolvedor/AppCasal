@@ -656,6 +656,25 @@
   @apply mt-0 mb-3;
 }
 
+/* Página Avisos (ajustes-de-avisos): famílias separadas por uma linha. */
+.avisos-family + .avisos-family {
+  @apply border-t border-border pt-3;
+}
+
+.avisos-more {
+  @apply mb-3 ml-6;
+}
+
+.avisos-more summary {
+  @apply cursor-pointer py-2 text-sm;
+  min-height: 40px;
+}
+
+.settings-link {
+  @apply flex items-center justify-between gap-3 no-underline text-text;
+  min-height: 40px;
+}
+
 /* ---------- Pedidos de atualização / Convites (estrutura do board) ---------- */
 
 .update-form {

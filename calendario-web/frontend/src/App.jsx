@@ -13,6 +13,7 @@ import { GalleryPage } from './features/gallery/GalleryPage.jsx';
 import { ActivityPage } from './features/activity/ActivityPage.jsx';
 import { UpdatesPage } from './features/updates/UpdatesPage.jsx';
 import { SettingsPage } from './features/settings/SettingsPage.jsx';
+import { AvisosPage } from './features/settings/AvisosPage.jsx';
 import { FinanceiroPage } from './features/financeiro/FinanceiroPage.jsx';
 import { EmocoesPage } from './features/emocoes/EmocoesPage.jsx';
 import { HabitosPage } from './features/habitos/HabitosPage.jsx';
@@ -58,6 +59,7 @@ export default function App() {
                 <Route path="/app/atividades" element={<ActivityPage />} />
                 <Route path="/app/atualizacoes" element={<UpdatesPage />} />
                 <Route path="/app/configuracoes" element={<SettingsPage />} />
+                <Route path="/app/configuracoes/avisos" element={<AvisosPage />} />
               </Route>
             </Route>
 
