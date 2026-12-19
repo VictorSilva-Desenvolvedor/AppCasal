@@ -255,10 +255,10 @@ As demais respostas da segunda rodada estão em
 - [x] **agenda-google** (19/12/2026; publicada, desligada até o dono criar as credenciais do Google) — cada um conecta a própria conta, e o app envia para as duas agendas
       o que marca (criar, corrigir, apagar, pular uma semana), com repetição de verdade
       depends-on: [calendario-enxuto, habito-tarefa]
-- [ ] **whatsapp-na-vps** — a Evolution sobe na VPS, conectada no número do usuário; cadastro do
+- [x] **whatsapp-na-vps** (19/12/2026; instalada na VPS, falta o dono parear) — a Evolution sobe na VPS, conectada no número do usuário; cadastro do
       grupo e de quem é cada número; aviso no app quando o robô está sem sinal; modo "só app"
       depends-on: [servidor-na-vps]
-- [ ] **robo-no-grupo** — as mensagens do grupo entram no motor; reação + linha curta com prefixo
+- [x] **robo-no-grupo** (19/12/2026; publicada, falta conferir depois do pareamento) — as mensagens do grupo entram no motor; reação + linha curta com prefixo
       visível; o robô não lê as próprias mensagens
       depends-on: [cerebro-do-robo, whatsapp-na-vps]
 - [ ] **resumo-no-grupo** — o resumo da manhã, os assuntos do casal e as tarefas do dia (em
