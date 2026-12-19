@@ -252,7 +252,7 @@ As demais respostas da segunda rodada estão em
 
 ### Entrega 3 — Google e WhatsApp
 
-- [ ] **agenda-google** — cada um conecta a própria conta, e o app envia para as duas agendas
+- [x] **agenda-google** (19/12/2026; publicada, desligada até o dono criar as credenciais do Google) — cada um conecta a própria conta, e o app envia para as duas agendas
       o que marca (criar, corrigir, apagar, pular uma semana), com repetição de verdade
       depends-on: [calendario-enxuto, habito-tarefa]
 - [ ] **whatsapp-na-vps** — a Evolution sobe na VPS, conectada no número do usuário; cadastro do
