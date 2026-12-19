@@ -6,10 +6,11 @@ const SCREEN_KIND = {
   '/app/calendario': 'event',
   '/app/habitos': 'habit',
   '/app/tarefas': 'task',
+  '/app/watchlist': 'watchlist',
 };
 
 // Lê o item do endereço. Devolve { kind, id, day } ou null quando não há item.
-// `kind` vem da tela ('event', 'habit', 'task' ou null em outra tela); `day`
+// `kind` vem da tela ('event', 'habit', 'task', 'watchlist' ou null em outra tela); `day`
 // só vem quando é uma data válida.
 export function readItemLink(pathname = '', search = '') {
   const params = new URLSearchParams(search);
