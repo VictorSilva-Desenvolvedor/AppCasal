@@ -26,7 +26,7 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -m 10 -X POST "https://$HOST/api/b
 [ "$code" = 404 ] && ok "https://$HOST/api/bot/whatsapp -> 404" || ruim "https://$HOST/api/bot/whatsapp -> $code (esperado 404)"
 
 echo "4. A Evolution alcança o servidor do app pela rede interna"
-code=$(docker exec evolution-api sh -c 'wget -q -S -O /dev/null --post-data="{}" --header="Content-Type: application/json" http://172.31.240.1:3000/api/bot/whatsapp 2>&1 | awk "/HTTP\//{print \$2}" | tail -1')
+code=$(docker exec evolution-api sh -c 'wget -q -S -O /dev/null --post-data="{}" --header="Content-Type: application/json" http://172.31.240.1:3000/api/bot/whatsapp 2>&1 | awk "/^ *HTTP\//{print \$2}" | head -1')
 case "$code" in
   401) ok "172.31.240.1:3000 responde (401 sem o segredo, como devia)" ;;
   404) ruim "o servidor do app responde 404: faltam as variáveis do WhatsApp no .env do backend" ;;

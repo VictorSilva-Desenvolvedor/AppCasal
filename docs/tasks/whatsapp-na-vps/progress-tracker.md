@@ -258,3 +258,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Conta oficial de empresa no WhatsApp.
 - Guardar mensagens na Evolution por mais de 24 horas.
 - O Hermes no PC comandado pelo WhatsApp (ideia para depois do roadmap).
+
+## Missão 14 feita (19/12/2026)
+
+Instalada na VPS com `instalar.sh` (Docker 28 do Ubuntu, Evolution v2.3.8 e Postgres 16): 168 MB e 25 MB em repouso; máquina com 786 MB usados de 3915. Linhas do backend gravadas direto na VPS a partir de /opt/appcasal-evolution/.env (sem passar segredo pela conversa), serviço reiniciado. `conferir.sh`: "Tudo certo." Correção no conferir.sh: o wget do contêiner imprime duas linhas com HTTP/, e o código vinha da segunda ("server"); agora lê a primeira. Caddy com cópia em /etc/caddy/Caddyfile.antes-evolution-20261219-114904. Falta: o dono parear (passo 5 do ROTEIRO) e a pergunta 4.
