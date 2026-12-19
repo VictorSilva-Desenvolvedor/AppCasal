@@ -74,6 +74,10 @@ const eventSchema = new mongoose.Schema(
         message: 'skippedDates deve conter apenas datas AAAA-MM-DD',
       },
     },
+    // O compromisso que se repete de onde este veio (calendario-enxuto): o
+    // avulso de "só este dia" e a série nova de "este e os próximos" guardam a
+    // série original. Vazio nos comuns.
+    seriesOf: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', default: null },
     // A rotina que criou este compromisso (habito-tarefa). Dia, hora e nome
     // só mudam pela rotina.
     routine: { type: mongoose.Schema.Types.ObjectId, ref: 'Routine', default: null },

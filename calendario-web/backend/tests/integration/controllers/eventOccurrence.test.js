@@ -122,3 +122,63 @@ describe('apagar só um dia (UC2)', () => {
     expect(res.status).toBe(409);
   });
 });
+
+describe('mudar só um dia (UC3)', () => {
+  test('a data original é pulada e nasce um avulso igual na data e hora novas', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'one', changes: { date: '2026-12-17', time: '16:00' } });
+
+    expect(res.status).toBe(200);
+    const series = await Event.findById(event._id);
+    expect(series.skippedDates).toEqual(['2026-12-16']);
+    expect(series.time).toBe('15:00');
+
+    const single = await Event.findById(res.body.created._id);
+    expect(single.title).toBe('Psicólogo');
+    expect(single.description).toBe('sala 3');
+    expect(single.category).toBe('saude');
+    expect(single.color).toBe('#00aa00');
+    expect(single.reminderOffsets).toEqual([1]);
+    expect(single.attachments).toHaveLength(1);
+    expect(String(single.onlyFor)).toBe(String(partner._id));
+    expect(single.recurring).toBe(false);
+    expect(single.recurrenceRule.frequency).toBe('none');
+    expect(String(single.seriesOf)).toBe(String(event._id));
+    expect(single.team).toBe('principal');
+
+    expect(daysOf([series, single], '2026-12-01', '2026-12-31')).toEqual([
+      '2026-12-02 15:00',
+      '2026-12-09 15:00',
+      '2026-12-17 16:00',
+      '2026-12-23 15:00',
+      '2026-12-30 15:00',
+    ]);
+  });
+
+  test('mudar só a hora mantém o dia tocado', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'one', changes: { time: '17:30', title: 'Psicóloga' } });
+
+    expect(res.status).toBe(200);
+    const single = await Event.findById(res.body.created._id);
+    expect(single.date.toISOString()).toBe('2026-12-16T00:00:00.000Z');
+    expect(single.time).toBe('17:30');
+    expect(single.title).toBe('Psicóloga');
+  });
+
+  test('sem mudança nenhuma é recusado', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-16', scope: 'one', changes: {} });
+
+    expect(res.status).toBe(400);
+    expect((await Event.findById(event._id)).skippedDates).toEqual([]);
+  });
+
+  test('dia em que o compromisso não cai é recusado', async () => {
+    const event = await psicologo();
+    const res = await occurrence(event, { day: '2026-12-17', scope: 'one', changes: { time: '16:00' } });
+
+    expect(res.status).toBe(400);
+    expect(await Event.countDocuments()).toBe(1);
+  });
+});
