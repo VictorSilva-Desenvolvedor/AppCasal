@@ -397,6 +397,11 @@ function setWhatsappAppOnly(on) {
   return request('/whatsapp/app-only', { method: 'POST', body: { on } });
 }
 
+// O nome do robô depois do 🤖 no grupo (robo-no-grupo).
+function setWhatsappRobotName(name) {
+  return request('/whatsapp/robot-name', { method: 'POST', body: { name } });
+}
+
 // Rotina (habito-tarefa): compromisso, hábito e tarefa ligados.
 function getRoutines() {
   return request('/routines');
@@ -782,6 +787,7 @@ export const api = {
   getWhatsappParticipants,
   saveWhatsappMembers,
   setWhatsappAppOnly,
+  setWhatsappRobotName,
   connectGoogle,
   disconnectGoogle,
   resendGoogle,

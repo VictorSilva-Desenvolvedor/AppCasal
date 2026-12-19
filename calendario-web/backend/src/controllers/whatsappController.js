@@ -69,6 +69,7 @@ const status = handle(async (req, res) => {
     ownerName: link?.owner ? nameOf(link.owner) : null,
     appOnly: { auto: Boolean(link?.appOnlyAuto), forced: Boolean(link?.appOnlyForced), since: link?.appOnlySince || null },
     group: link?.groupJid ? { jid: link.groupJid, name: link.groupName } : null,
+    robotName: link?.robotName || '',
     members: (link?.members || []).map((m) => ({ role: m.role, name: nameOf(m.user) })),
     outages: logs.map((l) => ({
       startedAt: l.startedAt,
@@ -176,8 +177,25 @@ const members = handle(async (req, res) => {
 });
 
 const appOnly = handle(async (req, res) => {
-  const link = await state.setAppOnly(req.userTeam, { mode: 'forced', on: Boolean(req.body?.on), reason: 'manual' });
+  const on = Boolean(req.body?.on);
+  const link = await state.setAppOnly(req.userTeam, { mode: 'forced', on, reason: 'manual' });
+  // Religado à mão depois do disjuntor: a contagem recomeça.
+  if (!on) require('../services/whatsapp/sendToGroup').resetCounters();
   res.json({ status: statusOf(link) });
+});
+
+// O nome do robô, depois do 🤖 nas linhas do grupo (robo-no-grupo). Qualquer
+// um dos dois troca. Só letras, números e espaço (até 20): nada de emoji nem
+// caractere invisível, que confundiriam a trava de reconhecer a própria fala.
+const ROBOT_NAME = /^[\p{L}\p{N} .'-]{0,20}$/u;
+
+const robotName = handle(async (req, res) => {
+  const name = String(req.body?.name ?? '').trim().replace(/\s+/g, ' ');
+  if (!ROBOT_NAME.test(name)) return res.status(400).json({ message: 'Use só letras, números e espaço (até 20).' });
+  const link = await state.linkFor(req.userTeam);
+  link.robotName = name;
+  await link.save();
+  res.json({ robotName: name });
 });
 
 // O estado para a rota de saúde (o vigia de fora), ou null se desligado.
@@ -188,4 +206,4 @@ async function healthSummary() {
   return { status: statusOf(link), lastSignalAt: link?.lastSignalAt || null };
 }
 
-module.exports = { onlyOwnerTeam, status, pair, restart, groups, chooseGroup, participants, members, appOnly, healthSummary };
+module.exports = { onlyOwnerTeam, status, pair, restart, groups, chooseGroup, participants, members, appOnly, robotName, healthSummary };

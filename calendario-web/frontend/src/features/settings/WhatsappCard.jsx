@@ -18,6 +18,7 @@ export function WhatsappCard() {
   const [people, setPeople] = useState(null);
   const [owner, setOwner] = useState('');
   const [partner, setPartner] = useState('');
+  const [robotName, setRobotName] = useState(null); // null = ainda não mexeu
 
   const load = useCallback(async ({ quiet = false } = {}) => {
     if (!quiet) setState('loading');
@@ -103,6 +104,15 @@ export function WhatsappCard() {
   async function restart() {
     await run(() => api.restartWhatsapp(), 'Pedido de religar enviado.');
     await load({ quiet: true });
+  }
+
+  async function saveRobotName(e) {
+    e.preventDefault();
+    const out = await run(() => api.setWhatsappRobotName(robotName ?? ''), 'Nome do robô salvo.');
+    if (out) {
+      setRobotName(null);
+      load({ quiet: true });
+    }
   }
 
   async function toggleAppOnly() {
@@ -255,6 +265,23 @@ export function WhatsappCard() {
                 {data.appOnly?.forced ? 'Desligar "só app"' : 'Ligar "só app"'}
               </Button>
             </div>
+          )}
+
+          {paired && data.group && !pairing && !groups && !people && (
+            <form onSubmit={saveRobotName}>
+              <Field label="Nome do robô no grupo (aparece depois do 🤖)" htmlFor="whatsapp-robot-name">
+                <input
+                  id="whatsapp-robot-name"
+                  maxLength={20}
+                  placeholder="Ex.: Sapo"
+                  value={robotName ?? data.robotName ?? ''}
+                  onChange={(e) => setRobotName(e.target.value)}
+                />
+              </Field>
+              <Button type="submit" variant="secondary" loading={busy} disabled={robotName === null}>
+                Salvar nome
+              </Button>
+            </form>
           )}
 
           {text.outages.length > 0 && (

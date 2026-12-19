@@ -231,3 +231,30 @@ describe('saúde do servidor', () => {
     expect((await request(app).get('/api/health')).body.whatsapp).toBeNull();
   });
 });
+
+describe('UC23: nome do robô (robo-no-grupo)', () => {
+  test('qualquer um dos dois troca; aparece no estado e nas linhas novas', async () => {
+    await pairAndConnect();
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { groupJid: GROUP } });
+    const res = await request(app).post('/api/whatsapp/robot-name').set(as(clara)).send({ name: '  Sapo  ' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ robotName: 'Sapo' });
+    expect((await request(app).get('/api/whatsapp/status').set(as(victor))).body.robotName).toBe('Sapo');
+    const { sendToGroup, MARK } = require('../../../src/services/whatsapp/sendToGroup');
+    await sendToGroup({ team: 'principal', text: 'oi' });
+    expect(evo.sent.at(-1).text).toBe(`${MARK}🤖 Sapo: oi`);
+  });
+
+  test('vazio volta ao só 🤖; nome com emoji, marca ou longo demais é recusado', async () => {
+    await pairAndConnect();
+    expect((await request(app).post('/api/whatsapp/robot-name').set(as(victor)).send({ name: '' })).body).toEqual({ robotName: '' });
+    for (const name of ['🤖 Robô', 'a\u2063b', 'x'.repeat(21), 'Sapo: ']) {
+      const res = await request(app).post('/api/whatsapp/robot-name').set(as(victor)).send({ name });
+      expect([name, res.status]).toEqual([name, 400]);
+    }
+  });
+
+  test('outro espaço: 404', async () => {
+    expect((await request(app).post('/api/whatsapp/robot-name').set(as(teste)).send({ name: 'X' })).status).toBe(404);
+  });
+});
