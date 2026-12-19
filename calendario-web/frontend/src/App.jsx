@@ -9,7 +9,6 @@ import { InicioPage } from './features/inicio/InicioPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
 import { RegisterPage } from './features/auth/RegisterPage.jsx';
 import { CalendarPage } from './features/calendar/CalendarPage.jsx';
-import { GalleryPage } from './features/gallery/GalleryPage.jsx';
 import { UpdatesPage } from './features/updates/UpdatesPage.jsx';
 import { SettingsPage } from './features/settings/SettingsPage.jsx';
 import { AvisosPage } from './features/settings/AvisosPage.jsx';
@@ -55,7 +54,6 @@ export default function App() {
                 <Route path="/app/tarefas" element={<TarefasPage />} />
                 <Route path="/app/resumo" element={<ResumoPage />} />
                 <Route path="/app/veiculos" element={<VeiculosPage />} />
-                <Route path="/app/galeria" element={<GalleryPage />} />
                 <Route path="/app/atividades" element={<Navigate to="/app/configuracoes/atividades" replace />} />
                 <Route path="/app/atualizacoes" element={<UpdatesPage />} />
                 <Route path="/app/configuracoes" element={<SettingsPage />} />

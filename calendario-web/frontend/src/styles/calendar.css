@@ -1,6 +1,6 @@
 /*
   @layer components — layout específico da tela do calendário: barra
-  lateral, grid do mês, galeria, lightbox, board de kanban (estrutura, não os
+  lateral, grid do mês, board de kanban (estrutura, não os
   cards em si — esses estão em components.css) e os ajustes mobile-first
   (breakpoints min-width, do menor pro maior; o antigo padrão "desktop
   primeiro com overrides em max-width" foi invertido aqui).
@@ -539,113 +539,6 @@
 
 .attachment-name {
   @apply overflow-hidden text-ellipsis whitespace-nowrap w-full;
-}
-
-/* ---------- Galeria ---------- */
-
-.gallery-month-strip {
-  @apply flex gap-2 overflow-x-auto pt-1 pb-3 mb-2;
-}
-
-.gallery-month-chip {
-  @apply flex-none inline-flex items-center gap-[0.4rem] rounded-full px-[0.9rem] py-[0.45rem]
-    border border-border bg-surface text-text text-sm whitespace-nowrap cursor-pointer
-    transition-[background,color,transform] duration-200 hover:-translate-y-px;
-}
-
-.gallery-month-chip.is-active {
-  @apply text-on-primary;
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.gallery-month-chip-count {
-  @apply text-xs opacity-75;
-}
-
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 0.75rem;
-}
-
-@media (min-width: 768px) {
-  .gallery-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  }
-}
-
-.gallery-thumb {
-  @apply rounded-md shadow-sm p-0 overflow-hidden cursor-pointer transition-[transform,box-shadow] duration-200
-    hover:scale-[1.03] hover:shadow-md;
-  border: 1px solid var(--color-border);
-  aspect-ratio: 1 / 1;
-  background: var(--color-bg);
-}
-
-.gallery-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* ---------- Lightbox ---------- */
-
-.lightbox-overlay {
-  @apply fixed inset-0 z-[200] flex items-center justify-center opacity-0 invisible
-    transition-[opacity,visibility] duration-200;
-  background: rgba(0, 0, 0, 0.92);
-}
-
-.lightbox-overlay.is-open {
-  @apply opacity-100 visible;
-}
-
-.lightbox-image {
-  @apply rounded-sm;
-  max-width: 92vw;
-  max-height: 85vh;
-  object-fit: contain;
-}
-
-.lightbox-close {
-  @apply absolute top-4 right-4 inline-flex items-center justify-center rounded-full border-none cursor-pointer
-    w-9 h-9 md:w-10 md:h-10 transition-[background,transform] duration-150 hover:scale-[1.08];
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-.lightbox-close:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.lightbox-nav {
-  @apply absolute top-1/2 -translate-y-1/2 inline-flex items-center justify-center rounded-full border-none cursor-pointer
-    w-9 h-9 md:w-11 md:h-11 transition-[background,transform] duration-200 hover:-translate-y-1/2 hover:scale-[1.08];
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-.lightbox-nav:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.lightbox-prev {
-  left: 1rem;
-}
-
-.lightbox-next {
-  right: 1rem;
-}
-
-.lightbox-caption {
-  @apply absolute left-1/2 -translate-x-1/2 rounded-full text-sm px-[0.9rem] py-[0.4rem];
-  bottom: 1.25rem;
-  max-width: 90vw;
-  text-align: center;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 .settings-form {
