@@ -1,18 +1,10 @@
-export const STATUS_COLUMNS = [
-  { status: 'quero_ver', label: 'Quero ver/jogar' },
-  { status: 'em_andamento', label: 'Vendo/Jogando' },
-  { status: 'visto_ouvido', label: 'Visto/Jogado' },
-];
-
 export const TYPE_META = {
   filme: { label: 'Filme', emoji: '🎬', icon: 'film', colorVar: '--watch-terracota' },
   serie: { label: 'Série', emoji: '📺', icon: 'tv', colorVar: '--watch-petroleo' },
   jogo: { label: 'Jogo', emoji: '🎮', icon: 'gamepad', colorVar: '--watch-rosa' },
 };
 
-export const DIRECTOR_LABEL = { filme: 'Direção', serie: 'Criação', jogo: 'Desenvolvedora' };
 export const RATING_SCALE = { filme: 10, serie: 10, jogo: 5 };
-export const RATING_SOURCE = { filme: 'TMDB', serie: 'TMDB', jogo: 'RAWG' };
 
 function ratingUserId(rating) {
   return rating.user?._id ?? rating.user;
