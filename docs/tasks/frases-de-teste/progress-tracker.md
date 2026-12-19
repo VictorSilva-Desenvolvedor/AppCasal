@@ -324,3 +324,7 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md`:
 - Trocar o modelo usado em "Atualizações" e na sinopse de jogos.
 - Comparar outros fornecedores além de Gemini e Claude Haiku.
 - Registrar o uso da IA no dia a dia e a aba de Configurações (são `cerebro-do-robo` e `chat-inicio`).
+
+### Rodada completa de 19/12/2026, à tarde (com `33e48e5` e a conferência por código)
+
+49/53 (92%), decisão certa 52/53, 0 frases a mais quando devia ficar quieto. A 45 ("quero beber 2 litros…") saiu do erro grave: 2/3 certas e a terceira foi falha da cota, não erro. Graves isolados (1 em 3): 14, 40 e 46 marcaram um hábito a mais junto da academia. O erro grave que conta é a 53 ("cardiologista quinta 15h", mandada numa quinta às 10h): a IA pôs na quinta da semana seguinte (24/12) nas 2 respostas que vieram, e o esperado era hoje (17/12). A tabela de próximos dias começa em amanhã, e a regra diz "a próxima sexta a partir de hoje". **Decisão do dono pendente**: dia da semana igual a hoje é hoje (se a hora ainda não passou), a semana seguinte, ou pergunta. A rodada esgotou a cota grátis do dia (500 chamadas): a 53 ficou sem a terceira resposta.

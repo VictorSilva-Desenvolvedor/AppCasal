@@ -199,7 +199,7 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [x] Missão 11: Backend — cadastro do grupo por lista: buscar na Evolution os grupos do número (uma vez, a pedido, sem guardar a lista), gravar o escolhido, buscar os participantes dele e gravar quem é o dono e quem é o par pelo identificador que o WhatsApp entrega; mensagem de confirmação do robô — verify: test (UC10)
 - [x] Missão 12: Backend — rotas `/api/whatsapp/*` restritas ao espaço dono do número, e o estado do WhatsApp na rota de saúde — verify: test (UC11)
 - [x] Missão 13: Infra — arquivo de serviços da Evolution, do banco e da memória rápida: versão fixa, teto de processador e memória, portas só internas, sessão em volume, mensagens guardadas (só o grupo, se a Evolution permitir) e apagadas por uma limpeza automática quando passam de 24 horas, registro só de erros — verify: build
-- [ ] Missão 14: Infra — subir na VPS, criar a ligação do número com as opções certas, apontar os avisos para o servidor e bloquear o caminho no endereço público — verify: build
+- [x] Missão 14: Infra — subir na VPS, criar a ligação do número com as opções certas, apontar os avisos para o servidor e bloquear o caminho no endereço público — verify: build
 - [x] Missão 15: Frontend — cartão "WhatsApp do robô" em Configurações: parear (QR e código), escolher o grupo numa lista, tocar em quem é quem entre os participantes, estado, reiniciar, "só app", últimas quedas — verify: build
 - [x] Missão 16: Frontend — faixa "robô sem sinal" e "só app" na tela inicial — verify: build
 - [x] Missão 17: Frontend — texto de cada estado como função pura — verify: test (UC13)
@@ -270,3 +270,13 @@ O dono pareou o número. Saúde: status connected; conferir.sh: "Tudo certo."; g
 ## Pergunta 4 respondida (19/12/2026): opção A
 
 O dono escolheu a enquete, guardando as mensagens por até 24 h. Feito na VPS: `DATABASE_SAVE_DATA_NEW_MESSAGE=true` em /opt/appcasal-evolution/.env (cópia em .env.antes-mensagens), contêiner recriado (a sessão continuou pareada) e limpeza de hora em hora em /etc/cron.d/appcasal-evolution-limpeza (minuto 17), apagando mensagens com mais de 24 h. A limpeza agora registra no log quantas linhas apagou.
+
+### Queda provocada (19/12/2026, Missão 19)
+
+- 13:39:59 `docker stop evolution-api`. Às 13:40:59 a saúde já mostrava `no-signal` e ficou assim nos 16 minutos.
+- 13:56:00 `docker start evolution-api`. Às 13:56:15 o estado voltou a `connected`, sem parear de novo. Nenhum erro no log do servidor.
+- Ficou de fora o passo 4 do roteiro (tirar o AppCasal de "Aparelhos conectados"): ele obriga a parear de novo pelo celular do dono. A faixa e o aviso no celular ficam para o dono conferir no uso.
+
+### Medição de 48 horas (Missão 18, em andamento desde 19/12/2026 13:39)
+
+`deploy/evolution/medir.sh` roda pelo cron (`/etc/cron.d/appcasal-medicao`) a cada 5 minutos e grava `/var/log/appcasal-medicao.csv`. Resumo: `bash /opt/appcasal-evolution/medir.sh resumo`. Primeira amostra: carga 0,29, Evolution 137 MB e 0,2% de núcleo, Postgres 36 MB, máquina 772 MB, atraso do relógio 45 ms. Desligar o cron depois de 21/12/2026 13:40 e anotar o resumo aqui.

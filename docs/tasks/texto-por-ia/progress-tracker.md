@@ -263,3 +263,7 @@ Total do roteiro: cerca de 6 chamadas, fora as do uso normal.
 ## Publicação (19/12/2026)
 
 Publicada no main (cc8ef69), deploy ok. Na VPS, `NOTIFY_AI_ENABLED=false` no .env até rodar o roteiro "Conferência com a IA de verdade" (cerca de 6 chamadas) num dia com cota. Depois, trocar para true e reiniciar o serviço.
+
+### Conferência com a IA de verdade (19/12/2026, à tarde)
+
+`npm run eval:notify -- --write`: carinhoso 9/9 (1/10 descartada), brincalhão 9/9 (0 descartadas). A única chamada do tom direto falhou por erro passageiro; repetida sozinha deu 9/9 sem descarte. Os três tons ficam abaixo de um terço de descarte. `NOTIFY_AI_ENABLED=true` na VPS às 14:04, com a cópia do `.env` em `/root/env-backup-*`. Os textos são refeitos de meia em meia hora, das 7h às 21h.
