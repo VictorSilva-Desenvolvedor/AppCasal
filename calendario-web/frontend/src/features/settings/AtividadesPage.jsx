@@ -1,22 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../../services/api.js';
 import { HeartLoader } from '../../components/ui/index.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { personColorFor } from '../calendar/calendarUtils.js';
+import { activityModuleLabel } from './activityLabels.js';
 
 const ACTION_LABELS = { created: 'criou', updated: 'editou', deleted: 'excluiu', archived: 'arquivou' };
-const MODULE_LABELS = {
-  evento: 'Calendário',
-  financeiro: 'Financeiro',
-  habito: 'Hábitos',
-  emocao: 'Emoções',
-  watchlist: 'Watchlist',
-  convite: 'Convites',
-  tarefa: 'Tarefas',
-  veiculo: 'Veículos',
-  doce: 'Doces',
-};
 
 function formatLogTimestamp(date) {
   return new Date(date).toLocaleString('pt-BR', {
@@ -28,7 +19,7 @@ function formatLogTimestamp(date) {
   });
 }
 
-export function ActivityPage() {
+export function AtividadesPage() {
   const { user: me } = useAuth();
   const { users } = useCalendarData();
   const partner = users.find((u) => u._id !== me?._id);
@@ -68,11 +59,11 @@ export function ActivityPage() {
 
   return (
     <section className="view">
-      <h2>Atividades</h2>
       <p>
-        Histórico de atividades no Calendário, Financeiro, Hábitos, Emoções, Watchlist, Tarefas,
-        Veículos e Convites.
+        <Link to="/app/configuracoes">← Configurações</Link>
       </p>
+      <h2>Registro de atividades</h2>
+      <p>Quem fez o quê e quando.</p>
       {filterTabs.length > 1 && (
         <div className="activity-filter-tabs" role="group" aria-label="Filtrar por pessoa">
           {filterTabs.map((tab) => (
@@ -111,7 +102,7 @@ export function ActivityPage() {
                     <strong>{actorName}</strong> {actionLabel} &quot;{log.eventTitle}&quot;
                   </span>
                   <span className="activity-feed-item-meta">
-                    <span className="pill">{MODULE_LABELS[log.module] || log.module}</span>
+                    <span className="pill">{activityModuleLabel(log.module)}</span>
                     <span className="badge">{formatLogTimestamp(log.createdAt)}</span>
                   </span>
                 </div>

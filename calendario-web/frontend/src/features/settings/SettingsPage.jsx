@@ -107,6 +107,16 @@ export function SettingsPage() {
       <AvisosLink />
       <PreferencesForm />
       <AiUsageCard />
+      <div className="card settings-form">
+        <Link to="/app/configuracoes/atividades" className="settings-link">
+          <span>
+            <strong>Registro de atividades</strong>
+            <br />
+            <small className="field-hint">Quem fez o quê e quando</small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      </div>
     </section>
   );
 }
