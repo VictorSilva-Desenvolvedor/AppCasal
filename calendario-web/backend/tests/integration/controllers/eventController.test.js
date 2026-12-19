@@ -395,3 +395,89 @@ describe('PUT /api/events/:id substitui todos os campos (UC4)', () => {
     expect(log.details).toMatch(/^Excluiu o evento de \d{2}\/12\/2026$/);
   });
 });
+
+describe('PATCH /api/events/:id muda só o que veio (calendario-enxuto, UC1)', () => {
+  function full(overrides = {}) {
+    return eventFor(me, {
+      time: '09:00',
+      color: '#ff0000',
+      category: 'saude',
+      description: 'levar exames',
+      reminderOffsets: [7, 2],
+      hideWhenPast: true,
+      attachments: [{ url: 'https://x/a.jpg', name: 'a.jpg', mimetype: 'image/jpeg' }],
+      recurrenceRule: { frequency: 'weekly', daysOfWeek: [2] },
+      recurring: true,
+      onlyFor: partner._id,
+      ...overrides,
+    });
+  }
+
+  test('mudar só a hora mantém cor, anexos, lembretes, repetição e de quem é', async () => {
+    const event = await full();
+    const res = await request(app).patch(`/api/events/${event._id}`).set(meAuth).send({ time: '16:00' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.time).toBe('16:00');
+    const saved = await Event.findById(event._id);
+    expect(saved.color).toBe('#ff0000');
+    expect(saved.category).toBe('saude');
+    expect(saved.description).toBe('levar exames');
+    expect(saved.reminderOffsets).toEqual([7, 2]);
+    expect(saved.hideWhenPast).toBe(true);
+    expect(saved.attachments).toHaveLength(1);
+    expect(saved.recurring).toBe(true);
+    expect(saved.recurrenceRule.daysOfWeek).toEqual([2]);
+    expect(String(saved.onlyFor)).toBe(String(partner._id));
+    expect(saved.date.toISOString()).toBe('2026-12-22T00:00:00.000Z');
+  });
+
+  test('mudar só o dia mantém a hora', async () => {
+    const event = await full({ recurrenceRule: { frequency: 'none' }, recurring: false });
+    const res = await request(app).patch(`/api/events/${event._id}`).set(meAuth).send({ date: '2026-12-24' });
+
+    expect(res.status).toBe(200);
+    const saved = await Event.findById(event._id);
+    expect(saved.date.toISOString()).toBe('2026-12-24T00:00:00.000Z');
+    expect(saved.time).toBe('09:00');
+    expect(saved.color).toBe('#ff0000');
+  });
+
+  test('aceita "de quem é" e devolve para os dois com vazio', async () => {
+    const event = await full();
+    const res = await request(app).patch(`/api/events/${event._id}`).set(meAuth).send({ onlyFor: '' });
+
+    expect(res.status).toBe(200);
+    expect((await Event.findById(event._id)).onlyFor).toBeNull();
+  });
+
+  test('ignora campos que não se editam', async () => {
+    const event = await full();
+    const res = await request(app)
+      .patch(`/api/events/${event._id}`)
+      .set(meAuth)
+      .send({ title: 'Dentista 2', team: 'teste', creator: String(stranger._id), skippedDates: ['2026-12-29'] });
+
+    expect(res.status).toBe(200);
+    const saved = await Event.findById(event._id);
+    expect(saved.title).toBe('Dentista 2');
+    expect(saved.team).toBe('principal');
+    expect(String(saved.creator)).toBe(String(me._id));
+    expect(saved.skippedDates).toEqual([]);
+  });
+
+  test('compromisso de outro espaço não é encontrado', async () => {
+    const event = await full();
+    const res = await request(app).patch(`/api/events/${event._id}`).set(strangerAuth).send({ time: '16:00' });
+
+    expect(res.status).toBe(404);
+    expect((await Event.findById(event._id)).time).toBe('09:00');
+  });
+
+  test('sem login é recusado', async () => {
+    const event = await full();
+    const res = await request(app).patch(`/api/events/${event._id}`).send({ time: '16:00' });
+
+    expect(res.status).toBe(401);
+  });
+});

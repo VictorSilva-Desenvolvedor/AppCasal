@@ -2,7 +2,7 @@ const Event = require('../models/Event');
 const { normalizeRule, getOccurrencesInRange, toUTCDateOnly } = require('../utils/recurrence');
 const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/createEvent');
 const { appActor } = require('../services/actions/actor');
-const { updateEvent } = require('../services/actions/updateEvent');
+const { updateEvent, EDITABLE } = require('../services/actions/updateEvent');
 const { deleteEvent } = require('../services/actions/deleteEvent');
 
 async function list(req, res) {
@@ -75,9 +75,26 @@ async function update(req, res) {
   res.json(event);
 }
 
+// Mudança parcial (calendario-enxuto): só os campos que vierem mudam. É o que
+// a edição simples por toque e o arrastar usam; cor, anexos e lembretes que não
+// vierem ficam como estão.
+async function patch(req, res) {
+  const body = req.body || {};
+  const changes = {};
+  for (const key of EDITABLE) {
+    if (body[key] !== undefined) changes[key] = body[key];
+  }
+  if (Object.prototype.hasOwnProperty.call(changes, 'time')) changes.time = changes.time || '';
+  if (Object.prototype.hasOwnProperty.call(changes, 'color')) changes.color = changes.color || null;
+  if (Object.prototype.hasOwnProperty.call(changes, 'category')) changes.category = changes.category || null;
+
+  const { event } = await updateEvent(appActor(req), { eventId: req.params.id, changes });
+  res.json(event);
+}
+
 async function remove(req, res) {
   await deleteEvent(appActor(req), { eventId: req.params.id });
   res.status(204).send();
 }
 
-module.exports = { list, create, update, remove, upcomingReminders };
+module.exports = { list, create, update, patch, remove, upcomingReminders };
