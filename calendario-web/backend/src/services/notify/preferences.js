@@ -76,11 +76,38 @@ function applyPatch(current, patch) {
   return next;
 }
 
+// Os tipos de "o que o parceiro fez" que a chave antiga
+// `notifyOnPartnerActivity` desligava (o empurrão tinha a chave própria).
+const PARTNER_TYPES = [
+  'E.parceiro-fez',
+  'E.tarefa-para-voce',
+  'E.apagou-da-sua-lista',
+  'E.os-dois',
+  'E.humor',
+  'E.apoio',
+  'E.reacao',
+  'E.bloco-fechado',
+  'E.tarefa-feita',
+];
+
+// Tradução das chaves antigas (tabela do plano). `notifyOnInvite` e
+// `notificationChannel` são ignoradas: o convite saiu e ninguém lia o canal.
+function fromLegacy(settings) {
+  const prefs = defaults();
+  if (!settings) return prefs;
+  if (settings.remindersMuted === true) prefs.families.A = false;
+  if (settings.habitRemindersMuted === true) prefs.families.B = false;
+  if (settings.notifyOnPartnerActivity === false) prefs.mutedTypes.push(...PARTNER_TYPES);
+  if (settings.notifyOnHabitNudge === false) prefs.mutedTypes.push('E.empurrao');
+  return prefs;
+}
+
 // O que vale para a pessoa agora, a partir do registro de Settings (ou nada).
+// Enquanto ela não salvou a página Avisos, vale a tradução das chaves antigas.
 function effective(settings) {
   const base = defaults();
   const saved = settings?.notify;
-  if (!saved || !saved.savedAt) return base;
+  if (!saved || !saved.savedAt) return fromLegacy(settings);
   return {
     level: LEVELS.includes(saved.level) ? saved.level : base.level,
     tone: TONES.includes(saved.tone) ? saved.tone : base.tone,
@@ -103,7 +130,9 @@ module.exports = {
   TONES,
   SOUNDS,
   FAMILY_LETTERS,
+  PARTNER_TYPES,
   defaults,
+  fromLegacy,
   validatePatch,
   applyPatch,
   effective,

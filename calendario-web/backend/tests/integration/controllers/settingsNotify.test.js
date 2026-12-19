@@ -88,3 +88,19 @@ describe('UC1: gravar', () => {
     expect((await put({ quietEnd: '7h' })).status).toBe(400);
   });
 });
+
+describe('UC2: chaves antigas na página nova', () => {
+  test('quem tinha silenciado os lembretes de evento já vê Compromissos desligada', async () => {
+    await Settings.create({ user: me._id, remindersMuted: true });
+    const res = await get();
+    expect(res.body.notify.families.A).toBe(false);
+  });
+
+  test('o primeiro salvamento grava a tradução e para de olhar as chaves antigas', async () => {
+    await Settings.create({ user: me._id, remindersMuted: true });
+    await put({ notify: { level: 'medio' } });
+    await Settings.updateOne({ user: me._id }, { $set: { habitRemindersMuted: true } });
+    const res = await get();
+    expect(res.body.notify).toMatchObject({ level: 'medio', families: { A: false, B: true } });
+  });
+});
