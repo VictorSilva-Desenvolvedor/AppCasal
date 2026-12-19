@@ -1,6 +1,8 @@
 const EmotionEntry = require('../models/EmotionEntry');
 const { partnerDid } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
+const { createEmotionEntry } = require('../services/actions/createEmotionEntry');
+const { appActor } = require('../services/actions/actor');
 
 // Título genérico: este controller nunca expõe a emoção/nota em texto compartilhado
 // (o aviso ao par diz a emoção e o motivo, montado pelo tipo E.humor).
@@ -19,40 +21,11 @@ async function list(req, res) {
   res.json(entries);
 }
 
+// As regras moram na ação (services/actions/createEmotionEntry.js), a mesma
+// que o robô usa: obrigatórios, histórico, fila e aviso ao par.
 async function create(req, res) {
-  const { day, period, emotion, intensity, note, reasons, reasonOther } = req.body;
-
-  if (!day || !period || !emotion || !intensity) {
-    return res.status(400).json({ message: 'Dia, período, emoção e intensidade são obrigatórios' });
-  }
-
-  const entry = await EmotionEntry.create({
-    day,
-    period,
-    emotion,
-    intensity,
-    note: note || '',
-    reasons: reasons || [],
-    reasonOther: reasonOther || '',
-    user: req.userId,
-    team: req.userTeam,
-  });
-  const populated = await entry.populate(ENTRY_POPULATE);
-
-  await logActivity({
-    actor: req.userId,
-    action: 'created',
-    module: 'emocao',
-    item: entry,
-    itemTitle: GENERIC_ITEM_TITLE,
-    team: req.userTeam,
-  });
-
-  res.status(201).json(populated);
-
-  if (entry.period !== 'madrugada') {
-    await partnerDid({ actorId: req.userId, kind: 'emotion', itemType: 'EmotionEntry', itemId: entry._id, key: `${entry._id}:${entry.emotion}`, tag: `E.humor:${entry._id}`, basis: { emotion: entry.emotion }, link: `/app/emocoes?item=${entry._id}` });
-  }
+  const { entry } = await createEmotionEntry(appActor(req), req.body || {});
+  res.status(201).json(entry);
 }
 
 async function update(req, res) {
