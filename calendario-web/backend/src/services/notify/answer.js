@@ -10,6 +10,7 @@ const NotificationJob = require('../../models/NotificationJob');
 const Settings = require('../../models/Settings');
 const catalog = require('./catalog');
 const { makeActor } = require('../actions/actor');
+const { deviceTime } = require('./marks');
 
 const MAX_REPLY = 1000;
 // Só abre o item no aparelho; não passa pelo servidor.
@@ -73,10 +74,14 @@ async function runAction(def, job, item, action, text, actor, now) {
 
 // Devolve { status: 'answered', action, message }. Lança erro com
 // { status, code, message } (404, 410, 400, 409).
-async function answerNotice({ userId, jobId, action, text, now = new Date() }) {
+// `at`: a hora do toque que o aparelho mandou (medir-avisos). Sem internet,
+// o pedido chega minutos depois; vale a hora do toque para a validade, para
+// a hora da resposta e para o "feito em até 30 minutos".
+async function answerNotice({ userId, jobId, action, text, at, now: serverNow = new Date() }) {
   if (!mongoose.isValidObjectId(jobId)) throw notFound();
   const job = await NotificationJob.findOne({ _id: jobId, user: userId });
   if (!job) throw notFound();
+  const now = job.sentAt ? deviceTime(at, job.sentAt, serverNow) : serverNow;
 
   if (job.status === 'answered') {
     if (job.answerAction === action) return { status: 'answered', action, message: job.answerMessage };
@@ -99,7 +104,7 @@ async function answerNotice({ userId, jobId, action, text, now = new Date() }) {
     if (!item) throw gone();
   }
 
-  const actor = makeActor({ userId, team: job.team, source: 'app' });
+  const actor = { ...makeActor({ userId, team: job.team, source: 'app' }), at: now };
   const message = await runAction(def, job, item, action, reply, actor, now);
 
   await NotificationJob.updateOne(

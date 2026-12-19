@@ -142,6 +142,7 @@ async function action(req, res) {
       jobId: req.params.id,
       action: req.body?.action,
       text: req.body?.text,
+      at: req.body?.at,
     });
     res.json(result);
   } catch (err) {

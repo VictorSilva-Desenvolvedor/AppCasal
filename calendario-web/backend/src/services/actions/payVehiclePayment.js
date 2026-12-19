@@ -53,6 +53,7 @@ async function payVehiclePayment(actor, { paymentId, now = new Date() } = {}) {
 
   const botAction = await recordBotAction(actor, { kind: 'payVehiclePayment', itemType: 'VehiclePayment', item, before });
   await announceItemChanged(actor, { itemType: 'VehiclePayment', itemId: item._id, change: 'updated' });
+  await require('../notify/marks').safeMarkDoneAfter({ user: actor.userId, at: actor.at || new Date(), items: [{ itemType: 'VehiclePayment', itemId: item._id }] });
 
   return { payment: item, before, botAction };
 }

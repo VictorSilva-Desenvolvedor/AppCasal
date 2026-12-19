@@ -91,6 +91,13 @@ async function checkinHabit(actor, input = {}, { now = new Date() } = {}) {
   // Desfazer só apaga a marcação: não há valor de antes a restaurar.
   const botAction = await recordBotAction(actor, { kind: 'checkinHabit', itemType: 'HabitCheckin', item: checkin });
   await announceItemChanged(actor, { itemType: 'HabitCheckin', itemId: checkin._id, change: 'created' });
+  // Medição (medir-avisos): os avisos desta pessoa sobre o hábito (e a
+  // rotina dele) enviados na última meia hora viram "feito depois".
+  await require('../notify/marks').safeMarkDoneAfter({
+    user: actor.userId,
+    at: actor.at || new Date(),
+    items: [{ itemType: 'Habit', itemId: habit._id }, habit.routine ? { itemType: 'Routine', itemId: habit.routine } : null],
+  });
 
   const populated = await checkin.populate(CHECKIN_POPULATE);
 

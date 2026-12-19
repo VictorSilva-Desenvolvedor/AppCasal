@@ -74,6 +74,17 @@ async function completeTask(actor, { taskId, completed = true } = {}) {
   await item.save();
   const botAction = await recordBotAction(actor, { kind: 'completeTask', itemType: 'TaskItem', item, before });
   await announceItemChanged(actor, { itemType: 'TaskItem', itemId: item._id, change: 'updated' });
+  if (desired) {
+    // Medição (medir-avisos): os avisos desta pessoa sobre a tarefa (ou o
+    // período dela) enviados na última meia hora viram "feito depois".
+    const { safeMarkDoneAfter } = require('../notify/marks');
+    await safeMarkDoneAfter({
+      user: actor.userId,
+      at: actor.at || item.completedAt,
+      items: [{ itemType: 'TaskItem', itemId: item._id }],
+      periods: item.period ? [{ day: todayKeyInTimezone(), period: item.period }] : [],
+    });
+  }
   await item.populate(TASK_POPULATE);
 
   await logActivity({

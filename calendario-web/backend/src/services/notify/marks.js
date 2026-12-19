@@ -56,4 +56,33 @@ async function reportEvent({ userId, jobId, event, at, from, now = new Date() })
   return { event, recorded };
 }
 
-module.exports = { FIELDS, DEVICE_EVENTS, SOURCES, mark, deviceTime, reportEvent };
+// "Feito em até 30 minutos": a pessoa concluiu o item às `at` (a hora do
+// toque, quando veio de um botão). Marca os avisos dela sobre o item enviados
+// na meia hora antes. `items`: [{ itemType, itemId }]; `periods`: [{ day,
+// period }] para os avisos que abrem e fecham o período das tarefas.
+const DONE_WINDOW_MS = 30 * 60 * 1000;
+const PERIOD_TYPES = ['C.abre-periodo', 'C.fecha-periodo'];
+async function markDoneAfter({ user, at = new Date(), items = [], periods = [] }) {
+  const or = [
+    ...items.filter((i) => i && i.itemType && i.itemId).map((i) => ({ itemType: i.itemType, itemId: i.itemId })),
+    ...periods.map(({ day, period }) => ({ key: { $in: PERIOD_TYPES.map((t) => [t, user, day, period].join(':')) } })),
+  ];
+  if (!or.length) return 0;
+  const res = await NotificationJob.updateMany(
+    { user, sentAt: { $gte: new Date(at.getTime() - DONE_WINDOW_MS), $lte: at }, doneAfterAt: null, $or: or },
+    { $set: { doneAfterAt: at } }
+  );
+  return res.modifiedCount;
+}
+
+// Pelas ações: a medição nunca derruba o que já foi feito.
+async function safeMarkDoneAfter(params) {
+  try {
+    return await markDoneAfter(params);
+  } catch (err) {
+    console.error('Falha ao marcar "feito depois":', err.message);
+    return 0;
+  }
+}
+
+module.exports = { FIELDS, DEVICE_EVENTS, SOURCES, DONE_WINDOW_MS, mark, deviceTime, reportEvent, markDoneAfter, safeMarkDoneAfter };
