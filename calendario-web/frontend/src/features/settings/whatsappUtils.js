@@ -97,3 +97,22 @@ export function whatsappBanner(data, { now = new Date() } = {}) {
   if (status === 'app-only') return 'Modo "só app": o robô não está lendo o grupo.';
   return null;
 }
+
+// "07:00" -> "7h"; "08:30" -> "8h30".
+function hourLabel(time) {
+  const [h, m] = String(time || '07:00').split(':');
+  return `${Number(h)}h${m === '00' ? '' : m}`;
+}
+
+// O estado das mensagens automáticas no grupo (resumo-no-grupo), no cartão.
+export function groupPostsText(data) {
+  const posts = data?.groupPosts;
+  if (!posts?.enabled) return 'Desligado.';
+  if (!data.group) return 'Pausado: nenhum grupo cadastrado.';
+  const status = data.status;
+  if (status === 'no-signal') return 'Pausado: robô sem sinal.';
+  if (status === 'app-only') return 'Pausado: modo "só app".';
+  if (status !== 'connected') return 'Pausado: robô desconectado.';
+  const last = posts.lastMorningAt ? ` Último: ${when(posts.lastMorningAt)}.` : '';
+  return `Resumo no grupo às ${hourLabel(posts.morningTime)}.${last}`;
+}

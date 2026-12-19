@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { whatsappStatusText, whatsappBanner, durationLabel } from './whatsappUtils.js';
+import { whatsappStatusText, whatsappBanner, durationLabel, groupPostsText } from './whatsappUtils.js';
 
 // UC13 (whatsapp-na-vps): o texto do cartão para cada estado.
 const now = new Date('2026-12-19T15:00:00Z'); // 12h em São Paulo
@@ -81,5 +81,28 @@ describe('durationLabel', () => {
     expect(durationLabel(59)).toBe('59 min');
     expect(durationLabel(60)).toBe('1 h');
     expect(durationLabel(75)).toBe('1 h 15 min');
+  });
+});
+
+// UC16 (resumo-no-grupo): o estado do resumo no grupo, no cartão.
+describe('groupPostsText', () => {
+  const on = { ...base, groupPosts: { enabled: true, morningTime: '07:00', lastMorningAt: null } };
+
+  it('ligado e conectado: o horário, e a hora do último resumo enviado', () => {
+    expect(groupPostsText(on, { now })).toBe('Resumo no grupo às 7h.');
+    const sent = { ...on, groupPosts: { ...on.groupPosts, morningTime: '08:30', lastMorningAt: '2026-12-19T10:04:00Z' } };
+    expect(groupPostsText(sent, { now })).toBe('Resumo no grupo às 8h30. Último: 19/12 às 07h04.');
+  });
+
+  it('desligado', () => {
+    expect(groupPostsText({ ...on, groupPosts: { ...on.groupPosts, enabled: false } }, { now })).toBe('Desligado.');
+    expect(groupPostsText({ ...base }, { now })).toBe('Desligado.');
+  });
+
+  it('ligado, mas o robô não pode escrever', () => {
+    expect(groupPostsText({ ...on, status: 'no-signal' }, { now })).toBe('Pausado: robô sem sinal.');
+    expect(groupPostsText({ ...on, status: 'app-only' }, { now })).toBe('Pausado: modo "só app".');
+    expect(groupPostsText({ ...on, status: 'disconnected' }, { now })).toBe('Pausado: robô desconectado.');
+    expect(groupPostsText({ ...on, group: null }, { now })).toBe('Pausado: nenhum grupo cadastrado.');
   });
 });
