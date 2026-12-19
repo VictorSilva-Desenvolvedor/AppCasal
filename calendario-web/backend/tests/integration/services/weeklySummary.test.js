@@ -1,14 +1,23 @@
-const request = require('supertest');
-const app = require('../../../src/app');
 const User = require('../../../src/models/User');
 const Habit = require('../../../src/models/Habit');
 const HabitCheckin = require('../../../src/models/HabitCheckin');
 const FinanceEntry = require('../../../src/models/FinanceEntry');
 const EmotionEntry = require('../../../src/models/EmotionEntry');
 const TaskItem = require('../../../src/models/TaskItem');
-const CandyEntry = require('../../../src/models/CandyEntry');
 const db = require('../../helpers/db');
-const { tokenFor } = require('../../helpers/authToken');
+const { summarizeHabits, summarizeFinance, summarizeEmotions, summarizeTasks } = require('../../../src/services/weeklySummary');
+
+// enxugar-modulos (UC1): a tela Resumo e a rota /api/weekly-summary saíram; as
+// contas da semana continuam (aviso H.semanal), sem a parte de Doces.
+async function weekOf(team) {
+  const [habits, finance, emotions, tasks] = await Promise.all([
+    summarizeHabits(team, '2026-07-19', '2026-07-25'),
+    summarizeFinance(team),
+    summarizeEmotions(team, '2026-07-19', '2026-07-25'),
+    summarizeTasks(team, '2026-07-19', '2026-07-25'),
+  ]);
+  return { habits, finance, emotions, tasks };
+}
 
 // Fake apenas o Date — ver o mesmo raciocinio em taskItemResetService.test.js:
 // faker setTimeout/setInterval junto travaria os timers internos do driver
@@ -43,7 +52,7 @@ afterAll(async () => {
   await db.closeDatabase();
 });
 
-async function seedTeamData(team, { habitCheckinDays, financeAmounts, emotionIntensity, taskCompletedAt, candyDurationMs }) {
+async function seedTeamData(team, { habitCheckinDays, financeAmounts, emotionIntensity, taskCompletedAt }) {
   const me = await User.create({ name: `Vitor-${team}`, password: 'senha123', team });
   const partner = await User.create({ name: `Maria-${team}`, password: 'senha123', team });
 
@@ -96,21 +105,18 @@ async function seedTeamData(team, { habitCheckinDays, financeAmounts, emotionInt
     team,
   });
 
-  await CandyEntry.create({ user: me._id, durationMs: candyDurationMs, day: '2026-07-21', team });
-
   return { me, partner };
 }
 
-describe('GET /api/weekly-summary', () => {
-  test('agrega dados da semana corrente, isolados por equipe', async () => {
+describe('contas da semana', () => {
+  test('agrega a semana, isolada por equipe, sem a parte de Doces', async () => {
     mockDate('2026-07-25T15:00:00.000Z'); // sabado, dentro da semana 19-25/07
 
-    const { me } = await seedTeamData('principal', {
+    await seedTeamData('principal', {
       habitCheckinDays: ['2026-07-19', '2026-07-20'],
       financeAmounts: { receita: 1000, despesa: 400 },
       emotionIntensity: 4,
       taskCompletedAt: new Date('2026-07-21T12:00:00.000Z'),
-      candyDurationMs: 5000,
     });
 
     // Dados de outra equipe — não podem vazar para a resposta da equipe 'principal'.
@@ -119,37 +125,24 @@ describe('GET /api/weekly-summary', () => {
       financeAmounts: { receita: 9999, despesa: 9999 },
       emotionIntensity: 1,
       taskCompletedAt: new Date('2026-07-21T12:00:00.000Z'),
-      candyDurationMs: 1000,
     });
 
-    const res = await request(app).get('/api/weekly-summary').set('Authorization', `Bearer ${tokenFor(me)}`);
+    const body = await weekOf('principal');
 
-    expect(res.status).toBe(200);
-    expect(res.body.weekStart).toBe('2026-07-19');
-    expect(res.body.weekEnd).toBe('2026-07-25');
+    expect(body.habits.totalActive).toBe(1);
+    expect(body.habits.items[0].completedDaysThisWeek).toBe(2);
 
-    expect(res.body.habits.totalActive).toBe(1);
-    expect(res.body.habits.items[0].completedDaysThisWeek).toBe(2);
+    expect(body.finance.status).toBe('aberto');
+    expect(body.finance.totalReceitas).toBe(1000);
+    expect(body.finance.totalDespesas).toBe(400);
+    expect(body.finance.saldo).toBe(600);
 
-    expect(res.body.finance.status).toBe('aberto');
-    expect(res.body.finance.totalReceitas).toBe(1000);
-    expect(res.body.finance.totalDespesas).toBe(400);
-    expect(res.body.finance.saldo).toBe(600);
+    expect(body.emotions.count).toBe(1);
+    expect(body.emotions.averageIntensity).toBe(4);
 
-    expect(res.body.emotions.count).toBe(1);
-    expect(res.body.emotions.averageIntensity).toBe(4);
-
-    expect(res.body.tasks.completedThisWeek).toBe(1);
-
-    expect(res.body.candy.ranking).toHaveLength(2); // roster inteiro da equipe 'principal'
-    const totalCandyMs = res.body.candy.ranking.reduce((sum, row) => sum + row.totalMs, 0);
-    expect(totalCandyMs).toBe(5000);
+    expect(body.tasks.completedThisWeek).toBe(1);
   });
 
-  test('retorna 401 sem token', async () => {
-    const res = await request(app).get('/api/weekly-summary');
-    expect(res.status).toBe(401);
-  });
 });
 
 // habito-tarefa (UC21): a ida da rotina aparece nos hábitos e não nas tarefas.
@@ -164,12 +157,12 @@ describe('rotina no resumo da semana', () => {
     const { routine } = await createRoutine(actor, { name: 'Psicólogo', daysOfWeek: [3], time: '15:00' }, { now: new Date('2026-12-14T15:00:00Z') });
     await HabitCheckin.create({ habit: routine.habit, user: me._id, day: '2026-12-16', team: 'principal' });
 
-    const res = await request(app).get('/api/weekly-summary').set('Authorization', `Bearer ${tokenFor(me)}`);
+    const habits = await summarizeHabits('principal', '2026-12-13', '2026-12-19');
+    const tasks = await summarizeTasks('principal', '2026-12-13', '2026-12-19');
 
-    expect(res.status).toBe(200);
-    const psi = res.body.habits.items.filter((h) => h.name === 'Psicólogo');
+    const psi = habits.items.filter((h) => h.name === 'Psicólogo');
     expect(psi).toHaveLength(1);
     expect(psi[0].completedDaysThisWeek).toBe(1);
-    expect(res.body.tasks).toEqual({ completedThisWeek: 0, totalActive: 0 });
+    expect(tasks).toEqual({ completedThisWeek: 0, totalActive: 0 });
   });
 });

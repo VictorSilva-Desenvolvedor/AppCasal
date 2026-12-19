@@ -1,5 +1,5 @@
 // As contas da semana (catalogo-completo, Missão 24), tiradas da rota do
-// resumo: usadas pela tela Resumo enquanto ela existir e pelo resumo semanal
+// resumo: usadas pelo resumo semanal
 // dos avisos. Os dias são de São Paulo (AAAA-MM-DD), inclusive nas pontas.
 const Habit = require('../models/Habit');
 const HabitCheckin = require('../models/HabitCheckin');
