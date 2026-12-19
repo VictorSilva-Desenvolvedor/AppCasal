@@ -230,6 +230,7 @@ Execução de 18/12/2026, toda com a IA de mentira (nenhuma chamada de verdade: 
 - **Relógio**: a varredura entrou na lista de `services/clock.js` como `perguntas-vencidas`, a cada minuto (o relógio já existia; continua desligado fora da VPS).
 - **Rotas**: `POST /api/bot/undo/:messageId` responde 404 para mensagem de outro casal e 200 com `{ status, changes, refusals }` nos demais casos (`status`: `undone`, `needsConfirmation` ou `refused`). `GET /api/bot/usage` aceita `?month=AAAA-MM` (padrão: o mês de hoje em São Paulo).
 - **Ações da Entrega 2 e "meio cansado hoje"**: `createEmotionEntry` e as outras cinco recebem "Ainda não faço isso por aqui (…)." sem gravar. Conta a pagar recorrente (frase 39) recebe "Ainda não sei fazer isso por aqui.".
+- **Atualização (19/12/2026)**: "meio cansado hoje" deixou de ser recusa. `createEmotionEntry` tem dona e está feita (`services/actions/createEmotionEntry.js`, a mesma ação da rota da tela): registra a emoção de quem mandou na faixa de agora, com "Desfazer" (apaga o registro, só por quem registrou) e o aviso de humor ao par pela porta única, nunca de madrugada. Nenhum tipo de ação continua em "ainda não faço". Testes: `tests/integration/services/bot/emotion.test.js`; a frase 41 passa pelo motor e grava o registro.
 
 ### Roteiro para conferir com a conta Teste (IA de verdade; fica com o usuário)
 

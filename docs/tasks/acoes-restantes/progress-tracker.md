@@ -189,6 +189,8 @@ O que ficou no código, além do que as missões dizem:
 - **Valores no contexto**: as contas e categorias novas vão sem valor. As parcelas de veículo continuam com o valor que `frases-de-teste`/`cerebro-do-robo` já mandavam (o teste delas espera o valor); tirar fica para quando alguém decidir.
 - **Watchlist**: título repetido pelo robô responde "já está na lista"; a capa é buscada depois de salvar, com limite de 5 s.
 
+- **Registrar emoção (19/12/2026, pedido do usuário, frase 41)**: `createEmotionEntry` em `services/actions/`, no mesmo molde: a rota `POST /api/emotion-entries` chama a ação; o robô registra "meio cansado hoje" para quem mandou, na faixa de agora (madrugada inclusive, sem aviso ao par); o desfazer apaga o registro (só quem registrou); a fila recebe `itemChanged` e o par, o `E.humor` pela porta única. Testes em `tests/integration/services/bot/emotion.test.js`.
+
 Conferência final (missão 23): backend 87 suítes, 1134 testes passando; frontend 19 arquivos, 206 testes; build do frontend ok.
 
 Pendente:
