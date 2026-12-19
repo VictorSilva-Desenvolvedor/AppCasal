@@ -1,6 +1,6 @@
 # Tarefa: O robô lê e responde no grupo de WhatsApp do casal
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: cerebro-do-robo, whatsapp-na-vps (e, por meio delas, frases-de-teste, acoes-do-robo, chat-inicio para a conversa do app)
+**Status**: Em execução (19/12/2026) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: cerebro-do-robo, whatsapp-na-vps (e, por meio delas, frases-de-teste, acoes-do-robo, chat-inicio para a conversa do app)
 
 Palavras usadas neste plano:
 
@@ -172,8 +172,8 @@ Todos com jest em `calendario-web/backend`, banco em memória, a IA trocada por 
 
 Missões de pesquisa e de verificação em uso real não têm teste automático: nelas "verify: build" quer dizer "nada do que existe quebrou".
 
-- [ ] Missão 1: Pesquisa — com o número já pareado, registrar o formato real dos avisos de mensagem nova, editada, apagada, com foto, temporária e de áudio; como vem o autor; se as mensagens enviadas pela Evolution voltam como aviso; como reagir e como responder citando. Registrar em `docs/tasks/robo-no-grupo/pesquisa.md`, sem copiar texto de conversa real — verify: build
-- [ ] Missão 2: Backend — o filtro lê a mensagem do grupo: texto, legenda, embrulhos, autor bruto, hora, identificador e "em resposta a" — verify: test (UC1)
+- [~] Missão 1 (parte de documentação feita em 19/12/2026, em `pesquisa.md`; a conferência nos avisos de verdade espera o pareamento): Pesquisa — com o número já pareado, registrar o formato real dos avisos de mensagem nova, editada, apagada, com foto, temporária e de áudio; como vem o autor; se as mensagens enviadas pela Evolution voltam como aviso; como reagir e como responder citando. Registrar em `docs/tasks/robo-no-grupo/pesquisa.md`, sem copiar texto de conversa real — verify: build
+- [x] Missão 2: Backend — o filtro lê a mensagem do grupo: texto, legenda, embrulhos, autor bruto, hora, identificador e "em resposta a" — verify: test (UC1)
 - [ ] Missão 3: Backend — o robô não lê a si mesmo: identificador guardado, marca invisível e prefixo (o 🤖 seguido do nome escolhido; a trava olha o emoji e a marca, nunca o nome) — verify: test (UC2)
 - [ ] Missão 4: Backend — quem escreveu: dono do número e par, pelo identificador gravado no cadastro do grupo (`whatsapp-na-vps`); desconhecido ignorado — verify: test (UC3)
 - [ ] Missão 5: Backend — a mensagem do grupo entra no motor, uma por vez e em ordem, sem tratar a repetida — verify: test (UC4, UC5)
