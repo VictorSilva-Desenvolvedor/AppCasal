@@ -50,6 +50,13 @@ const whatsappLinkSchema = new mongoose.Schema(
     // O nome do robô, depois do 🤖 nas linhas do grupo (robo-no-grupo).
     robotName: { type: String, default: '', maxlength: 20 },
     members: { type: [memberSchema], default: [] },
+    // As mensagens automáticas no grupo (resumo-no-grupo): ligadas e o horário
+    // do resumo da manhã (as enquetes de tarefas saem logo depois). Começam
+    // desligadas: o dono liga no cartão depois da conferência no grupo real.
+    groupPosts: {
+      enabled: { type: Boolean, default: false },
+      morningTime: { type: String, default: '07:00' },
+    },
     // Identificadores das últimas mensagens que o robô mandou (para ele não
     // ler a si mesmo, em robo-no-grupo).
     sentIds: { type: [String], default: [] },

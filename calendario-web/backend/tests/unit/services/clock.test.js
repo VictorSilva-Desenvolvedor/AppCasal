@@ -48,6 +48,8 @@ describe('despertadores (UC1)', () => {
       ['agenda-google', '* * * * *'],
       // whatsapp-na-vps: a rodada de sinal a cada minuto.
       ['sinal-do-whatsapp', '* * * * *'],
+      // resumo-no-grupo: as mensagens automáticas ao grupo, a cada minuto.
+      ['resumo-no-grupo', '* * * * *'],
       ['refazer-textos', '*/30 7-21 * * *'],
     ]);
   });

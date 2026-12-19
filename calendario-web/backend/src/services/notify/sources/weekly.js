@@ -129,16 +129,16 @@ defineType({
 const ddmm = (dayKey) => `${dayKey.slice(8, 10)}/${dayKey.slice(5, 7)}`;
 const TITLE = 'Resumo da semana';
 
-// O resumo inteiro do casal, como fala do robô na conversa. Uma vez por
-// semana: se já existe a fala desta semana, não repete. Valores do
-// Financeiro só se ninguém do casal esconde valores.
-async function postWeeklyToConversation({ team, dayKey }) {
+// As linhas do resumo da semana do casal (a primeira é o título). Sem dado na
+// semana: null. Valores do Financeiro só se ninguém do casal esconde valores.
+// `withEmotions`: a contagem de humor (fica fora do grupo do WhatsApp, por
+// regra de resumo-no-grupo).
+async function weeklyLines({ team, dayKey, withEmotions = true }) {
   const { summarizeHabits, summarizeFinance, summarizeEmotions } = require('../../weeklySummary');
   const { hidesValues } = require('./bills');
   const monday = mondayStartKey(dayKey);
   const sunday = addDaysToKey(monday, 6);
   const heading = `${TITLE} (${ddmm(monday)} a ${ddmm(sunday)})`;
-  if (await BotMessage.exists({ team, role: 'bot', text: { $regex: `^${heading.replace(/[()/]/g, '\\$&')}` } })) return null;
 
   const people = await User.find({ team, includeInHabits: true }).sort({ createdAt: 1 });
   const lines = [heading];
@@ -154,14 +154,26 @@ async function postWeeklyToConversation({ team, dayKey }) {
   const habits = await summarizeHabits(team, monday, dayKey);
   const streaks = habits.items.filter((h) => h.currentStreak >= 3).map((h) => `${h.name} (${h.currentStreak})`);
   if (streaks.length) lines.push(`Sequências: ${joinList(streaks, 5)}.`);
-  const emotions = await summarizeEmotions(team, monday, dayKey);
-  if (emotions.count) lines.push(`Humor registrado ${plural(emotions.count, 'vez', 'vezes')}.`);
+  if (withEmotions) {
+    const emotions = await summarizeEmotions(team, monday, dayKey);
+    if (emotions.count) lines.push(`Humor registrado ${plural(emotions.count, 'vez', 'vezes')}.`);
+  }
   const hide = (await Promise.all(people.map((p) => hidesValues(p._id)))).some(Boolean);
   if (!hide) {
     const finance = await summarizeFinance(team);
     if (finance.totalReceitas || finance.totalDespesas) lines.push(`Saldo do mês: ${money(finance.saldo)}.`);
   }
+  return lines;
+}
 
+// O resumo inteiro do casal, como fala do robô na conversa. Uma vez por
+// semana: se já existe a fala desta semana, não repete.
+async function postWeeklyToConversation({ team, dayKey }) {
+  const monday = mondayStartKey(dayKey);
+  const heading = `${TITLE} (${ddmm(monday)} a ${ddmm(addDaysToKey(monday, 6))})`;
+  if (await BotMessage.exists({ team, role: 'bot', text: { $regex: `^${heading.replace(/[()/]/g, '\\$&')}` } })) return null;
+  const lines = await weeklyLines({ team, dayKey });
+  if (!lines) return null;
   const { announce } = require('../../bot/conversation');
   return announce({ team, text: lines.join('\n') });
 }
@@ -176,4 +188,4 @@ async function postWeeklyForAllTeams({ dayKey }) {
   }
 }
 
-module.exports = { weekScore, postWeeklyToConversation, postWeeklyForAllTeams };
+module.exports = { weekScore, weeklyLines, postWeeklyToConversation, postWeeklyForAllTeams };

@@ -60,6 +60,10 @@ function defaultJobs() {
     // O sinal do WhatsApp do robô (whatsapp-na-vps): estado, "sem sinal",
     // reinício dosado e avisos de queda. Sem as variáveis, não faz nada.
     { name: 'sinal-do-whatsapp', cron: '* * * * *', run: () => require('./whatsapp/health').runSignalCheck() },
+    // As mensagens automáticas ao grupo (resumo-no-grupo): resumo da manhã,
+    // enquetes de tarefas, cobrança das 18h e resumo da semana. Só sai com o
+    // resumo ligado no cartão do WhatsApp; sem as variáveis, não faz nada.
+    { name: 'resumo-no-grupo', cron: '* * * * *', run: () => require('./whatsapp/groupPosts/round').runRound() },
     { name: 'refazer-textos', cron: '*/30 7-21 * * *', run: () => require('./notify/text/batch').writeForAll({ kind: 'refresh' }) },
   ];
 }
