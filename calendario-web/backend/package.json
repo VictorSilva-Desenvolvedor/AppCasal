@@ -10,7 +10,8 @@
     "migrate:teams": "node src/migrateTeams.js",
     "migrate:offsets": "node src/migrateReminderOffsets.js",
     "test": "jest",
-    "eval:bot": "node evals/run.js"
+    "eval:bot": "node evals/run.js",
+    "eval:notify": "node evals/notify.js"
   },
   "keywords": [],
   "author": "",
