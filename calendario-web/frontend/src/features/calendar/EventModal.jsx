@@ -31,7 +31,6 @@ export function EventModal({
   onRequestNew,
   onRequestEdit,
   onSaved,
-  onDeleted,
   onCancelForm,
 }) {
   const { events } = useCalendarData();
@@ -56,7 +55,6 @@ export function EventModal({
           dateKey={editingEvent ? dateOnlyKey(editingEvent.date) : dateKey}
           onCancel={onCancelForm}
           onSaved={onSaved}
-          onDeleted={onDeleted}
         />
       )}
     </Modal>

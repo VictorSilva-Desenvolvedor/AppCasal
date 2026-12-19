@@ -201,7 +201,6 @@ export function CalendarPage() {
         // Salvar fecha o modal (o toast confirma): voltar pra lista do dia
         // dava a impressão de que nada tinha sido salvo.
         onSaved={closeModal}
-        onDeleted={backToList}
         onCancelForm={cancelForm}
       />
     </section>

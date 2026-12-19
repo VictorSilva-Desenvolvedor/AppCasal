@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ConfirmDialog } from '../../components/ui/index.js';
+import { Button } from '../../components/ui/index.js';
 import { api } from '../../services/api.js';
 import { useToast } from '../../hooks/useToast.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -13,13 +13,16 @@ import {
   dateKeyToNoonISO,
   initialRecurrenceState,
   recurrenceStateToRule,
-  reminderOffsetsToString,
-  parseReminderOffsets,
   EVENT_COLORS,
   EVENT_COLOR_LABELS,
 } from './calendarUtils.js';
 
-export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
+// Formulário completo do compromisso (criar e "Mais detalhes"). Na frente,
+// título, data e hora; o resto recolhido em "Mais detalhes". A antecedência
+// dos lembretes e o "esconder quando passar" saíram da tela (calendario-enxuto):
+// o que está guardado continua valendo, porque a edição manda só os campos
+// desta tela (PATCH). Apagar fica na edição simples.
+export function EventForm({ event, dateKey, onCancel, onSaved }) {
   const isEditing = Boolean(event);
   const { user } = useAuth();
   const { hidePastEventsByDefault } = useTheme();
@@ -39,21 +42,15 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
   const [moreOpen, setMoreOpen] = useState(
     () =>
       Boolean(event) &&
-      Boolean(event.description || event.color || event.recurring || event.hideWhenPast || event.attachments?.length)
+      Boolean(event.description || event.category || event.color || event.recurring || event.attachments?.length)
   );
   const [description, setDescription] = useState(event?.description || '');
   const [category, setCategory] = useState(event?.category || '');
   const [color, setColor] = useState(event?.color || '');
-  const [hideWhenPast, setHideWhenPast] = useState(() =>
-    isEditing ? Boolean(event?.hideWhenPast) : hidePastEventsByDefault
-  );
-  const [reminderOffsets, setReminderOffsets] = useState(() => reminderOffsetsToString(event?.reminderOffsets));
   const [recurrence, setRecurrence] = useState(() => initialRecurrenceState(event));
   const [pendingFiles, setPendingFiles] = useState([]);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const existingAttachments = event?.attachments || [];
 
@@ -81,15 +78,15 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
         recurrenceRule: recurrenceStateToRule(recurrence),
         category: category || null,
         color: color || null,
-        reminderOffsets: parseReminderOffsets(reminderOffsets),
-        hideWhenPast,
         onlyFor: onlyForFromChoice(whose, meId, partner ? String(partner._id) : null),
       };
 
       if (isEditing) {
-        await api.updateEvent(event._id, payload);
+        await api.patchEvent(event._id, payload);
       } else {
-        await api.createEvent(payload);
+        // Lembretes ficam no padrão do servidor (10, 5, 3 e 1 dia); o
+        // "esconder quando passar" segue a preferência de Configurações.
+        await api.createEvent({ ...payload, hideWhenPast: hidePastEventsByDefault });
       }
 
       await refetchEvents();
@@ -100,24 +97,6 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
       showToast(err.message, 'error');
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function handleConfirmDelete() {
-    setConfirmDelete(false);
-    if (!event) return;
-
-    setDeleting(true);
-    try {
-      await api.deleteEvent(event._id);
-      await refetchEvents();
-      showToast('Evento excluído', 'success');
-      onDeleted();
-    } catch (err) {
-      setFormError(err.message);
-      showToast(err.message, 'error');
-    } finally {
-      setDeleting(false);
     }
   }
 
@@ -135,7 +114,7 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
       </div>
       <div className="event-when">
         <div className="field">
-          <label htmlFor="event-date">Data</label>
+          <label htmlFor="event-date">{isEditing && event.recurring ? 'Começa em' : 'Data'}</label>
           <input
             type="date"
             id="event-date"
@@ -154,6 +133,11 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
           />
         </div>
       </div>
+
+
+      {/* O essencial (título, data, horário) fica à vista; o resto recolhido. */}
+      <details className="more-options" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+        <summary>Mais detalhes</summary>
       <div className="field">
         <label htmlFor="event-category">Categoria</label>
         <select id="event-category" value={category} onChange={(formEvent) => setCategory(formEvent.target.value)}>
@@ -165,12 +149,6 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
           ))}
         </select>
       </div>
-
-
-      {/* O essencial (título, data, horário, categoria) fica à vista; o resto
-          recolhido, porque o formulário cheio assustava quem só quer marcar algo. */}
-      <details className="more-options" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
-        <summary>Mais opções</summary>
       <div className="field">
         <label htmlFor="event-description">Descrição</label>
         <textarea
@@ -207,44 +185,11 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
 
       <RecurrenceFields value={recurrence} onChange={setRecurrence} />
 
-      <div className="field">
-        <label htmlFor="event-reminder-offsets">Lembrar-me (dias antes, separados por vírgula)</label>
-        <input
-          type="text"
-          id="event-reminder-offsets"
-          placeholder="10, 5, 3, 1"
-          aria-describedby="event-reminder-offsets-hint"
-          value={reminderOffsets}
-          onChange={(formEvent) => setReminderOffsets(formEvent.target.value)}
-        />
-        <p id="event-reminder-offsets-hint" className="field-hint">
-          Você recebe um aviso nesses dias antes do evento. Já vem com o padrão (10, 5, 3 e 1); apague ou troque se quiser.
-        </p>
-      </div>
-
-      <div className="field">
-        <label
-          style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 400 }}
-          htmlFor="event-hide-when-past"
-        >
-          <input
-            type="checkbox"
-            id="event-hide-when-past"
-            style={{ width: 'auto' }}
-            checked={hideWhenPast}
-            onChange={(formEvent) => setHideWhenPast(formEvent.target.checked)}
-          />
-          Ocultar do calendário depois que a data passar
-        </label>
-      </div>
-
       <AttachmentsField
         existingAttachments={existingAttachments}
         pendingFiles={pendingFiles}
         onFilesChange={setPendingFiles}
       />
-      </details>
-
       {partner && (
         <div className="field">
           <span className="field-label" id="event-whose-label">De quem é</span>
@@ -268,30 +213,20 @@ export function EventForm({ event, dateKey, onCancel, onSaved, onDeleted }) {
         </div>
       )}
 
+      </details>
+
+
       <p className="error-text">{formError}</p>
 
       <div className="modal-actions">
         <Button type="button" variant="secondary" onClick={onCancel}>
           Cancelar
         </Button>
-        {isEditing && (
-          <Button type="button" variant="danger" loading={deleting} onClick={() => setConfirmDelete(true)}>
-            Excluir
-          </Button>
-        )}
         <Button type="submit" loading={saving}>
           Salvar
         </Button>
       </div>
 
-      <ConfirmDialog
-        open={confirmDelete}
-        title="Excluir evento"
-        message={event ? `"${event.title}" será removido do calendário. Não dá pra desfazer.` : ''}
-        confirmLabel="Excluir"
-        onCancel={() => setConfirmDelete(false)}
-        onConfirm={handleConfirmDelete}
-      />
     </form>
   );
 }
