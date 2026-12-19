@@ -266,3 +266,7 @@ Instalada na VPS com `instalar.sh` (Docker 28 do Ubuntu, Evolution v2.3.8 e Post
 ## Pareamento (19/12/2026)
 
 O dono pareou o número. Saúde: status connected; conferir.sh: "Tudo certo."; grupo do casal cadastrado. Faltam as Missões 18 (48 h de medição) e 19 (queda provocada).
+
+## Pergunta 4 respondida (19/12/2026): opção A
+
+O dono escolheu a enquete, guardando as mensagens por até 24 h. Feito na VPS: `DATABASE_SAVE_DATA_NEW_MESSAGE=true` em /opt/appcasal-evolution/.env (cópia em .env.antes-mensagens), contêiner recriado (a sessão continuou pareada) e limpeza de hora em hora em /etc/cron.d/appcasal-evolution-limpeza (minuto 17), apagando mensagens com mais de 24 h. A limpeza agora registra no log quantas linhas apagou.

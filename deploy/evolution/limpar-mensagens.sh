@@ -20,5 +20,5 @@ set -euo pipefail
 
 SQL='DELETE FROM evolution_api."Message" WHERE "messageTimestamp" < extract(epoch from now() - interval '"'"'24 hours'"'"')::int;'
 
-docker exec evolution-postgres psql -q -U evolution -d evolution -t -c "$SQL" \
+docker exec evolution-postgres psql -U evolution -d evolution -t -c "$SQL" \
   | sed 's/^/limpeza da Evolution: /' | logger -t appcasal-evolution

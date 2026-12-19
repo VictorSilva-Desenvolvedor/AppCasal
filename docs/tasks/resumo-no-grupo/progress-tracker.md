@@ -222,3 +222,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Ler as respostas ao resumo (já é `robo-no-grupo`).
 - Fechamento do dia, placar e marcos no grupo (salvo resposta C na pergunta 1).
 - Um horário de resumo por pessoa no grupo.
+
+## Decisão do dono (19/12/2026)
+
+Enquete (opção A da pergunta 4 de whatsapp-na-vps): a Evolution guarda as mensagens por até 24 h, com limpeza de hora em hora já ligada na VPS. A enquete pode depender da mensagem guardada para ler os votos.
