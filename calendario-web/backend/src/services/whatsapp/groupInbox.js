@@ -27,6 +27,14 @@ const { sendToGroup, reactInGroup, MARK, PREFIX } = require('./sendToGroup');
 const { shortLine } = require('./groupLine');
 
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
+// Teto de perguntas do robô no grupo por hora (o grupo é conversa dos dois).
+const QUESTIONS_PER_HOUR = 4;
+const HOUR = 60 * 60 * 1000;
+
+async function questionsAllowed(team, at) {
+  const asked = await BotMessage.countDocuments({ team, source: 'whatsapp', outcome: 'asked', createdAt: { $gte: new Date(at.getTime() - HOUR) } });
+  return asked < QUESTIONS_PER_HOUR;
+}
 const ROBOT_EMOJI = PREFIX.trim();
 
 let queues = new Map(); // team -> Promise (a cauda da fila)
@@ -109,7 +117,10 @@ async function respond({ team, msg, result, botMessage }) {
   const ids = (result.actions || []).map((a) => a.id);
   if (ids.length) {
     await safely('reagir', () => reactInGroup({ team, key: msg.key, emoji: '✅' }));
-    const line = shortLine(await describe(ids));
+    // Gravado só com "confira" (dúvida em conversa solta): só a reação; o
+    // aviso vai em silêncio para quem escreveu.
+    const reviewOnly = result.actions.every((a) => a.needsReview);
+    const line = reviewOnly ? null : shortLine(await describe(ids));
     const out = line ? await safely('escrever', () => sendToGroup({ team, text: line })) : null;
     if (out?.id) sent.push(out.id);
   }
@@ -198,6 +209,7 @@ async function handleText({ team, link, msg, authorId, at }) {
     clientId: msg.id,
     replyTo,
     sentAt: msg.sentAt,
+    group: { questionsAllowed: await questionsAllowed(team, at) },
     now: at,
   });
   await respond({ team, msg, result, botMessage: result.messageId });
@@ -256,7 +268,7 @@ async function handleEdit({ team, link, msg, at }) {
 
   const key = { remoteJid: link.groupJid, id: msg.targetId, fromMe: Boolean(msg.fromMe), participant: msg.authorJids[0] };
   const { receive } = require('../bot/receive');
-  const result = await receive({ source: 'whatsapp', team, authorId, text: msg.text, clientId, now: at });
+  const result = await receive({ source: 'whatsapp', team, authorId, text: msg.text, clientId, group: { questionsAllowed: await questionsAllowed(team, at) }, now: at });
   await BotMessage.updateOne({ _id: result.messageId }, { editedAt: at });
   await respond({ team, msg: { key, text: msg.text }, result, botMessage: result.messageId });
 }
@@ -307,4 +319,4 @@ function start() {
   });
 }
 
-module.exports = { start, reset, idle, enqueueEvent, isOwnText, MAX_AGE_MS };
+module.exports = { start, reset, idle, enqueueEvent, isOwnText, MAX_AGE_MS, QUESTIONS_PER_HOUR };

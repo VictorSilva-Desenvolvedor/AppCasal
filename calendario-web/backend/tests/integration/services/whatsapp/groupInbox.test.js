@@ -463,3 +463,49 @@ describe('UC14 e UC15: tetos e "grupo ativo?"', () => {
     expect(await BotMessage.countDocuments()).toBe(LIMITS.perMinute / 2 + 1);
   });
 });
+
+describe('UC16: regras só do grupo', () => {
+  test('dúvida em conversa solta vira "confira" silencioso, não pergunta', async () => {
+    aiReturns({ actions: [{ ...action('createEvent', { title: 'Jantar', date: '2026-12-19', time: '20:00', recurrence: 'none' }), confidence: 'medium' }] });
+    await post(textMsg('acho que amanhã tem jantar às 20h', { id: 'WR1' }));
+    expect(await BotPending.countDocuments()).toBe(0);
+    expect(await Event.countDocuments({ title: 'Jantar' })).toBe(1);
+    expect((await BotAction.findOne()).needsReview).toBe(true);
+    // Só a reação: nada escrito no grupo.
+    expect(evo.reactions.map((r) => r.reaction)).toEqual(['✅']);
+    expect(evo.sent).toHaveLength(0);
+  });
+
+  test('no app, a mesma dúvida continua virando pergunta', async () => {
+    const { receive } = require('../../../../src/services/bot/receive');
+    aiReturns({ actions: [{ ...action('createEvent', { title: 'Jantar', date: '2026-12-19', time: '20:00', recurrence: 'none' }), confidence: 'medium' }] });
+    const out = await receive({ team: 'principal', authorId: maria._id, text: 'jantar amanhã 20h?', clientId: 'app1' });
+    expect(out.outcome).toBe('asked');
+  });
+
+  test('passou do teto de perguntas por hora: o palpite é gravado com "confira", sem perguntar', async () => {
+    const { QUESTIONS_PER_HOUR } = groupInbox;
+    for (let i = 0; i < QUESTIONS_PER_HOUR; i += 1) {
+      await BotMessage.create({ team: 'principal', source: 'whatsapp', clientId: `old${i}`, author: victor._id, text: 'x', outcome: 'asked' });
+    }
+    aiReturns({ actions: [action('createEvent', { title: 'Aniversário da Ana', date: '2026-12-19', category: 'aniversario' })] });
+    await post(textMsg('aniversário da Ana amanhã'));
+    expect(await BotPending.countDocuments()).toBe(0);
+    const event = await Event.findOne({ title: 'Aniversário da Ana' });
+    expect(event).not.toBeNull();
+    expect((await BotAction.findOne({ itemId: event._id })).needsReview).toBe(true);
+    expect(evo.sent).toHaveLength(0);
+  });
+
+  test('sem palpite e sem poder perguntar: nada é feito, sem reação', async () => {
+    const { QUESTIONS_PER_HOUR } = groupInbox;
+    for (let i = 0; i < QUESTIONS_PER_HOUR; i += 1) {
+      await BotMessage.create({ team: 'principal', source: 'whatsapp', clientId: `old${i}`, author: victor._id, text: 'x', outcome: 'asked' });
+    }
+    aiReturns({ decision: 'ask', actions: [], missing: ['dia'], question: 'Que dia?' });
+    await post(textMsg('marca o dentista'));
+    expect(await BotPending.countDocuments()).toBe(0);
+    expect(evo.sent).toHaveLength(0);
+    expect(evo.reactions).toHaveLength(0);
+  });
+});

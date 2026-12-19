@@ -211,7 +211,7 @@ async function answerByAi({ raw, target, refs, today, team, authorId, msg, now, 
   const requesterId = String(taken.user);
   const forced = forcedQuestion(merged.action, 'high');
   if (forced && forced.missing.includes('dia')) {
-    askList.push({ action: merged.action, missing: forced.missing, guess: null, requesterId });
+    askList.push({ action: merged.action, missing: forced.missing, guess: null, requesterId, forced: true });
     return;
   }
   const confirmedBy = requesterId !== String(authorId) ? authorId : null;
@@ -243,7 +243,11 @@ async function callAi({ text, context, team, now }) {
 
 // `now`: a hora de agora (validade das perguntas). `ref`: a hora em que a
 // mensagem foi escrita (robo-no-grupo): "amanhã" e "hoje" contam dela.
-async function handle({ msg, team, authorId, text, replyTo, now, ref = now }) {
+// `group` (robo-no-grupo): { questionsAllowed }. No grupo, dúvida em conversa
+// solta (confiança média, sem dado faltando) não vira pergunta: o palpite é
+// gravado com "confira". Passado o teto de perguntas, nem a pergunta
+// obrigatória sai: palpite com "confira" ou nada.
+async function handle({ msg, team, authorId, text, replyTo, now, ref = now, group = null }) {
   const today = dayKeyFromDate(ref);
   let target = null;
   if (replyTo) {
@@ -308,13 +312,31 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now }) {
         missing: forced ? forced.missing : [],
         guess: forced ? forced.guess : checked.action,
         question: forced && forced.question ? forced.question : null,
+        forced: Boolean(forced),
       });
     } else {
       doList.push(checked.action);
     }
   }
   if (ai.decision === 'ask' && !ai.actions.length) {
-    askList.push({ action: { type: 'createEvent' }, missing: ai.missing.includes('dia') ? ['dia'] : ai.missing, guess: null });
+    askList.push({ action: { type: 'createEvent' }, missing: ai.missing.includes('dia') ? ['dia'] : ai.missing, guess: null, forced: true });
+  }
+
+  // Regras só do grupo: o que não pode virar pergunta vai pelo palpite, com
+  // "confira" (apagar nunca), ou fica de fora.
+  if (group) {
+    const keep = [];
+    for (const item of askList) {
+      if (item.forced && group.questionsAllowed) {
+        keep.push(item);
+        continue;
+      }
+      if (item.guess && !NEVER_BY_GUESS.includes(item.guess.type)) {
+        const requesterId = item.requesterId || String(authorId);
+        addResult(state, await executeAction(item.guess, { team, requesterId, messageId: msg._id, needsReview: true, now: ref }));
+      }
+    }
+    askList.splice(0, askList.length, ...keep);
   }
 
   for (const action of doList) {
@@ -379,7 +401,7 @@ function storedResult(msg) {
 
 // `sentAt` (opcional, robo-no-grupo): a hora em que a mensagem foi escrita,
 // quando chega depois (o WhatsApp entrega com atraso). Nunca no futuro.
-async function receive({ source = 'app', team, authorId, text, clientId, replyTo = null, sentAt = null, now = new Date() }) {
+async function receive({ source = 'app', team, authorId, text, clientId, replyTo = null, sentAt = null, group = null, now = new Date() }) {
   const clean = String(text ?? '').trim();
   if (!clean) throw actionError(400, 'Mensagem vazia');
   if (clean.length > MAX_TEXT) throw actionError(400, 'Mensagem longa demais (até 1.000 caracteres)');
@@ -421,7 +443,7 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
   let out;
   try {
     const ref = sentAt instanceof Date && !Number.isNaN(sentAt.getTime()) && sentAt < now ? sentAt : now;
-    out = await handle({ msg, team, authorId: String(authorId), text: clean, replyTo, now, ref });
+    out = await handle({ msg, team, authorId: String(authorId), text: clean, replyTo, now, ref, group });
   } catch (err) {
     console.error('[robô] mensagem falhou:', err.code || '', err.message);
     out = { outcome: 'error', reason: err.code || err.message, reply: null, question: null, actions: [] };
