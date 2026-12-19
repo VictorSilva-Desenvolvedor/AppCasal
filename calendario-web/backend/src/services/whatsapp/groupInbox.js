@@ -301,6 +301,19 @@ async function process(team, event, data, at) {
   if (msg.kind === 'text') await handleText({ team, link, msg, authorId, at });
 }
 
+// A fala iniciada pelo robô (pergunta vencida) sobre uma mensagem que veio do
+// grupo também sai no grupo, numa linha. A que nasceu no app fica no app.
+async function announceIfFromGroup({ team, messageId, text }) {
+  if (!messageId || !text) return null;
+  const origin = await BotMessage.findOne({ _id: messageId, team }).select('source deletedInGroupAt');
+  if (!origin || origin.source !== 'whatsapp' || origin.deletedInGroupAt) return null;
+  const link = await WhatsappLink.findOne({ team }).lean();
+  if (!link || !link.groupJid || statusOf(link) !== 'connected') return null;
+  const out = await safely('escrever', () => sendToGroup({ team, text }));
+  if (out?.id) await BotMessage.updateOne({ _id: origin._id }, { $addToSet: { groupReplyIds: out.id } });
+  return out;
+}
+
 // Põe o aviso na fila do espaço e volta na hora.
 function enqueueEvent({ team, event, data, at = new Date() }) {
   const run = idle(team)
@@ -319,4 +332,4 @@ function start() {
   });
 }
 
-module.exports = { start, reset, idle, enqueueEvent, isOwnText, MAX_AGE_MS, QUESTIONS_PER_HOUR };
+module.exports = { start, reset, idle, enqueueEvent, announceIfFromGroup, isOwnText, MAX_AGE_MS, QUESTIONS_PER_HOUR };

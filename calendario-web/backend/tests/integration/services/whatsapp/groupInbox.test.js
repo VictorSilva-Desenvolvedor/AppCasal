@@ -509,3 +509,35 @@ describe('UC16: regras só do grupo', () => {
     expect(evo.reactions).toHaveLength(0);
   });
 });
+
+describe('UC17: o que nasceu no grupo e o robô diz depois', () => {
+  const { sweepExpiredPending, PENDING_TTL_MS } = require('../../../../src/services/bot/pending');
+  const birthday = () => aiReturns({ actions: [action('createEvent', { title: 'Aniversário da Ana', date: '2026-12-19', category: 'aniversario' })] });
+
+  test('pergunta do grupo que vence: a fala do robô sai também no grupo', async () => {
+    birthday();
+    await post(textMsg('aniversário da Ana amanhã'));
+    expect(evo.sent).toHaveLength(1);
+    await sweepExpiredPending({ team: 'principal', now: new Date(Date.now() + PENDING_TTL_MS + 1000) });
+    expect(await Event.countDocuments()).toBe(1);
+    expect(evo.sent).toHaveLength(2);
+    expect(evo.sent[1].text.startsWith(`${MARK}🤖 `)).toBe(true);
+  });
+
+  test('pergunta nascida no app: fica só no app', async () => {
+    const { receive } = require('../../../../src/services/bot/receive');
+    birthday();
+    await receive({ team: 'principal', authorId: maria._id, text: 'aniversário da Ana amanhã', clientId: 'app1' });
+    await sweepExpiredPending({ team: 'principal', now: new Date(Date.now() + PENDING_TTL_MS + 1000) });
+    expect(await Event.countDocuments()).toBe(1);
+    expect(evo.sent).toHaveLength(0);
+  });
+
+  test('grupo em "só app": a fala fica só no app', async () => {
+    birthday();
+    await post(textMsg('aniversário da Ana amanhã'));
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { appOnlyForced: true } });
+    await sweepExpiredPending({ team: 'principal', now: new Date(Date.now() + PENDING_TTL_MS + 1000) });
+    expect(evo.sent).toHaveLength(1);
+  });
+});

@@ -185,7 +185,7 @@ Missões de pesquisa e de verificação em uso real não têm teste automático:
 - [x] Missão 11: Backend — mensagem apagada: marcar na conversa e cancelar a pergunta nascida dela — verify: test (UC13)
 - [x] Missão 12: Backend — tetos de mensagens do robô, disjuntor para "só app" e respeito ao "grupo ativo?" — verify: test (UC14, UC15)
 - [x] Missão 13: Backend — regras só do grupo: dúvida em conversa solta vira "confira" silencioso; teto de perguntas por hora — verify: test (UC16)
-- [ ] Missão 14: Backend — o que nasceu no grupo e o robô diz depois também sai no grupo — verify: test (UC17)
+- [x] Missão 14: Backend — o que nasceu no grupo e o robô diz depois também sai no grupo — verify: test (UC17)
 - [ ] Missão 14b: Backend — áudio: baixar o arquivo pela Evolution, com limite de duração e de tamanho, sem guardar o arquivo depois — verify: test (UC21)
 - [ ] Missão 14c: Backend — áudio: transcrever por IA, somar o uso em `AiUsage` com o motivo "áudio", e entregar o texto ao motor como uma mensagem comum; transcrição vazia ou falha não reage — verify: test (UC21, UC22)
 - [ ] Missão 14d: Backend — áudio: ação nascida de áudio responde com a linha do que foi entendido, para a pessoa conferir nomes e números — verify: test (UC22)

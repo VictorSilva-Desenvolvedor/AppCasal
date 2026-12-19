@@ -111,6 +111,10 @@ async function sweepExpiredPending({ team = null, now = new Date() } = {}) {
     else if (out.done.status === 'done') text = replies.pending.expiredWithGuess(out.done.line);
     else text = `${replies.pending.expiredWithoutGuess(out.question)} ${out.done.line}`;
     await announce({ team: pending.team, text, now });
+    // O que nasceu no grupo do WhatsApp sai também no grupo (robo-no-grupo).
+    await require('../whatsapp/groupInbox')
+      .announceIfFromGroup({ team: pending.team, messageId: pending.message, text })
+      .catch((err) => console.error('[robô] falha ao repetir a fala no grupo:', err.message));
   }
   return { closed };
 }
