@@ -1,6 +1,6 @@
 # Tarefa: Frases de teste para escolher a IA do robô
 
-**Status**: Em execução (18/12/2026: missões 1 a 13 feitas; a 14 espera a frase 37 passar numa nova rodada, depois que a cota gratuita do dia voltar; bateria 436 → 720 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
+**Status**: Em execução (19/12/2026: missões 1 a 13 feitas; na 14, as frases 37 e 11 passaram, mas a regra ainda não aprova por causa da frase 45; bateria 1826 testes) · **Tipo**: Backend · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 1 · **Depende de**: nenhuma
 
 ## Problema
 
@@ -222,6 +222,19 @@ Rodada de 18/12/2026, sem chamar nenhuma IA de verdade (toda resposta nos testes
 - **Missão 12 (1ª rodada completa, 3 rodadas)**: 41/42 (98%), ajuste 27/27, prova 14/15. Erro grave na maioria das rodadas só na frase 10 (prova): "leva o carro na revisão sexta" virou compromisso em vez de tarefa nas 3. Soltos (1 de 3): 14 (as duas "Academia") e 37 (criou sem perguntar). Falhas: 2 estouros de tempo e 2 recusas da conferência por código. Pela regra, instrução não muda depois do grupo de prova.
 - **Preços** (`prices.js`, `confirmed: false`, fonte: agregadores): 3.1 Flash-Lite US$ 0,25/1,50; 3.5 Flash-Lite US$ 0,30/2,50; 3.8 Flash US$ 0,75/3,75 por milhão de tokens. No plano gratuito o custo é zero.
 
+### Missão 14 (19/12/2026, chamadas de verdade, chave gratuita)
+
+- **A lista tem 45 frases**: as 43 a 45 vieram de `habito-tarefa` (rotina e hábito sem hora). As 19 a 23, 31, 38, 39 e 41 esperam ação desde `acoes-restantes`, `habito-tarefa` e `createEmotionEntry`.
+- **Ajustes nas instruções** (`src/services/bot/instructions.js`), sem repetir frase de teste:
+  - Regra 3 do "ask" mais firme: relato no passado de consulta que não está na agenda, nas rotinas, nem nos hábitos e tarefas, é "ask" mesmo curto ("Anoto que você foi…?"), palpite com confidence "medium" e onlyFor null. Frase 37: 0/3 → 3/3.
+  - Tarefa diária x hábito: "todo dia de manhã/à tarde/à noite" + algo a fazer é createTask diária com title e period, na lista de quem mandou; createHabit só para "quero criar o costume", com dono = quem mandou. Frase 11: 0/3 → 3/3.
+  - Efeito colateral do primeiro ajuste: "fui na academia" passou a perguntar (14, 16, 18, 42). Corrigido com a regra no "do": relato que bate com hábito ou tarefa do contexto é sempre "do".
+  - Regra 6 do "ask": aula, terapia ou esporte em dia certo sem hora pergunta a hora, sem palpite (frase 44 criava rotina sem hora, grave 3/3; ficou 3/3 certa). O costume sem hora (meditar, ler) continua createHabit.
+  - Último ajuste (`33e48e5`, conferido só em 7, 8 e 45): quem fala de si é dono da rotina (7 e 8 perguntavam "de quem é"); hábito novo não herda o dono de um parecido do casal (45).
+- **Rodadas completas** (45 frases × 3): 1ª 39/45 (87%), grave na 44; 2ª 41/45 (91%), ajuste 27/29, prova 14/16, grave só na 45 (2 de 3). Mediana 1,37 s, p90 1,78 s, 0/135 falhas. Avisos: US$ 0,000082 por texto, mediana 0,81 s.
+- **Chamadas gastas**: 330 no 3.5 Flash-Lite (50 em conferências pequenas com `--only`, 270 nas duas rodadas completas, 10 avisos). Nenhum 429.
+- **Grupo de prova**: a regra 6 e a da rotina mexem em casos parecidos com as frases 8 e 44 (prova). Elas vieram depois da Missão 12, junto com ações novas, e as instruções já tinham mudado por `habito-tarefa`; o grupo de prova deixou de ser intocado desde então.
+
 ## Onde cada coisa mora
 
 - **Chamada ao Gemini** — extrair. Hoje o mesmo bloco está duas vezes em `calendario-web/backend/src/services/aiService.js` (linhas 21-52 e 68-98). Vira uma função interna só, usada pelas duas funções atuais e pelo fornecedor Gemini do `interpret`.
@@ -266,7 +279,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `calendario-w
 - [x] Missão 11: Avaliação — rodar o grupo de ajuste nos dois e melhorar as instruções, no máximo 2 rodadas — verify: build. Feita só no Gemini 3.5 Flash-Lite (decisão do usuário): 1 rodada de ajuste bastou (21/27 com 3 graves → 25/27 com zero grave). Ver "Escolha do Gemini e Missão 11"
 - [x] Missão 12: Avaliação — rodar todas as frases, com o grupo de prova à parte, e gravar o placar em `docs/tasks/frases-de-teste/placar.md` — verify: build. 41/42 (98%); ajuste 27/27, prova 14/15; 1 frase com erro grave (10, prova); constância 30/42; mediana 4,74 s, p90 10,35 s; 4/126 falhas; R$ 12,22 por mês no plano pago (60 mensagens por dia)
 - [x] Missão 13: Avaliação — medir custo e demora de um lote de exemplo de textos de aviso em cada fornecedor e anexar ao placar — verify: build. 3.5 Flash-Lite: US$ 0,000081 por texto (R$ 0,54 por mês com 40 textos por dia), mediana 5,31 s, p90 6,76 s, 0/10 falhas
-- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build. O padrão já é `gemini` com `gemini-3.5-flash-lite` (escolha do usuário) e a decisão está no placar. **Falta**: a regra ainda não aprova. Na rodada depois da decisão sobre a frase 10, a 10 passou (3/3), mas a 37 ("fui psicol hj", ajuste) criou o compromisso sem perguntar em 2 rodadas. Próximo passo, quando a cota gratuita voltar: um ajuste no grupo A para a 37 e para a 11 (recusou criar a tarefa diária, achando que era hábito; vale dizer nas instruções que "todo dia" + algo a fazer é tarefa diária, e que o robô não cria hábito), e depois `npm run eval:bot -- --providers gemini --write --notices`
+- [ ] Missão 14: Backend — aplicar a regra de escolha, registrar a decisão no placar e deixar o escolhido como padrão em `BOT_AI_PROVIDER` — verify: build. O padrão já é `gemini` com `gemini-3.5-flash-lite` (escolha do usuário) e a decisão está no placar. 19/12/2026: 37 e 11 resolvidas (3/3 cada); rodada completa 41/45 (91%), mas a 45 ("quero beber 2 litros de agua todo dia") teve erro grave em 2 de 3 (hábito novo do casal em vez de só da Maria). **Falta**: uma rodada completa com o ajuste `33e48e5` (conferido só em 7, 8 e 45) quando a cota gratuita voltar; se a 45 ainda errar, considerar a conferência por código (hábito novo de "quero…" fica com quem mandou) em vez de mais instrução. Ver "Missão 14 (19/12/2026)"
 
 ## Como saber que ficou pronto
 
