@@ -187,6 +187,46 @@ ACTION_TABLE.skipRoutineWeek = {
   },
 };
 
+// Registrar como a pessoa está (frase 41: "meio cansado hoje"). Só quem
+// manda registra o próprio humor, como na tela. A faixa: a que a IA disse, se
+// já chegou; sem ela, ou com uma que ainda não chegou hoje, a de agora (de
+// madrugada, a madrugada, que não avisa o par).
+const EMOTION_DEFAULT_INTENSITY = 3;
+
+function emotionPeriod(a, { now, today }) {
+  const { periodAt, PERIODS } = require('../actions/createEmotionEntry');
+  const current = periodAt(now);
+  const said = PERIODS.includes(a.period) ? a.period : null;
+  if (!said) return current;
+  if (a.day < today) return said;
+  return PERIODS.indexOf(said) <= PERIODS.indexOf(current) ? said : current;
+}
+
+ACTION_TABLE.createEmotionEntry = {
+  async precheck(a, { requesterId, nameOf }) {
+    const person = a.ids.personUserId;
+    return person && person !== requesterId ? replies.refusal.emotionOnlySelf(nameOf(person)) : null;
+  },
+  async run(actor, a, ctx) {
+    const { createEmotionEntry } = require('../actions/createEmotionEntry');
+    const intensity = Number(a.intensity);
+    const { entry, botAction } = await createEmotionEntry(
+      actor,
+      {
+        day: a.day || ctx.today,
+        period: emotionPeriod(a, ctx),
+        emotion: a.emotion,
+        intensity: Number.isInteger(intensity) && intensity >= 1 && intensity <= 5 ? intensity : EMOTION_DEFAULT_INTENSITY,
+      },
+      { now: ctx.now }
+    );
+    return {
+      botAction,
+      line: replies.done.createEmotionEntry({ emotion: entry.emotion, day: entry.day, period: entry.period, today: ctx.today }),
+    };
+  },
+};
+
 // Entrega 2 (acoes-restantes): pagar parcela, lançar gasto, salvar filme,
 // corrigir e apagar compromisso, conta que se repete e pagar conta.
 Object.assign(ACTION_TABLE, require('./actionTableRestantes').RESTANTES);

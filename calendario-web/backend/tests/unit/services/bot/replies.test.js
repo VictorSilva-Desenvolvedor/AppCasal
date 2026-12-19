@@ -250,3 +250,26 @@ describe('frases das ações da Entrega 2', () => {
     expect(replies.refusal.nothingToChange('Dentista')).toBe('Não vi o que mudar em Dentista.');
   });
 });
+
+describe('registro de emoção', () => {
+  const today = '2026-12-17';
+  test('a faixa e o dia, com a emoção pelo rótulo das telas', () => {
+    expect(replies.done.createEmotionEntry({ emotion: 'cansado', day: today, period: 'manha', today })).toBe(
+      'Anotei como você está nesta manhã: 😴 Cansado.'
+    );
+    expect(replies.done.createEmotionEntry({ emotion: 'esperancoso', day: today, period: 'madrugada', today })).toBe(
+      'Anotei como você está nesta madrugada: 🌱 Esperançoso.'
+    );
+    expect(replies.done.createEmotionEntry({ emotion: 'triste', day: '2026-12-16', period: 'tarde', today })).toBe(
+      'Anotei como você está ontem à tarde: 😢 Triste.'
+    );
+    expect(replies.done.createEmotionEntry({ emotion: 'calmo', day: '2026-12-14', period: 'manha', today })).toMatch(
+      /^Anotei como você está em 14\/12, na manhã: .+ Calmo\.$/
+    );
+  });
+
+  test('pergunta e recusa', () => {
+    expect(replies.question({ draft: { type: 'createEmotionEntry', emotion: 'ansioso' } })).toBe('Anoto que você está assim: 😰 Ansioso?');
+    expect(replies.refusal.emotionOnlySelf('Maria')).toBe('Como Maria está, só Maria anota; o registro de emoção é de cada um.');
+  });
+});

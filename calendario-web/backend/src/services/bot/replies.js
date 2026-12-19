@@ -1,7 +1,8 @@
 // As frases prontas do robô, num arquivo só. A IA não escreve a resposta: o
 // código preenche estas frases com os dados do banco. Datas e horas no
 // formato do Brasil ("terça, 22/12, às 9h").
-const { dayOfWeekFromKey } = require('../../utils/dayKey');
+const { dayOfWeekFromKey, addDaysToKey } = require('../../utils/dayKey');
+const { EMOTION_LABELS } = require('../../constants/emotions');
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
@@ -65,7 +66,28 @@ function everyDays(daysOfWeek) {
   return `${every} ${joinWords(order.map((d) => WEEKDAYS[d]))}`;
 }
 
+const PERIOD_WORDS = { madrugada: 'madrugada', manha: 'manhã', tarde: 'tarde', noite: 'noite' };
+const PERIOD_ARTICLE = { madrugada: 'na', manha: 'na', tarde: 'à', noite: 'à' };
+
+// "😴 Cansado" (a emoção pelo rótulo das telas).
+function emotionLabel(emotion) {
+  const found = EMOTION_LABELS[emotion];
+  return found ? `${found.emoji} ${found.label}`.trim() : emotion;
+}
+
+// "nesta manhã", "ontem à noite", "em 15/12, na madrugada".
+function emotionWhen({ day, period, today }) {
+  const word = PERIOD_WORDS[period] || period;
+  if (day === today) return `nesta ${word}`;
+  const at = `${PERIOD_ARTICLE[period] || 'na'} ${word}`;
+  if (day === addDaysToKey(today, -1)) return `ontem ${at}`;
+  return `em ${shortDate(day)}, ${at}`;
+}
+
 const done = {
+  createEmotionEntry({ emotion, day, period, today }) {
+    return `Anotei como você está ${emotionWhen({ day, period, today })}: ${emotionLabel(emotion)}.`;
+  },
   // Rotina conectada (habito-tarefa).
   createRoutine({ title, daysOfWeek, time, ownerName, both }) {
     const whose = both ? ' para cada um de vocês' : ownerName ? ` de ${ownerName}` : '';
@@ -161,6 +183,9 @@ function question({ missing = [], draft = {}, aiQuestion = null }) {
   if (missing.includes('owner')) {
     return draft && draft.type === 'createRoutine' ? `De quem é a rotina ${title}?` : `De quem é a tarefa ${title}?`;
   }
+  if (draft && draft.type === 'createEmotionEntry' && draft.emotion) {
+    return `Anoto que você está assim: ${emotionLabel(draft.emotion)}?`;
+  }
   if (aiQuestion) return aiQuestion;
   return title ? `Confirma ${title}?` : 'Pode explicar melhor?';
 }
@@ -178,6 +203,7 @@ const refusal = {
   recurringDay: (title) =>
     `${title} se repete; por aqui eu só mudo a hora de todas as vezes. Para mudar o dia, use o Calendário.`,
   nothingToChange: (title) => `Não vi o que mudar em ${title}.`,
+  emotionOnlySelf: (name) => `Como ${name} está, só ${name} anota; o registro de emoção é de cada um.`,
 };
 
 const pending = {

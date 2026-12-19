@@ -34,7 +34,7 @@ async function executeAction(action, { team, requesterId, confirmedBy = null, me
   if (!entry) return { status: 'refused', line: replies.refusal.notYet(label) };
 
   const requester = String(requesterId);
-  const ctx = { team, requesterId: requester, nameOf: await namesOf(team), today: dayKeyFromDate(now) };
+  const ctx = { team, requesterId: requester, nameOf: await namesOf(team), today: dayKeyFromDate(now), now };
 
   if (entry.precheck) {
     const refusal = await entry.precheck(action, ctx);

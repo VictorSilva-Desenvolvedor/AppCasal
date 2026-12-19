@@ -269,21 +269,9 @@ describe('duas ou mais coisas na mesma mensagem (UC9)', () => {
 });
 
 // Pagar parcela, salvar filme, lançar gasto, corrigir e apagar compromisso
-// passaram a executar em acoes-restantes (tests/integration/services/bot/restantes.test.js).
+// passaram a executar em acoes-restantes (tests/integration/services/bot/restantes.test.js);
+// registrar sentimento ("meio cansado hoje") em tests/integration/services/bot/emotion.test.js.
 describe('tipos da Entrega 2 e casos fora do alcance (UC10)', () => {
-  test.each([['createEmotionEntry', 'registrar sentimento']])('%s: "ainda não faço isso por aqui", sem gravar', async (type, label) => {
-    aiReturns({ actions: [action(type, {})] });
-    const out = await send('qualquer');
-    expect(out).toMatchObject({ outcome: 'refused', reply: `Ainda não faço isso por aqui (${label}).`, actions: [] });
-    expect(await BotAction.countDocuments()).toBe(0);
-  });
-
-  test('"meio cansado hoje": entende o sentimento, mas recusa explicando', async () => {
-    aiReturns({ actions: [action('createEmotionEntry', { emotion: 'cansado', person: 'victor', period: 'manha' })] });
-    const out = await send('meio cansado hoje');
-    expect(out.outcome).toBe('refused');
-  });
-
   test('rotina semanal: cria só o compromisso semanal e a resposta leva o aviso', async () => {
     aiReturns({
       actions: [action('createEvent', { title: 'Psicólogo', date: '2026-12-23', time: '15:00', recurrence: 'weekly', daysOfWeek: [3] })],

@@ -15,6 +15,7 @@ const BotPending = require('../../../../src/models/BotPending');
 const BotAction = require('../../../../src/models/BotAction');
 const FinanceEntry = require('../../../../src/models/FinanceEntry');
 const WatchlistItem = require('../../../../src/models/WatchlistItem');
+const EmotionEntry = require('../../../../src/models/EmotionEntry');
 const posterSearch = require('../../../../src/services/posterSearch');
 const db = require('../../../helpers/db');
 const { useFakeAi, aiReturns, aiSpy } = require('../../../helpers/fakeAi');
@@ -216,6 +217,9 @@ async function expectDone(a, phrase) {
       const routine = await Routine.findOne({ name: a.title, owner: users[owner]._id });
       expect(routine).toMatchObject({ time: a.time, daysOfWeek: a.daysOfWeek });
     }
+  } else if (a.type === 'createEmotionEntry') {
+    const entry = await EmotionEntry.findOne({ user: users[a.person]._id, emotion: a.emotion });
+    expect(entry).toMatchObject({ day: a.day, period: a.period });
   } else if (a.type === 'createRecurringBill') {
     const entries = await FinanceEntry.find({ description: a.description }).sort({ date: 1 });
     expect(entries).toHaveLength(a.months);

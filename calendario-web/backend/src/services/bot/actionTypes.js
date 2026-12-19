@@ -47,12 +47,12 @@ const ACTION_TYPES = {
   // itemId: a rotina (R1); date: um dia da semana a pular (hoje, se não disser).
   skipRoutineWeek: { label: 'pular a semana da rotina', fields: ['itemId', 'date'] },
   // Registrar como a pessoa está (EmotionEntry). Pedido do usuário na revisão
-  // das frases (18/12/2026); nenhuma tarefa do roadmap previa o nome. Ainda não
-  // existe a ação em services/actions/: até lá o robô responde que não faz.
+  // das frases (18/12/2026, frase 41). A faixa é conferida pelo código
+  // (actionTable.js): sem faixa, ou com faixa que ainda não chegou, vale a de
+  // agora, inclusive a madrugada.
   createEmotionEntry: {
     label: 'registrar sentimento',
     fields: ['emotion', 'intensity', 'person', 'day', 'period'],
-    delivery: 2,
   },
 };
 

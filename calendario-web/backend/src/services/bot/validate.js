@@ -2,7 +2,7 @@
 // Função pura (sem banco): usa a tradução dos IDs curtos montada por
 // buildContext. Devolve { ok: true, action } com `action.ids` (os IDs do banco
 // e as pessoas) ou { ok: false, reason }. O que não passa é descartado.
-const { ACTION_TYPES } = require('./actionTypes');
+const { ACTION_TYPES, EMOTIONS } = require('./actionTypes');
 const { addDaysToKey } = require('../../utils/dayKey');
 
 // Que tipo de item cada ação cita em `itemId` (pagar parcela aceita a parcela
@@ -123,6 +123,12 @@ function validateAction(input, { refs, today }) {
   }
   if (action.type === 'updateEvent') {
     if (action.onlyFor) ids.onlyForUserId = person(refs, action.onlyFor);
+  }
+  if (action.type === 'createEmotionEntry') {
+    if (!EMOTIONS.includes(action.emotion)) return fail(`emoção fora da lista: ${action.emotion}`);
+    ids.personUserId = action.person ? person(refs, action.person) : refs.sender;
+    if (!action.day) action.day = today;
+    if (action.day > today) return fail(`sentimento em dia futuro: ${action.day}`);
   }
   if (action.type === 'createHabit') {
     if (!action.title) return fail('hábito sem nome');
