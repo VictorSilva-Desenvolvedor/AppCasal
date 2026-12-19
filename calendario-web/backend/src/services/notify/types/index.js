@@ -8,4 +8,5 @@ require('./couple');
 require('./routines');
 require('./attendance');
 require('./google');
+require('./whatsapp');
 require('../sources');
