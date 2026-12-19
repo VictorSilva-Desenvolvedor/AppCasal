@@ -216,7 +216,7 @@ As demais respostas da segunda rodada estão em
       quando algo muda, com o contexto do dia (o que já foi feito, sequências, humor, o que o
       parceiro fez, os últimos textos enviados) e o tom escolhido
       depends-on: [avisos-essenciais, frases-de-teste]
-- [ ] **ajustes-de-avisos** — por pessoa, em Configurações: famílias ligadas e desligadas, o que
+- [x] **ajustes-de-avisos** — (18/12/2026; publicada) por pessoa, em Configurações: famílias ligadas e desligadas, o que
       toca e o que não toca, nível, tom (direto, carinhoso, brincalhão), silêncio à noite e
       pausar por 2h
       depends-on: [avisos-essenciais]

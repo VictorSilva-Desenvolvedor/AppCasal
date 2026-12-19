@@ -296,3 +296,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Ajuste automático com base no que a pessoa ignora (`medir-avisos`).
 - Apagar do banco as chaves antigas.
 - Silêncio diferente por dia da semana.
+
+## Publicação (18/12/2026)
+
+Publicada no main às 22h30, deploy ok. Conta Teste: GET /settings traz notify e 8 famílias; pausar 2h e retomar respondem 200; a página /app/configuracoes/avisos abre em 390 px sem erro de script. Sobre o aviso do par preso no silêncio: fica o que já estava decidido em fila-de-avisos e avisos-essenciais (vence na noite e fica no sino). Falta: Missão 17 no celular.
