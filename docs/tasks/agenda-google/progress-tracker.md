@@ -1,6 +1,6 @@
 # Tarefa: Agenda do Google recebe os compromissos do app
 
-**Status**: Brainstormed · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: calendario-enxuto, habito-tarefa (e, por meio delas, acoes-do-robo, acoes-restantes, fila-de-avisos, servidor-na-vps)
+**Status**: Em andamento (missões 1 a 17 feitas; 18 e 19 esperam as credenciais do dono) · **Tipo**: Full-stack · **Criada**: 2026-12-17 · **Roadmap**: app-ativo · **Entrega**: 3 · **Depende de**: calendario-enxuto, habito-tarefa (e, por meio delas, acoes-do-robo, acoes-restantes, fila-de-avisos, servidor-na-vps)
 
 ## Pesquisa e diferenças do código (19/12/2026)
 
@@ -218,8 +218,8 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [x] Missão 15: Backend — as ações de compromisso pedem uma rodada imediata — verify: test (UC21) (o empurrão fica em `actions/announce.js`, por onde todas passam)
 - [x] Missão 16: Frontend — cartão "Google Agenda" em Configurações, um por pessoa: conectar (pelo navegador), estado, última ida, erro, reconectar, desconectar, reenviar tudo; mostra se o par já conectou a dele — verify: build (só o funcional; o roteiro de Aparência fica pendente)
 - [x] Missão 17: Frontend — texto de estado do cartão como função pura — verify: test (UC22)
-- [ ] Missão 18: Infra — cadastro do app no Google (tela de consentimento publicada, endereço de retorno no domínio da VPS), chaves e chave de cifra nas variáveis da VPS — verify: build
-- [ ] Missão 19: Verificação — nas duas contas Google reais, criar no app os casos estranhos da tabela, um compromisso dos dois e um só de uma pessoa, e conferir as datas e quem recebeu no Google Agenda ao longo de um ano; anotar o resultado em `docs/tasks/agenda-google/pesquisa.md` — verify: build
+- [ ] Missão 18: Infra — cadastro do app no Google (tela de consentimento publicada, endereço de retorno no domínio da VPS), chaves e chave de cifra nas variáveis da VPS — verify: build (pendente: o dono segue o passo a passo do começo deste plano; o código já está pronto e desligado sem as variáveis)
+- [ ] Missão 19: Verificação — nas duas contas Google reais, criar no app os casos estranhos da tabela, um compromisso dos dois e um só de uma pessoa, e conferir as datas e quem recebeu no Google Agenda ao longo de um ano; anotar o resultado em `docs/tasks/agenda-google/pesquisa.md` — verify: build (pendente: conferir também `BYSETPOS`, `WKST`, `BYMONTHDAY=-1`, `EXDATE;TZID`, recriar um apagado e o domínio da Vercel como domínio autorizado)
 
 ## Como saber que ficou pronto
 
