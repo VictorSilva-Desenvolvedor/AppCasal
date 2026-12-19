@@ -19,6 +19,8 @@ const WhatsappLink = require('../../models/WhatsappLink');
 const BotMessage = require('../../models/BotMessage');
 const BotAction = require('../../models/BotAction');
 const Habit = require('../../models/Habit');
+const BotPending = require('../../models/BotPending');
+const crypto = require('crypto');
 const { readGroupMessage } = require('./filter');
 const { statusOf } = require('./status');
 const { sendToGroup, reactInGroup, MARK, PREFIX } = require('./sendToGroup');
@@ -201,6 +203,74 @@ async function handleText({ team, link, msg, authorId, at }) {
   await respond({ team, msg, result, botMessage: result.messageId });
 }
 
+// Marca "confira" no que a mensagem fez e avisa quem pediu (G.confira).
+async function markForReview(team, messageId, at) {
+  const open = await BotAction.find({ team, message: messageId, undoneAt: null, needsReview: false });
+  const notify = require('../notify/sources/bot');
+  for (const a of open) {
+    a.needsReview = true;
+    await a.save();
+    await notify.reviewNeeded(a, { now: at }).catch((err) => console.error('[whatsapp] falha ao agendar o "confira":', err.message));
+  }
+}
+
+// Mensagem editada: se nada foi mexido depois, desfaz e refaz com o texto
+// novo; se alguém já mexeu, ou se o texto novo não veio, "confira".
+async function handleEdit({ team, link, msg, at }) {
+  const orig = await BotMessage.findOne({ team, source: 'whatsapp', clientId: msg.targetId });
+  if (!orig || !orig.author || orig.deletedInGroupAt) return;
+  const authorId = String(orig.author);
+
+  if (!msg.text) {
+    if (orig.editedAt) return;
+    orig.editedAt = at;
+    await orig.save();
+    await markForReview(team, orig._id, at);
+    return;
+  }
+  if (msg.text === orig.text) return;
+  // Os dois avisos da mesma edição: o segundo acha o refeito e para aqui.
+  const clientId = `${msg.targetId}#${crypto.createHash('sha1').update(msg.text).digest('hex').slice(0, 10)}`;
+  if (await BotMessage.exists({ team, source: 'whatsapp', clientId })) return;
+
+  const open = await BotAction.find({ team, message: orig._id, undoneAt: null });
+  if (open.length) {
+    const { makeActor } = require('../actions/actor');
+    const { previewUndo } = require('../actions/undoAction');
+    const actor = makeActor({ userId: authorId, team, source: 'app' });
+    for (const a of open) {
+      if ((await previewUndo(a._id, { actor })).status === 'refused') {
+        orig.editedAt = at;
+        await orig.save();
+        await markForReview(team, orig._id, at);
+        return;
+      }
+    }
+    const { undo } = require('../bot/undo');
+    await undo({ team, userId: authorId, messageId: orig._id, confirm: true, now: at });
+  }
+  // A pergunta nascida da mensagem antiga deixa de valer.
+  await BotPending.deleteMany({ team, message: orig._id });
+  orig.editedAt = at;
+  await orig.save();
+
+  const key = { remoteJid: link.groupJid, id: msg.targetId, fromMe: Boolean(msg.fromMe), participant: msg.authorJids[0] };
+  const { receive } = require('../bot/receive');
+  const result = await receive({ source: 'whatsapp', team, authorId, text: msg.text, clientId, now: at });
+  await BotMessage.updateOne({ _id: result.messageId }, { editedAt: at });
+  await respond({ team, msg: { key, text: msg.text }, result, botMessage: result.messageId });
+}
+
+// Apagada no grupo: nada é desfeito (decisão do roadmap); a mensagem fica
+// marcada e a pergunta nascida dela é cancelada sem gravar o palpite.
+async function handleDelete({ team, msg, at }) {
+  const orig = await BotMessage.findOne({ team, source: 'whatsapp', clientId: msg.targetId });
+  if (!orig || orig.deletedInGroupAt) return;
+  orig.deletedInGroupAt = at;
+  await orig.save();
+  await BotPending.deleteMany({ team, message: orig._id });
+}
+
 async function process(team, event, data, at) {
   if (event === 'send.message') return; // o que o próprio número mandou pela Evolution
   const msg = readGroupMessage(event, data);
@@ -209,6 +279,9 @@ async function process(team, event, data, at) {
   const link = await WhatsappLink.findOne({ team }).lean();
   if (!link || !link.groupJid || statusOf(link) !== 'connected') return;
   if (isOwn(msg, link)) return;
+  // Edição e apagar: o autor é o da mensagem original, já gravada.
+  if (msg.kind === 'edit') return handleEdit({ team, link, msg, at });
+  if (msg.kind === 'delete') return handleDelete({ team, msg, at });
   const authorId = authorOf(msg, link);
   if (!authorId) return log('autor desconhecido');
   if (tooOld(msg, link, at)) return log('antiga');

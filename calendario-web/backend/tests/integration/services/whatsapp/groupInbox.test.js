@@ -347,3 +347,94 @@ describe('UC11: "desfaz" pelo grupo', () => {
     expect(evo.reactions).toHaveLength(0);
   });
 });
+
+describe('UC12: mensagem editada', () => {
+  const NotificationJob = require('../../../../src/models/NotificationJob');
+  const edited = (id, text, type = 14) => ({
+    event: 'messages.edited',
+    instance: 'appcasal',
+    data: { key: { remoteJid: GROUP, id, fromMe: false, participant: MARIA_LID }, type, editedMessage: text === null ? {} : { conversation: text } },
+  });
+  const updated = (id, text) => ({
+    event: 'messages.update',
+    instance: 'appcasal',
+    data: { keyId: id, remoteJid: GROUP, fromMe: false, participant: MARIA_LID, status: 'SERVER_ACK', message: { editedMessage: { message: { conversation: text } } } },
+  });
+  const byText = () =>
+    aiReturns(({ message }) => ({
+      actions: [action('createEvent', { title: 'Dentista', date: message.includes('sexta') ? '2026-12-25' : '2026-12-24', time: '15:00', recurrence: 'none' })],
+    }));
+
+  test('texto novo e item intacto: desfaz e refaz; os dois avisos da mesma edição valem uma vez', async () => {
+    byText();
+    await post(textMsg('dentista quinta 15h', { id: 'WE1' }));
+    await post(edited('WE1', 'dentista sexta 15h'));
+    await post(updated('WE1', 'dentista sexta 15h'));
+    const events = await Event.find({ title: 'Dentista' });
+    expect(events).toHaveLength(1);
+    expect(events[0].date.toISOString().slice(0, 10)).toBe('2026-12-25');
+    expect(aiSpy()).toHaveBeenCalledTimes(2);
+    expect((await BotMessage.findOne({ clientId: 'WE1' })).editedAt).not.toBeNull();
+    const redo = await BotMessage.findOne({ clientId: /^WE1#/ });
+    expect(redo).toMatchObject({ text: 'dentista sexta 15h', outcome: 'done' });
+    expect(redo.editedAt).not.toBeNull();
+    expect(evo.sent.at(-1).text).toBe(`${MARK}🤖 Dentista, sex 25/12 às 15h`);
+  });
+
+  test('item já mexido no app: fica como está e ganha "confira"', async () => {
+    byText();
+    await post(textMsg('dentista quinta 15h', { id: 'WE2' }));
+    await Event.updateOne({ title: 'Dentista' }, { $set: { title: 'Dentista da Maria' } });
+    await post(edited('WE2', 'dentista sexta 15h'));
+    const events = await Event.find();
+    expect(events).toHaveLength(1);
+    expect(events[0].title).toBe('Dentista da Maria');
+    expect((await BotAction.findOne()).needsReview).toBe(true);
+    expect(aiSpy()).toHaveBeenCalledTimes(1);
+  });
+
+  test('edição sem texto legível: "confira" e aviso ao autor', async () => {
+    byText();
+    await post(textMsg('dentista quinta 15h', { id: 'WE3' }));
+    await post(edited('WE3', null));
+    expect(await Event.countDocuments()).toBe(1);
+    expect((await BotAction.findOne()).needsReview).toBe(true);
+    const job = await NotificationJob.findOne({ type: 'G.confira' });
+    expect(String(job.user)).toBe(String(maria._id));
+  });
+
+  test('edição de uma pergunta em aberto: a pergunta é cancelada e o texto novo é tratado', async () => {
+    aiReturns(({ message }) =>
+      message === 'marca o dentista'
+        ? { decision: 'ask', actions: [], missing: ['dia'], question: 'Que dia?' }
+        : { actions: [action('createEvent', { title: 'Dentista', date: '2026-12-24', time: '15:00', recurrence: 'none' })] }
+    );
+    await post(textMsg('marca o dentista', { id: 'WE4' }));
+    expect(await BotPending.countDocuments()).toBe(1);
+    await post(edited('WE4', 'marca o dentista quinta 15h'));
+    expect(await BotPending.countDocuments()).toBe(0);
+    expect(await Event.countDocuments()).toBe(1);
+  });
+});
+
+describe('UC13: mensagem apagada', () => {
+  const deleted = (id) => ({ event: 'messages.delete', instance: 'appcasal', data: { remoteJid: GROUP, id, fromMe: false, participant: MARIA_LID, status: 'DELETED' } });
+
+  test('nada é desfeito e a mensagem fica marcada', async () => {
+    dentist();
+    await post(textMsg('dentista quinta 15h', { id: 'WX1' }));
+    await post(deleted('WX1'));
+    expect(await Event.countDocuments()).toBe(1);
+    expect((await BotMessage.findOne({ clientId: 'WX1' })).deletedInGroupAt).not.toBeNull();
+    expect(evo.sent).toHaveLength(1);
+  });
+
+  test('a pergunta nascida dela é cancelada sem gravar o palpite', async () => {
+    aiReturns({ actions: [action('createEvent', { title: 'Aniversário da Ana', date: '2026-12-19', category: 'aniversario' })] });
+    await post(textMsg('aniversário da Ana amanhã', { id: 'WX2' }));
+    expect(await BotPending.countDocuments()).toBe(1);
+    await post(deleted('WX2'));
+    expect(await BotPending.countDocuments()).toBe(0);
+    expect(await Event.countDocuments()).toBe(0);
+  });
+});
