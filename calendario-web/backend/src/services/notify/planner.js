@@ -216,4 +216,4 @@ async function balanceDayForAll({ dayKey, now = new Date() } = {}) {
   return plans;
 }
 
-module.exports = { FLOOR, CEILING, DEFAULT_REACTIVE, UNGROUP_GAIN, dayPlanFor, countDay, balanceDay, balanceDayForAll, isReactive };
+module.exports = { FLOOR, CEILING, DEFAULT_REACTIVE, UNGROUP_GAIN, dayPlanFor, countDay, reactiveAverage, balanceDay, balanceDayForAll, isReactive };

@@ -130,3 +130,39 @@ describe('UC8: pausar e retomar', () => {
     expect(res.body.notify.timedBreaksQuiet).toBe(false);
   });
 });
+
+describe('UC10: lista de famílias e tipos, e estimativa', () => {
+  test('a resposta traz as oito famílias, os tipos com nome, nível e estado', async () => {
+    await put({ notify: { mutedTypes: ['A.contagem'], families: { F: false } } });
+    const res = await get();
+    const { families } = res.body.notifyCatalog;
+    expect(families.map((f) => f.letter)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    const a = families.find((f) => f.letter === 'A');
+    expect(a).toMatchObject({ name: 'Compromissos', on: true, sound: 'app' });
+    expect(a.types.find((t) => t.code === 'A.1h')).toEqual({ code: 'A.1h', label: '1 hora antes', level: 'essencial', on: true });
+    expect(a.types.find((t) => t.code === 'A.contagem')).toMatchObject({ on: false });
+    expect(families.find((f) => f.letter === 'F').on).toBe(false);
+    expect(['on', 'off', 'mixed']).toContain(a.suggested);
+    // O aviso de teste não é escolha de ninguém.
+    expect(families.flatMap((f) => f.types).map((t) => t.code)).not.toContain('G.teste');
+  });
+
+  test('estimativa por nível: o mais leve nunca passa o mais cheio', async () => {
+    const res = await get();
+    const { estimates } = res.body.notifyCatalog;
+    expect(estimates.essencial).toBeLessThanOrEqual(estimates.medio);
+    expect(estimates.medio).toBeLessThanOrEqual(estimates.completo);
+    expect(estimates.completo).toBeGreaterThanOrEqual(28);
+  });
+
+  test('sem par, a família Casal vem marcada como sem par', async () => {
+    const res = await get();
+    expect(res.body.notifyCatalog.hasPartner).toBe(false);
+    await User.create({ name: 'Maria', password: 'senha123', team: 'principal' });
+    expect((await get()).body.notifyCatalog.hasPartner).toBe(true);
+  });
+
+  test('o tom só aparece quando a IA dos avisos existir', async () => {
+    expect((await get()).body.notifyCatalog.toneAvailable).toBe(false);
+  });
+});

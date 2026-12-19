@@ -2,6 +2,7 @@ const Settings = require('../models/Settings');
 const catalog = require('../services/notify/catalog');
 const preferences = require('../services/notify/preferences');
 const queue = require('../services/notify/queue');
+const preferencesView = require('../services/notify/preferencesView');
 
 const MAX_PAUSE_MINUTES = 24 * 60;
 
@@ -15,15 +16,17 @@ async function getSettingsDoc(userId) {
 
 // O que a tela recebe: o registro, com as preferências de aviso que valem
 // agora (traduzidas das chaves antigas enquanto a pessoa não salvou).
-function present(settings) {
+// Junto, a lista de famílias e tipos e a estimativa por nível (página Avisos).
+async function present(settings) {
   const out = settings.toObject();
+  out.notifyCatalog = await preferencesView.describeFor(settings.user, out);
   out.notify = preferences.effective(out);
   return out;
 }
 
 async function get(req, res) {
   const settings = await getSettingsDoc(req.userId);
-  res.json(present(settings));
+  res.json(await present(settings));
 }
 
 async function update(req, res) {
@@ -104,7 +107,7 @@ async function update(req, res) {
       console.error('[avisos] aplicar preferências na fila falhou:', err.message);
     }
   }
-  res.json(present(settings));
+  res.json(await present(settings));
 }
 
 module.exports = { get, update };
