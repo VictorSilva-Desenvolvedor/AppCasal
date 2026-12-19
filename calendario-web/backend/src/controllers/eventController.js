@@ -4,6 +4,7 @@ const { createEvent, DEFAULT_REMINDER_OFFSETS } = require('../services/actions/c
 const { appActor } = require('../services/actions/actor');
 const { updateEvent, EDITABLE } = require('../services/actions/updateEvent');
 const { deleteEvent } = require('../services/actions/deleteEvent');
+const { changeOccurrence } = require('../services/actions/eventOccurrence');
 
 async function list(req, res) {
   const events = await Event.find({ team: req.userTeam }).populate('creator', 'name').sort({ date: 1 });
@@ -92,9 +93,27 @@ async function patch(req, res) {
   res.json(event);
 }
 
+// Uma vez de um compromisso que se repete: "só este dia" ou "este e os
+// próximos", para mudar ou apagar. Corpo: { day, scope, remove?, changes? }.
+async function occurrence(req, res) {
+  const { day, scope, remove: shouldRemove, changes } = req.body || {};
+  const picked = {};
+  for (const key of EDITABLE) {
+    if (changes && changes[key] !== undefined) picked[key] = changes[key];
+  }
+  const result = await changeOccurrence(appActor(req), {
+    eventId: req.params.id,
+    day,
+    scope,
+    remove: Boolean(shouldRemove),
+    changes: picked,
+  });
+  res.json({ event: result.event || null, created: result.created || null });
+}
+
 async function remove(req, res) {
   await deleteEvent(appActor(req), { eventId: req.params.id });
   res.status(204).send();
 }
 
-module.exports = { list, create, update, patch, remove, upcomingReminders };
+module.exports = { list, create, update, patch, occurrence, remove, upcomingReminders };
