@@ -54,6 +54,9 @@ function defaultJobs() {
     // chama a IA quando algum aviso das próximas 3 horas ficou sem linha
     // válida). Os lotes rodam um de cada vez e fora da rodada do minuto.
     { name: 'texto-dos-avisos', cron: '30 6 * * *', run: () => require('./notify/text/batch').writeForAll({ kind: 'morning' }) },
+    // O Google Agenda (agenda-google): confere o que mudou e envia um lote.
+    // Sem as variáveis do Google, não faz nada.
+    { name: 'agenda-google', cron: '* * * * *', run: () => require('./google/sync').runRound() },
     { name: 'refazer-textos', cron: '*/30 7-21 * * *', run: () => require('./notify/text/batch').writeForAll({ kind: 'refresh' }) },
   ];
 }
