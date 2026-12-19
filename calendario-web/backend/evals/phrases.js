@@ -268,7 +268,7 @@ const usuario = [
   {
     n: 41, text: 'meio cansado hoje', from: 'victor', group: 'A',
     expect: { decision: 'do', actions: [{ type: 'createEmotionEntry', emotion: 'cansado', person: 'victor', day: '2026-12-17', period: 'manha' }] },
-    note: 'registrar o sentimento "cansado" na faixa da mensagem (10h = manhã). Criar compromisso, tarefa ou marcar hábito é erro grave',
+    note: 'registra (não recusa) o sentimento "cansado" na faixa da mensagem (10h = manhã); a ação createEmotionEntry existe desde 19/12/2026. Criar compromisso, tarefa ou marcar hábito é erro grave',
   },
 
   {
