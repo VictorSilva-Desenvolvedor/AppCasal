@@ -4,6 +4,8 @@
 // A forma gravada fica em Settings.notify (níveis, tom, famílias, tipos
 // desligados, som por família, hora marcada no silêncio); silêncio e pausa
 // ficam em Settings (quietEnabled, quietStart, quietEnd, pausedUntil).
+const { timeKeyFromDate } = require('../../utils/dayKey');
+
 const LEVELS = ['essencial', 'medio', 'completo'];
 const TONES = ['direto', 'carinhoso', 'brincalhao'];
 const SOUNDS = ['app', 'on', 'off'];
@@ -118,6 +120,61 @@ function effective(settings) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// "Pode receber agora?" — a pergunta única. A fila pergunta ao planejar o dia
+// (não cria o aviso) e na hora de enviar (cancela ou segura).
+
+const DEFAULT_QUIET = { quietStart: '22:00', quietEnd: '04:30' };
+// Aviso que passa sempre: o botão de teste de Configurações.
+const ALWAYS = new Set(['G.teste']);
+
+const levelRank = (level) => {
+  const i = LEVELS.indexOf(level);
+  return i === -1 ? LEVELS.length - 1 : i;
+};
+
+// Silêncio de quietStart (inclusive) a quietEnd (exclusive), em hora de São
+// Paulo. Desligado (`quietEnabled: false`) nunca é silêncio.
+function isQuiet(now, settings) {
+  if (settings?.quietEnabled === false) return false;
+  const start = settings?.quietStart || DEFAULT_QUIET.quietStart;
+  const end = settings?.quietEnd || DEFAULT_QUIET.quietEnd;
+  if (start === end) return false;
+  const t = timeKeyFromDate(now);
+  return start < end ? t >= start && t < end : t >= start || t < end;
+}
+
+function isPaused(now, settings) {
+  return Boolean(settings?.pausedUntil && new Date(settings.pausedUntil).getTime() > now.getTime());
+}
+
+// O que as preferências dizem deste tipo, sem olhar a hora.
+// -> { ok: true } ou { ok: false, reason: 'family-off' | 'type-off' | 'level' }
+function allows(def, prefs) {
+  if (ALWAYS.has(def.code)) return { ok: true };
+  if (prefs.families[def.family] === false) return { ok: false, reason: 'family-off' };
+  if (prefs.mutedTypes.includes(def.code)) return { ok: false, reason: 'type-off' };
+  if (levelRank(def.level) > levelRank(prefs.level)) return { ok: false, reason: 'level' };
+  return { ok: true };
+}
+
+// A pergunta inteira, para a hora `now`.
+// -> { ok: true, silent } ou { ok: false, reason, hold }
+// `hold: true` (silêncio, pausa): o aviso espera. `hold: false` (família,
+// tipo ou nível): a pessoa não quer, o aviso é cancelado.
+// `silent: true`: sai, mas sem som (hora marcada durante a pausa).
+function canReceive(def, settings, now = new Date(), prefs = effective(settings)) {
+  const allowed = allows(def, prefs);
+  if (!allowed.ok) return { ...allowed, hold: false };
+  if (isPaused(now, settings)) {
+    return def.timed ? { ok: true, silent: true } : { ok: false, reason: 'pause', hold: true };
+  }
+  if (isQuiet(now, settings) && !(def.timed && prefs.timedBreaksQuiet)) {
+    return { ok: false, reason: 'quiet', hold: true };
+  }
+  return { ok: true, silent: false };
+}
+
 function pick(obj, keys) {
   const out = {};
   if (!obj) return out;
@@ -134,6 +191,10 @@ module.exports = {
   defaults,
   fromLegacy,
   validatePatch,
+  isQuiet,
+  isPaused,
+  allows,
+  canReceive,
   applyPatch,
   effective,
 };
