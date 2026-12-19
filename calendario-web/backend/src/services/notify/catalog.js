@@ -23,6 +23,8 @@
 //   ainda pode ser criado pelo planejamento (padrão: a validade inteira)
 // - planDay({ user, dayKey, now }) (opcional): o que esta pessoa tem para o dia
 //   -> lista de parâmetros de queue.schedule (sem team/user/type, que a fila põe)
+// - level, label (opcionais; senão vêm de typeInfo.js): o nível mais leve em
+//   que o tipo aparece e o nome dele na página Avisos (ajustes-de-avisos)
 //
 // Botões no aviso (botoes-no-aviso), todos opcionais:
 // - buttons(job, item, now): até três { code, label } (use BUTTONS). Códigos
@@ -56,6 +58,8 @@ const MAX_BUTTONS = 3;
 const SNOOZE_MS = 60 * 60 * 1000;
 const MAX_SNOOZES = 3;
 
+const { infoFor } = require('./typeInfo');
+
 const REQUIRED = ['code', 'family', 'soundGroup', 'priority', 'validityMs', 'build'];
 
 const types = new Map();
@@ -67,7 +71,7 @@ function defineType(def) {
     }
   }
   if (!/^[A-H]\.[a-z0-9-]+$/.test(def.code)) throw new Error(`Código de tipo inválido: ${def.code}`);
-  types.set(def.code, { timed: false, ...def });
+  types.set(def.code, { timed: false, ...def, ...infoFor(def) });
   return types.get(def.code);
 }
 
