@@ -224,3 +224,90 @@ describe('UC6 e UC7: hora de envio', () => {
     expect(seenNow).toBe('2026-12-18T23:50');
   });
 });
+
+describe('UC8 e UC9: a resposta no grupo', () => {
+  test('fez: ✅ na mensagem original (com o autor) e uma linha curta com prefixo', async () => {
+    dentist();
+    await post(textMsg('dentista quinta 15h', { id: 'WD1' }));
+    expect(evo.reactions).toEqual([{ key: { remoteJid: GROUP, id: 'WD1', fromMe: false, participant: MARIA_LID }, reaction: '✅' }]);
+    expect(evo.sent.map((s) => s.text)).toEqual([`${MARK}🤖 Dentista, qui 24/12 às 15h`]);
+    const msg = await BotMessage.findOne({ clientId: 'WD1' });
+    expect(msg.groupReplyIds).toEqual([evo.sent[0].id]);
+  });
+
+  test('cinco ações: a linha diz "e mais 3"', async () => {
+    aiReturns({
+      actions: [1, 2, 3, 4, 5].map((d) => action('createEvent', { title: `Item ${d}`, date: `2026-12-2${d}`, time: '10:00', recurrence: 'none' })),
+    });
+    await post(textMsg('cinco coisas'));
+    expect(evo.sent[0].text).toBe(`${MARK}🤖 Item 1, seg 21/12 às 10h; Item 2, ter 22/12 às 10h e mais 3`);
+  });
+
+  test('falta dado: uma pergunta citando a original, sem ✅', async () => {
+    aiReturns({ decision: 'ask', actions: [], missing: ['dia'], question: 'Que dia é o dentista?' });
+    await post(textMsg('marca o dentista', { id: 'WQ1' }));
+    expect(evo.reactions).toHaveLength(0);
+    expect(evo.sent).toHaveLength(1);
+    const call = evo.calls.find((c) => c.path.includes('sendText'));
+    expect(call.json.quoted).toEqual({
+      key: { remoteJid: GROUP, id: 'WQ1', fromMe: false, participant: MARIA_LID },
+      message: { conversation: 'marca o dentista' },
+    });
+    expect(await BotPending.countDocuments()).toBe(1);
+  });
+
+  test('nada entendido: nenhuma reação e nenhum texto', async () => {
+    aiReturns({ decision: 'ignore', actions: [] });
+    await post(textMsg('que horas você chega?'));
+    expect(evo.reactions).toHaveLength(0);
+    expect(evo.sent).toHaveLength(0);
+    expect((await BotMessage.findOne()).outcome).toBe('not_understood');
+  });
+
+  test('erro numa mensagem que ele ia tratar: ❌', async () => {
+    const { aiFails } = require('../../../helpers/fakeAi');
+    aiFails(Object.assign(new Error('fora do ar'), { code: 'AI_TIMEOUT' }));
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await post(textMsg('dentista quinta 15h'));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(evo.reactions.map((r) => r.reaction)).toEqual(['❌']);
+    expect(evo.sent).toHaveLength(0);
+  });
+});
+
+describe('UC10: responder citando a pergunta do robô', () => {
+  const birthday = () =>
+    aiReturns(({ message }) =>
+      message === 'aniversário da Ana amanhã'
+        ? { actions: [action('createEvent', { title: 'Aniversário da Ana', date: '2026-12-19', category: 'aniversario' })] }
+        : { decision: 'ignore', actions: [] }
+    );
+
+  test('o par responde "sim" citando a pergunta: vale para aquela pergunta', async () => {
+    birthday();
+    await post(textMsg('aniversário da Ana amanhã', { from: 'victor', id: 'WB1' }));
+    const question = evo.sent[0];
+    expect(await BotPending.countDocuments()).toBe(1);
+
+    await post(textMsg('sim', { id: 'WB2', replyTo: question.id }));
+    const event = await Event.findOne({ title: 'Aniversário da Ana' });
+    expect(event).not.toBeNull();
+    expect(await BotPending.countDocuments()).toBe(0);
+    const act = await BotAction.findOne({ itemId: event._id });
+    expect(String(act.requestedBy)).toBe(String(victor._id));
+    expect(String(act.confirmedBy)).toBe(String(maria._id));
+    expect(evo.reactions.map((r) => [r.key.id, r.reaction])).toEqual([['WB2', '✅']]);
+  });
+
+  test('"sim" solto do par não vale para a pergunta do outro', async () => {
+    birthday();
+    await post(textMsg('aniversário da Ana amanhã', { from: 'victor' }));
+    await post(textMsg('sim'));
+    expect(await Event.countDocuments()).toBe(0);
+    expect(await BotPending.countDocuments()).toBe(1);
+    expect(evo.reactions).toHaveLength(0);
+  });
+});

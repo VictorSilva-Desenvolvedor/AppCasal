@@ -23,7 +23,6 @@ const { readGroupMessage } = require('./filter');
 const { statusOf } = require('./status');
 const { sendToGroup, reactInGroup, MARK, PREFIX } = require('./sendToGroup');
 const { shortLine } = require('./groupLine');
-const { dayKeyFromDate } = require('../../utils/dayKey');
 
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const ROBOT_EMOJI = PREFIX.trim();
@@ -91,7 +90,8 @@ async function describe(actionIds) {
   return actions.map((a) => {
     const after = a.after || {};
     const title = after.title || after.name || after.description || habits.get(String(after.habit)) || null;
-    const date = a.itemType === 'Event' && after.date ? dayKeyFromDate(new Date(after.date)) : null;
+    // O dia do compromisso é guardado à meia-noite UTC.
+    const date = a.itemType === 'Event' && after.date ? new Date(after.date).toISOString().slice(0, 10) : null;
     return { title, date, time: a.itemType === 'Event' || a.itemType === 'Routine' ? after.time || null : null };
   });
 }
