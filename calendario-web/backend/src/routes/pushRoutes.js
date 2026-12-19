@@ -4,6 +4,7 @@ const {
   subscribe,
   unsubscribe,
   registerDeviceToken,
+  deviceState,
   unregisterDeviceToken,
   testPush,
   testQueuedPush,
@@ -19,6 +20,7 @@ router.post('/subscribe', subscribe);
 router.post('/unsubscribe', unsubscribe);
 router.post('/device-token', registerDeviceToken);
 router.delete('/device-token', unregisterDeviceToken);
+router.post('/device-state', deviceState);
 router.post('/test', testPush);
 router.post('/test-queued', testQueuedPush);
 

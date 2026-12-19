@@ -6,6 +6,7 @@ const { isPushReady } = require('../services/pushService');
 const notify = require('../services/notify/deliver');
 const queue = require('../services/notify/queue');
 const User = require('../models/User');
+const { reportDeviceState } = require('../services/notify/deviceState');
 
 function getVapidPublicKey(req, res) {
   res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || null });
@@ -56,6 +57,18 @@ async function registerDeviceToken(req, res) {
   );
 
   res.status(201).json({ message: 'Dispositivo registrado para notificações push' });
+}
+
+// POST /api/push/device-state { token, permission, mutedGroups } (medir-avisos):
+// o app relata, a cada abertura, se as notificações estão liberadas e quais
+// grupos de som a pessoa calou no Android.
+async function deviceState(req, res) {
+  try {
+    res.json(await reportDeviceState({ userId: req.userId, ...req.body }));
+  } catch (err) {
+    if (!err.code || !err.status) throw err;
+    res.status(err.status).json({ code: err.code, message: err.message });
+  }
 }
 
 async function unregisterDeviceToken(req, res) {
@@ -125,6 +138,7 @@ module.exports = {
   subscribe,
   unsubscribe,
   registerDeviceToken,
+  deviceState,
   unregisterDeviceToken,
   testPush,
   testQueuedPush,

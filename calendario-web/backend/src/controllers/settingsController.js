@@ -3,6 +3,7 @@ const catalog = require('../services/notify/catalog');
 const preferences = require('../services/notify/preferences');
 const queue = require('../services/notify/queue');
 const preferencesView = require('../services/notify/preferencesView');
+const { deviceStateFor } = require('../services/notify/deviceState');
 
 const MAX_PAUSE_MINUTES = 24 * 60;
 
@@ -21,6 +22,9 @@ async function present(settings) {
   const out = settings.toObject();
   out.notifyCatalog = await preferencesView.describeFor(settings.user, out);
   out.notify = preferences.effective(out);
+  // O que os aparelhos da pessoa relataram (medir-avisos): bloqueado e
+  // grupos calados no Android.
+  out.deviceState = await deviceStateFor(settings.user);
   return out;
 }
 
