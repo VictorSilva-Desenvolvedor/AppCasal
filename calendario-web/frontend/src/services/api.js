@@ -363,6 +363,19 @@ function resendGoogle() {
   return request('/google/resend', { method: 'POST' });
 }
 
+// Conversas do robô no Google Drive do dono (contexto-no-drive).
+function getDriveStatus() {
+  return request('/google/drive/status');
+}
+
+function connectDrive() {
+  return request('/google/drive/connect', { method: 'POST' });
+}
+
+function disconnectDrive() {
+  return request('/google/drive/disconnect', { method: 'POST' });
+}
+
 // WhatsApp do robô (whatsapp-na-vps). Só o espaço dono do número; para os
 // outros, as rotas respondem 404.
 function getWhatsappStatus() {
@@ -797,6 +810,9 @@ export const api = {
   connectGoogle,
   disconnectGoogle,
   resendGoogle,
+  getDriveStatus,
+  connectDrive,
+  disconnectDrive,
   deleteRoutine,
   skipRoutineWeek,
   unskipRoutineWeek,

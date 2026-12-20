@@ -5,7 +5,7 @@ function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-function agoLabel(iso, now) {
+export function agoLabel(iso, now) {
   const minutes = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 60000));
   if (minutes < 1) return 'agora há pouco';
   if (minutes < 60) return `há ${plural(minutes, 'minuto', 'minutos')}`;
