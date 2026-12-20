@@ -267,3 +267,7 @@ Publicada no main (cc8ef69), deploy ok. Na VPS, `NOTIFY_AI_ENABLED=false` no .en
 ### Conferência com a IA de verdade (19/12/2026, à tarde)
 
 `npm run eval:notify -- --write`: carinhoso 9/9 (1/10 descartada), brincalhão 9/9 (0 descartadas). A única chamada do tom direto falhou por erro passageiro; repetida sozinha deu 9/9 sem descarte. Os três tons ficam abaixo de um terço de descarte. `NOTIFY_AI_ENABLED=true` na VPS às 14:04, com a cópia do `.env` em `/root/env-backup-*`. Os textos são refeitos de meia em meia hora, das 7h às 21h.
+
+### Primeira manhã com a IA ligada (20/12/2026)
+
+4 lotes da manhã às 6h30 (gemini-3.5-flash-lite, ~0,9 s, 4/4 aceitos); 5 avisos com linha da IA desde 19/12, 2 já entregues. Na noite de 19/12 os lotes deram http-429 (cota gasta pela rodada das frases) e os avisos saíram com o texto fixo, como previsto.
