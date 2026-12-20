@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção 5 — Fliperama noturno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#0d1220;--painel:#161e31;--painel-2:#1e2842;--borda:#2e3a5a;--texto:#eef2fb;--texto-2:#a3aec8;
+  --led:#3fe08c;--led-escuro:#0f3b28;--ambar:#ffb84d;--victor:#79adff;--clara:#ff86b3;--erro:#ff6b5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Chakra Petch",system-ui,sans-serif;color:var(--texto);background:#070a12;width:1330px;padding:36px 40px 48px}
+.intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px}
+.intro .num{font:700 13px Silkscreen;letter-spacing:.06em;color:var(--led)}
+.intro h1{font:400 38px/1.15 Silkscreen;margin:6px 0 10px}
+.intro p{font-size:17px;line-height:1.45;max-width:640px;color:var(--texto-2)}
+.paleta{display:flex;gap:10px}
+.sw{width:78px;font-size:11.5px;font-weight:600;color:var(--texto-2)}
+.sw i{display:block;height:52px;margin-bottom:6px;border:2px solid #3a4666}
+.fontes{margin-top:10px;font-size:13px;color:var(--texto-2);text-align:right}.fontes b{color:var(--texto)}
+.telas{display:flex;gap:30px}
+.cap{font:400 12px Silkscreen;color:var(--texto-2);margin-bottom:10px}
+.fone{width:390px;height:844px;border-radius:30px;overflow:hidden;background:var(--noite);display:flex;flex-direction:column;box-shadow:0 0 0 10px #232b3d,0 24px 50px rgba(0,0,0,.6);
+  background-image:radial-gradient(rgba(63,224,140,.07) 1px,transparent 1px);background-size:12px 12px}
+.status{height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;font-weight:600;color:var(--texto-2)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+/* canto chanfrado = pixel */
+.px{clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
+.hud{display:flex;align-items:center;justify-content:space-between;padding:4px 16px}
+.jog{display:flex;gap:6px;font:700 12.5px "Chakra Petch";letter-spacing:.06em;text-transform:uppercase}
+.jog span{padding:6px 8px;background:var(--painel);border:2px solid var(--borda)}
+.jog .v{color:var(--victor)}.jog .c{color:var(--clara)}
+.bt{width:44px;height:44px;display:grid;place-items:center;background:var(--painel);border:2px solid var(--borda);color:var(--texto);position:relative}
+.bt .n{position:absolute;top:-6px;right:-6px;background:var(--ambar);color:#241600;font:700 11px Silkscreen;width:20px;height:20px;display:grid;place-items:center}
+.crt{margin:10px 16px 0;background:linear-gradient(180deg,#14304a,#0f1f35);border:2px solid var(--borda);position:relative;display:grid;grid-template-columns:1fr 130px;align-items:end;padding:14px 0 0 16px;overflow:hidden}
+.crt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);pointer-events:none}
+.crt .fase{font:400 11.5px Silkscreen;color:var(--led)}
+.crt h1{font:400 28px/1.1 Silkscreen;margin:6px 0 4px}
+.crt p{font-size:13.5px;color:#c7d2ea;padding-bottom:14px}
+.crt img{width:132px;display:block;margin-bottom:-6px}
+.xp{margin:10px 16px 0;display:flex;align-items:center;gap:8px;font:400 13px Silkscreen;color:var(--ambar)}
+.xp .seg{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.xp .seg i{height:12px;background:var(--painel-2);border:1px solid var(--borda)}
+.xp .seg i.on{background:var(--ambar);border-color:var(--ambar)}
+.tit{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+.tit h2{font:400 16px Silkscreen;color:var(--texto)}
+.tit span{font-size:12.5px;color:var(--texto-2)}
+.lista{margin:0 16px;background:var(--painel);border:2px solid var(--borda)}
+.q{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 12px;border-bottom:2px solid var(--noite)}
+.q:last-child{border:0}
+.hr{font:400 13px Silkscreen;color:var(--led);width:44px;flex:none}
+.sel{width:26px;height:26px;flex:none;border:2px solid var(--texto-2);margin:0 9px;display:grid;place-items:center}
+.sel.ok{background:var(--led);border-color:var(--led);color:#062414}
+.sel.ok svg{width:18px;height:18px;stroke-width:3}
+.q .tx{flex:1}
+.q b{font-weight:600;font-size:15px;display:block}
+.q small{font-size:12.5px;color:var(--texto-2)}
+.q.feito b{color:var(--texto-2);text-decoration:line-through}
+.tg{font:700 11.5px "Chakra Petch";letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:2px solid}
+.tg.v{color:var(--victor)}.tg.c{color:var(--clara)}.tg.d{color:var(--ambar)}
+.botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
+.ab{min-height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--painel-2);border:2px solid var(--borda);box-shadow:0 4px 0 #0a0e18;font-weight:700;font-size:14.5px}
+.ab i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.ab:nth-child(1) i{background:var(--victor);color:#0b1a33}.ab:nth-child(2) i{background:var(--led);color:#062414}.ab:nth-child(3) i{background:var(--ambar);color:#2a1a00}.ab:nth-child(4) i{background:var(--clara);color:#360b1d}
+.ab svg{width:18px;height:18px;stroke-width:2.4}
+.dock{margin-top:auto;padding:10px 16px 18px}
+.campo{display:flex;align-items:center;gap:10px;background:var(--painel);border:2px solid var(--led);padding:4px 4px 4px 12px}
+.campo .pr{font:700 14px Silkscreen;color:var(--led)}
+.campo span.ph{flex:1;color:var(--texto-2);font-size:15px}
+.campo .go{width:44px;height:44px;background:var(--led);color:#062414;display:grid;place-items:center}
+/* conversa */
+.ch{display:flex;align-items:center;gap:10px;padding:6px 16px 10px;border-bottom:2px solid var(--borda)}
+.ch .tv{width:60px;height:56px;background:#14304a;border:2px solid var(--borda);display:grid;place-items:center;overflow:hidden}
+.ch .tv img{width:58px;margin-top:6px}
+.ch h2{font:400 20px Silkscreen;flex:1}
+.ch h2 small{display:block;font:500 12.5px "Chakra Petch";color:var(--led);margin-top:2px}
+.log{padding:10px 16px;display:flex;flex-direction:column;gap:9px}
+.m{max-width:82%;padding:9px 12px;font-size:14.5px;line-height:1.4;border:2px solid var(--borda);background:var(--painel)}
+.m .w{font:700 12px "Chakra Petch";letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px;display:flex;gap:6px;align-items:center}
+.m.ela{align-self:flex-start;border-color:#6b3a52}.m.ela .w{color:var(--clara)}
+.m.eu{align-self:flex-end;border-color:#2d4c86;background:#17254a}.m.eu .w{color:var(--victor)}
+.gr{font:700 10.5px "Chakra Petch";letter-spacing:.04em;color:#062414;background:var(--led);padding:2px 5px}
+.r{display:flex;gap:8px;align-items:flex-end;align-self:flex-start;max-width:90%}
+.r .av{width:36px;height:36px;flex:none;background:#14304a;border:2px solid var(--borda);overflow:hidden;display:grid;place-items:center}
+.r .av img{width:36px;margin-top:4px}
+.r .m{max-width:none;border-color:var(--led-escuro);background:#0f2a22}
+.r .m .w{color:var(--led)}
+.ok{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ok b{font:400 12px Silkscreen;color:#062414;background:var(--led);padding:4px 8px}
+.ok a{font-weight:700;font-size:13.5px;color:var(--ambar);min-height:36px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.esc{display:flex;gap:8px;margin-top:8px}
+.esc span{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;font-weight:700;font-size:13.5px;border:2px solid var(--led);color:var(--led)}
+.esc span:first-child{background:var(--led);color:#062414}
+.r .m.x{border-color:#6b2a26;background:#2a1414}
+.r .m.x .w{color:var(--erro)}
+.dica{font-size:13px;color:#d9c3c0}
+/* hábitos */
+.hh{display:flex;align-items:center;justify-content:space-between;padding:6px 16px}
+.hh h2{font:400 28px Silkscreen}
+.fl{display:flex;gap:8px;padding:4px 16px 12px}
+.fl span{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;font-weight:700;font-size:13.5px;border:2px solid var(--borda);color:var(--texto-2);background:var(--painel)}
+.fl span.on{border-color:var(--led);color:var(--led)}
+.hab{margin:0 16px 10px;background:var(--painel);border:2px solid var(--borda);padding:12px}
+.hab .t{display:flex;align-items:center;gap:8px}
+.hab .t b{flex:1;font-size:15.5px;font-weight:600}
+.combo{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+.combo b{font:400 22px Silkscreen;color:var(--ambar)}
+.combo small{font:600 12px "Chakra Petch";color:var(--texto-2)}
+.combo .rec{margin-left:auto;font:700 11px "Chakra Petch";letter-spacing:.06em;text-transform:uppercase;color:#2a1a00;background:var(--ambar);padding:3px 6px}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.sem span{text-align:center;font:400 11px Silkscreen;color:var(--texto-2)}
+.sem span i{display:block;height:20px;margin-top:3px;background:var(--painel-2);border:2px solid var(--borda)}
+.sem span.f i{background:var(--led);border-color:var(--led)}
+.sem span.h i{border:2px dashed var(--ambar);background:transparent}
+.sem span.h{color:var(--ambar)}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--borda);background:var(--painel);padding:6px 0 14px}
+.nav span{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 12px "Chakra Petch";color:var(--texto-2)}
+.nav span.on{color:var(--led)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="sino" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+ <symbol id="chk" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
+ <symbol id="v" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
+ <symbol id="moeda" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13"/><path d="M3 10h18M15.5 14.5h2"/></symbol>
+ <symbol id="rosto" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8.8 14.5h6.4M9 10h.01M15 10h.01"/></symbol>
+ <symbol id="env" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+ <symbol id="fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5H4z"/><path d="M10 19.5v-5h4v5"/></symbol>
+ <symbol id="folha" viewBox="0 0 24 24"><path d="M4 20 20 4M8 20h12V8"/></symbol>
+</svg>
+
+<header class="intro">
+ <div>
+  <div class="num">Opção 5 · Fliperama noturno</div>
+  <h1>O sapo é um robô de fliperama</h1>
+  <p>Fundo escuro, o verde de LED da carinha do sapo como cor principal, placar e "combo" nos hábitos. Lúdico e de noite, puxa o robô para o centro; os dois são jogadores 1 e 2. Letra de pixel só em rótulos curtos.</p>
+ </div>
+ <div>
+  <div class="paleta">
+   <div class="sw"><i style="background:#0d1220"></i>Noite<br>#0d1220</div>
+   <div class="sw"><i style="background:#161e31"></i>Painel<br>#161e31</div>
+   <div class="sw"><i style="background:#3fe08c"></i>LED<br>#3fe08c</div>
+   <div class="sw"><i style="background:#ffb84d"></i>Placar<br>#ffb84d</div>
+   <div class="sw"><i style="background:#79adff"></i>P1 Victor<br>#79adff</div>
+   <div class="sw"><i style="background:#ff86b3"></i>P2 Clara<br>#ff86b3</div>
+  </div>
+  <div class="fontes">Rótulos <b>Silkscreen</b> · texto <b>Chakra Petch</b></div>
+ </div>
+</header>
+
+<div class="telas">
+<div><div class="cap">a · Início</div>
+<div class="fone">
+ <div class="status"><span>08:12</span><span>●●● 84%</span></div>
+ <div class="hud"><div class="jog"><span class="v">P1 Victor</span><span class="c">P2 Clara</span></div><span class="bt" aria-label="Avisos"><svg class="i"><use href="#sino"/></svg><span class="n">2</span></span></div>
+ <div class="crt"><div><div class="fase">Fase 21 · dezembro</div><h1>Segunda</h1><p>7 missões hoje.<br>Bora, dupla!</p></div><img src="sapo/sapo-final-sorriso.svg" alt="Robô sapo"></div>
+ <div class="xp">3/7<div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+ <div class="tit"><h2>Hoje</h2><span>Meu dia · Do casal</span></div>
+ <div class="lista">
+  <div class="q"><span class="hr">09:30</span><div class="tx"><b>Dentista</b><small>Clínica Sorriso · Centro</small></div><span class="tg c">Clara</span></div>
+  <div class="q"><span class="hr">19:00</span><div class="tx"><b>Jantar na casa da mãe</b><small>Levar a sobremesa</small></div><span class="tg d">2P</span></div>
+  <div class="q feito"><span class="sel ok"><svg class="i"><use href="#v"/></svg></span><div class="tx"><b>Beber 2 L de água</b><small>Combo 12</small></div><span class="tg v">Victor</span></div>
+  <div class="q"><span class="sel"></span><div class="tx"><b>Pagar a conta de luz</b><small>Vence hoje · R$ 214,90</small></div><span class="tg v">Victor</span></div>
+ </div>
+ <div class="botoes">
+  <div class="ab"><i><svg class="i"><use href="#cal"/></svg></i>Compromisso</div>
+  <div class="ab"><i><svg class="i"><use href="#chk"/></svg></i>Tarefa</div>
+  <div class="ab"><i><svg class="i"><use href="#moeda"/></svg></i>Gasto</div>
+  <div class="ab"><i><svg class="i"><use href="#rosto"/></svg></i>Como estou</div>
+ </div>
+ <div class="dock"><div class="campo"><span class="pr">&gt;</span><span class="ph">Fale com o sapo…</span><span class="go"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<div><div class="cap">b · Conversa com o robô</div>
+<div class="fone">
+ <div class="status"><span>08:14</span><span>●●● 84%</span></div>
+ <div class="ch"><div class="tv"><img src="sapo/sapo-final-feito.svg" alt="Robô sapo"></div><h2>Sapo<small>● online · lê o grupo</small></h2><span class="bt" aria-label="Fechar"><svg class="i"><use href="#fechar"/></svg></span></div>
+ <div class="log">
+  <div class="m ela"><div class="w">P2 Clara <span class="gr">do grupo</span></div>mercado deu 182,40 no débito</div>
+  <div class="r"><span class="av"><img src="sapo/sapo-final-feito.svg" alt=""></span><div class="m"><div class="w">Sapo</div>Gasto de <b>R$ 182,40</b> em Mercado, no débito da Clara.<div class="ok"><b>feito ✓</b><a>Desfazer</a></div></div></div>
+  <div class="m eu"><div class="w">P1 Victor</div>dentista da clara quinta 15h</div>
+  <div class="r"><span class="av"><img src="sapo/sapo-final-pergunta.svg" alt=""></span><div class="m"><div class="w">Sapo ?</div>Quinta, 24/12, às 15h. Na agenda dela ou dos dois?<div class="esc"><span>Dela</span><span>Dos dois</span></div></div></div>
+  <div class="m eu"><div class="w">P1 Victor</div>lembra daquele negócio lá</div>
+  <div class="r"><span class="av"><img src="sapo/sapo-final-erro.svg" alt=""></span><div class="m x"><div class="w">✕ Não entendi</div><span class="dica">Diga o quê e quando, ex.: "trocar o filtro sábado".</span></div></div>
+ </div>
+ <div class="dock"><div class="campo"><span class="pr">&gt;</span><span class="ph">dentista quinta às 15h</span><span class="go"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<div><div class="cap">c · Hábitos</div>
+<div class="fone">
+ <div class="status"><span>08:20</span><span>●●● 83%</span></div>
+ <div class="hh"><h2>Hábitos</h2><span class="bt" aria-label="Novo hábito"><svg class="i"><use href="#mais"/></svg></span></div>
+ <div class="fl"><span class="on">Todos</span><span>P1 Victor</span><span>P2 Clara</span></div>
+ <div class="hab"><div class="t"><b>Beber 2 L de água</b><span class="tg v">Victor</span></div>
+  <div class="sem"><span class="f">S<i></i></span><span class="f">T<i></i></span><span class="f">Q<i></i></span><span class="f">Q<i></i></span><span class="f">S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div>
+  <div class="combo"><b>x12</b><small>combo</small></div></div>
+ <div class="hab"><div class="t"><b>Caminhada de 20 min</b><span class="tg c">Clara</span></div>
+  <div class="sem"><span class="f">S<i></i></span><span>T<i></i></span><span class="f">Q<i></i></span><span class="f">Q<i></i></span><span class="f">S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div>
+  <div class="combo"><b>x4</b><small>combo</small></div></div>
+ <div class="hab"><div class="t"><b>Ler 10 páginas</b><span class="tg d">2P</span></div>
+  <div class="sem"><span>S<i></i></span><span class="f">T<i></i></span><span>Q<i></i></span><span class="f">Q<i></i></span><span>S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div>
+  <div class="combo"><b>x1</b><small>combo</small></div></div>
+ <div class="hab"><div class="t"><b>Remédio da tireoide</b><span class="tg c">Clara</span></div>
+  <div class="sem"><span class="f">S<i></i></span><span class="f">T<i></i></span><span class="f">Q<i></i></span><span class="f">Q<i></i></span><span class="f">S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div>
+  <div class="combo"><b>x41</b><small>combo</small><span class="rec">Recorde</span></div></div>
+ <div class="nav"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#cal"/></svg>Agenda</span><span class="on"><svg class="i"><use href="#folha"/></svg>Hábitos</span><span><svg class="i"><use href="#moeda"/></svg>Contas</span></div>
+</div></div>
+</div>
+</body>
+</html>

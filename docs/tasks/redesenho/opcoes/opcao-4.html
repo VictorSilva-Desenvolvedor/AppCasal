@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção 4 — Diário do casal (editorial)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,800;1,6..72,400;1,6..72,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#f3efe6;--papel-2:#e9e3d6;--tinta:#141414;--tinta-2:#55524b;--regua:#1a1a1a;--vermelho:#b3301d;--verde:#2c6a3f;--victor:#1f4fa3;--clara:#a8295b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Instrument Sans",system-ui,sans-serif;color:var(--tinta);background:#d6d0c3;width:1330px;padding:36px 40px 48px}
+.intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px;border-bottom:3px double var(--tinta);padding-bottom:20px}
+.intro .num{font:700 13px "Instrument Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--vermelho)}
+.intro h1{font:italic 600 50px/1 Newsreader,serif;margin:6px 0 10px}
+.intro p{font:400 18px/1.45 Newsreader,serif;max-width:640px;color:var(--tinta-2)}
+.paleta{display:flex;gap:10px}
+.sw{width:78px;font-size:11.5px;font-weight:600;color:var(--tinta-2)}
+.sw i{display:block;height:52px;margin-bottom:6px;border:1px solid var(--tinta)}
+.fontes{margin-top:10px;font-size:13px;color:var(--tinta-2);text-align:right}.fontes b{color:var(--tinta)}
+.telas{display:flex;gap:30px}
+.cap{font:700 12px "Instrument Sans";letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:10px}
+.fone{width:390px;height:844px;border-radius:30px;overflow:hidden;background:var(--papel);display:flex;flex-direction:column;box-shadow:0 0 0 10px #161616,0 24px 50px rgba(0,0,0,.3)}
+.status{height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;font-weight:600}
+svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.px{padding:0 20px}
+.mast{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--regua);padding:4px 0 8px}
+.mast .casal{font:600 12px "Instrument Sans";letter-spacing:.14em;text-transform:uppercase}
+.mast .casal span{color:var(--victor)}.mast .casal em{font-style:normal;color:var(--clara)}
+.ic{width:44px;height:44px;display:grid;place-items:center;position:relative;border:1px solid var(--regua);border-radius:50%}
+.ic .n{position:absolute;top:-4px;right:-4px;background:var(--vermelho);color:#fff;font:700 10.5px "Instrument Sans";min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
+.titulo{text-align:center;padding:10px 0 6px;border-bottom:3px double var(--regua)}
+.titulo h1{font:800 38px/1 Newsreader,serif;letter-spacing:-.02em}
+.titulo small{display:flex;justify-content:space-between;font:500 11.5px "Instrument Sans";letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2);margin-top:8px}
+.manchete{display:grid;grid-template-columns:1fr 92px;gap:12px;padding:12px 0;border-bottom:1px solid var(--regua);align-items:center}
+.manchete .k{font:700 11px "Instrument Sans";letter-spacing:.14em;text-transform:uppercase;color:var(--vermelho)}
+.manchete h2{font:600 24px/1.12 Newsreader,serif;margin-top:4px}
+.manchete .col{text-align:center;font:italic 400 12px Newsreader,serif;color:var(--tinta-2)}
+.manchete .col img{width:88px;display:block;filter:grayscale(0)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px}
+.sec h3{font:700 11.5px "Instrument Sans";letter-spacing:.16em;text-transform:uppercase}
+.sec span{font:italic 400 14px Newsreader,serif;color:var(--tinta-2)}
+.ln{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;min-height:50px;border-bottom:1px solid #cfc8b8;padding:5px 0}
+.ln .h{font:italic 600 17px Newsreader,serif}
+.ln b{font-weight:600;font-size:15px;display:block}
+.ln small{font-size:12.5px;color:var(--tinta-2)}
+.ln .p{font:700 11px "Instrument Sans";letter-spacing:.1em;text-transform:uppercase}
+.p.v{color:var(--victor)}.p.c{color:var(--clara)}.p.d{color:var(--tinta-2)}
+.qd{width:24px;height:24px;border:1.6px solid var(--tinta);margin-left:12px;display:grid;place-items:center}
+.qd.ok{background:var(--tinta);color:var(--papel)}
+.qd.ok svg{width:16px;height:16px;stroke-width:2.6}
+.ln.feito b{text-decoration:line-through;color:var(--tinta-2)}
+.barra{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--regua);border-bottom:1px solid var(--regua);margin-top:14px}
+.barra span{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12.5px "Instrument Sans";border-right:1px solid var(--regua)}
+.barra span:last-child{border-right:0}
+.dock{margin-top:auto;padding:10px 20px 18px}
+.campo{display:flex;align-items:center;gap:10px;border:1.5px solid var(--regua);padding:4px 4px 4px 6px;background:#fbf9f4}
+.campo img{width:40px}
+.campo span{flex:1;font:italic 400 16px Newsreader,serif;color:var(--tinta-2)}
+.campo .go{flex:none;width:44px;height:44px;background:var(--tinta);color:var(--papel);display:grid;place-items:center}
+/* conversa */
+.ch{display:flex;align-items:center;gap:10px;border-bottom:3px double var(--regua);padding:6px 0 10px}
+.ch img{width:56px}
+.ch h2{font:600 24px/1 Newsreader,serif;flex:1}
+.ch h2 small{display:block;font:500 11.5px "Instrument Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2);margin-top:5px}
+.trans{padding:6px 0}
+.fala{padding:9px 0;border-bottom:1px solid #d6cfbf;font:400 16.5px/1.38 Newsreader,serif}
+.fala .q{font:700 11px "Instrument Sans";letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.fala .q .gr{font-weight:600;letter-spacing:.04em;text-transform:none;border:1px solid var(--verde);color:var(--verde);padding:1px 6px;font-size:11px}
+.fala.robo{padding-left:14px;border-left:3px solid var(--tinta);margin:4px 0;border-bottom:0;display:grid;grid-template-columns:1fr 34px;gap:8px}
+.fala.robo img{width:34px}
+.fala.robo .q{color:var(--tinta)}
+.carimbo{display:inline-block;margin-top:6px;font:700 11.5px "Instrument Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--verde);border:1.6px solid var(--verde);padding:3px 8px;transform:rotate(-2deg)}
+.des{margin-left:12px;font:600 13px "Instrument Sans";text-decoration:underline;text-underline-offset:3px;min-height:36px;display:inline-flex;align-items:center}
+.esc{display:flex;gap:8px;margin-top:6px}
+.esc span{min-height:40px;padding:0 16px;border:1.5px solid var(--tinta);font:600 13.5px "Instrument Sans";display:inline-flex;align-items:center}
+.esc span:first-child{background:var(--tinta);color:var(--papel)}
+.fala.robo.x{border-left-color:var(--vermelho)}
+.xr{font:700 11.5px "Instrument Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--vermelho);display:flex;gap:6px;align-items:center}
+.xr i{font-style:normal;width:18px;height:18px;background:var(--vermelho);color:#fff;display:grid;place-items:center;font-size:11px}
+.dica{font-size:15px;color:var(--tinta-2);font-style:italic}
+/* hábitos */
+.hh{display:flex;align-items:end;justify-content:space-between;border-bottom:3px double var(--regua);padding:6px 0 10px}
+.hh h2{font:800 36px/1 Newsreader,serif}
+.hh small{display:block;font:500 11.5px "Instrument Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2);margin-top:6px}
+.filtro{display:flex;gap:18px;padding:8px 0;border-bottom:1px solid var(--regua)}
+.filtro span{min-height:36px;display:inline-flex;align-items:center;font:600 13.5px "Instrument Sans";color:var(--tinta-2)}
+.filtro span.on{color:var(--tinta);box-shadow:inset 0 -2px 0 var(--vermelho)}
+.tb{width:100%;border-collapse:collapse;margin-top:2px}
+.tb th{font:700 10.5px "Instrument Sans";letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-2);text-align:center;padding:8px 0 6px;border-bottom:1px solid var(--regua)}
+.tb th:first-child{text-align:left}
+.tb td{border-bottom:1px solid #d0c9b9;padding:10px 0;text-align:center;vertical-align:middle}
+.tb td:first-child{text-align:left}
+.tb td b{font:600 16px Newsreader,serif;display:block}
+.tb td small{font:700 10.5px "Instrument Sans";letter-spacing:.1em;text-transform:uppercase}
+.sq{display:inline-block;width:15px;height:15px;border:1.4px solid var(--tinta)}
+.sq.f{background:var(--tinta)}
+.sq.h{border:2px solid var(--vermelho)}
+.num{font:800 24px/1 Newsreader,serif;font-variant-numeric:tabular-nums}
+.num.top{color:var(--vermelho)}
+.nota{margin-top:14px;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;border-top:1px solid var(--regua);padding-top:12px}
+.nota img{width:56px}
+.nota p{font:italic 400 16px/1.35 Newsreader,serif}
+.nota p b{font-style:normal;font-weight:700;font-family:"Instrument Sans";font-size:11px;letter-spacing:.14em;text-transform:uppercase;display:block;color:var(--vermelho)}
+.rod{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--regua);padding:4px 0 14px;background:var(--papel)}
+.rod span{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11.5px "Instrument Sans";color:var(--tinta-2)}
+.rod span.on{color:var(--tinta);box-shadow:inset 0 2px 0 var(--vermelho)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="sino" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+ <symbol id="chk" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></symbol>
+ <symbol id="v" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
+ <symbol id="moeda" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 10h18M15.5 14.5h2"/></symbol>
+ <symbol id="rosto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 14.2a4 4 0 0 0 6.4 0M9 10h.01M15 10h.01"/></symbol>
+ <symbol id="env" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+ <symbol id="fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5H4z"/><path d="M10 19.5v-5h4v5"/></symbol>
+ <symbol id="folha" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/></symbol>
+</svg>
+
+<header class="intro">
+ <div>
+  <div class="num">Opção 4 · Diário do casal</div>
+  <h1>O dia de vocês, como um jornal</h1>
+  <p>Papel-jornal, tinta preta, réguas finas e um único vermelho. A tela inicial é a primeira página do dia; o sapo é o colunista que assina as notas. Sóbrio, adulto, muito texto bem diagramado.</p>
+ </div>
+ <div>
+  <div class="paleta">
+   <div class="sw"><i style="background:#f3efe6"></i>Papel<br>#f3efe6</div>
+   <div class="sw"><i style="background:#e9e3d6"></i>Papel 2<br>#e9e3d6</div>
+   <div class="sw"><i style="background:#141414"></i>Tinta<br>#141414</div>
+   <div class="sw"><i style="background:#55524b"></i>Grafite<br>#55524b</div>
+   <div class="sw"><i style="background:#b3301d"></i>Vermelho<br>#b3301d</div>
+   <div class="sw"><i style="background:#2c6a3f"></i>Visto<br>#2c6a3f</div>
+  </div>
+  <div class="fontes">Títulos <b>Newsreader</b> · texto <b>Instrument Sans</b></div>
+ </div>
+</header>
+
+<div class="telas">
+<div><div class="cap">a · Início</div>
+<div class="fone">
+ <div class="status"><span>08:12</span><span>●●● 84%</span></div>
+ <div class="px">
+  <div class="mast"><span class="casal"><span>Victor</span> &amp; <em>Clara</em></span><span class="ic" aria-label="Avisos"><svg class="i"><use href="#sino"/></svg><span class="n">2</span></span></div>
+  <div class="titulo"><h1>Diário do Casal</h1><small><span>Segunda, 21 de dezembro</span><span>Ed. nº 412</span></small></div>
+  <div class="manchete"><div><div class="k">Manchete do dia</div><h2>Conta de luz vence hoje; jantar com a família às 19h</h2></div><div class="col"><img src="sapo/sapo-final-sorriso.svg" alt="Robô sapo">por Sapo</div></div>
+  <div class="sec"><h3>Hoje</h3><span>3 de 7 feitas · meu dia · do casal</span></div>
+  <div class="ln"><span class="h">9h30</span><div><b>Dentista</b><small>Clínica Sorriso, Centro</small></div><span class="p c">Clara</span></div>
+  <div class="ln"><span class="h">19h</span><div><b>Jantar na casa da mãe</b><small>Levar a sobremesa</small></div><span class="p d">Os dois</span></div>
+  <div class="ln feito"><span class="qd ok"><svg class="i"><use href="#v"/></svg></span><div><b>Beber 2 L de água</b><small>Hábito · 12 dias</small></div><span class="p v">Victor</span></div>
+  <div class="ln"><span class="qd"></span><div><b>Pagar a conta de luz</b><small>R$ 214,90</small></div><span class="p v">Victor</span></div>
+  <div class="barra"><span><svg class="i"><use href="#cal"/></svg>Compromisso</span><span><svg class="i"><use href="#chk"/></svg>Tarefa</span><span><svg class="i"><use href="#moeda"/></svg>Gasto</span><span><svg class="i"><use href="#rosto"/></svg>Como estou</span></div>
+ </div>
+ <div class="dock"><div class="campo"><img src="sapo/sapo-final-sorriso.svg" alt=""><span>Dite uma nota ao sapo…</span><span class="go"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<div><div class="cap">b · Conversa com o robô</div>
+<div class="fone">
+ <div class="status"><span>08:14</span><span>●●● 84%</span></div>
+ <div class="px">
+  <div class="ch"><img src="sapo/sapo-final-feito.svg" alt="Robô sapo"><h2>Conversa com o Sapo<small>Anota para os dois · lê o grupo</small></h2><span class="ic" aria-label="Fechar"><svg class="i"><use href="#fechar"/></svg></span></div>
+  <div class="trans">
+   <div class="fala"><div class="q" style="color:var(--clara)">Clara <span class="gr">do grupo</span></div>mercado deu 182,40 no débito</div>
+   <div class="fala robo"><div><div class="q">Sapo</div>Gasto de R$ 182,40 em Mercado, no débito da Clara.<br><span class="carimbo">feito ✓</span><span class="des">Desfazer</span></div><img src="sapo/sapo-final-feito.svg" alt=""></div>
+   <div class="fala"><div class="q" style="color:var(--victor)">Victor</div>dentista da clara quinta 15h</div>
+   <div class="fala robo"><div><div class="q">Sapo pergunta</div>Quinta, 24/12, às 15h. Na agenda dela ou dos dois?<div class="esc"><span>Dela</span><span>Dos dois</span></div></div><img src="sapo/sapo-final-pergunta.svg" alt=""></div>
+   <div class="fala"><div class="q" style="color:var(--victor)">Victor</div>lembra daquele negócio lá</div>
+   <div class="fala robo x"><div><div class="xr"><i>✕</i>Não entendi</div><span class="dica">Diga o quê e quando, ex.: "trocar o filtro sábado".</span></div><img src="sapo/sapo-final-erro.svg" alt=""></div>
+  </div>
+ </div>
+ <div class="dock"><div class="campo"><span style="padding-left:8px">Ex.: dentista quinta às 15h</span><span class="go"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<div><div class="cap">c · Hábitos</div>
+<div class="fone">
+ <div class="status"><span>08:20</span><span>●●● 83%</span></div>
+ <div class="px">
+  <div class="hh"><div><h2>Hábitos</h2><small>Semana de 15 a 21 de dezembro</small></div><span class="ic" aria-label="Novo hábito"><svg class="i"><use href="#mais"/></svg></span></div>
+  <div class="filtro"><span class="on">Todos</span><span>Victor</span><span>Clara</span></div>
+  <table class="tb">
+   <tr><th>Hábito</th><th>S</th><th>T</th><th>Q</th><th>Q</th><th>S</th><th>S</th><th style="color:var(--vermelho)">D</th><th>Seq.</th></tr>
+   <tr><td><b>Água, 2 L</b><small class="p v">Victor</small></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq h"></i></td><td><span class="num">12</span></td></tr>
+   <tr><td><b>Caminhada</b><small class="p c">Clara</small></td><td><i class="sq f"></i></td><td><i class="sq"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq h"></i></td><td><span class="num">4</span></td></tr>
+   <tr><td><b>Ler 10 pág.</b><small class="p d">Os dois</small></td><td><i class="sq"></i></td><td><i class="sq f"></i></td><td><i class="sq"></i></td><td><i class="sq f"></i></td><td><i class="sq"></i></td><td><i class="sq f"></i></td><td><i class="sq h"></i></td><td><span class="num">1</span></td></tr>
+   <tr><td><b>Remédio</b><small class="p c">Clara</small></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq f"></i></td><td><i class="sq h"></i></td><td><span class="num top">41</span></td></tr>
+   <tr><td><b>Plantas</b><small class="p v">Victor</small></td><td><i class="sq"></i></td><td><i class="sq"></i></td><td><i class="sq f"></i></td><td><i class="sq"></i></td><td><i class="sq"></i></td><td><i class="sq f"></i></td><td><i class="sq h"></i></td><td><span class="num">2</span></td></tr>
+  </table>
+  <div class="nota"><img src="sapo/sapo-final-feito.svg" alt=""><p><b>Nota do colunista</b>Clara chega a 41 dias de remédio sem falhar. O melhor número da semana.</p></div>
+ </div>
+ <div class="rod"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#cal"/></svg>Agenda</span><span class="on"><svg class="i"><use href="#folha"/></svg>Hábitos</span><span><svg class="i"><use href="#moeda"/></svg>Contas</span></div>
+</div></div>
+</div>
+</body>
+</html>

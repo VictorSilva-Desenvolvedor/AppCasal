@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção 2 — Caderno do casal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#fbf8f0; --pauta:#cfe0ea; --margem:#e8a49a; --capa:#2d3e50;
+  --caneta:#1d3d8f; --grafite:#2b2a28; --grafite-2:#5d5a54;
+  --fita-rosa:#f4c6cf; --fita-verde:#cfe6b8; --post:#fff1a8; --post-verde:#dff0c4;
+  --marca:#d1492e; --victor:#1d3d8f; --clara:#b0306a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--grafite);background:#3b4b5c;width:1330px;padding:36px 40px 48px}
+.intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px;color:#f3efe6}
+.intro .num{font:800 14px Figtree;letter-spacing:.14em;text-transform:uppercase;color:#ffd27a}
+.intro h1{font:700 60px/1 Caveat,cursive;margin:4px 0 8px}
+.intro p{font-size:17px;line-height:1.45;max-width:640px;color:#d8dee5}
+.paleta{display:flex;gap:10px}
+.sw{width:78px;font-size:11.5px;font-weight:700;color:#d8dee5}
+.sw i{display:block;height:52px;border-radius:4px;margin-bottom:6px;border:1px solid rgba(255,255,255,.25)}
+.fontes{margin-top:10px;font-size:13px;color:#d8dee5;text-align:right}.fontes b{color:#fff}
+.telas{display:flex;gap:30px}
+.cap{font:800 12px Figtree;letter-spacing:.12em;text-transform:uppercase;color:#d8dee5;margin-bottom:10px}
+.fone{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+  background-color:var(--papel);
+  background-image:linear-gradient(90deg,transparent 47px,var(--margem) 47px 49px,transparent 49px),repeating-linear-gradient(180deg,transparent 0 31px,var(--pauta) 31px 32px);
+  background-position:0 0,0 6px;
+  box-shadow:0 0 0 10px #1b2631,0 24px 50px rgba(0,0,0,.4)}
+.furos{position:absolute;left:14px;top:120px;display:flex;flex-direction:column;gap:150px}
+.furos i{width:14px;height:14px;border-radius:50%;background:#3b4b5c;box-shadow:inset 0 2px 2px rgba(0,0,0,.4)}
+.status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px 0 60px;font-size:13px;font-weight:700}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg{padding:0 16px 0 60px}
+.topo{display:flex;align-items:center;justify-content:space-between;padding-top:4px}
+.nomes{font:700 26px Caveat,cursive;color:var(--grafite)}
+.nomes .v{color:var(--victor)} .nomes .c{color:var(--clara)}
+.btn-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--grafite);border:2px solid var(--grafite);background:var(--papel);position:relative;transform:rotate(-2deg)}
+.btn-ic .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--marca);color:#fff;font:800 11px Figtree;display:grid;place-items:center}
+.dia{display:flex;align-items:flex-end;justify-content:space-between;margin-top:6px}
+.dia h1{font:700 52px/0.9 Caveat,cursive;color:var(--caneta)}
+.dia h1 small{display:block;font:600 14px Figtree;color:var(--grafite-2);margin-top:8px}
+.sapo-fita{position:relative;width:112px;height:104px;background:#fff;padding:6px 6px 0;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:rotate(4deg);margin-bottom:-4px}
+.sapo-fita img{width:100px;display:block}
+.fita{position:absolute;height:20px;width:62px;background:var(--fita-verde);opacity:.92;top:-10px;left:26px;transform:rotate(-6deg);
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 10px)}
+.fita.r{background-color:var(--fita-rosa)}
+h3.mao{font:700 28px/1 Caveat,cursive;color:var(--marca);margin:14px 0 2px;display:flex;justify-content:space-between;align-items:baseline}
+h3.mao span{font:600 13px Figtree;color:var(--grafite-2)}
+.linha{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 0}
+.cx{width:26px;height:26px;margin:0 9px;border:2.2px solid var(--grafite);border-radius:4px 6px 3px 5px;flex:none;position:relative;background:var(--papel)}
+.cx.ok::after{content:"";position:absolute;left:3px;top:-6px;width:10px;height:20px;border:solid var(--marca);border-width:0 4px 4px 0;transform:rotate(40deg)}
+.hr{width:44px;flex:none;font:700 21px/1 Caveat,cursive;color:var(--caneta);text-align:center}
+.linha .tx{flex:1}
+.linha b{font-weight:700;font-size:15px;display:block}
+.linha small{font-size:12.5px;color:var(--grafite-2)}
+.linha.feito b{text-decoration:line-through;text-decoration-color:var(--marca);text-decoration-thickness:2px;color:var(--grafite-2)}
+.quem{font:700 20px Caveat,cursive}
+.quem.v{color:var(--victor)}.quem.c{color:var(--clara)}.quem.d{color:#3d6b22}
+.adesivos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.ad{min-height:58px;background:#fff;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.1);display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:800;font-size:14.5px;position:relative}
+.ad:nth-child(1){transform:rotate(-1.2deg)}.ad:nth-child(2){transform:rotate(1deg)}.ad:nth-child(3){transform:rotate(.8deg)}.ad:nth-child(4){transform:rotate(-1deg)}
+.ad .bola{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+.ad:nth-child(1) .bola{background:#dde6fa;color:var(--caneta)}.ad:nth-child(2) .bola{background:var(--post-verde);color:#2f5f17}.ad:nth-child(3) .bola{background:#fde1d9;color:#a23518}.ad:nth-child(4) .bola{background:var(--post);color:#7a5a00}
+.dock{margin-top:auto;padding:12px 16px 18px 60px}
+.campo{display:flex;align-items:center;gap:8px;border-bottom:2.5px solid var(--grafite);padding:4px 0 6px}
+.campo img{width:40px}
+.campo span{flex:1;font:600 22px Caveat,cursive;color:var(--grafite-2)}
+.campo .env{flex:none;width:44px;height:44px;border-radius:50%;background:var(--caneta);color:#fff;display:grid;place-items:center}
+/* conversa */
+.chat-h{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 60px}
+.chat-h img{width:54px}
+.chat-h h2{font:700 30px/1 Caveat,cursive;color:var(--caneta)}
+.chat-h small{display:block;font-size:12.5px;color:var(--grafite-2);font-weight:600}
+.chat-h .btn-ic{margin-left:auto}
+.notas{padding:8px 16px 0 60px;display:flex;flex-direction:column;gap:10px}
+.fala{font-size:15px;line-height:1.38}
+.fala .quem{display:flex;gap:8px;align-items:center;line-height:1}
+.pill{font:800 10.5px Figtree;letter-spacing:.04em;padding:3px 7px;border-radius:3px;background:var(--fita-verde);color:#2c4f12;transform:rotate(-2deg)}
+.post{background:var(--post-verde);padding:10px 12px 10px 12px;box-shadow:0 2px 6px rgba(0,0,0,.14);position:relative;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.post img{width:32px;margin-top:2px}
+.post.amarelo{background:var(--post)}
+.post.rosa{background:#fde3dc}
+.post:nth-of-type(odd){transform:rotate(-.6deg)}
+.feito-ok{display:inline-block;margin-top:4px;font:700 22px/1 Caveat,cursive;color:#2f6a14}
+.acao{float:right;font-weight:800;font-size:13.5px;color:var(--caneta);text-decoration:underline;text-underline-offset:3px;min-height:36px;display:inline-flex;align-items:center}
+.esc{display:flex;gap:8px;margin-top:8px}
+.esc span{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;border:2px solid var(--grafite);border-radius:20px 16px 22px 14px;font-weight:800;font-size:13.5px;background:#fffdf3}
+.risco{display:flex;align-items:center;gap:8px;font-weight:800;color:#a23518}
+.risco i{font:700 26px/1 Caveat,cursive;color:var(--marca);font-style:normal}
+.dica{font-size:12.5px;color:#4d4b46;margin-top:2px}
+/* hábitos */
+.hab-h{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 0 60px}
+.hab-h h2{font:700 46px/1 Caveat,cursive;color:var(--caneta)}
+.abas{display:flex;gap:0;padding:6px 16px 6px 60px}
+.abas span{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;font-weight:800;font-size:13.5px;border-bottom:3px solid transparent;color:var(--grafite-2)}
+.abas span.on{border-color:var(--marca);color:var(--grafite)}
+.tab{margin:6px 16px 0 60px}
+.dias{display:grid;grid-template-columns:1fr repeat(7,20px);gap:3px;align-items:center;font:700 18px Caveat,cursive;color:var(--grafite-2);text-align:center;height:32px}
+.dias span:first-child{text-align:left}
+.dias .hj{color:var(--marca)}
+.hab{display:grid;grid-template-columns:1fr repeat(7,20px);gap:3px;align-items:center;min-height:64px;border-bottom:1.5px dashed #b9c9d3}
+.hab .nm b{font-size:15px;display:block}
+.hab .nm small{font-size:12.5px;color:var(--grafite-2);display:flex;gap:8px;align-items:center}
+.hab .nm .seq{font:700 20px/1 Caveat,cursive;color:var(--marca)}
+.o{width:20px;height:20px;border-radius:50%;border:2px solid #8a877f;margin:auto}
+.o.f{border-color:var(--caneta);background:var(--caneta)}
+.o.h{border:2.5px dashed var(--marca)}
+.nota-rodape{margin:14px 16px 0 60px;background:var(--post);padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(-.8deg)}
+.nota-rodape img{width:44px}
+.nota-rodape p{font:700 21px/1.1 Caveat,cursive;color:#3c3500}
+.abas-pe{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--capa);color:#c9d3dd;padding:8px 0 14px}
+.abas-pe span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;min-height:48px;justify-content:center}
+.abas-pe span.on{color:#fff}
+.abas-pe span.on svg{color:#ffd27a}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="sino" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+ <symbol id="chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></symbol>
+ <symbol id="moeda" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M15.5 14.5h2"/></symbol>
+ <symbol id="rosto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 14.2a4 4 0 0 0 6.4 0M9 10h.01M15 10h.01"/></symbol>
+ <symbol id="env" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+ <symbol id="fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5H4z"/><path d="M10 19.5v-5h4v5"/></symbol>
+ <symbol id="folha" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/></symbol>
+</svg>
+
+<header class="intro">
+ <div>
+  <div class="num">Opção 2 · Caderno do casal</div>
+  <h1>Um caderno que os dois escrevem</h1>
+  <p>Papel pautado com margem, caneta azul, fita adesiva e post-it. O dia vira uma lista escrita à mão; o sapo cola bilhetes verdes. A letra de mão fica só em datas, nomes e títulos; o resto é texto limpo.</p>
+ </div>
+ <div>
+  <div class="paleta">
+   <div class="sw"><i style="background:#fbf8f0"></i>Papel<br>#fbf8f0</div>
+   <div class="sw"><i style="background:#cfe0ea"></i>Pauta<br>#cfe0ea</div>
+   <div class="sw"><i style="background:#1d3d8f"></i>Caneta<br>#1d3d8f</div>
+   <div class="sw"><i style="background:#d1492e"></i>Marca-texto<br>#d1492e</div>
+   <div class="sw"><i style="background:#dff0c4"></i>Post-it<br>#dff0c4</div>
+   <div class="sw"><i style="background:#2d3e50"></i>Capa<br>#2d3e50</div>
+  </div>
+  <div class="fontes">Mão <b>Caveat</b> · texto <b>Figtree</b></div>
+ </div>
+</header>
+
+<div class="telas">
+<div><div class="cap">a · Início</div>
+<div class="fone">
+ <div class="furos"><i></i><i></i><i></i><i></i></div>
+ <div class="status"><span>08:12</span><span>●●● 84%</span></div>
+ <div class="pg">
+  <div class="topo"><div class="nomes"><span class="v">Victor</span> &amp; <span class="c">Clara</span></div><div class="btn-ic" aria-label="Avisos"><svg class="i"><use href="#sino"/></svg><span class="dot">2</span></div></div>
+  <div class="dia"><h1>segunda, 21/12<small>3 de 7 riscados hoje</small></h1>
+   <div class="sapo-fita"><span class="fita"></span><img src="sapo/sapo-final-sorriso.svg" alt="Robô sapo"></div></div>
+  <h3 class="mao">hoje <span>meu dia · do casal</span></h3>
+  <div class="linha"><span class="hr">9h30</span><div class="tx"><b>Dentista</b><small>Clínica Sorriso, Centro</small></div><span class="quem c">Clara</span></div>
+  <div class="linha"><span class="hr">19h</span><div class="tx"><b>Jantar na casa da mãe</b><small>levar a sobremesa</small></div><span class="quem d">os dois</span></div>
+  <div class="linha feito"><span class="cx ok"></span><div class="tx"><b>Beber 2 L de água</b><small>hábito · 12 dias</small></div><span class="quem v">Victor</span></div>
+  <div class="linha"><span class="cx"></span><div class="tx"><b>Pagar a conta de luz</b><small>vence hoje · R$ 214,90</small></div><span class="quem v">Victor</span></div>
+  <div class="linha"><span class="cx"></span><div class="tx"><b>Ração do Pipoca</b><small>tarefa do dia</small></div><span class="quem c">Clara</span></div>
+  <div class="adesivos">
+   <div class="ad"><span class="bola"><svg class="i"><use href="#cal"/></svg></span>Compromisso</div>
+   <div class="ad"><span class="bola"><svg class="i"><use href="#chk"/></svg></span>Tarefa</div>
+   <div class="ad"><span class="bola"><svg class="i"><use href="#moeda"/></svg></span>Gasto</div>
+   <div class="ad"><span class="bola"><svg class="i"><use href="#rosto"/></svg></span>Como estou</div>
+  </div>
+ </div>
+ <div class="dock"><div class="campo"><img src="sapo/sapo-final-sorriso.svg" alt=""><span>escreva pro sapo…</span><span class="env"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<div><div class="cap">b · Conversa com o robô</div>
+<div class="fone">
+ <div class="furos"><i></i><i></i><i></i><i></i></div>
+ <div class="status"><span>08:14</span><span>●●● 84%</span></div>
+ <div class="chat-h"><img src="sapo/sapo-final-feito.svg" alt="Robô sapo"><div><h2>bilhetes do sapo</h2><small>anota para os dois · lê o grupo</small></div><div class="btn-ic" aria-label="Fechar"><svg class="i"><use href="#fechar"/></svg></div></div>
+ <div class="notas">
+  <div class="fala"><div class="quem c">Clara <span class="pill">DO GRUPO</span></div>mercado deu 182,40 no débito</div>
+  <div class="post"><img src="sapo/sapo-final-feito.svg" alt=""><div>Gasto de <b>R$ 182,40</b> em Mercado, no débito da Clara.<br><span class="feito-ok">feito ✓</span><span class="acao">Desfazer</span></div></div>
+  <div class="fala"><div class="quem v">Victor</div>dentista da clara quinta 15h</div>
+  <div class="post amarelo"><img src="sapo/sapo-final-pergunta.svg" alt=""><div>Quinta, 24/12, às 15h. Na agenda dela ou dos dois?<div class="esc"><span>Dela</span><span>Dos dois</span></div></div></div>
+  <div class="fala"><div class="quem v">Victor</div>lembra daquele negócio lá</div>
+  <div class="post rosa"><img src="sapo/sapo-final-erro.svg" alt=""><div><span class="risco"><i>✗</i>Não entendi.</span><div class="dica">Diga o quê e quando, ex.: "trocar o filtro sábado".</div></div></div>
+ </div>
+ <div class="dock"><div class="campo"><span>dentista quinta às 15h…</span><span class="env"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<div><div class="cap">c · Hábitos</div>
+<div class="fone">
+ <div class="furos"><i></i><i></i><i></i><i></i></div>
+ <div class="status"><span>08:20</span><span>●●● 83%</span></div>
+ <div class="hab-h"><h2>hábitos</h2><div class="btn-ic" aria-label="Novo hábito"><svg class="i"><use href="#mais"/></svg></div></div>
+ <div class="abas"><span class="on">Todos</span><span>Victor</span><span>Clara</span></div>
+ <div class="tab">
+  <div class="dias"><span>esta semana</span><span>s</span><span>t</span><span>q</span><span>q</span><span>s</span><span>s</span><span class="hj">d</span></div>
+  <div class="hab"><div class="nm"><b>Beber 2 L de água</b><small><span class="quem v" style="font-size:17px">Victor</span><span class="seq">12 dias</span></small></div><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o h"></i></div>
+  <div class="hab"><div class="nm"><b>Caminhada 20 min</b><small><span class="quem c" style="font-size:17px">Clara</span><span class="seq">4 dias</span></small></div><i class="o f"></i><i class="o"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o h"></i></div>
+  <div class="hab"><div class="nm"><b>Ler 10 páginas</b><small><span class="quem d" style="font-size:17px">os dois</span><span class="seq">1 dia</span></small></div><i class="o"></i><i class="o f"></i><i class="o"></i><i class="o f"></i><i class="o"></i><i class="o f"></i><i class="o h"></i></div>
+  <div class="hab"><div class="nm"><b>Remédio da tireoide</b><small><span class="quem c" style="font-size:17px">Clara</span><span class="seq">41 dias</span></small></div><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o f"></i><i class="o h"></i></div>
+  <div class="hab"><div class="nm"><b>Regar as plantas</b><small><span class="quem v" style="font-size:17px">Victor</span><span class="seq">2 dias</span></small></div><i class="o"></i><i class="o"></i><i class="o f"></i><i class="o"></i><i class="o"></i><i class="o f"></i><i class="o h"></i></div>
+ </div>
+ <div class="nota-rodape"><img src="sapo/sapo-final-feito.svg" alt=""><p>41 dias de remédio, Clara! Recorde do caderno.</p></div>
+ <div class="abas-pe"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#cal"/></svg>Agenda</span><span class="on"><svg class="i"><use href="#folha"/></svg>Hábitos</span><span><svg class="i"><use href="#moeda"/></svg>Contas</span></div>
+</div></div>
+</div>
+</body>
+</html>

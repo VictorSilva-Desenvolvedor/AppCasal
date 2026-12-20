@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção 3 — Lagoa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --musgo:#1d4536; --lago:#2c6450; --vitoria:#a8cf72; --broto:#e4f0d2;
+  --creme:#f6f2e7; --cartao:#fffdf7; --seixo:#e7e1d1; --pessego:#f4b48c;
+  --tinta:#1b2a24; --tinta-2:#4f5e56; --victor:#2a64a8; --clara:#b23d68; --alerta:#b8401f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Mulish,system-ui,sans-serif;color:var(--tinta);background:#d9e2cf;width:1330px;padding:36px 40px 48px}
+.intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px}
+.intro .num{font:800 14px Mulish;letter-spacing:.14em;text-transform:uppercase;color:var(--lago)}
+.intro h1{font:700 46px/1.05 Fredoka,sans-serif;color:var(--musgo);margin:4px 0 10px}
+.intro p{font-size:17px;line-height:1.45;max-width:640px;color:var(--tinta-2)}
+.paleta{display:flex;gap:10px}
+.sw{width:78px;font-size:11.5px;font-weight:800;color:var(--tinta-2)}
+.sw i{display:block;height:52px;border-radius:26px;margin-bottom:6px;border:1px solid rgba(0,0,0,.1)}
+.fontes{margin-top:10px;font-size:13px;color:var(--tinta-2);text-align:right}.fontes b{color:var(--tinta)}
+.telas{display:flex;gap:30px}
+.cap{font:800 12px Mulish;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:10px}
+.fone{width:390px;height:844px;border-radius:40px;overflow:hidden;position:relative;background:var(--creme);display:flex;flex-direction:column;box-shadow:0 0 0 10px #22312a,0 24px 50px rgba(20,40,30,.35)}
+.status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:800}
+.lago-top .status{color:#e7f2df}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lago-top{background:var(--musgo);color:#f2f7ec;border-radius:0 0 44px 44px;padding-bottom:22px;position:relative;
+  background-image:radial-gradient(circle at 85% 20%,rgba(168,207,114,.18) 0 60px,transparent 61px),radial-gradient(circle at 10% 90%,rgba(255,255,255,.06) 0 80px,transparent 81px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 18px}
+.casal{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 15px Fredoka;border:3px solid var(--musgo)}
+.av.v{background:#cfe0f5;color:var(--victor)}.av.c{background:#f7d5e1;color:var(--clara);margin-left:-12px}
+.btn-r{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;position:relative}
+.btn-r .dot{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;background:var(--pessego);border:2px solid var(--musgo)}
+.saud{display:flex;align-items:center;gap:6px;padding:8px 18px 0}
+.saud h1{font:700 32px/1.05 Fredoka;flex:1}
+.saud h1 small{display:block;font:700 14px Mulish;color:#bcd6b0;margin-top:6px}
+.pad{width:128px;height:128px;position:relative;flex:none}
+.pad::before{content:"";position:absolute;left:4px;right:4px;bottom:6px;height:44px;border-radius:50%;background:var(--vitoria);box-shadow:0 0 0 6px rgba(168,207,114,.25)}
+.pad img{position:relative;width:118px;margin:4px 0 0 5px}
+.prog{display:flex;gap:6px;padding:14px 18px 0;align-items:center}
+.prog b{font:600 14px Fredoka;color:#e7f2df;margin-right:6px}
+.prog i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
+.prog i.on{background:var(--vitoria)}
+.corpo{padding:16px 16px 0}
+.h2{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px}
+.h2 h2{font:600 21px Fredoka;color:var(--musgo)}
+.chips{display:flex;background:var(--seixo);border-radius:22px;padding:3px}
+.chips span{min-height:36px;padding:0 12px;display:inline-flex;align-items:center;border-radius:18px;font-weight:800;font-size:12.5px;color:var(--tinta-2)}
+.chips span.on{background:var(--cartao);color:var(--musgo);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cards{background:var(--cartao);border-radius:26px;padding:4px 6px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(29,69,54,.08)}
+.it{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-bottom:1px solid #efeadc}
+.it:last-child{border:0}
+.bol{width:30px;height:30px;border-radius:50%;flex:none;border:2.5px solid #b9c4b4;display:grid;place-items:center}
+.bol.ok{background:var(--lago);border-color:var(--lago);color:#fff}
+.bol.ok svg{width:18px;height:18px;stroke-width:3}
+.hr{width:46px;flex:none;font:600 15px Fredoka;color:var(--lago);text-align:center;background:var(--broto);border-radius:12px;padding:5px 0}
+.it .tx{flex:1}
+.it b{display:block;font-size:15px;font-weight:800}
+.it small{font-size:12.5px;color:var(--tinta-2);font-weight:600}
+.it.feito b{color:var(--tinta-2);text-decoration:line-through}
+.who{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12.5px Fredoka;flex:none}
+.who.v{background:#dbe7f6;color:var(--victor)}.who.c{background:#f8dde7;color:var(--clara)}.who.d{background:var(--broto);color:var(--musgo);width:auto;padding:0 8px;border-radius:14px}
+.seixos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 4px 0}
+.sx{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:var(--tinta)}
+.sx span{width:60px;height:56px;border-radius:50% 50% 46% 54%/56% 52% 48% 44%;display:grid;place-items:center}
+.sx:nth-child(1) span{background:#d6e6f4;color:var(--victor)}.sx:nth-child(2) span{background:var(--broto);color:var(--lago)}.sx:nth-child(3) span{background:#fbe1d2;color:#a34a1c}.sx:nth-child(4) span{background:#f6e2ec;color:var(--clara)}
+.sx svg{width:26px;height:26px}
+.falar{margin:auto 16px 18px;display:flex;align-items:center;gap:10px;background:var(--musgo);border-radius:30px;padding:6px 6px 6px 16px;color:#d9e8d0;font-weight:700;font-size:15px}
+.falar span{flex:1}
+.falar .env{flex:none;width:46px;height:46px;border-radius:50%;background:var(--vitoria);color:var(--musgo);display:grid;place-items:center}
+/* conversa: folha sobre o lago */
+.fundo-lago{background:var(--musgo);flex:1;display:flex;flex-direction:column}
+.fundo-lago .status{color:#e7f2df}
+.folha{background:var(--creme);border-radius:34px 34px 0 0;margin-top:46px;flex:1;display:flex;flex-direction:column;position:relative}
+.folha .sapo-borda{position:absolute;top:-58px;left:22px;width:96px}
+.folha .alca{width:44px;height:5px;border-radius:3px;background:#cfc8b6;margin:10px auto 0}
+.fh{display:flex;align-items:center;padding:6px 16px 6px 124px}
+.fh h2{font:700 22px Fredoka;color:var(--musgo);flex:1}
+.fh small{display:block;font:700 12.5px Mulish;color:var(--tinta-2)}
+.fh .btn-r{background:var(--seixo);color:var(--musgo)}
+.msgs{padding:8px 14px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:80%;padding:10px 14px;border-radius:22px;font-size:14.5px;line-height:1.4}
+.b .q{font-weight:800;font-size:12px;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.b.ela{background:#f8dde7;align-self:flex-start;border-bottom-left-radius:8px}.b.ela .q{color:#8f2a50}
+.b.eu{background:var(--victor);color:#fff;align-self:flex-end;border-bottom-right-radius:8px}
+.grp{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:10px;background:#fff;color:#1d6a43}
+.rb{display:flex;gap:6px;align-items:flex-end;align-self:flex-start;max-width:90%}
+.rb img{width:36px;flex:none}
+.rb .b{background:var(--broto);border-bottom-left-radius:8px;max-width:none;color:var(--tinta)}
+.rb .b.err{background:#fde4da}
+.okl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.okl b{font:600 14px Fredoka;color:var(--lago);background:#fff;padding:3px 10px;border-radius:12px}
+.okl a{font-weight:800;font-size:13px;color:var(--musgo);min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:18px;border:2px solid var(--lago)}
+.esc{display:flex;gap:8px;margin-top:8px}
+.esc span{min-height:40px;padding:0 16px;border-radius:20px;background:var(--musgo);color:#fff;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center}
+.esc span+span{background:#fff;color:var(--musgo);border:2px solid var(--musgo)}
+.xx{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--alerta)}
+.xx i{width:22px;height:22px;border-radius:50%;background:var(--alerta);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px}
+.dica{font-size:12.5px;color:#5b4136;margin-top:3px}
+.folha .falar{margin-top:auto;background:var(--cartao);border:2px solid var(--seixo);color:var(--tinta-2)}
+/* hábitos */
+.pg-h{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 4px}
+.pg-h h2{font:700 32px Fredoka;color:var(--musgo)}
+.pg-h .btn-r{background:var(--musgo)}
+.hab{background:var(--cartao);border-radius:26px;margin:0 16px 10px;padding:14px 14px 12px;display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(29,69,54,.07)}
+.seqc{width:62px;height:62px;border-radius:50%;background:var(--broto);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--musgo)}
+.seqc b{font:700 24px/1 Fredoka}
+.seqc small{font-size:10.5px;font-weight:800}
+.seqc.fogo{background:var(--musgo);color:#fff}
+.hab .nm{display:flex;justify-content:space-between;align-items:center}
+.hab .nm b{font-size:15.5px;font-weight:800}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.sem span{text-align:center;font-size:10.5px;font-weight:800;color:var(--tinta-2)}
+.sem span i{display:block;height:24px;border-radius:12px;background:var(--seixo);margin-top:3px}
+.sem span.f i{background:var(--lago)}
+.sem span.h i{background:#fff;border:2.5px dashed var(--lago)}
+.sem span.h{color:var(--musgo)}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 10px 16px;background:var(--cartao);border-radius:30px 30px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:var(--tinta-2);min-height:50px;justify-content:center;border-radius:20px}
+.nav span.on{background:var(--broto);color:var(--musgo)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="sino" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+ <symbol id="chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></symbol>
+ <symbol id="v" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
+ <symbol id="moeda" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M15.5 14.5h2"/></symbol>
+ <symbol id="rosto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 14.2a4 4 0 0 0 6.4 0M9 10h.01M15 10h.01"/></symbol>
+ <symbol id="env" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+ <symbol id="fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5H4z"/><path d="M10 19.5v-5h4v5"/></symbol>
+ <symbol id="folha" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/></symbol>
+</svg>
+
+<header class="intro">
+ <div>
+  <div class="num">Opção 3 · Lagoa</div>
+  <h1>Aconchego verde, a casa do sapo</h1>
+  <p>O app vira a lagoa onde o sapo mora: verde-musgo profundo em cima, creme macio embaixo, tudo arredondado como seixo. Calmo, quentinho, para abrir de manhã e à noite sem pressa.</p>
+ </div>
+ <div>
+  <div class="paleta">
+   <div class="sw"><i style="background:#1d4536"></i>Musgo<br>#1d4536</div>
+   <div class="sw"><i style="background:#2c6450"></i>Lago<br>#2c6450</div>
+   <div class="sw"><i style="background:#a8cf72"></i>Vitória-régia<br>#a8cf72</div>
+   <div class="sw"><i style="background:#f6f2e7"></i>Creme<br>#f6f2e7</div>
+   <div class="sw"><i style="background:#e7e1d1"></i>Seixo<br>#e7e1d1</div>
+   <div class="sw"><i style="background:#f4b48c"></i>Pêssego<br>#f4b48c</div>
+  </div>
+  <div class="fontes">Títulos <b>Fredoka</b> · texto <b>Mulish</b></div>
+ </div>
+</header>
+
+<div class="telas">
+<div><div class="cap">a · Início</div>
+<div class="fone">
+ <div class="lago-top">
+  <div class="status"><span>08:12</span><span>●●● 84%</span></div>
+  <div class="top"><div class="casal"><span class="av v">V</span><span class="av c">C</span>Victor e Clara</div><div class="btn-r" aria-label="Avisos"><svg class="i"><use href="#sino"/></svg><span class="dot"></span></div></div>
+  <div class="saud"><h1>Bom dia!<br>Segunda, 21 dez.<small>Dia leve: 7 coisas, 3 já feitas</small></h1><div class="pad"><img src="sapo/sapo-final-sorriso.svg" alt="Robô sapo"></div></div>
+  <div class="prog"><b>3/7</b><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+ </div>
+ <div class="corpo">
+  <div class="h2"><h2>Hoje</h2><div class="chips"><span>Meu dia</span><span class="on">Do casal</span></div></div>
+  <div class="cards">
+   <div class="it"><span class="hr">9:30</span><div class="tx"><b>Dentista</b><small>Clínica Sorriso · Centro</small></div><span class="who c">C</span></div>
+   <div class="it"><span class="hr">19:00</span><div class="tx"><b>Jantar na casa da mãe</b><small>Levar a sobremesa</small></div><span class="who d">os dois</span></div>
+   <div class="it feito"><span class="bol ok"><svg class="i"><use href="#v"/></svg></span><div class="tx"><b>Beber 2 L de água</b><small>Hábito · 12 dias</small></div><span class="who v">V</span></div>
+   <div class="it"><span class="bol"></span><div class="tx"><b>Pagar a conta de luz</b><small>Vence hoje · R$ 214,90</small></div><span class="who v">V</span></div>
+  </div>
+  <div class="seixos">
+   <div class="sx"><span><svg class="i"><use href="#cal"/></svg></span>Compromisso</div>
+   <div class="sx"><span><svg class="i"><use href="#chk"/></svg></span>Tarefa</div>
+   <div class="sx"><span><svg class="i"><use href="#moeda"/></svg></span>Gasto</div>
+   <div class="sx"><span><svg class="i"><use href="#rosto"/></svg></span>Como estou</div>
+  </div>
+ </div>
+ <div class="falar"><span>Fale com o sapo…</span><span class="env"><svg class="i"><use href="#env"/></svg></span></div>
+</div></div>
+
+<div><div class="cap">b · Conversa com o robô</div>
+<div class="fone"><div class="fundo-lago">
+ <div class="status"><span>08:14</span><span>●●● 84%</span></div>
+ <div class="folha">
+  <img class="sapo-borda" src="sapo/sapo-final-feito.svg" alt="Robô sapo">
+  <div class="alca"></div>
+  <div class="fh"><h2>Sapo<small>Anota para os dois · lê o grupo</small></h2><div class="btn-r" aria-label="Fechar"><svg class="i"><use href="#fechar"/></svg></div></div>
+  <div class="msgs">
+   <div class="b ela"><div class="q">Clara <span class="grp">do grupo</span></div>mercado deu 182,40 no débito</div>
+   <div class="rb"><img src="sapo/sapo-final-feito.svg" alt=""><div class="b">Gasto de <b>R$ 182,40</b> em Mercado, no débito da Clara.<div class="okl"><b>feito ✓</b><a>Desfazer</a></div></div></div>
+   <div class="b eu"><div class="q">Victor</div>dentista da clara quinta 15h</div>
+   <div class="rb"><img src="sapo/sapo-final-pergunta.svg" alt=""><div class="b">Quinta, 24/12, às 15h. Na agenda dela ou dos dois?<div class="esc"><span>Dela</span><span>Dos dois</span></div></div></div>
+   <div class="b eu"><div class="q">Victor</div>lembra daquele negócio lá</div>
+   <div class="rb"><img src="sapo/sapo-final-erro.svg" alt=""><div class="b err"><span class="xx"><i>✕</i>Não entendi.</span><div class="dica">Diga o quê e quando, ex.: "trocar o filtro sábado".</div></div></div>
+  </div>
+  <div class="falar"><span>Ex.: dentista quinta às 15h</span><span class="env"><svg class="i"><use href="#env"/></svg></span></div>
+ </div>
+</div></div></div>
+
+<div><div class="cap">c · Hábitos</div>
+<div class="fone">
+ <div class="status"><span>08:20</span><span>●●● 83%</span></div>
+ <div class="pg-h"><h2>Hábitos</h2><div class="btn-r" aria-label="Novo hábito"><svg class="i"><use href="#mais"/></svg></div></div>
+ <div style="padding:4px 16px 12px"><div class="chips" style="display:inline-flex"><span class="on">Todos</span><span>Victor</span><span>Clara</span></div></div>
+ <div class="hab"><div class="seqc fogo"><b>12</b><small>dias</small></div><div><div class="nm"><b>Beber 2 L de água</b><span class="who v">V</span></div>
+  <div class="sem"><span class="f">S<i></i></span><span class="f">T<i></i></span><span class="f">Q<i></i></span><span class="f">Q<i></i></span><span class="f">S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div></div></div>
+ <div class="hab"><div class="seqc"><b>4</b><small>dias</small></div><div><div class="nm"><b>Caminhada de 20 min</b><span class="who c">C</span></div>
+  <div class="sem"><span class="f">S<i></i></span><span>T<i></i></span><span class="f">Q<i></i></span><span class="f">Q<i></i></span><span class="f">S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div></div></div>
+ <div class="hab"><div class="seqc"><b>1</b><small>dia</small></div><div><div class="nm"><b>Ler 10 páginas</b><span class="who d">os dois</span></div>
+  <div class="sem"><span>S<i></i></span><span class="f">T<i></i></span><span>Q<i></i></span><span class="f">Q<i></i></span><span>S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div></div></div>
+ <div class="hab"><div class="seqc fogo"><b>41</b><small>dias</small></div><div><div class="nm"><b>Remédio da tireoide</b><span class="who c">C</span></div>
+  <div class="sem"><span class="f">S<i></i></span><span class="f">T<i></i></span><span class="f">Q<i></i></span><span class="f">Q<i></i></span><span class="f">S<i></i></span><span class="f">S<i></i></span><span class="h">D<i></i></span></div></div></div>
+ <div class="nav"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#cal"/></svg>Agenda</span><span class="on"><svg class="i"><use href="#folha"/></svg>Hábitos</span><span><svg class="i"><use href="#moeda"/></svg>Contas</span></div>
+</div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção 1 — Bastidor (bordado renovado)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --linho:#f4ede2; --linho-2:#ebe1d1; --tela:#fffaf2; --trama:#dccfba;
+  --anil:#283593; --anil-claro:#e3e5f3; --coral:#c8402f; --mostarda:#d99a16;
+  --tinta:#1f1b2d; --tinta-2:#564e66; --folha:#24704f;
+  --victor:#2a55c9; --clara:#c2366f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Nunito Sans",system-ui,sans-serif;color:var(--tinta);background:#e6dccb;width:1330px;padding:36px 40px 48px}
+.intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px}
+.intro .num{font:800 14px "Nunito Sans";letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+.intro h1{font:400 44px/1.05 "Young Serif",serif;color:var(--anil);margin:4px 0 10px}
+.intro p{font-size:17px;line-height:1.45;max-width:640px;color:var(--tinta-2)}
+.paleta{display:flex;gap:10px}
+.sw{width:78px;font-size:11.5px;font-weight:700;color:var(--tinta-2)}
+.sw i{display:block;height:52px;border-radius:8px;margin-bottom:6px;border:1px solid rgba(0,0,0,.12)}
+.fontes{margin-top:10px;font-size:13px;color:var(--tinta-2);text-align:right}
+.fontes b{color:var(--tinta)}
+.telas{display:flex;gap:30px}
+.cap{font:800 12px "Nunito Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:10px}
+.fone{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:var(--linho);
+  background-image:repeating-linear-gradient(0deg,rgba(120,95,60,.05) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(120,95,60,.05) 0 1px,transparent 1px 4px);
+  box-shadow:0 0 0 10px #2a2433,0 24px 50px rgba(40,30,20,.35);display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;font-weight:700;color:var(--tinta)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ponto: borda pespontada */
+.ponto{background:var(--tela);border-radius:14px;position:relative}
+.ponto::after{content:"";position:absolute;inset:5px;border:1.6px dashed var(--anil);border-radius:10px;opacity:.55;pointer-events:none}
+/* topo */
+.topo{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 0}
+.casal{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;border:2px solid var(--tela)}
+.av.v{background:var(--victor)} .av.c{background:var(--clara);margin-left:-12px}
+.btn-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--anil);background:var(--tela);border:1.5px solid var(--trama);position:relative}
+.btn-ic .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid var(--tela)}
+.hero{display:grid;grid-template-columns:1fr 132px;align-items:center;padding:14px 18px 6px}
+.dia{font:400 34px/1.02 "Young Serif",serif;color:var(--anil)}
+.dia small{display:block;font:700 14px "Nunito Sans";color:var(--tinta-2);margin-top:8px;letter-spacing:.01em}
+.bastidor{width:126px;height:126px;border-radius:50%;background:var(--tela);border:7px solid #b98a55;box-shadow:inset 0 0 0 3px #d9b183,0 3px 0 #8f6639;display:grid;place-items:center;overflow:hidden}
+.bastidor img{width:112px;margin-top:10px}
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;padding:14px 22px 8px}
+.sec-t h2{font:400 19px "Young Serif",serif;color:var(--tinta)}
+.sec-t span{font-size:13px;font-weight:700;color:var(--tinta-2)}
+.hoje{margin:0 14px;padding:8px 10px}
+.it{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 8px;border-bottom:1px dotted var(--trama)}
+.it:last-child{border-bottom:0}
+.mk{width:28px;height:28px;flex:none;border:2px solid var(--tinta-2);border-radius:6px;display:grid;place-items:center;background:#fff}
+.mk.ok{border-color:var(--coral);background:#fbe9e5}
+.mk.ok::before{content:"";width:16px;height:16px;background:
+  linear-gradient(45deg,transparent 42%,var(--coral) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--coral) 42% 58%,transparent 58%)}
+.it .tx{flex:1;min-width:0}
+.it b{display:block;font-size:15px;font-weight:700}
+.it.feito b{color:var(--tinta-2);text-decoration:line-through;text-decoration-color:var(--coral)}
+.it small{font-size:12.5px;color:var(--tinta-2);font-weight:600}
+.tag{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+.tag.v{background:#e2e9fb;color:#1f43a3}.tag.c{background:#f9e1eb;color:#9b2457}.tag.d{background:var(--anil-claro);color:var(--anil)}
+.hora{font:400 15px "Young Serif",serif;color:var(--anil);width:46px;flex:none}
+.grupo-t{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);padding:8px 8px 2px}
+.atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 14px}
+.patch{height:82px;border-radius:14px;background:var(--tela);border:1.5px solid var(--trama);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:800;color:var(--tinta);position:relative;text-align:center}
+.patch::after{content:"";position:absolute;inset:4px;border:1.4px dashed currentColor;border-radius:10px;opacity:.35}
+.patch svg{color:var(--anil)}
+.patch:nth-child(2) svg{color:var(--folha)}.patch:nth-child(3) svg{color:var(--coral)}.patch:nth-child(4) svg{color:#a36a00}
+.dock{margin-top:auto;padding:10px 14px 18px}
+.campo{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;border-radius:999px;background:var(--tela);border:1.5px solid var(--trama)}
+.campo img{width:40px}
+.campo span{flex:1;color:var(--tinta-2);font-size:15px}
+.campo .enviar{flex:none;width:44px;height:44px;border-radius:50%;background:var(--anil);color:#fff;display:grid;place-items:center}
+/* conversa */
+.chat-top{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;border-bottom:1.5px dashed var(--trama)}
+.chat-top img{width:52px}
+.chat-top h2{font:400 20px "Young Serif",serif;color:var(--anil)}
+.chat-top small{display:block;font-size:12.5px;color:var(--tinta-2);font-weight:700}
+.chat-top .btn-ic{margin-left:auto}
+.msgs{padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.m{max-width:80%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.4}
+.m .quem{font-size:11.5px;font-weight:800;margin-bottom:3px;display:flex;gap:6px;align-items:center}
+.m.eu{align-self:flex-end;background:var(--anil);color:#fff;border-bottom-right-radius:5px}
+.m.ela{align-self:flex-start;background:#f9e1eb;color:var(--tinta);border-bottom-left-radius:5px}
+.m.ela .quem{color:#9b2457}
+.grupo{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fff;color:#1d6b47;border:1px solid #a9d4bd}
+.robo{align-self:flex-start;display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.robo img{width:34px;flex:none}
+.robo .m{background:var(--tela);border:1.5px dashed var(--anil);max-width:none}
+.ok-linha{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:800;color:var(--folha);font-size:13px}
+.lnk{margin-left:auto;font-weight:800;color:var(--anil);font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.opcs{display:flex;gap:8px;margin-top:8px}
+.opcs span{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--anil);color:var(--anil);font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;background:#fff}
+.robo .m.x{border-color:var(--coral)}
+.x-tag{display:inline-flex;align-items:center;gap:6px;color:var(--coral);font-weight:800}
+.x-tag i{width:20px;height:20px;border-radius:50%;background:var(--coral);color:#fff;font-style:normal;display:grid;place-items:center;font-size:12px}
+.hint{font-size:12.5px;color:var(--tinta-2);margin-top:4px}
+.dia-sep{align-self:center;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--tinta-2);text-transform:uppercase;padding:2px 0}
+/* hábitos */
+.pg-top{display:flex;align-items:center;gap:12px;padding:8px 18px 4px}
+.pg-top h2{font:400 30px "Young Serif",serif;color:var(--anil)}
+.pg-top .btn-ic{margin-left:auto}
+.seg{display:flex;gap:6px;padding:8px 18px 12px}
+.seg span{min-height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;font-weight:800;font-size:13.5px;border:1.5px solid var(--trama);background:var(--tela);color:var(--tinta-2)}
+.seg span.on{background:var(--anil);color:#fff;border-color:var(--anil)}
+.hab{margin:0 14px 10px;padding:14px 16px}
+.hab-h{display:flex;align-items:center;gap:10px}
+.hab-h b{font-size:16px;flex:1}
+.seq{display:flex;align-items:baseline;gap:4px;color:var(--coral);font:400 22px "Young Serif",serif}
+.seq small{font:800 11px "Nunito Sans";color:var(--tinta-2)}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.d{text-align:center;font-size:11px;font-weight:800;color:var(--tinta-2)}
+.d i{display:block;height:30px;margin-top:4px;border-radius:6px;border:1.5px solid var(--trama);background:#fff}
+.d.f i{border-color:var(--coral);background:#fbe9e5 center/16px 16px no-repeat;background-image:linear-gradient(45deg,transparent 42%,var(--coral) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--coral) 42% 58%,transparent 58%)}
+.d.h i{border:2px solid var(--anil);background:var(--anil-claro)}
+.d.h{color:var(--anil)}
+.hab-p{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--tinta-2);font-weight:700}
+.tabbar{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px dashed var(--trama);background:var(--tela);padding:6px 0 14px}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:var(--tinta-2);min-height:48px;justify-content:center}
+.tabbar span.on{color:var(--anil)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="sino" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+ <symbol id="chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></symbol>
+ <symbol id="moeda" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M15.5 14.5h2"/></symbol>
+ <symbol id="rosto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 14.2a4 4 0 0 0 6.4 0M9 10h.01M15 10h.01"/></symbol>
+ <symbol id="env" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+ <symbol id="fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5H4z"/><path d="M10 19.5v-5h4v5"/></symbol>
+ <symbol id="folha" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/></symbol>
+</svg>
+
+<header class="intro">
+ <div>
+  <div class="num">Opção 1 · Bastidor</div>
+  <h1>O bordado, renovado</h1>
+  <p>O que já existe, levado a sério: linho com trama de verdade, pesponto azul-anil nas bordas e o "feito" marcado com um X de ponto-cruz. O sapo mora num bastidor de madeira no topo.</p>
+ </div>
+ <div>
+  <div class="paleta">
+   <div class="sw"><i style="background:#f4ede2"></i>Linho<br>#f4ede2</div>
+   <div class="sw"><i style="background:#fffaf2"></i>Tela<br>#fffaf2</div>
+   <div class="sw"><i style="background:#283593"></i>Anil<br>#283593</div>
+   <div class="sw"><i style="background:#c8402f"></i>Coral<br>#c8402f</div>
+   <div class="sw"><i style="background:#b98a55"></i>Madeira<br>#b98a55</div>
+   <div class="sw"><i style="background:#1f1b2d"></i>Tinta<br>#1f1b2d</div>
+  </div>
+  <div class="fontes">Títulos <b>Young Serif</b> · texto <b>Nunito Sans</b></div>
+ </div>
+</header>
+
+<div class="telas">
+<!-- A: início -->
+<div><div class="cap">a · Início</div>
+<div class="fone">
+ <div class="status"><span>08:12</span><span>●●● 84%</span></div>
+ <div class="topo">
+  <div class="casal"><span class="av v">V</span><span class="av c">C</span>Victor &amp; Clara</div>
+  <div class="btn-ic" aria-label="Avisos"><svg class="i"><use href="#sino"/></svg><span class="dot"></span></div>
+ </div>
+ <div class="hero">
+  <div class="dia">Segunda,<br>21 de dez.<small>3 de 7 coisas feitas · dia de sol</small></div>
+  <div class="bastidor"><img src="sapo/sapo-final-sorriso.svg" alt="Robô sapo"></div>
+ </div>
+ <div class="sec-t"><h2>Hoje</h2><span>Meu dia · Do casal</span></div>
+ <div class="hoje ponto">
+  <div class="grupo-t">Compromissos</div>
+  <div class="it"><span class="hora">09:30</span><div class="tx"><b>Dentista</b><small>Clínica Sorriso · Centro</small></div><span class="tag c">Clara</span></div>
+  <div class="it"><span class="hora">19:00</span><div class="tx"><b>Jantar na casa da mãe</b><small>Levar a sobremesa</small></div><span class="tag d">Os dois</span></div>
+  <div class="grupo-t">Hábitos e tarefas</div>
+  <div class="it feito"><span class="mk ok"></span><div class="tx"><b>Beber 2 L de água</b><small>12 dias seguidos</small></div><span class="tag v">Victor</span></div>
+  <div class="it"><span class="mk"></span><div class="tx"><b>Pagar a conta de luz</b><small>Vence hoje · R$ 214,90</small></div><span class="tag v">Victor</span></div>
+  <div class="it"><span class="mk"></span><div class="tx"><b>Ração do Pipoca</b><small>Tarefa do dia</small></div><span class="tag c">Clara</span></div>
+ </div>
+ <div class="atalhos">
+  <div class="patch"><svg class="i"><use href="#cal"/></svg>Compromisso</div>
+  <div class="patch"><svg class="i"><use href="#chk"/></svg>Tarefa</div>
+  <div class="patch"><svg class="i"><use href="#moeda"/></svg>Gasto</div>
+  <div class="patch"><svg class="i"><use href="#rosto"/></svg>Como estou</div>
+ </div>
+ <div class="dock"><div class="campo"><img src="sapo/sapo-final-sorriso.svg" alt=""><span>Conte ao sapo…</span><span class="enviar"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<!-- B: conversa -->
+<div><div class="cap">b · Conversa com o robô</div>
+<div class="fone">
+ <div class="status"><span>08:14</span><span>●●● 84%</span></div>
+ <div class="chat-top"><img src="sapo/sapo-final-feito.svg" alt="Robô sapo"><div><h2>Sapo</h2><small>Anota para os dois · lê o grupo</small></div><div class="btn-ic" aria-label="Fechar"><svg class="i"><use href="#fechar"/></svg></div></div>
+ <div class="msgs">
+  <div class="dia-sep">Hoje</div>
+  <div class="m ela"><div class="quem">Clara <span class="grupo">do grupo</span></div>mercado deu 182,40 no débito</div>
+  <div class="robo"><img src="sapo/sapo-final-feito.svg" alt=""><div class="m">Gasto de <b>R$ 182,40</b> em Mercado, no débito da Clara.<div class="ok-linha">feito ✓ <span class="lnk">Desfazer</span></div></div></div>
+  <div class="m eu"><div class="quem">Victor</div>dentista da clara quinta 15h</div>
+  <div class="robo"><img src="sapo/sapo-final-pergunta.svg" alt=""><div class="m">Quinta, 24/12, às 15h. Coloco na agenda dela ou dos dois?<div class="opcs"><span>Dela</span><span>Dos dois</span></div></div></div>
+  <div class="m eu"><div class="quem">Victor</div>lembra daquele negócio lá</div>
+  <div class="robo"><img src="sapo/sapo-final-erro.svg" alt=""><div class="m x"><span class="x-tag"><i>✕</i>Não entendi.</span><div class="hint">Diga o quê e quando, ex.: "trocar o filtro sábado".</div></div></div>
+ </div>
+ <div class="dock"><div class="campo"><span style="padding-left:10px">Ex.: dentista quinta às 15h</span><span class="enviar"><svg class="i"><use href="#env"/></svg></span></div></div>
+</div></div>
+
+<!-- C: hábitos -->
+<div><div class="cap">c · Hábitos</div>
+<div class="fone">
+ <div class="status"><span>08:20</span><span>●●● 83%</span></div>
+ <div class="pg-top"><h2>Hábitos</h2><div class="btn-ic" aria-label="Novo hábito"><svg class="i"><use href="#mais"/></svg></div></div>
+ <div class="seg"><span class="on">Todos</span><span>Victor</span><span>Clara</span></div>
+ <div class="hab ponto"><div class="hab-h"><b>Beber 2 L de água</b><span class="tag v">Victor</span></div>
+  <div class="sem"><span class="d f">S<i></i></span><span class="d f">T<i></i></span><span class="d f">Q<i></i></span><span class="d f">Q<i></i></span><span class="d f">S<i></i></span><span class="d f">S<i></i></span><span class="d h">D<i></i></span></div>
+  <div class="hab-p"><span>6 de 7 nesta semana</span><span class="seq">12 <small>dias seguidos</small></span></div></div>
+ <div class="hab ponto"><div class="hab-h"><b>Caminhada de 20 min</b><span class="tag c">Clara</span></div>
+  <div class="sem"><span class="d f">S<i></i></span><span class="d">T<i></i></span><span class="d f">Q<i></i></span><span class="d f">Q<i></i></span><span class="d f">S<i></i></span><span class="d f">S<i></i></span><span class="d h">D<i></i></span></div>
+  <div class="hab-p"><span>5 de 7 nesta semana</span><span class="seq">4 <small>dias seguidos</small></span></div></div>
+ <div class="hab ponto"><div class="hab-h"><b>Ler 10 páginas</b><span class="tag d">Os dois</span></div>
+  <div class="sem"><span class="d">S<i></i></span><span class="d f">T<i></i></span><span class="d">Q<i></i></span><span class="d f">Q<i></i></span><span class="d">S<i></i></span><span class="d f">S<i></i></span><span class="d h">D<i></i></span></div>
+  <div class="hab-p"><span>3 de 7 nesta semana</span><span class="seq">1 <small>dia</small></span></div></div>
+ <div class="hab ponto"><div class="hab-h"><b>Remédio da tireoide</b><span class="tag c">Clara</span></div>
+  <div class="sem"><span class="d f">S<i></i></span><span class="d f">T<i></i></span><span class="d f">Q<i></i></span><span class="d f">Q<i></i></span><span class="d f">S<i></i></span><span class="d f">S<i></i></span><span class="d h">D<i></i></span></div>
+  <div class="hab-p"><span>Todo dia, 07:00</span><span class="seq">41 <small>dias seguidos</small></span></div></div>
+ <div class="tabbar"><span><svg class="i"><use href="#casa"/></svg>Início</span><span><svg class="i"><use href="#cal"/></svg>Agenda</span><span class="on"><svg class="i"><use href="#folha"/></svg>Hábitos</span><span><svg class="i"><use href="#moeda"/></svg>Contas</span></div>
+</div></div>
+</div>
+</body>
+</html>
