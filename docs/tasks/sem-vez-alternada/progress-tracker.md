@@ -210,3 +210,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 ## Missão 13 feita (18/12/2026)
 
 Rodado na VPS depois do deploy de e5ba1cb: `limpar --confirmar` tirou o campo da vez de 7 hábitos e `conferir` mostrou "alternados 0, campo da vez 0. OK". Ficam para o redesign das telas as capturas de antes e depois.
+
+## Limpeza final (20/12/2026)
+
+Saiu `migrateAlternado.js`: a limpeza e a conferência já rodaram no banco de verdade.

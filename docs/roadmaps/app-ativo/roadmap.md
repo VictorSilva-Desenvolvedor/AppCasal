@@ -198,7 +198,7 @@ As demais respostas da segunda rodada estão em
       pergunta pendente (uma por pessoa, com prazo de 1 hora e palpite "confira"), registra o
       que fez para desfazer, não grava a mesma coisa duas vezes e conta o uso da IA
       depends-on: [frases-de-teste, acoes-do-robo]
-- [x] **chat-inicio** (publicada; o acabamento fica para o redesenho) — a tela nova: faixa "hoje" marcável, conversa do casal, desfazer, contador
+- [x] **chat-inicio** (publicada; acabamento feito no redesenho Lagoa, 20/12/2026) — a tela nova: faixa "hoje" marcável, conversa do casal, desfazer, contador
       de itens "confira", e botões rápidos que abrem os formulários que já existem (Compromisso,
       Tarefa, Gasto, Como estou, Desfazer último). Tira o convite do app (o formulário passa a
       perguntar "de quem é") e cria a aba "Uso da IA" em Configurações
@@ -238,7 +238,7 @@ As demais respostas da segunda rodada estão em
 - [x] **watchlist-enxuta** — tela reduzida; os itens passam a ser criados pela conversa
       depends-on: [acoes-restantes]
 - [x] **calendario-enxuto** — o calendário vira consulta com edição simples por toque
-      (18/12/2026; visual, protótipo e filtros ficam para o redesenho)
+      (18/12/2026; visual no redesenho Lagoa em 20/12/2026; filtros ficaram como estão)
       depends-on: [acoes-restantes]
 - [x] **emocoes-popup** — Emoções sai da lista de módulos (a tela continua, escondida) e ganha
       uma folha de baixo que aparece depois de a faixa "hoje" carregar, some com um toque e

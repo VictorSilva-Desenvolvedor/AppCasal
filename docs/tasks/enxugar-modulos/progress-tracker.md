@@ -318,3 +318,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 ## Operação no banco (19/12/2026)
 
 Com o OK do dono: exportados 18 Doces e 15 Atualizações (cópia fora da VPS, guardada pelo dono), apagados com `limparModulos.js apagar --confirmar` e conferido "Doces 0, Atualizações 0, simulações do Financeiro 2 (ficam). OK". Missões 14, 19 e 20 feitas. Falta numa limpeza futura: tirar limparModulos.js, moduleCleanup.js e os testes.
+
+## Limpeza final (20/12/2026)
+
+Saíram `limparModulos.js`, `services/moduleCleanup.js` e os dois testes deles: os dados já foram apagados e conferidos.

@@ -284,3 +284,5 @@ O dono escolheu a enquete, guardando as mensagens por até 24 h. Feito na VPS: `
 ### Resultado da medição (fechada em 20/12/2026 11:45, ~22 h, a pedido do dono para não esperar as 48 h)
 
 268 amostras de 5 em 5 minutos, 1 núcleo: carga média 0,02 (máx 0,47); Evolution 0,2% de núcleo em média (máx 9,3%); máquina com 772 MB usados em média (máx 817 MB de 3,9 GB); atraso do relógio 138 ms em média (máx 2,3 s, numa rodada da fila de 2,3 s). WhatsApp fora de "connected" em 5 amostras: 4 da queda provocada e 1 às 7h de 20/12 (um "sem sinal" isolado, sem nada no log do servidor nem da Evolution; voltou sozinho na amostra seguinte). Um núcleo basta. O cron `/etc/cron.d/appcasal-medicao` continua ligado (custa nada) para consultas futuras com `medir.sh resumo`.
+
+- 20/12/2026: cron da medição desligado (`/etc/cron.d/appcasal-medicao` removido). O CSV fica em `/var/log/appcasal-medicao.csv` e o `medir.sh` segue na VPS para medir de novo.
