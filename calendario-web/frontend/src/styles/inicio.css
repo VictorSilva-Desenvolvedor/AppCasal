@@ -1,11 +1,50 @@
 /*
   @layer components — tela inicial (o dia, atalhos e a conversa com o robô).
-  Estilo simples e provisório, só com os tokens: o visual será refeito depois
-  (Missão 18 espera o redesenho com 5 opções de caminho visual).
+  Visual da Lagoa (docs/tasks/redesenho): topo curvo no musgo do tema com o
+  casal, a saudação e o sapo numa vitória-régia; "Hoje" em cartões; atalhos
+  redondos como seixos; a conversa vira uma folha creme que sobe da lagoa.
 */
 
 .inicio-page {
-  @apply min-h-screen flex flex-col mx-auto w-full max-w-[640px] px-4 pt-4 pb-6;
+  @apply min-h-screen flex flex-col mx-auto w-full max-w-[640px] pb-6;
+  /* Seixos dos atalhos: tons fixos, como as pessoas (não mudam com o tema). */
+  --seixo-azul-bg: #dbe7f6;
+  --seixo-azul: #2a64a8;
+  --seixo-pessego-bg: #fbe1d2;
+  --seixo-pessego: #a34a1c;
+  --seixo-rosa-bg: #f8dde7;
+  --seixo-rosa: #9c3058;
+}
+
+[data-theme='dark'] .inicio-page,
+[data-color-theme='black-green'] .inicio-page {
+  --seixo-azul-bg: rgba(96, 165, 250, 0.2);
+  --seixo-azul: #a9c8ff;
+  --seixo-pessego-bg: rgba(251, 146, 60, 0.2);
+  --seixo-pessego: #fdba8c;
+  --seixo-rosa-bg: rgba(244, 114, 182, 0.2);
+  --seixo-rosa: #f9a8d4;
+}
+
+/* ---------- Topo: a lagoa ---------- */
+
+.inicio-topo {
+  @apply relative flex flex-col;
+  background:
+    radial-gradient(circle at 88% 18%, color-mix(in oklch, var(--lagoa-vitoria) 18%, transparent) 0 64px, transparent 65px),
+    radial-gradient(circle at 8% 92%, rgba(255, 255, 255, 0.06) 0 84px, transparent 85px),
+    var(--lagoa-musgo);
+  color: var(--lagoa-topo-tx);
+  border-radius: 0 0 44px 44px;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 1.1rem 1.4rem;
+}
+
+@media (min-width: 640px) {
+  .inicio-topo {
+    border-radius: 0 0 44px 44px;
+    margin-top: 0.75rem;
+    border-radius: 44px;
+  }
 }
 
 .inicio-header {
@@ -13,7 +52,9 @@
 }
 
 .inicio-couple {
-  @apply flex items-center gap-2 min-w-0 bg-transparent border-none p-1 cursor-pointer rounded-md text-left;
+  @apply flex items-center gap-2.5 min-w-0 bg-transparent border-none p-1 cursor-pointer rounded-full text-left;
+  color: inherit;
+  min-height: 44px;
 }
 
 .inicio-avatars {
@@ -21,56 +62,146 @@
 }
 
 .inicio-avatar {
-  @apply grid place-items-center w-10 h-10 rounded-full text-base font-bold;
+  @apply grid place-items-center w-10 h-10 rounded-full text-base font-semibold;
+  font-family: var(--font-display);
   background: var(--person);
   color: var(--person-ink, #fff);
-  box-shadow: 0 0 0 2px var(--color-bg);
+  border: 3px solid var(--lagoa-musgo);
 }
 
 .inicio-avatar + .inicio-avatar {
-  margin-left: -10px;
+  margin-left: -12px;
 }
 
 .inicio-avatar.is-empty {
-  @apply bg-surface text-text-muted;
-  border: 1px dashed var(--color-border-strong);
+  color: var(--lagoa-topo-tx);
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px dashed var(--lagoa-topo-mu);
 }
 
 .inicio-couple-names {
-  @apply text-sm font-bold text-text truncate;
+  @apply text-[0.95rem] font-extrabold truncate;
+  color: var(--lagoa-topo-tx);
 }
 
 .inicio-header-actions {
-  @apply flex items-center gap-1 shrink-0;
+  @apply flex items-center gap-1.5 shrink-0;
 }
 
-.inicio-main {
-  @apply flex flex-col gap-4 mt-4 flex-1;
+/* Botões redondos claros sobre o musgo (sino, tema, casa). */
+.inicio-topo .icon-btn,
+.inicio-topo .notification-bell {
+  @apply w-11 h-11 rounded-full border-none;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--lagoa-topo-tx);
+}
+
+.inicio-topo .icon-btn:hover,
+.inicio-topo .notification-bell:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--lagoa-topo-tx);
+}
+
+.inicio-topo .notification-bell-badge {
+  box-shadow: 0 0 0 2px var(--lagoa-musgo);
+}
+
+.inicio-topo :focus-visible {
+  outline-color: var(--lagoa-vitoria);
 }
 
 .inicio-day {
-  @apply flex items-center justify-between gap-2;
+  @apply flex items-center gap-1.5 mt-2;
+}
+
+.inicio-day-text {
+  @apply flex flex-col items-start gap-1.5 flex-1 min-w-0;
 }
 
 .inicio-date {
-  @apply text-xl font-bold text-text m-0;
+  @apply m-0 flex flex-col;
+  font-family: var(--font-display);
+  color: var(--lagoa-topo-tx);
+  font-size: clamp(1.7rem, 8vw, 2rem);
+  font-weight: 700;
+  line-height: 1.05;
 }
 
-.inicio-date::first-letter {
+.inicio-date-day {
+  @apply text-[1.15rem] font-semibold mt-1;
+  line-height: 1.2;
+}
+
+.inicio-date-day::first-letter {
   text-transform: uppercase;
 }
 
+.inicio-summary {
+  @apply m-0 text-sm font-bold;
+  color: var(--lagoa-topo-mu);
+}
+
 .inicio-confira {
-  @apply text-sm font-bold rounded-full px-3 py-1 cursor-pointer;
-  background: var(--color-warning-bg);
-  color: var(--color-text);
-  border: 1px solid var(--color-warning);
-  min-height: 36px;
+  @apply text-sm font-extrabold rounded-full px-4 cursor-pointer border-none;
+  background: var(--lagoa-vitoria);
+  color: var(--lagoa-musgo);
+  min-height: 44px;
+}
+
+/* O sapo sentado na vitória-régia. */
+.inicio-vitoria {
+  @apply relative flex-none grid place-items-end justify-center;
+  width: 124px;
+  height: 118px;
+}
+
+.inicio-vitoria::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lagoa-vitoria);
+  box-shadow: 0 0 0 6px color-mix(in oklch, var(--lagoa-vitoria) 25%, transparent);
+}
+
+.inicio-vitoria .sapo {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.inicio-progresso {
+  @apply flex items-center gap-2.5 mt-3;
+}
+
+.inicio-progresso b {
+  @apply text-sm font-semibold;
+  font-family: var(--font-display);
+  color: var(--lagoa-topo-tx);
+}
+
+.inicio-progresso-trilho {
+  @apply flex-1 h-2 rounded-full overflow-hidden;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.inicio-progresso-trilho > span {
+  @apply block h-full rounded-full;
+  background: var(--lagoa-vitoria);
+  transition: width 0.4s var(--ease);
+}
+
+/* ---------- Corpo ---------- */
+
+.inicio-main {
+  @apply flex flex-col gap-4 mt-4 flex-1 px-4;
 }
 
 /* Faixa "robô sem sinal" / "só app" (whatsapp-na-vps). */
 .inicio-whatsapp-banner {
-  @apply block text-sm font-bold rounded-lg px-3 py-2 no-underline;
+  @apply flex items-center text-sm font-bold rounded-lg px-4 py-2 no-underline;
   background: var(--color-warning-bg);
   color: var(--color-text);
   border: 1px solid var(--color-warning);
@@ -78,11 +209,16 @@
 }
 
 .inicio-welcome {
-  @apply flex flex-col gap-2 p-4 rounded-lg bg-surface border border-border;
+  @apply flex flex-col items-start gap-2 p-5 rounded-lg bg-surface border border-border shadow-md;
 }
 
 .inicio-welcome h2 {
-  @apply text-lg font-bold m-0;
+  @apply text-xl m-0;
+  color: var(--lagoa-musgo-tx);
+}
+
+.inicio-welcome p {
+  @apply m-0;
 }
 
 .inicio-muted {
@@ -96,24 +232,35 @@
 /* ---------- Faixa "hoje" ---------- */
 
 .inicio-strip {
-  @apply flex flex-col gap-3;
-}
-
-.inicio-summary {
-  @apply text-sm text-text-muted m-0;
+  @apply flex flex-col gap-4;
 }
 
 .inicio-strip-title {
-  @apply text-sm font-bold text-text-muted m-0 mb-1;
+  @apply text-[1.3rem] font-semibold m-0 mb-2 mx-1;
+  font-family: var(--font-display);
+  color: var(--lagoa-musgo-tx);
 }
 
+/* Cartão único por pessoa, linhas separadas por um fio. */
 .inicio-strip-list {
-  @apply flex flex-col gap-1 list-none m-0 p-0;
+  @apply flex flex-col list-none m-0 rounded-lg bg-surface border border-border shadow-md;
+  padding: 4px 6px;
+}
+
+.inicio-strip-list > li + li {
+  border-top: 1px solid var(--color-border);
 }
 
 .inicio-item {
-  @apply flex items-center gap-2 w-full text-left px-3 py-2 rounded-md bg-surface border border-border cursor-pointer text-text;
-  min-height: 44px;
+  @apply flex items-center gap-3 w-full text-left px-2.5 py-1.5 bg-transparent border-none cursor-pointer text-text rounded-md;
+  min-height: 56px;
+  font-family: inherit;
+}
+
+@media (hover: hover) {
+  .inicio-item:hover {
+    background: color-mix(in oklch, var(--color-primary-light) 60%, transparent);
+  }
 }
 
 .inicio-item:disabled {
@@ -124,14 +271,38 @@
   @apply text-text-muted;
 }
 
+/* Bolinha de marcar: vazia aberta, cheia no lago quando feita. */
 .inicio-item-mark {
-  @apply grid place-items-center w-6 h-6 shrink-0 rounded-sm font-bold;
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-primary);
+  @apply grid place-items-center shrink-0 rounded-full font-bold;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--color-border-strong);
+  color: var(--lagoa-sobre-lago);
 }
 
+.inicio-item-mark .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.inicio-item.is-done .inicio-item-mark {
+  background: var(--lagoa-lago);
+  border-color: var(--lagoa-lago);
+}
+
+/* Compromisso: pedrinha de broto com a hora (ou o calendário, se é o dia todo). */
 .inicio-item.is-event .inicio-item-mark {
-  @apply border-none text-text-muted;
+  border: none;
+  border-radius: 12px;
+  width: 48px;
+  height: 32px;
+  background: var(--lagoa-broto);
+  color: var(--lagoa-musgo-tx);
+}
+
+.inicio-item-mark.is-time {
+  @apply text-[0.95rem] font-semibold;
+  font-family: var(--font-display);
 }
 
 .inicio-item.is-done .inicio-item-title {
@@ -139,36 +310,84 @@
 }
 
 .inicio-item-title {
-  @apply flex-1 min-w-0;
+  @apply flex-1 min-w-0 text-[0.95rem] font-extrabold;
 }
 
 .inicio-item-meta {
-  @apply text-xs text-text-muted shrink-0;
+  @apply text-xs font-semibold text-text-muted shrink-0;
 }
 
 .inicio-strip-error {
-  @apply flex items-center justify-between gap-2 p-3 rounded-md;
+  @apply flex items-center justify-between gap-2 p-4 rounded-lg;
   background: var(--color-danger-bg);
 }
 
 .inicio-strip-error p {
-  @apply m-0 text-sm;
+  @apply m-0 text-sm text-text;
 }
 
-/* ---------- Atalhos ---------- */
+/* ---------- Atalhos: seixos redondos ---------- */
 
 .inicio-atalhos {
-  @apply grid grid-cols-2 gap-2 sm:grid-cols-4;
+  @apply grid grid-cols-4 gap-1.5 pt-1;
+}
+
+.inicio-atalhos .btn.inicio-atalho {
+  @apply flex flex-col items-center gap-1.5 bg-transparent border-none shadow-none p-0 rounded-lg text-[0.78rem] font-extrabold text-text;
+  min-height: 88px;
+  transform: none;
+}
+
+.inicio-seixo {
+  @apply grid place-items-center;
+  width: 60px;
+  height: 56px;
+  border-radius: 50% 50% 46% 54% / 56% 52% 48% 44%;
+  transition: transform 0.15s var(--ease);
+}
+
+.inicio-seixo .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.inicio-atalho:hover .inicio-seixo {
+  transform: translateY(-2px);
+}
+
+.inicio-atalho.is-compromisso .inicio-seixo {
+  background: var(--seixo-azul-bg);
+  color: var(--seixo-azul);
+}
+
+.inicio-atalho.is-tarefa .inicio-seixo {
+  background: var(--lagoa-broto);
+  color: var(--lagoa-musgo-tx);
+}
+
+.inicio-atalho.is-gasto .inicio-seixo {
+  background: var(--seixo-pessego-bg);
+  color: var(--seixo-pessego);
+}
+
+.inicio-atalho.is-emocao .inicio-seixo {
+  background: var(--seixo-rosa-bg);
+  color: var(--seixo-rosa);
+}
+
+.inicio-atalho.is-loading .inicio-seixo {
+  visibility: hidden;
 }
 
 /* ---------- Conversa ---------- */
 
+/* Fechada: o sapo, "Abrir conversa" e a barra "Fale com o sapo" no musgo. */
 .inicio-conversa {
-  @apply flex flex-col gap-2 p-3 rounded-lg bg-surface border border-border;
+  @apply mt-auto pt-2;
 }
 
-.inicio-conversa.is-open {
-  @apply flex-1;
+.inicio-conversa-folha {
+  @apply flex flex-col gap-2;
 }
 
 .inicio-conversa-head {
@@ -176,33 +395,215 @@
 }
 
 .inicio-conversa-toggle {
-  @apply flex-1 text-left text-sm font-bold text-primary bg-transparent border-none cursor-pointer;
+  @apply flex-1 text-left text-sm font-extrabold bg-transparent border-none cursor-pointer rounded-full px-2;
+  color: var(--lagoa-musgo-tx);
   min-height: 44px;
+  font-family: inherit;
+}
+
+.inicio-composer {
+  @apply flex flex-wrap items-center gap-2 rounded-[30px];
+  background: var(--lagoa-musgo);
+  padding: 6px 6px 6px 18px;
+}
+
+.inicio-composer input {
+  @apply flex-1 min-w-0 bg-transparent border-none text-[0.95rem] font-bold;
+  color: var(--lagoa-topo-tx);
+  min-height: 44px;
+  font-family: inherit;
+}
+
+.inicio-composer input::placeholder {
+  color: var(--lagoa-topo-mu);
+  opacity: 1;
+}
+
+.inicio-composer input:focus-visible {
+  outline: none;
+}
+
+.inicio-composer:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--lagoa-vitoria) 60%, transparent);
+}
+
+.inicio-enviar {
+  @apply grid place-items-center rounded-full border-none cursor-pointer shrink-0;
+  width: 46px;
+  height: 46px;
+  background: var(--lagoa-vitoria);
+  color: var(--lagoa-musgo);
+  transition: transform 0.15s var(--ease), opacity 0.15s;
+}
+
+.inicio-enviar .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.inicio-enviar:disabled {
+  @apply cursor-default;
+  opacity: 0.55;
+}
+
+.inicio-replying {
+  @apply w-full m-0 text-xs;
+  color: var(--lagoa-topo-mu);
+}
+
+.inicio-replying .inicio-link {
+  color: var(--lagoa-topo-tx);
+}
+
+/* Aberta: folha creme que sobe da lagoa e cobre a tela, o sapo na borda. */
+.inicio-conversa.is-open {
+  @apply fixed inset-0 z-[60] m-0 flex flex-col;
+  background: var(--lagoa-musgo);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 58px);
+  animation: inicio-folha-sobe 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes inicio-folha-sobe {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.inicio-conversa.is-open .inicio-conversa-folha {
+  @apply relative flex-1 min-h-0 gap-0 mx-auto w-full max-w-[640px];
+  background: var(--color-bg);
+  border-radius: 34px 34px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.inicio-conversa.is-open .inicio-conversa-folha::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  margin: 10px auto 0;
+  background: var(--color-border-strong);
+  opacity: 0.5;
+}
+
+.inicio-conversa.is-open .inicio-conversa-head {
+  padding: 4px 14px 8px 124px;
+  min-height: 56px;
+}
+
+.inicio-conversa.is-open .inicio-conversa-head {
+  flex-wrap: wrap;
+}
+
+/* "Desfazer último" desce para a linha de baixo, sem apertar o título. */
+.inicio-conversa.is-open .inicio-conversa-head .inicio-btn-sm {
+  order: 3;
+}
+
+.inicio-conversa.is-open .inicio-conversa-sapo {
+  position: absolute;
+  top: -60px;
+  left: 20px;
+}
+
+.inicio-conversa-titulo {
+  @apply flex-1 min-w-0;
+}
+
+.inicio-conversa-titulo h2 {
+  @apply m-0 text-[1.35rem] font-bold;
+  color: var(--lagoa-musgo-tx);
+}
+
+.inicio-conversa-titulo small {
+  @apply block text-xs font-bold text-text-muted;
+}
+
+.inicio-conversa-fechar {
+  @apply grid place-items-center rounded-full border-none cursor-pointer shrink-0 w-11 h-11;
+  background: var(--color-surface-alt);
+  color: var(--lagoa-musgo-tx);
+}
+
+.inicio-conversa-fechar .icon {
+  width: 20px;
+  height: 20px;
 }
 
 .inicio-msgs {
-  @apply flex flex-col gap-2 list-none m-0 p-0 overflow-y-auto;
-  max-height: 55vh;
+  @apply flex flex-col gap-2 list-none m-0 overflow-y-auto flex-1 min-h-0;
+  padding: 8px 14px 12px;
+  overscroll-behavior: contain;
 }
 
+.inicio-conversa.is-open .inicio-composer {
+  margin: 0 14px 14px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border-strong);
+}
+
+.inicio-conversa.is-open .inicio-composer input {
+  color: var(--color-text);
+}
+
+.inicio-conversa.is-open .inicio-composer input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.inicio-conversa.is-open .inicio-replying,
+.inicio-conversa.is-open .inicio-replying .inicio-link {
+  color: var(--color-text-muted);
+}
+
+.inicio-conversa.is-open .inicio-replying .inicio-link {
+  color: var(--color-primary);
+}
+
+/* Balões: o seu no musgo à direita, o do par em cartão, o do robô em broto. */
 .inicio-msg {
-  @apply flex flex-col gap-1 max-w-[85%] px-3 py-2 rounded-md;
-  background: var(--color-surface-alt);
+  @apply flex flex-col items-start gap-1 max-w-[82%] px-3.5 py-2.5 rounded-[22px];
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-bottom-left-radius: 8px;
 }
 
 .inicio-msg.is-mine {
-  @apply self-end;
-  background: var(--color-primary-light);
+  @apply self-end items-end;
+  background: var(--color-primary);
+  border-color: transparent;
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 8px;
+}
+
+.inicio-msg.is-mine .inicio-msg-text,
+.inicio-msg.is-mine .inicio-msg-who,
+.inicio-msg.is-mine .inicio-msg-status {
+  color: var(--color-on-primary);
+}
+
+.inicio-msg.is-mine .inicio-msg-x {
+  color: var(--color-on-primary);
 }
 
 .inicio-msg.is-bot {
   @apply self-start;
-  border: 1px solid var(--color-border);
+  background: var(--lagoa-broto);
+  border-color: transparent;
 }
 
 .inicio-msg-who,
 .inicio-msg-status {
-  @apply text-xs text-text-muted;
+  @apply text-xs font-extrabold text-text-muted;
+}
+
+.inicio-msg.is-bot .inicio-msg-who {
+  color: var(--lagoa-musgo-tx);
 }
 
 .inicio-msg-who-sapo {
@@ -210,7 +611,8 @@
 }
 
 .inicio-msg-text {
-  @apply m-0 text-sm text-text whitespace-pre-wrap;
+  @apply m-0 text-[0.92rem] text-text whitespace-pre-wrap;
+  line-height: 1.4;
 }
 
 .inicio-msg-x {
@@ -219,8 +621,8 @@
 }
 
 .inicio-question {
-  @apply text-left text-sm font-bold text-text bg-surface rounded-md px-2 py-1 cursor-pointer;
-  border: 1px dashed var(--color-primary);
+  @apply text-left text-sm font-bold text-text bg-surface rounded-[18px] px-3 py-1.5 cursor-pointer;
+  border: 2px dashed var(--lagoa-lago);
   min-height: 44px;
 }
 
@@ -232,29 +634,37 @@
   @apply font-normal text-text-muted;
 }
 
-.inicio-composer {
-  @apply flex flex-wrap items-center gap-2;
-}
-
-.inicio-composer input {
-  @apply flex-1 min-w-0;
-}
-
-.inicio-replying {
-  @apply w-full m-0 text-xs text-text-muted;
-}
-
 .inicio-link {
   @apply bg-transparent border-none p-0 text-xs font-bold text-primary cursor-pointer underline;
+  min-height: 32px;
 }
 
 .inicio-btn-sm {
-  @apply self-start text-xs px-2 py-1;
+  @apply text-xs px-3 py-1;
   min-height: 36px;
+}
+
+.inicio-msg .inicio-btn-sm {
+  @apply self-start;
+}
+
+.inicio-msg.is-mine .inicio-btn-sm {
+  @apply self-end;
 }
 
 .inicio-sr {
   @apply sr-only;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio-conversa.is-open {
+    animation: none;
+  }
+
+  .inicio-progresso-trilho > span,
+  .inicio-seixo {
+    transition: none;
+  }
 }
 
 /* ---------- Folhas (casa, confira, desfazer) ---------- */

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  greeting,
   sourceLabel,
   buildStrip,
   mergeConversation,
@@ -417,4 +418,20 @@ describe('sourceLabel (robo-no-grupo, UC20)', () => {
 test('usageSummary conta as transcrições de áudio de hoje', () => {
   const usage = { usdToBrl: 5, days: [{ day: '2026-12-18', calls: 3, notifyCalls: 1, audioCalls: 2, failures: 0, costUsd: 0.001 }] };
   expect(usageSummary(usage, '2026-12-18').today).toMatchObject({ calls: 3, notifyCalls: 1, audioCalls: 2 });
+});
+
+describe('Saudação do topo', () => {
+  test('manhã, tarde, noite e madrugada', () => {
+    expect(greeting('05:00')).toBe('Bom dia!');
+    expect(greeting('11:59')).toBe('Bom dia!');
+    expect(greeting('12:00')).toBe('Boa tarde!');
+    expect(greeting('17:59')).toBe('Boa tarde!');
+    expect(greeting('18:00')).toBe('Boa noite!');
+    expect(greeting('02:30')).toBe('Boa noite!');
+  });
+
+  test('sem hora, só "Olá!"', () => {
+    expect(greeting('')).toBe('Olá!');
+    expect(greeting(undefined)).toBe('Olá!');
+  });
 });

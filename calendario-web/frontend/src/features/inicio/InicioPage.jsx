@@ -20,7 +20,9 @@ import {
   pollDelay,
   robotAnimation,
   reviewRows,
+  greeting,
 } from './inicioUtils.js';
+import { Sapo } from '../../components/sapo/Sapo.jsx';
 import { HojeStrip } from './HojeStrip.jsx';
 import { Conversa } from './Conversa.jsx';
 import { AtalhosRapidos } from './AtalhosRapidos.jsx';
@@ -61,8 +63,8 @@ function Avatar({ users, person }) {
 }
 
 // Tela inicial: o dia primeiro (faixa "hoje"), atalhos e a conversa com o
-// robô num painel que cresce. Construída pelo funcionamento; o visual será
-// refeito depois (Missão 18 espera o redesenho).
+// robô. Visual da Lagoa (redesenho): topo curvo no musgo com o casal, a
+// saudação, o sapo numa vitória-régia e o progresso do dia.
 export function InicioPage() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -312,6 +314,7 @@ export function InicioPage() {
 
   return (
     <div className="inicio-page">
+      <div className="inicio-topo">
       <header className="inicio-header">
         <button type="button" className="inicio-couple" onClick={() => setCasaOpen(true)} aria-label="Abrir a casa: módulos e conta">
           <span className="inicio-avatars">
@@ -335,15 +338,41 @@ export function InicioPage() {
         </div>
       </header>
 
-      <main className="inicio-main">
         <div className="inicio-day">
-          <h1 className="inicio-date">{SP_DATE.format(new Date())}</h1>
-          {rows.length > 0 && (
-            <button type="button" className="inicio-confira" onClick={() => setConfiraOpen(true)}>
-              Confira {today.review.count}
-            </button>
-          )}
+          <div className="inicio-day-text">
+            <h1 className="inicio-date">
+              <span className="inicio-ola">{greeting(SP_TIME.format(new Date()))}</span>
+              <span className="inicio-date-day">{SP_DATE.format(new Date())}</span>
+            </h1>
+            {strip && strip.summary.total > 0 && (
+              <p className="inicio-summary">
+                {strip.summary.done} de {strip.summary.total} feitos
+              </p>
+            )}
+            {rows.length > 0 && (
+              <button type="button" className="inicio-confira" onClick={() => setConfiraOpen(true)}>
+                Confira {today.review.count}
+              </button>
+            )}
+          </div>
+          <div className="inicio-vitoria" aria-hidden="true">
+            <Sapo name="parado" size={112} />
+          </div>
         </div>
+
+        {strip && strip.summary.total > 0 && (
+          <div className="inicio-progresso" aria-hidden="true">
+            <b>
+              {strip.summary.done}/{strip.summary.total}
+            </b>
+            <span className="inicio-progresso-trilho">
+              <span style={{ width: `${Math.round((strip.summary.done / strip.summary.total) * 100)}%` }} />
+            </span>
+          </div>
+        )}
+      </div>
+
+      <main className="inicio-main">
 
         {whatsappNotice && (
           <Link to="/app/configuracoes" className="inicio-whatsapp-banner" role="status">

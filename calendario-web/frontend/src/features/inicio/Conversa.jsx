@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../../components/ui/index.js';
+import { Button, Icon } from '../../components/ui/index.js';
+import { useCloseOnBack } from '../../hooks/useCloseOnBack.js';
 import { Sapo } from '../../components/sapo/Sapo.jsx';
 import { messageMark, robotLabel, sourceLabel } from './inicioUtils.js';
 
@@ -83,7 +84,9 @@ function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
 }
 
 // A conversa do casal com o robô: o robô em cima, as falas e o campo de envio.
-// O painel cresce ao abrir (a faixa "hoje" vem primeiro na tela).
+// Fechada, é a barra "Fale com o sapo" no fim da tela; aberta, vira uma folha
+// creme que sobe da lagoa e cobre a tela (redesenho Lagoa). O voltar do
+// Android e o Esc recolhem a folha.
 export function Conversa({
   messages,
   me,
@@ -104,10 +107,32 @@ export function Conversa({
   const [text, setText] = useState('');
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  const closeRef = useRef(null);
+  const toggleRef = useRef(null);
+  const wasOpen = useRef(false);
+
+  // O botão que abriu/fechou some ao trocar de estado: o foco passa para o
+  // "Recolher" (ao abrir) ou volta para o "Abrir conversa" (ao fechar).
+  useEffect(() => {
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (open && !wasOpen.current && lost) closeRef.current?.focus();
+    if (!open && wasOpen.current && lost) toggleRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   useEffect(() => {
     if (open && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [open, messages.length]);
+
+  useCloseOnBack(open, () => setOpen(false));
+  useEffect(() => {
+    if (!open) return undefined;
+    function onKey(e) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   useEffect(() => {
     if (replyTo) {
@@ -126,15 +151,36 @@ export function Conversa({
 
   return (
     <section className={`inicio-conversa${open ? ' is-open' : ''}`} aria-label="Conversa com o robô">
+      <div className="inicio-conversa-folha">
       <div className="inicio-conversa-head">
-        <Sapo name={robot} size={48} label={robotLabel(robot)} onEnd={onRobotEnd} />
-        <button type="button" className="inicio-conversa-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          {open ? 'Recolher conversa' : 'Abrir conversa'}
-        </button>
+        <Sapo className="inicio-conversa-sapo" name={robot} size={open ? 96 : 48} label={robotLabel(robot)} onEnd={onRobotEnd} />
+        {open ? (
+          <div className="inicio-conversa-titulo">
+            <h2>Sapo</h2>
+            <small>Anota para os dois</small>
+          </div>
+        ) : (
+          <button ref={toggleRef} type="button" className="inicio-conversa-toggle" aria-expanded={open} onClick={() => setOpen(true)}>
+            Abrir conversa
+          </button>
+        )}
         {hasUndoLast && (
           <Button variant="secondary" className="inicio-btn-sm" onClick={onUndoLast}>
             Desfazer último
           </Button>
+        )}
+        {open && (
+          <button
+            ref={closeRef}
+            type="button"
+            className="inicio-conversa-fechar"
+            aria-expanded={open}
+            aria-label="Recolher conversa"
+            title="Recolher conversa"
+            onClick={() => setOpen(false)}
+          >
+            <Icon name="x" />
+          </button>
         )}
       </div>
 
@@ -173,15 +219,16 @@ export function Conversa({
           value={text}
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setOpen(true)}
-          placeholder={replyTo ? 'Sua resposta' : 'Ex.: dentista quinta às 15h'}
+          placeholder={replyTo ? 'Sua resposta' : open ? 'Ex.: dentista quinta às 15h' : 'Fale com o sapo…'}
           maxLength={1000}
           autoComplete="off"
           enterKeyHint="send"
         />
-        <Button type="submit" disabled={!text.trim()}>
-          Enviar
-        </Button>
+        <button type="submit" className="inicio-enviar" disabled={!text.trim()} aria-label="Enviar" title="Enviar">
+          <Icon name="arrow-right" />
+        </button>
       </form>
+      </div>
     </section>
   );
 }

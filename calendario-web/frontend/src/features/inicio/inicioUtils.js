@@ -293,3 +293,14 @@ export function reviewRows(review) {
     };
   });
 }
+
+// Saudação do topo da tela inicial (redesenho Lagoa), pela hora "HH:MM" de
+// São Paulo: de madrugada ainda é "Boa noite".
+export function greeting(nowTime) {
+  const match = /^(\d{2}):\d{2}/.exec(String(nowTime || ''));
+  if (!match) return 'Olá!';
+  const hour = Number(match[1]);
+  if (hour >= 5 && hour < 12) return 'Bom dia!';
+  if (hour >= 12 && hour < 18) return 'Boa tarde!';
+  return 'Boa noite!';
+}

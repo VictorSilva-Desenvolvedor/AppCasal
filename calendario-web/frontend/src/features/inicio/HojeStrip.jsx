@@ -19,6 +19,8 @@ function kindLabel(item) {
 
 function StripItem({ item, busy, onTap }) {
   const meta = itemMeta(item);
+  // Compromisso com hora mostra a hora na pedrinha da esquerda (Lagoa).
+  const timeInMark = item.kind === 'event' && item.time;
   const markable = item.markable;
   const label = `${kindLabel(item)}: ${item.title}${meta ? `, ${meta}` : ''}${markable ? (item.done ? ', feito' : ', aberto') : ''}`;
   return (
@@ -33,14 +35,14 @@ function StripItem({ item, busy, onTap }) {
         aria-pressed={markable ? item.done : undefined}
         data-item-id={item.id}
       >
-        <span className="inicio-item-mark" aria-hidden="true">
-          {item.kind === 'event' ? <Icon name="calendar" /> : item.done ? '✕' : ''}
+        <span className={`inicio-item-mark${timeInMark ? ' is-time' : ''}`} aria-hidden="true">
+          {item.kind === 'event' ? timeInMark ? item.time : <Icon name="calendar" /> : item.done ? <Icon name="check" /> : ''}
         </span>
         <span className="inicio-item-title">
           {item.emoji ? `${item.emoji} ` : ''}
           {item.title}
         </span>
-        {meta && <span className="inicio-item-meta">{meta}</span>}
+        {meta && !timeInMark && <span className="inicio-item-meta">{meta}</span>}
       </button>
     </li>
   );
@@ -63,8 +65,9 @@ function StripList({ title, items, isPending, onTap, emptyText }) {
   );
 }
 
-// A faixa "hoje": meus itens, os do par e o resumo. Compromisso abre o
-// calendário; tarefa e hábito marcam com um toque (ponto-cruz = feito).
+// A faixa "hoje": meus itens e os do par (o resumo "x de y feitos" fica no
+// topo da tela). Compromisso abre o calendário; tarefa e hábito marcam com um
+// toque (bolinha cheia = feito).
 export function HojeStrip({ state, strip, partnerName, isPending, onTap, onRetry }) {
   if (state === 'loading') return <p className="inicio-muted" role="status">Carregando o dia…</p>;
   if (state === 'error') {
@@ -89,11 +92,6 @@ export function HojeStrip({ state, strip, partnerName, isPending, onTap, onRetry
   }
   return (
     <div className="inicio-strip">
-      {strip.summary.total > 0 && (
-        <p className="inicio-summary">
-          {strip.summary.done} de {strip.summary.total} feitos
-        </p>
-      )}
       <StripList title="Meu dia" items={strip.mine} isPending={isPending} onTap={onTap} emptyText="Nada seu hoje." />
       {partnerName && (
         <StripList

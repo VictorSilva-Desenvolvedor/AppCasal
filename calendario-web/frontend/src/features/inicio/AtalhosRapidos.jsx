@@ -67,17 +67,17 @@ export function AtalhosRapidos({ me, partner, day, onSaved, onEmotion }) {
   return (
     <>
       <div className="inicio-atalhos" role="group" aria-label="Atalhos">
-        <Button variant="secondary" onClick={() => setOpen('compromisso')}>
-          <Icon name="calendar" /> Compromisso
+        <Button variant="secondary" className="inicio-atalho is-compromisso" onClick={() => setOpen('compromisso')}>
+          <span className="inicio-seixo" aria-hidden="true"><Icon name="calendar" /></span> Compromisso
         </Button>
-        <Button variant="secondary" onClick={() => setOpen('tarefa')} disabled={!meUser}>
-          <Icon name="check-circle" /> Tarefa
+        <Button variant="secondary" className="inicio-atalho is-tarefa" onClick={() => setOpen('tarefa')} disabled={!meUser}>
+          <span className="inicio-seixo" aria-hidden="true"><Icon name="check-circle" /></span> Tarefa
         </Button>
-        <Button variant="secondary" onClick={openGasto} loading={loadingFinance}>
-          <Icon name="wallet" /> Gasto
+        <Button variant="secondary" className="inicio-atalho is-gasto" onClick={openGasto} loading={loadingFinance}>
+          <span className="inicio-seixo" aria-hidden="true"><Icon name="wallet" /></span> Gasto
         </Button>
-        <Button variant="secondary" onClick={onEmotion}>
-          <Icon name="smile" /> Como estou
+        <Button variant="secondary" className="inicio-atalho is-emocao" onClick={onEmotion}>
+          <span className="inicio-seixo" aria-hidden="true"><Icon name="smile" /></span> Como estou
         </Button>
       </div>
 
