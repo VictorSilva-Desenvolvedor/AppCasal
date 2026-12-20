@@ -17,6 +17,8 @@
     "@capacitor/motion": "^8.0.1",
     "@capacitor/preferences": "^8.0.1",
     "@capacitor/push-notifications": "^8.1.2",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/mulish": "^5.3.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.5.0"

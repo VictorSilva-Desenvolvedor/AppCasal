@@ -4,55 +4,58 @@
   mesmas variáveis em tempo de renderização — por isso trocar de tema via
   [data-theme]/[data-color-theme] mais abaixo neste arquivo continua
   funcionando normalmente, sem precisar duplicar valores em outro lugar.
+
+  Mundo "Lagoa" (redesenho, docs/tasks/redesenho): o app é a lagoa onde o sapo
+  mora. Musgo profundo em cima, creme macio embaixo, tudo arredondado como
+  seixo. Musgo, lago, vitória-régia e broto saem da cor do tema escolhido; as
+  cores ficam prontas (hex) no bloco gerado mais abaixo, calculadas e
+  conferidas (contraste AA) por scripts/redesenho/lagoa-paleta.mjs.
 */
 @theme {
-  /* Mundo "Bordado a dois": linho lilás como fundo, a tela de ponto-cruz como
-     superfície, tinta de linha escura para o texto. Ver DESIGN.md. */
-  --color-bg: #eee7f1;
-  --color-surface: #faf6fb;
-  --color-surface-alt: #f3ecf6;
-  --color-border: #ddd2e4;
-  --color-border-strong: #b9abc6;
-  --color-text: #1c1a2b;
-  --color-text-muted: #534b66; /* >= 4,5:1 sobre --color-bg e --color-surface */
+  /* Valores do Índigo claro; os temas trocam no bloco gerado. */
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #828691;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
 
-  /* Cor do texto sobre um fundo sólido de --color-primary / --color-danger
-     (botões cheios, avatar, pills). Calculada por tema mais abaixo — em
-     alguns temas a cor de marca é clara demais para texto branco. */
+  /* Texto sobre um fundo cheio de --color-primary / --color-danger. */
   --color-on-primary: #ffffff;
   --color-on-danger: #ffffff;
 
-  /* "Linha anil": o destaque padrão. Os temas de cor (data-color-theme)
-     trocam só esta linha; ela borda apenas o que está ativo agora. */
-  --color-primary: #2f3a8f;
+  /* Cor de ação: no claro é o musgo do tema; no escuro, o lago clareado. */
+  --color-primary: #2c355c;
   --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
   --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
+  --color-primary-light: #e4eaff;
 
-  --color-accent: #d9433a;
-  --color-accent-2: #e0a21c;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
 
   --color-success: #23735b;
   --color-success-bg: #dcefe6;
-  --color-warning: #a35b06;
+  --color-warning: #9a4f05;
   --color-warning-bg: #fbecd2;
-  --color-danger: #c0362d;
-  --color-danger-hover: #a12b23;
-  --color-danger-bg: #fbe1de;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
 
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  /* Seixo: tudo arredondado. */
+  --radius-xs: 8px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-xl: 34px;
 
-  /* Tecido levantado: sombra com deslocamento e desfoque largo, nunca halo. */
-  --shadow-sm: 0 1px 2px rgba(28, 26, 43, 0.08);
-  --shadow-md: 0 8px 20px -8px rgba(28, 26, 43, 0.28);
-  --shadow-lg: 0 20px 40px -16px rgba(28, 26, 43, 0.38);
+  /* Sombra macia, como pedra molhada: deslocada e larga, nunca halo. */
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.04), 0 2px 6px rgba(29, 69, 54, 0.06);
+  --shadow-md: 0 1px 0 rgba(0, 0, 0, 0.04), 0 6px 18px rgba(29, 69, 54, 0.1);
+  --shadow-lg: 0 24px 50px -12px rgba(20, 40, 30, 0.35);
 
-  --font-sans: 'Nunito Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Nunito Sans', system-ui, sans-serif;
+  --font-sans: 'Mulish', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fredoka', 'Mulish', system-ui, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-base: 0.9375rem;
@@ -65,18 +68,18 @@
 }
 
 :root {
-  --gradient-brand: linear-gradient(135deg, #2f3a8f 0%, #d9433a 60%, #e0a21c 100%);
+  --gradient-brand: linear-gradient(135deg, var(--lagoa-musgo) 0%, var(--lagoa-lago) 100%);
 
-  /* Pesponto: a costura tracejada que é a assinatura do mundo Bordado. */
-  --stitch-color: color-mix(in oklch, var(--color-text) 30%, transparent);
-  --stitch: 1.5px dashed var(--stitch-color);
-  /* Trama do linho (fundo) e grade da tela de ponto-cruz (calendário, hábitos). */
-  --texture-linen: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--color-text) 9%, transparent) 1px, transparent 1.4px) 0 0 / 8px 8px;
-  --texture-aida:
-    repeating-linear-gradient(0deg, color-mix(in oklch, var(--color-text) 7%, transparent) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(90deg, color-mix(in oklch, var(--color-text) 7%, transparent) 0 1px, transparent 1px 22px);
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23534b66' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Linha fina de separação (no Bordado era o pesponto tracejado). */
+  --stitch-color: var(--color-border);
+  --stitch: 1px solid var(--stitch-color);
+  /* O Bordado tinha trama de linho e tela de ponto-cruz; a Lagoa é lisa. */
+  --texture-linen: linear-gradient(transparent, transparent);
+  --texture-aida: linear-gradient(transparent, transparent);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234f5e56' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Barra inferior do celular (AppShell): o conteúdo deixa esse espaço livre. */
+  --bottom-nav-h: 0px;
 
   /* Cores fixas por pessoa (independem do tema de cor escolhido).
      Espelhadas em PERSON_COLOR_HEX (features/calendar/calendarUtils.js), que
@@ -89,195 +92,621 @@
   --color-person-6: #0d9488;
 }
 
-/* ---------- Temas de cor (data-color-theme) ---------- */
-/* "indigo" é o padrão, já definido em :root acima */
+/* ---------- Temas de cor (data-color-theme) × claro/escuro (data-theme) ---------- */
+/* === lagoa:gerado por scripts/redesenho/lagoa-paleta.mjs — não editar à mão === */
+/* indigo · claro */
+:root,
+[data-color-theme='indigo'] {
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #828691;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #2c355c;
+  --color-primary-light: #e4eaff;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #2c355c;
+  --lagoa-musgo-tx: #2c355c;
+  --lagoa-lago: #47548b;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #a8bafd;
+  --lagoa-broto: #e4eaff;
+  --lagoa-topo-tx: #f2f5ff;
+  --lagoa-topo-mu: #cbd3ef;
+}
 
+/* indigo · escuro */
+[data-theme='dark'],
+[data-theme='dark'][data-color-theme='indigo'] {
+  --color-bg: #121319;
+  --color-surface: #1f2027;
+  --color-surface-alt: #2e3037;
+  --color-border: #36383e;
+  --color-border-strong: #696b74;
+  --color-text: #eceef7;
+  --color-text-muted: #b5b9ce;
+  --color-primary: #a3ade4;
+  --color-primary-light: #2e3243;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #282c45;
+  --lagoa-musgo-tx: #cbd2f7;
+  --lagoa-lago: #a3ade4;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #a4ade1;
+  --lagoa-broto: #2e3243;
+  --lagoa-topo-tx: #f2f4ff;
+  --lagoa-topo-mu: #ced3ea;
+}
+
+/* rose · claro */
 [data-color-theme='rose'] {
-  /* pink-600: o antigo #e11d48 era quase igual ao Vermelho (#dc2626). */
-  --color-primary: #db2777;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
-  --gradient-brand: linear-gradient(135deg, #db2777 0%, #ec4899 55%, #f9a8d4 100%);
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #948085;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #621735;
+  --color-primary-light: #ffe3ea;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #621735;
+  --lagoa-musgo-tx: #621735;
+  --lagoa-lago: #932c54;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #fc9dba;
+  --lagoa-broto: #ffe3ea;
+  --lagoa-topo-tx: #fff1f4;
+  --lagoa-topo-mu: #f8c4d2;
 }
+
+/* rose · escuro */
 [data-theme='dark'][data-color-theme='rose'] {
-  --color-primary: #f472b6;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --gradient-brand: linear-gradient(135deg, #fb7185 0%, #f472b6 55%, #f9a8d4 100%);
+  --color-bg: #1a1115;
+  --color-surface: #281c22;
+  --color-surface-alt: #392c32;
+  --color-border: #3f3439;
+  --color-border-strong: #76676d;
+  --color-text: #f5ebf0;
+  --color-text-muted: #cab3bd;
+  --color-primary: #eb90bc;
+  --color-primary-light: #462836;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #471d33;
+  --lagoa-musgo-tx: #fdc0dc;
+  --lagoa-lago: #eb90bc;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #e892bc;
+  --lagoa-broto: #462836;
+  --lagoa-topo-tx: #fef1f6;
+  --lagoa-topo-mu: #eec8d9;
 }
 
+/* blue · claro */
 [data-color-theme='blue'] {
-  --color-primary: #2563eb;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
-  --gradient-brand: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #06b6d4 100%);
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #7e8696;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #18346f;
+  --color-primary-light: #e1ecff;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #18346f;
+  --lagoa-musgo-tx: #18346f;
+  --lagoa-lago: #2c53a5;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #9cbeff;
+  --lagoa-broto: #e1ecff;
+  --lagoa-topo-tx: #f0f5ff;
+  --lagoa-topo-mu: #c0d5fd;
 }
+
+/* blue · escuro */
 [data-theme='dark'][data-color-theme='blue'] {
-  --color-primary: #60a5fa;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --gradient-brand: linear-gradient(135deg, #60a5fa 0%, #818cf8 55%, #22d3ee 100%);
+  --color-bg: #0f141a;
+  --color-surface: #1b2129;
+  --color-surface-alt: #2a3139;
+  --color-border: #33383f;
+  --color-border-strong: #656c76;
+  --color-text: #e9eff7;
+  --color-text-muted: #aebcce;
+  --color-primary: #85b4f0;
+  --color-primary-light: #253447;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #192f4a;
+  --lagoa-musgo-tx: #b8d7ff;
+  --lagoa-lago: #85b4f0;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #88b4ec;
+  --lagoa-broto: #253447;
+  --lagoa-topo-tx: #eff6ff;
+  --lagoa-topo-mu: #c3d6ef;
 }
 
-/* Verde tem o canal G alto demais para ficar legível com texto branco em cima
-   (mesmo na tonalidade "escura" usada no modo claro) — usa tinta escura. */
+/* green · claro */
 [data-color-theme='green'] {
-  --color-primary: #16a34a;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
-  --color-on-primary: #14171c;
-  --gradient-brand: linear-gradient(135deg, #16a34a 0%, #059669 55%, #0d9488 100%);
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #7e8a80;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #0d441e;
+  --color-primary-light: #dcf2df;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #0d441e;
+  --lagoa-musgo-tx: #0d441e;
+  --lagoa-lago: #1e6834;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #85d394;
+  --lagoa-broto: #dcf2df;
+  --lagoa-topo-tx: #eff8f0;
+  --lagoa-topo-mu: #bfdec4;
 }
+
+/* green · escuro */
 [data-theme='dark'][data-color-theme='green'] {
-  --color-primary: #4ade80;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --gradient-brand: linear-gradient(135deg, #4ade80 0%, #34d399 55%, #2dd4bf 100%);
+  --color-bg: #0e1610;
+  --color-surface: #19241b;
+  --color-surface-alt: #28342b;
+  --color-border: #313b33;
+  --color-border-strong: #637066;
+  --color-text: #e9f1ea;
+  --color-text-muted: #adc0b1;
+  --color-primary: #6ec888;
+  --color-primary-light: #1d3a26;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #07381a;
+  --lagoa-musgo-tx: #ace4ba;
+  --lagoa-lago: #6ec888;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #74c78b;
+  --lagoa-broto: #1d3a26;
+  --lagoa-topo-tx: #eef8f0;
+  --lagoa-topo-mu: #bcdec4;
 }
 
-/* Laranja também é claro demais para texto branco no botão primário. */
+/* orange · claro */
 [data-color-theme='orange'] {
-  --color-primary: #ea580c;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
-  --color-on-primary: #14171c;
-  --gradient-brand: linear-gradient(135deg, #ea580c 0%, #f59e0b 55%, #ec4899 100%);
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #93827c;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #5f2206;
+  --color-primary-light: #ffe5db;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #5f2206;
+  --lagoa-musgo-tx: #5f2206;
+  --lagoa-lago: #903914;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #fea482;
+  --lagoa-broto: #ffe5db;
+  --lagoa-topo-tx: #fff2ed;
+  --lagoa-topo-mu: #f5c9b9;
 }
+
+/* orange · escuro */
 [data-theme='dark'][data-color-theme='orange'] {
-  --color-primary: #fb923c;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --gradient-brand: linear-gradient(135deg, #fb923c 0%, #fbbf24 55%, #f472b6 100%);
+  --color-bg: #19120d;
+  --color-surface: #281e18;
+  --color-surface-alt: #382e27;
+  --color-border: #3f3630;
+  --color-border-strong: #756961;
+  --color-text: #f5ede7;
+  --color-text-muted: #cab6a9;
+  --color-primary: #e79e69;
+  --color-primary-light: #442d1c;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #452409;
+  --lagoa-musgo-tx: #fac9a7;
+  --lagoa-lago: #e79e69;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #e4a06f;
+  --lagoa-broto: #442d1c;
+  --lagoa-topo-tx: #fef3ec;
+  --lagoa-topo-mu: #eccdb9;
 }
 
+/* red · claro */
 [data-color-theme='red'] {
-  --color-primary: #dc2626;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
-  --gradient-brand: linear-gradient(135deg, #dc2626 0%, #e11d48 55%, #ec4899 100%);
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #95817e;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #641a16;
+  --color-primary-light: #ffe4e0;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #641a16;
+  --lagoa-musgo-tx: #641a16;
+  --lagoa-lago: #972f29;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #fda297;
+  --lagoa-broto: #ffe4e0;
+  --lagoa-topo-tx: #fff2f0;
+  --lagoa-topo-mu: #fac6bf;
 }
+
+/* red · escuro */
 [data-theme='dark'][data-color-theme='red'] {
-  --color-primary: #f87171;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --gradient-brand: linear-gradient(135deg, #f87171 0%, #fb7185 55%, #f9a8d4 100%);
+  --color-bg: #1b1110;
+  --color-surface: #291d1c;
+  --color-surface-alt: #3a2c2c;
+  --color-border: #403534;
+  --color-border-strong: #776866;
+  --color-text: #f7ebeb;
+  --color-text-muted: #cdb3b2;
+  --color-primary: #f2928f;
+  --color-primary-light: #482928;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #4a1e1e;
+  --lagoa-musgo-tx: #fec3c0;
+  --lagoa-lago: #f2928f;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #ee9592;
+  --lagoa-broto: #482928;
+  --lagoa-topo-tx: #fff2f1;
+  --lagoa-topo-mu: #f2c9c6;
 }
 
-/* Turquesa: mesmo problema do verde/laranja — tinta escura no texto. */
+/* teal · claro */
 [data-color-theme='teal'] {
-  --color-primary: #0d9488;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
-  --color-on-primary: #14171c;
-  --gradient-brand: linear-gradient(135deg, #0d9488 0%, #0891b2 55%, #6366f1 100%);
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #7e8987;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #10413b;
+  --color-primary-light: #ddf0ed;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #10413b;
+  --lagoa-musgo-tx: #10413b;
+  --lagoa-lago: #22645d;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #87cdc3;
+  --lagoa-broto: #ddf0ed;
+  --lagoa-topo-tx: #ebf9f6;
+  --lagoa-topo-mu: #c0dbd6;
 }
+
+/* teal · escuro */
 [data-theme='dark'][data-color-theme='teal'] {
-  --color-primary: #2dd4bf;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --gradient-brand: linear-gradient(135deg, #2dd4bf 0%, #22d3ee 55%, #818cf8 100%);
+  --color-bg: #0d1614;
+  --color-surface: #182321;
+  --color-surface-alt: #283331;
+  --color-border: #313a38;
+  --color-border-strong: #626f6c;
+  --color-text: #e6f1ef;
+  --color-text-muted: #a6c1bc;
+  --color-primary: #67c5b5;
+  --color-primary-light: #1b3934;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #013630;
+  --lagoa-musgo-tx: #a9e2d7;
+  --lagoa-lago: #67c5b5;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #6ec3b5;
+  --lagoa-broto: #1b3934;
+  --lagoa-topo-tx: #ebf9f6;
+  --lagoa-topo-mu: #bbddd6;
 }
 
-/* Âmbar é o mais claro de todos — precisa de tinta escura mesmo no modo claro. */
+/* amber · claro */
 [data-color-theme='amber'] {
-  --color-primary: #d97706;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 12%, white);
-  --color-on-primary: #14171c;
-  --gradient-brand: linear-gradient(135deg, #d97706 0%, #ea580c 55%, #dc2626 100%);
-}
-[data-theme='dark'][data-color-theme='amber'] {
-  --color-primary: #fbbf24;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --gradient-brand: linear-gradient(135deg, #fbbf24 0%, #fb923c 55%, #f87171 100%);
+  --color-bg: #f6f2e7;
+  --color-surface: #fffdf7;
+  --color-surface-alt: #ebe5d6;
+  --color-border: #e4ddcb;
+  --color-border-strong: #8f847b;
+  --color-text: #1b2a24;
+  --color-text-muted: #4f5e56;
+  --color-primary: #552c03;
+  --color-primary-light: #fce7d7;
+  --color-on-primary: #ffffff;
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #552c03;
+  --lagoa-musgo-tx: #552c03;
+  --lagoa-lago: #81470f;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #f3ac74;
+  --lagoa-broto: #fce7d7;
+  --lagoa-topo-tx: #fdf3eb;
+  --lagoa-topo-mu: #ebceb8;
 }
 
+/* amber · escuro */
+[data-theme='dark'][data-color-theme='amber'] {
+  --color-bg: #17130b;
+  --color-surface: #252016;
+  --color-surface-alt: #353025;
+  --color-border: #3c372e;
+  --color-border-strong: #716b5f;
+  --color-text: #f2eee6;
+  --color-text-muted: #c4b9a5;
+  --color-primary: #d3ab54;
+  --color-primary-light: #3e3115;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #3c2b00;
+  --lagoa-musgo-tx: #ebd19d;
+  --lagoa-lago: #d3ab54;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #d1ab5d;
+  --lagoa-broto: #3e3115;
+  --lagoa-topo-tx: #faf5ea;
+  --lagoa-topo-mu: #e2d2b3;
+}
+
+/* miku · claro */
 [data-color-theme='miku'] {
   --color-bg: #e2f5f3;
   --color-surface: #f8fdfc;
   --color-surface-alt: #dcedf5;
   --color-border: #bcdcea;
-  --color-border-strong: #96c3d8;
+  --color-border-strong: #808887;
   --color-text: #001b29;
   --color-text-muted: #4d5f8a;
-
-  /* O turquesa claro da Miku (#4dd4cd) só chega a ~1.8:1 sobre a superfície
-     clara, então links e ícones ficavam ilegíveis. Usamos a versão profunda do
-     mesmo turquesa como cor de ação (>=4.5:1 sobre superfície e sobre
-     primary-light) e deixamos o tom claro só nos gradientes decorativos. */
-  --color-primary: #0b716c;
-  --color-primary-hover: #333c77;
-  --color-primary-light: #d2f4f1;
+  --color-primary: #1b3f3c;
+  --color-primary-light: #dfefed;
   --color-on-primary: #ffffff;
-  --gradient-brand: linear-gradient(135deg, #4dd4cd 0%, #a4cbe3 50%, #333c77 100%);
-
-  --shadow-sm: 0 1px 2px rgba(51, 60, 119, 0.08);
-  --shadow-md: 0 4px 16px rgba(51, 60, 119, 0.14);
-  --shadow-lg: 0 12px 32px rgba(51, 60, 119, 0.2);
-
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234d5f8a' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --color-success: #23735b;
+  --color-success-bg: #dcefe6;
+  --color-warning: #9a4f05;
+  --color-warning-bg: #fbecd2;
+  --color-danger: #b8401f;
+  --color-danger-hover: #9a3418;
+  --color-danger-bg: #fde4da;
+  --color-on-danger: #ffffff;
+  --color-accent: #b8401f;
+  --color-accent-2: #b26d0b;
+  --lagoa-musgo: #1b3f3c;
+  --lagoa-musgo-tx: #1b3f3c;
+  --lagoa-lago: #30625e;
+  --lagoa-sobre-lago: #ffffff;
+  --lagoa-vitoria: #92cac5;
+  --lagoa-broto: #dfefed;
+  --lagoa-topo-tx: #eaf9f7;
+  --lagoa-topo-mu: #c4d9d7;
 }
+
+/* miku · escuro */
 [data-theme='dark'][data-color-theme='miku'] {
   --color-bg: #001b29;
   --color-surface: #0b2740;
   --color-surface-alt: #123350;
   --color-border: #29496b;
-  --color-border-strong: #3d5f85;
+  --color-border-strong: #667170;
   --color-text: #eaf7f5;
   --color-text-muted: #8fb4d6;
-
-  --color-primary: #4dd4cd;
-  --color-primary-hover: #a4cbe3;
-  --color-primary-light: rgba(77, 212, 205, 0.16);
-  --gradient-brand: linear-gradient(135deg, #4dd4cd 0%, #a4cbe3 50%, #001b29 100%);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
-
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238fb4d6' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --color-primary: #70c2bd;
+  --color-primary-light: #1e3836;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #093533;
+  --lagoa-musgo-tx: #ade0dc;
+  --lagoa-lago: #70c2bd;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #76c1bc;
+  --lagoa-broto: #1e3836;
+  --lagoa-topo-tx: #eaf9f7;
+  --lagoa-topo-mu: #bddcd9;
 }
 
-/* Tema fixo: sempre preto com detalhes verdes, independente do alternador claro/escuro */
+/* black-green · escuro */
 [data-color-theme='black-green'],
 [data-theme='dark'][data-color-theme='black-green'] {
   --color-bg: #05080a;
   --color-surface: #0c1512;
   --color-surface-alt: #101d17;
   --color-border: #1f3a2a;
-  --color-border-strong: #2d5a3f;
+  --color-border-strong: #59685a;
   --color-text: #d9ffe2;
   --color-text-muted: #7fae8c;
-
-  --color-primary: #39ff6a;
-  --color-primary-hover: #22cc55;
-  --color-primary-light: rgba(57, 255, 106, 0.16);
-  --color-on-primary: #05100a;
-  --gradient-brand: linear-gradient(135deg, #0a0f0c 0%, #143a22 45%, #39ff6a 100%);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
-
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2339ff6a' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --color-primary: #5acd6c;
+  --color-primary-light: #173c1d;
+  --color-on-primary: #0f1a15;
+  --color-success: #6fd6ad;
+  --color-success-bg: rgba(111, 214, 173, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.16);
+  --color-danger: #ff8a6e;
+  --color-danger-hover: #ff6f4f;
+  --color-danger-bg: rgba(255, 138, 110, 0.16);
+  --color-on-danger: #14171c;
+  --color-accent: #ff8a6e;
+  --color-accent-2: #f4c04e;
+  --lagoa-musgo: #01390f;
+  --lagoa-musgo-tx: #a3e8aa;
+  --lagoa-lago: #5acd6c;
+  --lagoa-sobre-lago: #0f1a15;
+  --lagoa-vitoria: #63cc72;
+  --lagoa-broto: #173c1d;
+  --lagoa-topo-tx: #eff8ef;
+  --lagoa-topo-mu: #b7e1ba;
 }
+/* === lagoa:fim === */
 
-/* ---------- Modo escuro (base indigo + tokens comuns a todos os temas) ---------- */
+/* ---------- O que muda no escuro em todos os temas ---------- */
 
 /* Sem color-scheme os controles nativos (caixa do checkbox, lista aberta do
    select, barra de rolagem) continuam no esquema claro do sistema e destoam
@@ -288,46 +717,10 @@
 [data-theme='dark'],
 [data-color-theme='black-green'] {
   color-scheme: dark;
-}
-
-[data-theme='dark'] {
-  /* Tecido azul-noite com linhas claras. */
-  --color-bg: #16142a;
-  --color-surface: #211e37;
-  --color-surface-alt: #2a2643;
-  --color-border: #3a3556;
-  --color-border-strong: #4f4872;
-  --color-text: #f0eaf6;
-  --color-text-muted: #b6adca;
-
-  /* No escuro, as cores de marca ficam mais claras (para se destacar do fundo
-     escuro) — o que significa que precisam de texto escuro em cima, não
-     branco. Vale para todos os temas de cor, por isso fica aqui na regra base. */
-  --color-on-primary: #14171c;
-  --color-on-danger: #14171c;
-
-  --color-primary: #9aa6f5;
-  --color-primary-hover: color-mix(in oklch, var(--color-primary) 85%, black);
-  --color-primary-active: color-mix(in oklch, var(--color-primary) 72%, black);
-  --color-primary-light: color-mix(in oklch, var(--color-primary) 16%, transparent);
-  --color-accent: #ff8a7d;
-  --color-accent-2: #f4c04e;
-
-  --color-success: #6fd6ad;
-  --color-success-bg: rgba(111, 214, 173, 0.14);
-  --color-warning: #fbbf24;
-  --color-warning-bg: rgba(251, 191, 36, 0.14);
-  --color-danger: #f87171;
-  --color-danger-hover: #ef4444;
-  --color-danger-bg: rgba(248, 113, 113, 0.14);
-
-  --gradient-brand: linear-gradient(135deg, #9aa6f5 0%, #ff8a7d 60%, #f4c04e 100%);
-
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 22px -8px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 20px 44px -16px rgba(0, 0, 0, 0.65);
-
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23b6adca' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.7);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23c3cdc8' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* ---------- Seletor de cor (swatches nas Configurações) ---------- */
