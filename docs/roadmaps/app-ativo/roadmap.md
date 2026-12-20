@@ -267,7 +267,7 @@ As demais respostas da segunda rodada estão em
 
 ### Extra — no fim, depois de todas as entregas
 
-- [ ] **contexto-no-drive** — as conversas com o robô (app e grupo) e o contexto do casal viram
+- [x] **contexto-no-drive** (19/12/2026; código publicado e desligado; falta o Google Cloud e a conferência, junto das credenciais do Google Agenda) — as conversas com o robô (app e grupo) e o contexto do casal viram
       arquivos `.md` numa pasta do Drive do Victor, para outro assistente (como o Hermes) ler
       depends-on: [cerebro-do-robo]
 
