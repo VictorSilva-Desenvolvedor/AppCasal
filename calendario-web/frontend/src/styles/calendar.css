@@ -182,7 +182,9 @@
 
 /* ---------- Barra inferior (celular) ----------
    Fica acima da gaveta lateral para o "Mais" abrir e fechar a gaveta. */
-:root:has(.app-shell.has-bottom-nav) {
+/* Na própria casca (herdado por tudo dentro dela): o :root do tokens.css fica
+   fora das camadas e venceria uma regra daqui. */
+.app-shell.has-bottom-nav {
   --bottom-nav-h: calc(72px + env(safe-area-inset-bottom, 0px));
 }
 

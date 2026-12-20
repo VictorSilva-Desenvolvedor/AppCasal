@@ -327,3 +327,109 @@
   @apply text-sm italic;
   color: var(--color-text-muted);
 }
+
+/* ---------- Lagoa (redesenho) ----------
+   Abas em seixo, cada tipo num cartão redondo, bolinha de feito no lago. */
+.tarefas-tabs {
+  @apply gap-0 rounded-full p-[3px];
+  background: var(--color-surface-alt);
+}
+
+.tarefas-tab-btn {
+  @apply border-none bg-transparent font-extrabold;
+  min-height: 42px;
+  color: var(--color-text-muted);
+}
+
+.tarefas-tab-btn.is-active {
+  @apply shadow-sm;
+  background: var(--color-surface);
+  color: var(--lagoa-musgo-tx);
+  outline: none;
+}
+
+.tarefas-progress {
+  @apply rounded-lg p-4 shadow-md;
+}
+
+.tarefas-progress-value {
+  font-weight: 700;
+  color: var(--lagoa-musgo-tx);
+}
+
+.tarefas-group {
+  @apply rounded-lg p-4 pb-2 shadow-md border;
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.tarefas-group-head {
+  @apply mb-3;
+}
+
+.tarefas-group-head h3 {
+  @apply text-lg font-semibold;
+  color: var(--lagoa-musgo-tx);
+}
+
+.tarefas-group-dot {
+  @apply w-2.5 h-2.5;
+}
+
+.tarefas-period {
+  @apply pl-0;
+  border-left: none;
+}
+
+.tarefas-period-head h4 {
+  @apply font-extrabold;
+}
+
+.tarefas-period-add {
+  @apply w-11 h-11 -mr-2;
+  color: var(--lagoa-musgo-tx);
+}
+
+.tarefas-period-add .icon {
+  @apply w-4 h-4;
+}
+
+.tarefa-item {
+  @apply mb-0;
+  min-height: 52px;
+}
+
+.tarefa-item + .tarefa-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.tarefa-check {
+  @apply rounded-full;
+  width: 30px;
+  height: 30px;
+  border-width: 2.5px;
+  background: transparent;
+  color: var(--lagoa-sobre-lago);
+}
+
+.tarefa-check.is-checked {
+  background: var(--lagoa-lago);
+  border-color: var(--lagoa-lago);
+}
+
+.tarefa-item-title {
+  @apply text-[0.95rem] font-bold;
+}
+
+.tarefa-grip {
+  @apply w-8 h-11;
+}
+
+.tarefa-item .icon-btn {
+  @apply w-11 h-11;
+}
+
+.tarefas-fab {
+  background: var(--lagoa-musgo);
+  color: #fff;
+}
