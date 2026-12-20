@@ -450,3 +450,18 @@ Acrescentado por `resumo-no-grupo` (19/12/2026). Caminhos relativos a `calendari
 | `readGroupMessage` → `vote.selected` | Os nomes escolhidos (a escolha inteira); null se a Evolution não abriu o voto | `services/whatsapp/filter.js` |
 | `WhatsappLink.groupPosts` (`enabled`, `morningTime`) | Liga/desliga (começa desligado) e horário do resumo (7h a 10h); `POST /api/whatsapp/group-posts`, e `groupPosts` (com `lastMorningAt`) no `GET /api/whatsapp/status` | `models/WhatsappLink.js`, `controllers/whatsappController.js` |
 | `weeklyLines({ team, dayKey, withEmotions })` | As linhas do resumo da semana, para a conversa e (sem humor) para o grupo | `services/notify/sources/weekly.js` |
+
+## Conversas no Drive, como ficou no código
+
+Acrescentado por `contexto-no-drive` (19/12/2026). Caminhos relativos a `calendario-web/backend/src/`.
+
+| Nome | Para que serve | Onde |
+|---|---|---|
+| `DriveLink` | A conexão do espaço do casal com o Drive: **uma por espaço** (não por pessoa), com o dono (`user`, quem conectou), os tokens cifrados, os ids da pasta, da subpasta `conversas` e dos arquivos (`files`), o marcador `sentUntil` (até onde as mensagens já foram), `readmeWrittenAt`, `contextWrittenAt`, `lastSentAt`, `lastError`, `failures`. Separado do `GoogleLink`: quem só usa a agenda nunca dá acesso ao Drive | `models/DriveLink.js` |
+| `services/driveExport/` | `config` (`driveConfig`, `isDriveEnabled`, `DRIVE_SCOPE`, nome da pasta), `dayFile.buildDayMarkdown({ team, dayKey })`, `contextFile.buildContextMarkdown({ team, now })` e `buildReadmeMarkdown()`, `driveClient` (`ensureFolders`, `writeFile`), `auth` (conectar, renovar, desconectar), `round` (`runRound`, `writeContext`) | `services/driveExport/` |
+| Despertadores `drive-conversas` e `drive-contexto` | A cada 10 minutos, só com mensagem nova (reescreve o arquivo do dia dela e o `contexto.md`); `contexto.md` de novo às 00h30 | `services/clock.js` |
+| Rotas `/api/google/drive/status`, `/connect`, `/disconnect` | O cartão "Conversas no Drive" em Configurações. O retorno do Google é o mesmo da agenda (`/api/google/callback`); a marca (`state`) com `purpose: 'drive-connect'` manda para o Drive e volta com `?drive=ok|cancelado|erro|sem-permissao` | `controllers/driveController.js` |
+| `buildConsentUrl`, `signState`, `statePurpose`, `readState(state, purpose)`, `tokenRequest`, `readIdToken` | Exportados de `services/google/auth.js` para o Drive reaproveitar o mesmo app do Google | `services/google/auth.js` |
+| `transport.send({ raw })` | Corpo em texto puro (o conteúdo do `.md`), com o tipo nos cabeçalhos | `services/google/transport.js` |
+| Drive de mentira | No mesmo `tests/helpers/fakeGoogle.js`: `addAccount({ scope: DRIVE_GRANT })`, `driveFiles()`, `driveFile(nome)`, `trashDriveFile(id)`, `failNext(503, { match: '/drive/' })` | `tests/helpers/fakeGoogle.js` |
+| Variáveis | `DRIVE_EXPORT_ENABLED=true` (sem ela, desligado) e as quatro do Google Agenda. `DRIVE_EXPORT_TEAM` (opcional, padrão `principal`; `teste` só na conferência, e a pasta ganha "(teste)") | `services/driveExport/config.js` |
