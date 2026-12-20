@@ -18,3 +18,7 @@ O sapo é o mesmo em todas (desenhos em `sapo/`, cópia de `docs/tasks/chat-inic
 
 O verde vem do próprio sapo, então app e personagem viram uma coisa só, com um clima calmo de casal e não de jogo.
 É a mais legível e a mais barata entre as que mudam de verdade (cartões e listas comuns, tema escuro quase pronto no musgo).
+
+## Decisão (20/12/2026)
+
+O Victor escolheu a **3 · Lagoa**. Ela vale para todo o app e segue os 10 temas de cor e o claro/escuro já existentes.
