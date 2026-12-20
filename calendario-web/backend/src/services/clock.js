@@ -64,6 +64,12 @@ function defaultJobs() {
     // enquetes de tarefas, cobrança das 18h e resumo da semana. Só sai com o
     // resumo ligado no cartão do WhatsApp; sem as variáveis, não faz nada.
     { name: 'resumo-no-grupo', cron: '* * * * *', run: () => require('./whatsapp/groupPosts/round').runRound() },
+    // As conversas do robô e o contexto do casal no Drive do dono
+    // (contexto-no-drive): a cada 10 minutos, só quando há mensagem nova; o
+    // contexto.md de novo depois da virada das tarefas. Sem DRIVE_EXPORT_ENABLED
+    // e as chaves do Google, não faz nada.
+    { name: 'drive-conversas', cron: '*/10 * * * *', run: () => require('./driveExport/round').runRound() },
+    { name: 'drive-contexto', cron: '30 0 * * *', run: () => require('./driveExport/round').writeContext() },
     { name: 'refazer-textos', cron: '*/30 7-21 * * *', run: () => require('./notify/text/batch').writeForAll({ kind: 'refresh' }) },
   ];
 }

@@ -50,6 +50,9 @@ describe('despertadores (UC1)', () => {
       ['sinal-do-whatsapp', '* * * * *'],
       // resumo-no-grupo: as mensagens automáticas ao grupo, a cada minuto.
       ['resumo-no-grupo', '* * * * *'],
+      // contexto-no-drive: as conversas a cada 10 minutos e o contexto à noite.
+      ['drive-conversas', '*/10 * * * *'],
+      ['drive-contexto', '30 0 * * *'],
       ['refazer-textos', '*/30 7-21 * * *'],
     ]);
   });
