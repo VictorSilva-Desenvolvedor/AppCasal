@@ -51,7 +51,8 @@
   flex-shrink: 0;
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
-  padding: 1.25rem 1rem;
+  border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+  padding: 1.25rem 1rem calc(var(--bottom-nav-h) + 1.25rem);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -73,16 +74,19 @@
 }
 
 .sidebar-backdrop {
-  @apply fixed inset-0 z-40 bg-black/45 opacity-0 pointer-events-none transition-opacity duration-200 md:hidden;
+  @apply fixed inset-0 z-40 opacity-0 pointer-events-none transition-opacity duration-200 md:hidden;
+  background: color-mix(in oklch, var(--lagoa-musgo) 55%, transparent);
 }
 
 .sidebar-backdrop.is-visible {
   @apply opacity-100 pointer-events-auto;
 }
 
+/* Botões redondos da barra de cima (44 px, alvo de toque). */
 .sidebar-toggle {
-  @apply inline-flex items-center justify-center rounded-sm border border-border bg-surface text-text
-    w-[34px] h-[34px] text-lg cursor-pointer flex-shrink-0 transition-colors duration-200 hover:bg-bg;
+  @apply inline-flex items-center justify-center rounded-full border-none bg-surface-alt
+    w-11 h-11 text-lg cursor-pointer flex-shrink-0 transition-colors duration-200 hover:bg-primary-light;
+  color: var(--lagoa-musgo-tx);
 }
 
 .notification-bell-wrapper {
@@ -90,14 +94,17 @@
 }
 
 .notification-bell {
-  @apply relative inline-flex items-center justify-center rounded-sm border border-border bg-surface text-text
-    w-[34px] h-[34px] cursor-pointer flex-shrink-0 transition-colors duration-200 hover:bg-bg;
+  @apply relative inline-flex items-center justify-center rounded-full border-none bg-surface-alt
+    w-11 h-11 cursor-pointer flex-shrink-0 transition-colors duration-200 hover:bg-primary-light;
+  color: var(--lagoa-musgo-tx);
 }
 
 .notification-bell-badge {
-  @apply absolute -top-1.5 -right-1.5 inline-flex items-center justify-center rounded-full text-on-primary
-    text-[0.65rem] font-bold min-w-[18px] h-[18px] px-1;
-  background: var(--color-primary);
+  @apply absolute -top-1 -right-1 inline-flex items-center justify-center rounded-full
+    text-[0.65rem] font-extrabold min-w-[18px] h-[18px] px-1;
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  box-shadow: 0 0 0 2px var(--color-bg);
 }
 
 .notification-bell-panel {
@@ -109,14 +116,16 @@
 }
 
 .sidebar-title {
-  @apply flex items-center gap-2 font-bold no-underline text-text;
-  @apply text-lg;
+  @apply flex items-center gap-2 font-semibold no-underline text-xl;
+  font-family: var(--font-display);
+  color: var(--lagoa-musgo-tx);
+  min-height: 44px;
 }
 
 .sidebar-title .icon {
   width: 1.1em;
   height: 1.1em;
-  color: var(--color-accent);
+  color: var(--lagoa-lago);
 }
 
 .sidebar-user-row {
@@ -155,7 +164,7 @@
 }
 
 .sidebar-list-item {
-  @apply text-sm px-2 py-[0.4rem] rounded-sm bg-bg cursor-default flex justify-between gap-[0.4rem]
+  @apply text-sm px-3 py-[0.5rem] rounded-md bg-bg cursor-default flex justify-between gap-[0.4rem]
     transition-[background,transform] duration-150;
 }
 
@@ -171,12 +180,63 @@
   margin-top: auto;
 }
 
+/* ---------- Barra inferior (celular) ----------
+   Fica acima da gaveta lateral para o "Mais" abrir e fechar a gaveta. */
+:root:has(.app-shell.has-bottom-nav) {
+  --bottom-nav-h: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+
+.bottom-nav {
+  @apply fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 gap-1 bg-surface;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  border-top: 1px solid var(--color-border);
+}
+
+.bottom-nav-item {
+  @apply flex flex-col items-center justify-center gap-[3px] rounded-[20px] border-none bg-transparent
+    text-[0.72rem] font-extrabold no-underline cursor-pointer text-text-muted
+    transition-[background,color] duration-150;
+  min-height: 52px;
+  font-family: inherit;
+}
+
+.bottom-nav-item .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.bottom-nav-item.is-active {
+  @apply bg-primary-light;
+  color: var(--lagoa-musgo-tx);
+}
+
+.app-shell.has-bottom-nav .main-content {
+  padding-bottom: calc(var(--bottom-nav-h) + 1.5rem);
+}
+
+/* Com a barra inferior, "voltar ao início" e o menu da barra de cima repetiam
+   o Início e o Mais: no celular fica só o sino em cima. */
+.app-shell.has-bottom-nav .toolbar-actions .sidebar-toggle {
+  display: none;
+}
+
+/* Botões flutuantes e a barra de mover do Financeiro sobem acima da barra. */
+.app-shell.has-bottom-nav :is(.calendar-fab, .habit-fab, .tarefas-fab) {
+  bottom: calc(var(--bottom-nav-h) + 1rem);
+}
+
+.app-shell.has-bottom-nav .finance-move-bar {
+  bottom: var(--bottom-nav-h);
+}
+
 /* ---------- Conteúdo principal ---------- */
 
 .main-content {
   /* min-w-0: sem ele o item flex não encolhe abaixo do conteúdo e, com a
      sidebar fixa no tablet, os filtros vazavam pela borda direita. */
-  @apply flex-1 w-full min-w-0 p-6;
+  @apply flex-1 w-full min-w-0 p-4 md:p-6;
   max-width: 1600px;
 }
 
@@ -210,11 +270,12 @@
 }
 
 .filter-bar input[type='text'] {
-  @apply flex-1 min-w-[180px] rounded-sm border border-border bg-bg text-text px-[0.7rem] py-2;
+  @apply flex-1 min-w-[180px] rounded-full border-[1.5px] border-border-strong bg-surface text-text px-4 py-2;
+  min-height: 44px;
 }
 
 .filter-bar select {
-  @apply rounded-sm border border-border bg-bg text-text text-base pl-[0.7rem] pr-8 py-2
+  @apply rounded-full border-[1.5px] border-border-strong bg-surface text-text text-base pl-4 pr-8 py-2
     transition-[border-color,box-shadow] duration-200
     focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)];
 }
@@ -246,7 +307,7 @@
 }
 
 .global-search input {
-  @apply w-full rounded-sm border border-border bg-bg text-text px-[0.7rem] py-2
+  @apply w-full rounded-full border-[1.5px] border-border-strong bg-surface text-text px-4 py-2
     transition-[border-color,box-shadow] duration-200
     focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)];
 }
@@ -872,5 +933,12 @@
 @media (max-width: 1279px) {
   .calendar-grid {
     background: var(--color-surface-alt);
+  }
+}
+
+/* Gaveta fechada no celular: sem sombra, senão a borda dela vaza na tela. */
+@media (max-width: 767px) {
+  .sidebar:not(.is-mobile-open) {
+    box-shadow: none;
   }
 }

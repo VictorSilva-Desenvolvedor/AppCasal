@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar.jsx';
 import { Topbar } from './Topbar.jsx';
+import { BottomNav } from './BottomNav.jsx';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
@@ -66,7 +67,7 @@ export function AppShell() {
 
   return (
     <div
-      className={`app-shell${backgroundImage ? ' has-custom-background' : ''}`}
+      className={`app-shell${backgroundImage ? ' has-custom-background' : ''}${isMobile ? ' has-bottom-nav' : ''}`}
       style={backgroundImage ? { '--app-background-image': backgroundImage } : undefined}
     >
       {showSidebar && (
@@ -93,6 +94,8 @@ export function AppShell() {
         />
         <AppMainContent />
       </main>
+
+      {isMobile && <BottomNav moreOpen={mobileOpen} onMore={() => setMobileOpen((open) => !open)} />}
     </div>
   );
 }

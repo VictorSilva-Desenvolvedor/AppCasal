@@ -4,52 +4,47 @@
   então não podem mudar — só o que tem por trás mudou.
 */
 
-/* A tela onde se borda: superfície clara, canto macio e o pesponto tracejado por
-   dentro da borda, a assinatura do mundo Bordado. */
+/* Cartão da Lagoa: creme mais claro que o fundo, canto de seixo e sombra
+   macia; a borda fina só segura o contorno no escuro. */
 .card {
-  @apply bg-surface border border-border rounded-lg shadow-sm;
+  @apply bg-surface border border-border rounded-lg shadow-md;
 }
 
-/* Pesponto (assinatura) só onde há destaque: o card "Hoje", a carta, as
-   boas-vindas e os modais. Em todo card ele virava papel de parede. */
+/* O Bordado costurava um pesponto nestes; na Lagoa eles ficam lisos. */
 .card-stitched,
 .modal {
-  outline: var(--stitch);
-  outline-offset: -6px;
+  outline: none;
 }
 
 /* ---------- Botões ---------- */
 
 .btn {
-  @apply relative inline-flex items-center justify-center gap-1.5 rounded-sm border-none
-    px-[1.15rem] py-[0.65rem] text-sm font-bold cursor-pointer
+  @apply relative inline-flex items-center justify-center gap-1.5 rounded-full border-none
+    px-[1.15rem] py-[0.6rem] text-sm font-extrabold cursor-pointer
     transition-[background,color,transform,box-shadow,border-color] duration-200 ease-out
     active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
-  min-height: 42px;
+  min-height: 44px;
 }
 
-/* Botão cheio: um retalho da linha de destaque com o pesponto por dentro. */
+/* Botão cheio: pílula no musgo do tema (no escuro, o lago clareado). */
 .btn-primary {
   @apply bg-primary text-on-primary
     hover:bg-primary-hover hover:-translate-y-px hover:shadow-md
     active:bg-primary-active active:shadow-none;
-  outline: 1.5px dashed color-mix(in oklch, var(--color-on-primary) 55%, transparent);
-  outline-offset: -5px;
 }
 
 /* `border-solid` é obrigatório: `.btn` zera o estilo da borda com `border-none`,
    e a utility `border` só define a espessura — sem isso o botão secundário
    ficava sem contorno nenhum, indistinguível de texto solto. */
 .btn-secondary {
-  @apply bg-surface text-text border-[1.5px] border-solid border-border-strong
-    hover:border-primary hover:text-primary hover:-translate-y-px hover:shadow-sm;
+  @apply bg-surface border-2 border-solid border-border-strong
+    hover:border-primary hover:-translate-y-px hover:shadow-sm;
+  color: var(--lagoa-musgo-tx);
 }
 
 .btn-danger {
   @apply bg-danger text-on-danger
     hover:bg-danger-hover hover:-translate-y-px hover:shadow-md;
-  outline: 1.5px dashed color-mix(in oklch, var(--color-on-danger) 55%, transparent);
-  outline-offset: -5px;
 }
 
 .btn-block {
@@ -93,8 +88,8 @@
 @media (pointer: coarse) {
   .icon-btn,
   .modal-close {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -138,8 +133,8 @@
 .field input,
 .field textarea,
 .field select {
-  @apply w-full rounded-sm border-[1.5px] border-border bg-surface text-text text-base font-sans
-    px-3 py-[0.65rem]
+  @apply w-full rounded-sm border-[1.5px] border-border-strong bg-surface text-text text-base font-sans
+    px-3.5 py-[0.65rem]
     transition-[border-color,box-shadow] duration-200
     focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)];
   min-height: 44px;
@@ -197,7 +192,7 @@
   @apply fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 z-[100]
     opacity-0 invisible
     transition-[opacity,visibility] duration-200;
-  background: color-mix(in oklch, #16142a 58%, transparent);
+  background: color-mix(in oklch, var(--lagoa-musgo) 62%, transparent);
 }
 
 .modal-overlay.is-open {
@@ -208,11 +203,25 @@
   @apply w-full max-w-full sm:max-w-[94vw] md:max-w-[420px] max-h-[92vh] sm:max-h-[90vh] overflow-y-auto
     p-[1.25rem] md:p-6 shadow-lg rounded-t-xl rounded-b-none sm:rounded-xl
     scale-[0.96] translate-y-1.5 transition-transform duration-200 ease-out;
-  outline-offset: -8px;
+  background: var(--color-bg);
 }
 
-/* Card dentro de modal vira só conteúdo: o modal já é a tela bordada, e costura
-   dupla (card dentro de card) embaralha a hierarquia. */
+/* No celular o modal é uma folha que sobe da lagoa: a alça avisa que é folha. */
+@media (max-width: 639px) {
+  .modal::before {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 5px;
+    border-radius: 3px;
+    margin: -0.4rem auto 0.8rem;
+    background: var(--color-border-strong);
+    opacity: 0.55;
+  }
+}
+
+/* Card dentro de modal vira só conteúdo: o modal já é a folha, e cartão dentro
+   de cartão embaralha a hierarquia. */
 .modal .card {
   @apply bg-transparent border-none shadow-none p-0;
   outline: none;
@@ -221,6 +230,7 @@
 .modal-header h2,
 .modal-header h3 {
   @apply text-xl m-0;
+  color: var(--lagoa-musgo-tx);
 }
 
 .modal-overlay.is-open .modal {
@@ -232,7 +242,9 @@
 }
 
 .modal-close {
-  @apply w-9 h-9 text-lg leading-none;
+  @apply w-11 h-11 text-lg leading-none shrink-0;
+  background: var(--color-surface-alt);
+  color: var(--lagoa-musgo-tx);
 }
 
 .modal-actions {
@@ -251,8 +263,9 @@
 }
 
 .confirm-title {
-  @apply text-lg font-bold m-0 mb-1.5;
+  @apply text-lg font-semibold m-0 mb-1.5;
   font-family: var(--font-display);
+  color: var(--lagoa-musgo-tx);
 }
 
 .confirm-message {
@@ -277,7 +290,8 @@
 
 .pill {
   @apply inline-flex items-center gap-1.5 rounded-full text-xs font-bold px-2.5 py-0.5
-    bg-primary-light text-primary-hover;
+    bg-primary-light;
+  color: var(--lagoa-musgo-tx);
 }
 
 /* Evento dentro da célula do calendário / lista do modal do dia */
@@ -324,12 +338,14 @@
 }
 
 .activity-filter-btn {
-  @apply text-sm px-3 py-[0.35rem] rounded-full border border-border bg-surface text-text-muted cursor-pointer
+  @apply text-sm font-bold px-3.5 py-[0.35rem] rounded-full border border-transparent bg-surface-alt text-text-muted cursor-pointer
     transition-colors duration-150 hover:border-primary;
+  min-height: 40px;
 }
 
 .activity-filter-btn.is-active {
-  @apply border-transparent bg-primary text-on-primary;
+  @apply bg-surface shadow-sm;
+  color: var(--lagoa-musgo-tx);
 }
 
 .activity-feed {
@@ -337,7 +353,7 @@
 }
 
 .activity-feed-item {
-  @apply relative rounded-sm border border-border bg-surface pl-8 pr-[0.85rem] py-[0.65rem];
+  @apply relative rounded-md border border-border bg-surface shadow-sm pl-8 pr-[0.85rem] py-[0.65rem];
 }
 
 .activity-feed-item--created {
@@ -374,18 +390,17 @@
 /* ---------- Navegação da barra lateral ---------- */
 
 .sidebar-nav-item {
-  @apply flex items-center gap-[0.6rem] text-left rounded-sm bg-transparent border-none
-    px-[0.75rem] py-[0.6rem] text-base font-bold cursor-pointer text-text
+  @apply flex items-center gap-[0.6rem] text-left rounded-full bg-transparent border-none
+    px-[0.9rem] py-[0.6rem] text-base font-bold cursor-pointer text-text
     transition-[background,color] duration-150
-    hover:bg-surface-alt hover:text-primary;
+    hover:bg-surface-alt;
   min-height: 44px;
 }
 
-/* A linha de destaque só borda o que está ativo agora. */
+/* Pílula de broto no módulo aberto, como na barra inferior. */
 .sidebar-nav-item.is-active {
-  @apply bg-primary text-on-primary hover:text-on-primary hover:bg-primary;
-  outline: 1.5px dashed color-mix(in oklch, var(--color-on-primary) 55%, transparent);
-  outline-offset: -5px;
+  @apply bg-primary-light hover:bg-primary-light;
+  color: var(--lagoa-musgo-tx);
 }
 
 /* ---------- Toasts ---------- */
@@ -396,8 +411,9 @@
 }
 
 .toast {
-  @apply flex items-center gap-2 rounded-sm shadow-md text-sm font-semibold px-4 py-[0.7rem]
+  @apply flex items-center gap-2 rounded-lg shadow-md text-sm font-semibold px-4 py-[0.7rem]
     bg-surface border border-border text-text;
+  min-height: 48px;
   animation: toastIn 0.2s var(--ease);
 }
 
@@ -423,7 +439,8 @@
 }
 
 .toast-action {
-  @apply ml-auto pl-3 font-bold text-primary bg-transparent border-none cursor-pointer whitespace-nowrap;
+  @apply ml-auto px-3 font-extrabold text-primary bg-transparent border-none cursor-pointer whitespace-nowrap rounded-full;
+  min-height: 44px;
 }
 
 .toast-action:hover {
@@ -463,7 +480,7 @@
    separa o bloco, e o chevron indica que abre. */
 .more-options {
   @apply my-4 rounded-md;
-  border-top: var(--stitch);
+  border-top: 1px solid var(--color-border);
 }
 
 .more-options > summary {
@@ -522,9 +539,10 @@
 /* Convite discreto para ativar os avisos no navegador (WebPushInvite). Fica
    no rodapé, fora do caminho, com o mesmo acabamento do toast. */
 .push-invite {
-  @apply fixed z-[150] flex items-center gap-3 rounded-sm shadow-md text-sm px-4 py-3
+  @apply fixed z-[150] flex items-center gap-3 rounded-lg shadow-md text-sm px-4 py-3
     bg-surface border border-border text-text
-    bottom-4 right-3 left-3 md:left-auto md:right-4 md:max-w-[360px];
+    right-3 left-3 md:left-auto md:right-4 md:max-w-[360px];
+  bottom: calc(var(--bottom-nav-h) + 1rem);
   animation: toastIn 0.2s var(--ease);
 }
 
@@ -538,7 +556,7 @@
 
 .push-invite-dismiss,
 .push-invite-accept {
-  @apply bg-transparent border-none cursor-pointer whitespace-nowrap rounded-xs px-2 min-h-[40px];
+  @apply bg-transparent border-none cursor-pointer whitespace-nowrap rounded-full px-3 min-h-[44px];
 }
 
 .push-invite-dismiss {

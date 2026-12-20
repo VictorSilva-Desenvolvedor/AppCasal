@@ -6,7 +6,7 @@
 ## Passos
 
 - [x] 1. Tokens e fontes — paleta gerada por `calendario-web/frontend/scripts/redesenho/lagoa-paleta.mjs` (597 pares de contraste conferidos, nenhum abaixo do AA)
-- [ ] 2. Casca (barra inferior, barra de cima, botões, campos, modais)
+- [x] 2. Casca — barra inferior nova no celular (Início, Agenda, Hábitos, Contas, Mais = a gaveta de sempre); botões em pílula, botões redondos de 44 px, campos com contorno 3:1, modal vira folha com alça no celular
 - [ ] 3. Início e conversa
 - [ ] 4. Hábitos
 - [ ] 5. Calendário
