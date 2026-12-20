@@ -184,7 +184,7 @@ As demais respostas da segunda rodada estão em
       tarefas (abre e fecha cada período; bloco fechado para o par), resumo da manhã e
       fechamento do dia às 21h45
       depends-on: [fila-de-avisos]
-- [x] **frases-de-teste** (41/45; falta a rodada completa com a cota do Gemini) — 36 mensagens, revisadas pelo usuário, com o resultado esperado, incluindo
+- [x] **frases-de-teste** (50/53, 94%, sem erro grave; fechada 20/12/2026) — 36 mensagens, revisadas pelo usuário, com o resultado esperado, incluindo
       "aniversário da X amanhã" (pergunta se é todo ano), "saindo da academia", "amanhã vou na
       academia" e "parcela da moto paga"; placar de acerto e preço por IA
       depends-on: []
