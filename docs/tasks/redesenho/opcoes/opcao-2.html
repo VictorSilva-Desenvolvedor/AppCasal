@@ -1,19 +1,71 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-color-theme="indigo" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>Opção 2 — Caderno do casal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="temas">
+/* Temas de cor do app, mesmos valores de calendario-web/frontend/src/styles/tokens.css.
+   --p = cor do tema (fundos cheios), --on-p = texto sobre ela, --p-ink = a mesma cor
+   quando vira texto/traço sobre fundo claro (escurecida onde o tom do app não chega a 4,5:1).
+   --t-* só existem em miku e black-green, que trocam também fundo, superfície e texto. */
+:root{--p:#2f3a8f;--p-ink:#2f3a8f;--on-p:#fff}
+:root[data-theme=dark]{--p:#9aa6f5;--p-ink:#9aa6f5;--on-p:#14171c}
+:root[data-color-theme=rose]{--p:#db2777;--p-ink:#be185d;--on-p:#fff}
+:root[data-color-theme=blue]{--p:#2563eb;--p-ink:#1d4ed8;--on-p:#fff}
+:root[data-color-theme=green]{--p:#16a34a;--p-ink:#166534;--on-p:#14171c}
+:root[data-color-theme=orange]{--p:#ea580c;--p-ink:#9a3412;--on-p:#14171c}
+:root[data-color-theme=red]{--p:#dc2626;--p-ink:#b91c1c;--on-p:#fff}
+:root[data-color-theme=teal]{--p:#0d9488;--p-ink:#115e59;--on-p:#14171c}
+:root[data-color-theme=amber]{--p:#d97706;--p-ink:#92400e;--on-p:#14171c}
+:root[data-color-theme=miku]{--p:#0b716c;--p-ink:#0b716c;--on-p:#fff;
+  --t-bg:#e2f5f3;--t-sf:#f8fdfc;--t-sf2:#dcedf5;--t-bd:#bcdcea;--t-tx:#001b29;--t-mu:#4d5f8a;--t-in:#fff;--t-mesa:#d6ecef}
+:root[data-theme=dark][data-color-theme=rose]{--p:#f472b6;--p-ink:#f472b6;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=blue]{--p:#60a5fa;--p-ink:#60a5fa;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=green]{--p:#4ade80;--p-ink:#4ade80;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=orange]{--p:#fb923c;--p-ink:#fb923c;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=red]{--p:#f87171;--p-ink:#f87171;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=teal]{--p:#2dd4bf;--p-ink:#2dd4bf;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=amber]{--p:#fbbf24;--p-ink:#fbbf24;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=miku]{--p:#4dd4cd;--p-ink:#4dd4cd;--on-p:#14171c;
+  --t-bg:#001b29;--t-sf:#0b2740;--t-sf2:#123350;--t-bd:#29496b;--t-tx:#eaf7f5;--t-mu:#8fb4d6;--t-in:#123350;--t-mesa:#00111a}
+/* Preto & Verde é sempre escuro (o script força data-theme=dark), como no app. */
+:root[data-theme=dark][data-color-theme=black-green]{--p:#39ff6a;--p-ink:#39ff6a;--on-p:#05100a;
+  --t-bg:#05080a;--t-sf:#0c1512;--t-sf2:#101d17;--t-bd:#1f3a2a;--t-tx:#d9ffe2;--t-mu:#7fae8c;--t-in:#101d17;--t-mesa:#020403}
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+</style>
 <style>
 :root{
-  --papel:#fbf8f0; --pauta:#cfe0ea; --margem:#e8a49a; --capa:#2d3e50;
-  --caneta:#1d3d8f; --grafite:#2b2a28; --grafite-2:#5d5a54;
-  --fita-rosa:#f4c6cf; --fita-verde:#cfe6b8; --post:#fff1a8; --post-verde:#dff0c4;
-  --marca:#d1492e; --victor:#1d3d8f; --clara:#b0306a;
+  --papel:#fbf8f0; --pauta:#cfe0ea; --pauta-forte:#b9c9d3; --margem:#e8a49a; --capa:#2d3e50; --mesa:#3b4b5c; --cartao:#fff; --polaroid:#fff;
+  /* a caneta é a cor do tema: --caneta para letra e traço, --caneta-cheia para fundo */
+  --caneta:var(--p-ink); --caneta-cheia:var(--p); --sobre-caneta:var(--on-p); --caneta-clara:color-mix(in oklch,var(--p) 14%,white);
+  --grafite:#2b2a28; --grafite-2:#5d5a54; --o-borda:#8a877f;
+  --fita-rosa:#f4c6cf; --fita-verde:#cfe6b8; --post:#fff1a8; --post-verde:#dff0c4; --post-rosa:#fde3dc; --post-tinta:#3c3500;
+  --pill:#2c4f12; --bola-verde:#2f5f17; --bola-coral-bg:#fde1d9; --bola-coral:#a23518; --bola-ouro:#7a5a00;
+  --marca:#c03d26; --sobre-marca:#fff; --ok:#2f6a14; --erro:#a23518;
+  /* pessoas não mudam com o tema */
+  --victor:#1d3d8f; --clara:#b0306a; --dois:#3d6b22;
+}
+/* Escuro: o caderno à luz do abajur, papel azul-noite e bilhetes em papel escuro. */
+:root[data-theme=dark]{
+  --papel:#1d2630; --pauta:rgba(150,185,210,.14); --pauta-forte:rgba(150,185,210,.26); --margem:#7a3d38; --capa:#0d1319; --mesa:#10161d; --cartao:#26313c; --polaroid:#d9d4c7;
+  --caneta-clara:color-mix(in oklch,var(--p) 22%,var(--cartao));
+  --grafite:#ece6d8; --grafite-2:#a9b2bb; --o-borda:#6d7782;
+  --fita-rosa:#b98591; --fita-verde:#86a46d; --post:#3a3419; --post-verde:#24331c; --post-rosa:#3d2622; --post-tinta:#f3e6a0;
+  --pill:#e4f3d4; --bola-verde:#a9dc85; --bola-coral-bg:rgba(255,138,110,.18); --bola-coral:#ff9d84; --bola-ouro:#f4c04e;
+  --marca:#ff7d63; --sobre-marca:#14171c; --ok:#9fdc7a; --erro:#ff8a7d;
+  --victor:#93b4ff; --clara:#f59ac0; --dois:#a5d884;
+}
+:root[data-theme=dark] .pill{background:#3b5a2c}
+:root[data-theme=dark] .ad:nth-child(2) .bola{background:#2c4423}
+:root[data-theme=dark] .ad:nth-child(4) .bola{background:#4a4120}
+/* Miku e Preto & Verde trocam também o papel e a letra, como no app. */
+:root[data-color-theme=miku],:root[data-color-theme=black-green]{
+  --papel:var(--t-sf); --pauta:var(--t-bd); --cartao:var(--t-in); --grafite:var(--t-tx); --grafite-2:var(--t-mu);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Figtree,system-ui,sans-serif;color:var(--grafite);background:#3b4b5c;width:1330px;padding:36px 40px 48px}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--grafite);background:var(--mesa);width:1330px;padding:36px 40px 48px}
 .intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px;color:#f3efe6}
 .intro .num{font:800 14px Figtree;letter-spacing:.14em;text-transform:uppercase;color:#ffd27a}
 .intro h1{font:700 60px/1 Caveat,cursive;margin:4px 0 8px}
@@ -21,6 +73,7 @@ body{font-family:Figtree,system-ui,sans-serif;color:var(--grafite);background:#3
 .paleta{display:flex;gap:10px}
 .sw{width:78px;font-size:11.5px;font-weight:700;color:#d8dee5}
 .sw i{display:block;height:52px;border-radius:4px;margin-bottom:6px;border:1px solid rgba(255,255,255,.25)}
+.sw em{font-style:normal}
 .fontes{margin-top:10px;font-size:13px;color:#d8dee5;text-align:right}.fontes b{color:#fff}
 .telas{display:flex;gap:30px}
 .cap{font:800 12px Figtree;letter-spacing:.12em;text-transform:uppercase;color:#d8dee5;margin-bottom:10px}
@@ -30,7 +83,7 @@ body{font-family:Figtree,system-ui,sans-serif;color:var(--grafite);background:#3
   background-position:0 0,0 6px;
   box-shadow:0 0 0 10px #1b2631,0 24px 50px rgba(0,0,0,.4)}
 .furos{position:absolute;left:14px;top:120px;display:flex;flex-direction:column;gap:150px}
-.furos i{width:14px;height:14px;border-radius:50%;background:#3b4b5c;box-shadow:inset 0 2px 2px rgba(0,0,0,.4)}
+.furos i{width:14px;height:14px;border-radius:50%;background:var(--mesa);box-shadow:inset 0 2px 2px rgba(0,0,0,.4)}
 .status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px 0 60px;font-size:13px;font-weight:700}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pg{padding:0 16px 0 60px}
@@ -38,11 +91,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .nomes{font:700 26px Caveat,cursive;color:var(--grafite)}
 .nomes .v{color:var(--victor)} .nomes .c{color:var(--clara)}
 .btn-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--grafite);border:2px solid var(--grafite);background:var(--papel);position:relative;transform:rotate(-2deg)}
-.btn-ic .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--marca);color:#fff;font:800 11px Figtree;display:grid;place-items:center}
+.btn-ic .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--marca);color:var(--sobre-marca);font:800 11px Figtree;display:grid;place-items:center}
 .dia{display:flex;align-items:flex-end;justify-content:space-between;margin-top:6px}
 .dia h1{font:700 52px/0.9 Caveat,cursive;color:var(--caneta)}
 .dia h1 small{display:block;font:600 14px Figtree;color:var(--grafite-2);margin-top:8px}
-.sapo-fita{position:relative;width:112px;height:104px;background:#fff;padding:6px 6px 0;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:rotate(4deg);margin-bottom:-4px}
+.sapo-fita{position:relative;width:112px;height:104px;background:var(--polaroid);padding:6px 6px 0;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:rotate(4deg);margin-bottom:-4px}
 .sapo-fita img{width:100px;display:block}
 .fita{position:absolute;height:20px;width:62px;background:var(--fita-verde);opacity:.92;top:-10px;left:26px;transform:rotate(-6deg);
   background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 10px)}
@@ -58,17 +111,17 @@ h3.mao span{font:600 13px Figtree;color:var(--grafite-2)}
 .linha small{font-size:12.5px;color:var(--grafite-2)}
 .linha.feito b{text-decoration:line-through;text-decoration-color:var(--marca);text-decoration-thickness:2px;color:var(--grafite-2)}
 .quem{font:700 20px Caveat,cursive}
-.quem.v{color:var(--victor)}.quem.c{color:var(--clara)}.quem.d{color:#3d6b22}
+.quem.v{color:var(--victor)}.quem.c{color:var(--clara)}.quem.d{color:var(--dois)}
 .adesivos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
-.ad{min-height:58px;background:#fff;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.1);display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:800;font-size:14.5px;position:relative}
+.ad{min-height:58px;background:var(--cartao);border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.1);display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:800;font-size:14.5px;position:relative}
 .ad:nth-child(1){transform:rotate(-1.2deg)}.ad:nth-child(2){transform:rotate(1deg)}.ad:nth-child(3){transform:rotate(.8deg)}.ad:nth-child(4){transform:rotate(-1deg)}
 .ad .bola{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
-.ad:nth-child(1) .bola{background:#dde6fa;color:var(--caneta)}.ad:nth-child(2) .bola{background:var(--post-verde);color:#2f5f17}.ad:nth-child(3) .bola{background:#fde1d9;color:#a23518}.ad:nth-child(4) .bola{background:var(--post);color:#7a5a00}
+.ad:nth-child(1) .bola{background:var(--caneta-clara);color:var(--caneta)}.ad:nth-child(2) .bola{background:var(--post-verde);color:var(--bola-verde)}.ad:nth-child(3) .bola{background:var(--bola-coral-bg);color:var(--bola-coral)}.ad:nth-child(4) .bola{background:var(--post);color:var(--bola-ouro)}
 .dock{margin-top:auto;padding:12px 16px 18px 60px}
 .campo{display:flex;align-items:center;gap:8px;border-bottom:2.5px solid var(--grafite);padding:4px 0 6px}
 .campo img{width:40px}
 .campo span{flex:1;font:600 22px Caveat,cursive;color:var(--grafite-2)}
-.campo .env{flex:none;width:44px;height:44px;border-radius:50%;background:var(--caneta);color:#fff;display:grid;place-items:center}
+.campo .env{flex:none;width:44px;height:44px;border-radius:50%;background:var(--caneta-cheia);color:var(--sobre-caneta);display:grid;place-items:center}
 /* conversa */
 .chat-h{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 60px}
 .chat-h img{width:54px}
@@ -78,19 +131,19 @@ h3.mao span{font:600 13px Figtree;color:var(--grafite-2)}
 .notas{padding:8px 16px 0 60px;display:flex;flex-direction:column;gap:10px}
 .fala{font-size:15px;line-height:1.38}
 .fala .quem{display:flex;gap:8px;align-items:center;line-height:1}
-.pill{font:800 10.5px Figtree;letter-spacing:.04em;padding:3px 7px;border-radius:3px;background:var(--fita-verde);color:#2c4f12;transform:rotate(-2deg)}
+.pill{font:800 10.5px Figtree;letter-spacing:.04em;padding:3px 7px;border-radius:3px;background:var(--fita-verde);color:var(--pill);transform:rotate(-2deg)}
 .post{background:var(--post-verde);padding:10px 12px 10px 12px;box-shadow:0 2px 6px rgba(0,0,0,.14);position:relative;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
 .post img{width:32px;margin-top:2px}
 .post.amarelo{background:var(--post)}
-.post.rosa{background:#fde3dc}
+.post.rosa{background:var(--post-rosa)}
 .post:nth-of-type(odd){transform:rotate(-.6deg)}
-.feito-ok{display:inline-block;margin-top:4px;font:700 22px/1 Caveat,cursive;color:#2f6a14}
+.feito-ok{display:inline-block;margin-top:4px;font:700 22px/1 Caveat,cursive;color:var(--ok)}
 .acao{float:right;font-weight:800;font-size:13.5px;color:var(--caneta);text-decoration:underline;text-underline-offset:3px;min-height:36px;display:inline-flex;align-items:center}
 .esc{display:flex;gap:8px;margin-top:8px}
-.esc span{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;border:2px solid var(--grafite);border-radius:20px 16px 22px 14px;font-weight:800;font-size:13.5px;background:#fffdf3}
-.risco{display:flex;align-items:center;gap:8px;font-weight:800;color:#a23518}
+.esc span{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;border:2px solid var(--grafite);border-radius:20px 16px 22px 14px;font-weight:800;font-size:13.5px;background:var(--cartao)}
+.risco{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--erro)}
 .risco i{font:700 26px/1 Caveat,cursive;color:var(--marca);font-style:normal}
-.dica{font-size:12.5px;color:#4d4b46;margin-top:2px}
+.dica{font-size:12.5px;color:var(--grafite-2);margin-top:2px}
 /* hábitos */
 .hab-h{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 0 60px}
 .hab-h h2{font:700 46px/1 Caveat,cursive;color:var(--caneta)}
@@ -101,21 +154,51 @@ h3.mao span{font:600 13px Figtree;color:var(--grafite-2)}
 .dias{display:grid;grid-template-columns:1fr repeat(7,20px);gap:3px;align-items:center;font:700 18px Caveat,cursive;color:var(--grafite-2);text-align:center;height:32px}
 .dias span:first-child{text-align:left}
 .dias .hj{color:var(--marca)}
-.hab{display:grid;grid-template-columns:1fr repeat(7,20px);gap:3px;align-items:center;min-height:64px;border-bottom:1.5px dashed #b9c9d3}
+.hab{display:grid;grid-template-columns:1fr repeat(7,20px);gap:3px;align-items:center;min-height:64px;border-bottom:1.5px dashed var(--pauta-forte)}
 .hab .nm b{font-size:15px;display:block}
 .hab .nm small{font-size:12.5px;color:var(--grafite-2);display:flex;gap:8px;align-items:center}
 .hab .nm .seq{font:700 20px/1 Caveat,cursive;color:var(--marca)}
-.o{width:20px;height:20px;border-radius:50%;border:2px solid #8a877f;margin:auto}
-.o.f{border-color:var(--caneta);background:var(--caneta)}
+.o{width:20px;height:20px;border-radius:50%;border:2px solid var(--o-borda);margin:auto}
+.o.f{border-color:var(--caneta-cheia);background:var(--caneta-cheia)}
 .o.h{border:2.5px dashed var(--marca)}
 .nota-rodape{margin:14px 16px 0 60px;background:var(--post);padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(-.8deg)}
 .nota-rodape img{width:44px}
-.nota-rodape p{font:700 21px/1.1 Caveat,cursive;color:#3c3500}
+.nota-rodape p{font:700 21px/1.1 Caveat,cursive;color:var(--post-tinta)}
 .abas-pe{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--capa);color:#c9d3dd;padding:8px 0 14px}
 .abas-pe span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;min-height:48px;justify-content:center}
 .abas-pe span.on{color:#fff}
 .abas-pe span.on svg{color:#ffd27a}
 </style>
+<script>
+/* Tema: lê ?cor=…&modo=claro|escuro, aceita window.aplicarTema(cor, modo) e
+   postMessage({tipo:'tema', cor, modo}) da página de comparação. */
+(function(){
+  var CORES=['indigo','rose','blue','green','orange','red','teal','amber','miku','black-green'];
+  var raiz=document.documentElement;
+  function hex(c){
+    try{var x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
+      var d=x.getImageData(0,0,1,1).data;return '#'+[d[0],d[1],d[2]].map(function(n){return n.toString(16).padStart(2,'0')}).join('')}catch(e){return ''}
+  }
+  function rotular(){
+    document.querySelectorAll('.sw').forEach(function(sw){
+      var i=sw.querySelector('i'),em=sw.querySelector('em');
+      if(i&&em){var h=hex(getComputedStyle(i).backgroundColor);if(h)em.textContent=h}
+    });
+  }
+  function aplicarTema(cor,modo){
+    cor=CORES.indexOf(cor)>=0?cor:'indigo';
+    modo=(modo==='escuro'||modo==='dark')?'dark':'light';
+    if(cor==='black-green'||raiz.hasAttribute('data-sempre-escuro'))modo='dark';
+    raiz.setAttribute('data-color-theme',cor);
+    raiz.setAttribute('data-theme',modo);
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rotular,{once:true});else rotular();
+  }
+  window.aplicarTema=aplicarTema;
+  var q=new URLSearchParams(location.search);
+  aplicarTema(q.get('cor')||raiz.getAttribute('data-color-theme'),q.get('modo')||raiz.getAttribute('data-theme'));
+  addEventListener('message',function(e){var d=e.data;if(d&&d.tipo==='tema')aplicarTema(d.cor,d.modo)});
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -139,14 +222,14 @@ h3.mao span{font:600 13px Figtree;color:var(--grafite-2)}
  </div>
  <div>
   <div class="paleta">
-   <div class="sw"><i style="background:#fbf8f0"></i>Papel<br>#fbf8f0</div>
-   <div class="sw"><i style="background:#cfe0ea"></i>Pauta<br>#cfe0ea</div>
-   <div class="sw"><i style="background:#1d3d8f"></i>Caneta<br>#1d3d8f</div>
-   <div class="sw"><i style="background:#d1492e"></i>Marca-texto<br>#d1492e</div>
-   <div class="sw"><i style="background:#dff0c4"></i>Post-it<br>#dff0c4</div>
-   <div class="sw"><i style="background:#2d3e50"></i>Capa<br>#2d3e50</div>
+   <div class="sw"><i style="background:var(--papel)"></i>Papel<br><em>#fbf8f0</em></div>
+   <div class="sw"><i style="background:var(--pauta)"></i>Pauta<br><em>#cfe0ea</em></div>
+   <div class="sw"><i style="background:var(--caneta-cheia)"></i>Caneta<br><em>#2f3a8f</em></div>
+   <div class="sw"><i style="background:var(--marca)"></i>Marca-texto<br><em>#d1492e</em></div>
+   <div class="sw"><i style="background:var(--post-verde)"></i>Post-it<br><em>#dff0c4</em></div>
+   <div class="sw"><i style="background:var(--capa)"></i>Capa<br><em>#2d3e50</em></div>
   </div>
-  <div class="fontes">Mão <b>Caveat</b> · texto <b>Figtree</b></div>
+  <div class="fontes">Mão <b>Caveat</b> · texto <b>Figtree</b><br>A caneta segue o tema de cor do app</div>
  </div>
 </header>
 

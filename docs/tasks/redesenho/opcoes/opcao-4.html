@@ -1,25 +1,64 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-color-theme="indigo" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>Opção 4 — Diário do casal (editorial)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,800;1,6..72,400;1,6..72,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="temas">
+/* Temas de cor do app, mesmos valores de calendario-web/frontend/src/styles/tokens.css.
+   --p = cor do tema (fundos cheios), --on-p = texto sobre ela, --p-ink = a mesma cor
+   quando vira texto/traço sobre fundo claro (escurecida onde o tom do app não chega a 4,5:1).
+   --t-* só existem em miku e black-green, que trocam também fundo, superfície e texto. */
+:root{--p:#2f3a8f;--p-ink:#2f3a8f;--on-p:#fff}
+:root[data-theme=dark]{--p:#9aa6f5;--p-ink:#9aa6f5;--on-p:#14171c}
+:root[data-color-theme=rose]{--p:#db2777;--p-ink:#be185d;--on-p:#fff}
+:root[data-color-theme=blue]{--p:#2563eb;--p-ink:#1d4ed8;--on-p:#fff}
+:root[data-color-theme=green]{--p:#16a34a;--p-ink:#166534;--on-p:#14171c}
+:root[data-color-theme=orange]{--p:#ea580c;--p-ink:#9a3412;--on-p:#14171c}
+:root[data-color-theme=red]{--p:#dc2626;--p-ink:#b91c1c;--on-p:#fff}
+:root[data-color-theme=teal]{--p:#0d9488;--p-ink:#115e59;--on-p:#14171c}
+:root[data-color-theme=amber]{--p:#d97706;--p-ink:#92400e;--on-p:#14171c}
+:root[data-color-theme=miku]{--p:#0b716c;--p-ink:#0b716c;--on-p:#fff;
+  --t-bg:#e2f5f3;--t-sf:#f8fdfc;--t-sf2:#dcedf5;--t-bd:#bcdcea;--t-tx:#001b29;--t-mu:#4d5f8a;--t-in:#fff;--t-mesa:#d6ecef}
+:root[data-theme=dark][data-color-theme=rose]{--p:#f472b6;--p-ink:#f472b6;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=blue]{--p:#60a5fa;--p-ink:#60a5fa;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=green]{--p:#4ade80;--p-ink:#4ade80;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=orange]{--p:#fb923c;--p-ink:#fb923c;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=red]{--p:#f87171;--p-ink:#f87171;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=teal]{--p:#2dd4bf;--p-ink:#2dd4bf;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=amber]{--p:#fbbf24;--p-ink:#fbbf24;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=miku]{--p:#4dd4cd;--p-ink:#4dd4cd;--on-p:#14171c;
+  --t-bg:#001b29;--t-sf:#0b2740;--t-sf2:#123350;--t-bd:#29496b;--t-tx:#eaf7f5;--t-mu:#8fb4d6;--t-in:#123350;--t-mesa:#00111a}
+/* Preto & Verde é sempre escuro (o script força data-theme=dark), como no app. */
+:root[data-theme=dark][data-color-theme=black-green]{--p:#39ff6a;--p-ink:#39ff6a;--on-p:#05100a;
+  --t-bg:#05080a;--t-sf:#0c1512;--t-sf2:#101d17;--t-bd:#1f3a2a;--t-tx:#d9ffe2;--t-mu:#7fae8c;--t-in:#101d17;--t-mesa:#020403}
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+</style>
 <style>
-:root{--papel:#f3efe6;--papel-2:#e9e3d6;--tinta:#141414;--tinta-2:#55524b;--regua:#1a1a1a;--vermelho:#b3301d;--verde:#2c6a3f;--victor:#1f4fa3;--clara:#a8295b}
+:root{--papel:#f3efe6;--papel-2:#e9e3d6;--tinta:#141414;--tinta-2:#55524b;--regua:#1a1a1a;--fio:#d0c9b9;--campo:#fbf9f4;--mesa:#d6d0c3;--moldura:#161616;
+  /* o "único vermelho" do jornal agora é a cor do tema; o erro continua vermelho */
+  --vermelho:var(--p-ink);--vermelho-mesa:color-mix(in oklch,var(--p-ink) 78%,black);--destaque-cheio:var(--p);--sobre-destaque:var(--on-p);
+  --erro:#b3301d;--sobre-erro:#fff;--verde:#2c6a3f;--victor:#1f4fa3;--clara:#a8295b}
+/* Escuro: a edição da noite, papel escuro e tinta clara. */
+:root[data-theme=dark]{--vermelho-mesa:var(--p-ink);--papel:#161513;--papel-2:#1f1d1a;--tinta:#ece6d8;--tinta-2:#aaa395;--regua:#d9d2c3;--fio:#3a3731;--campo:#1f1d1a;--mesa:#0b0b0a;--moldura:#2e2b27;
+  --erro:#ff8a7d;--sobre-erro:#14171c;--verde:#7fd39b;--victor:#93b4ff;--clara:#f59ac0}
+/* Miku e Preto & Verde trocam também papel e tinta, como no app. */
+:root[data-color-theme=miku],:root[data-color-theme=black-green]{--papel:var(--t-bg);--papel-2:var(--t-sf2);--tinta:var(--t-tx);--tinta-2:var(--t-mu);--regua:var(--t-tx);--fio:var(--t-bd);--campo:var(--t-in);--mesa:var(--t-mesa)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Instrument Sans",system-ui,sans-serif;color:var(--tinta);background:#d6d0c3;width:1330px;padding:36px 40px 48px}
+body{font-family:"Instrument Sans",system-ui,sans-serif;color:var(--tinta);background:var(--mesa);width:1330px;padding:36px 40px 48px}
 .intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px;border-bottom:3px double var(--tinta);padding-bottom:20px}
-.intro .num{font:700 13px "Instrument Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--vermelho)}
+.intro .num{font:700 13px "Instrument Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--vermelho-mesa)}
 .intro h1{font:italic 600 50px/1 Newsreader,serif;margin:6px 0 10px}
 .intro p{font:400 18px/1.45 Newsreader,serif;max-width:640px;color:var(--tinta-2)}
 .paleta{display:flex;gap:10px}
 .sw{width:78px;font-size:11.5px;font-weight:600;color:var(--tinta-2)}
 .sw i{display:block;height:52px;margin-bottom:6px;border:1px solid var(--tinta)}
+.sw em{font-style:normal}
 .fontes{margin-top:10px;font-size:13px;color:var(--tinta-2);text-align:right}.fontes b{color:var(--tinta)}
 .telas{display:flex;gap:30px}
 .cap{font:700 12px "Instrument Sans";letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:10px}
-.fone{width:390px;height:844px;border-radius:30px;overflow:hidden;background:var(--papel);display:flex;flex-direction:column;box-shadow:0 0 0 10px #161616,0 24px 50px rgba(0,0,0,.3)}
+.fone{width:390px;height:844px;border-radius:30px;overflow:hidden;background:var(--papel);display:flex;flex-direction:column;box-shadow:0 0 0 10px var(--moldura),0 24px 50px rgba(0,0,0,.3)}
 .status{height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;font-weight:600}
 svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .px{padding:0 20px}
@@ -27,7 +66,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .mast .casal{font:600 12px "Instrument Sans";letter-spacing:.14em;text-transform:uppercase}
 .mast .casal span{color:var(--victor)}.mast .casal em{font-style:normal;color:var(--clara)}
 .ic{width:44px;height:44px;display:grid;place-items:center;position:relative;border:1px solid var(--regua);border-radius:50%}
-.ic .n{position:absolute;top:-4px;right:-4px;background:var(--vermelho);color:#fff;font:700 10.5px "Instrument Sans";min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
+.ic .n{position:absolute;top:-4px;right:-4px;background:var(--destaque-cheio);color:var(--sobre-destaque);font:700 10.5px "Instrument Sans";min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
 .titulo{text-align:center;padding:10px 0 6px;border-bottom:3px double var(--regua)}
 .titulo h1{font:800 38px/1 Newsreader,serif;letter-spacing:-.02em}
 .titulo small{display:flex;justify-content:space-between;font:500 11.5px "Instrument Sans";letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2);margin-top:8px}
@@ -39,7 +78,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .sec{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px}
 .sec h3{font:700 11.5px "Instrument Sans";letter-spacing:.16em;text-transform:uppercase}
 .sec span{font:italic 400 14px Newsreader,serif;color:var(--tinta-2)}
-.ln{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;min-height:50px;border-bottom:1px solid #cfc8b8;padding:5px 0}
+.ln{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;min-height:50px;border-bottom:1px solid var(--fio);padding:5px 0}
 .ln .h{font:italic 600 17px Newsreader,serif}
 .ln b{font-weight:600;font-size:15px;display:block}
 .ln small{font-size:12.5px;color:var(--tinta-2)}
@@ -53,7 +92,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .barra span{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12.5px "Instrument Sans";border-right:1px solid var(--regua)}
 .barra span:last-child{border-right:0}
 .dock{margin-top:auto;padding:10px 20px 18px}
-.campo{display:flex;align-items:center;gap:10px;border:1.5px solid var(--regua);padding:4px 4px 4px 6px;background:#fbf9f4}
+.campo{display:flex;align-items:center;gap:10px;border:1.5px solid var(--regua);padding:4px 4px 4px 6px;background:var(--campo)}
 .campo img{width:40px}
 .campo span{flex:1;font:italic 400 16px Newsreader,serif;color:var(--tinta-2)}
 .campo .go{flex:none;width:44px;height:44px;background:var(--tinta);color:var(--papel);display:grid;place-items:center}
@@ -63,7 +102,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ch h2{font:600 24px/1 Newsreader,serif;flex:1}
 .ch h2 small{display:block;font:500 11.5px "Instrument Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2);margin-top:5px}
 .trans{padding:6px 0}
-.fala{padding:9px 0;border-bottom:1px solid #d6cfbf;font:400 16.5px/1.38 Newsreader,serif}
+.fala{padding:9px 0;border-bottom:1px solid var(--fio);font:400 16.5px/1.38 Newsreader,serif}
 .fala .q{font:700 11px "Instrument Sans";letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px;display:flex;align-items:center;gap:8px}
 .fala .q .gr{font-weight:600;letter-spacing:.04em;text-transform:none;border:1px solid var(--verde);color:var(--verde);padding:1px 6px;font-size:11px}
 .fala.robo{padding-left:14px;border-left:3px solid var(--tinta);margin:4px 0;border-bottom:0;display:grid;grid-template-columns:1fr 34px;gap:8px}
@@ -74,9 +113,9 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .esc{display:flex;gap:8px;margin-top:6px}
 .esc span{min-height:40px;padding:0 16px;border:1.5px solid var(--tinta);font:600 13.5px "Instrument Sans";display:inline-flex;align-items:center}
 .esc span:first-child{background:var(--tinta);color:var(--papel)}
-.fala.robo.x{border-left-color:var(--vermelho)}
-.xr{font:700 11.5px "Instrument Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--vermelho);display:flex;gap:6px;align-items:center}
-.xr i{font-style:normal;width:18px;height:18px;background:var(--vermelho);color:#fff;display:grid;place-items:center;font-size:11px}
+.fala.robo.x{border-left-color:var(--erro)}
+.xr{font:700 11.5px "Instrument Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--erro);display:flex;gap:6px;align-items:center}
+.xr i{font-style:normal;width:18px;height:18px;background:var(--erro);color:var(--sobre-erro);display:grid;place-items:center;font-size:11px}
 .dica{font-size:15px;color:var(--tinta-2);font-style:italic}
 /* hábitos */
 .hh{display:flex;align-items:end;justify-content:space-between;border-bottom:3px double var(--regua);padding:6px 0 10px}
@@ -88,7 +127,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tb{width:100%;border-collapse:collapse;margin-top:2px}
 .tb th{font:700 10.5px "Instrument Sans";letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-2);text-align:center;padding:8px 0 6px;border-bottom:1px solid var(--regua)}
 .tb th:first-child{text-align:left}
-.tb td{border-bottom:1px solid #d0c9b9;padding:10px 0;text-align:center;vertical-align:middle}
+.tb td{border-bottom:1px solid var(--fio);padding:10px 0;text-align:center;vertical-align:middle}
 .tb td:first-child{text-align:left}
 .tb td b{font:600 16px Newsreader,serif;display:block}
 .tb td small{font:700 10.5px "Instrument Sans";letter-spacing:.1em;text-transform:uppercase}
@@ -105,6 +144,36 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .rod span{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11.5px "Instrument Sans";color:var(--tinta-2)}
 .rod span.on{color:var(--tinta);box-shadow:inset 0 2px 0 var(--vermelho)}
 </style>
+<script>
+/* Tema: lê ?cor=…&modo=claro|escuro, aceita window.aplicarTema(cor, modo) e
+   postMessage({tipo:'tema', cor, modo}) da página de comparação. */
+(function(){
+  var CORES=['indigo','rose','blue','green','orange','red','teal','amber','miku','black-green'];
+  var raiz=document.documentElement;
+  function hex(c){
+    try{var x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
+      var d=x.getImageData(0,0,1,1).data;return '#'+[d[0],d[1],d[2]].map(function(n){return n.toString(16).padStart(2,'0')}).join('')}catch(e){return ''}
+  }
+  function rotular(){
+    document.querySelectorAll('.sw').forEach(function(sw){
+      var i=sw.querySelector('i'),em=sw.querySelector('em');
+      if(i&&em){var h=hex(getComputedStyle(i).backgroundColor);if(h)em.textContent=h}
+    });
+  }
+  function aplicarTema(cor,modo){
+    cor=CORES.indexOf(cor)>=0?cor:'indigo';
+    modo=(modo==='escuro'||modo==='dark')?'dark':'light';
+    if(cor==='black-green'||raiz.hasAttribute('data-sempre-escuro'))modo='dark';
+    raiz.setAttribute('data-color-theme',cor);
+    raiz.setAttribute('data-theme',modo);
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rotular,{once:true});else rotular();
+  }
+  window.aplicarTema=aplicarTema;
+  var q=new URLSearchParams(location.search);
+  aplicarTema(q.get('cor')||raiz.getAttribute('data-color-theme'),q.get('modo')||raiz.getAttribute('data-theme'));
+  addEventListener('message',function(e){var d=e.data;if(d&&d.tipo==='tema')aplicarTema(d.cor,d.modo)});
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -129,14 +198,14 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stro
  </div>
  <div>
   <div class="paleta">
-   <div class="sw"><i style="background:#f3efe6"></i>Papel<br>#f3efe6</div>
-   <div class="sw"><i style="background:#e9e3d6"></i>Papel 2<br>#e9e3d6</div>
-   <div class="sw"><i style="background:#141414"></i>Tinta<br>#141414</div>
-   <div class="sw"><i style="background:#55524b"></i>Grafite<br>#55524b</div>
-   <div class="sw"><i style="background:#b3301d"></i>Vermelho<br>#b3301d</div>
-   <div class="sw"><i style="background:#2c6a3f"></i>Visto<br>#2c6a3f</div>
+   <div class="sw"><i style="background:var(--papel)"></i>Papel<br><em>#f3efe6</em></div>
+   <div class="sw"><i style="background:var(--papel-2)"></i>Papel 2<br><em>#e9e3d6</em></div>
+   <div class="sw"><i style="background:var(--tinta)"></i>Tinta<br><em>#141414</em></div>
+   <div class="sw"><i style="background:var(--tinta-2)"></i>Grafite<br><em>#55524b</em></div>
+   <div class="sw"><i style="background:var(--vermelho)"></i>Destaque<br><em>#2f3a8f</em></div>
+   <div class="sw"><i style="background:var(--verde)"></i>Visto<br><em>#2c6a3f</em></div>
   </div>
-  <div class="fontes">Títulos <b>Newsreader</b> · texto <b>Instrument Sans</b></div>
+  <div class="fontes">Títulos <b>Newsreader</b> · texto <b>Instrument Sans</b><br>O destaque (o antigo vermelho) segue o tema; erro continua vermelho</div>
  </div>
 </header>
 

@@ -1,61 +1,125 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-color-theme="indigo" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>Opção 3 — Lagoa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style id="temas">
+/* Temas de cor do app, mesmos valores de calendario-web/frontend/src/styles/tokens.css.
+   --p = cor do tema (fundos cheios), --on-p = texto sobre ela, --p-ink = a mesma cor
+   quando vira texto/traço sobre fundo claro (escurecida onde o tom do app não chega a 4,5:1).
+   --t-* só existem em miku e black-green, que trocam também fundo, superfície e texto. */
+:root{--p:#2f3a8f;--p-ink:#2f3a8f;--on-p:#fff}
+:root[data-theme=dark]{--p:#9aa6f5;--p-ink:#9aa6f5;--on-p:#14171c}
+:root[data-color-theme=rose]{--p:#db2777;--p-ink:#be185d;--on-p:#fff}
+:root[data-color-theme=blue]{--p:#2563eb;--p-ink:#1d4ed8;--on-p:#fff}
+:root[data-color-theme=green]{--p:#16a34a;--p-ink:#166534;--on-p:#14171c}
+:root[data-color-theme=orange]{--p:#ea580c;--p-ink:#9a3412;--on-p:#14171c}
+:root[data-color-theme=red]{--p:#dc2626;--p-ink:#b91c1c;--on-p:#fff}
+:root[data-color-theme=teal]{--p:#0d9488;--p-ink:#115e59;--on-p:#14171c}
+:root[data-color-theme=amber]{--p:#d97706;--p-ink:#92400e;--on-p:#14171c}
+:root[data-color-theme=miku]{--p:#0b716c;--p-ink:#0b716c;--on-p:#fff;
+  --t-bg:#e2f5f3;--t-sf:#f8fdfc;--t-sf2:#dcedf5;--t-bd:#bcdcea;--t-tx:#001b29;--t-mu:#4d5f8a;--t-in:#fff;--t-mesa:#d6ecef}
+:root[data-theme=dark][data-color-theme=rose]{--p:#f472b6;--p-ink:#f472b6;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=blue]{--p:#60a5fa;--p-ink:#60a5fa;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=green]{--p:#4ade80;--p-ink:#4ade80;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=orange]{--p:#fb923c;--p-ink:#fb923c;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=red]{--p:#f87171;--p-ink:#f87171;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=teal]{--p:#2dd4bf;--p-ink:#2dd4bf;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=amber]{--p:#fbbf24;--p-ink:#fbbf24;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=miku]{--p:#4dd4cd;--p-ink:#4dd4cd;--on-p:#14171c;
+  --t-bg:#001b29;--t-sf:#0b2740;--t-sf2:#123350;--t-bd:#29496b;--t-tx:#eaf7f5;--t-mu:#8fb4d6;--t-in:#123350;--t-mesa:#00111a}
+/* Preto & Verde é sempre escuro (o script força data-theme=dark), como no app. */
+:root[data-theme=dark][data-color-theme=black-green]{--p:#39ff6a;--p-ink:#39ff6a;--on-p:#05100a;
+  --t-bg:#05080a;--t-sf:#0c1512;--t-sf2:#101d17;--t-bd:#1f3a2a;--t-tx:#d9ffe2;--t-mu:#7fae8c;--t-in:#101d17;--t-mesa:#020403}
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+</style>
 <style>
 :root{
-  --musgo:#1d4536; --lago:#2c6450; --vitoria:#a8cf72; --broto:#e4f0d2;
-  --creme:#f6f2e7; --cartao:#fffdf7; --seixo:#e7e1d1; --pessego:#f4b48c;
-  --tinta:#1b2a24; --tinta-2:#4f5e56; --victor:#2a64a8; --clara:#b23d68; --alerta:#b8401f;
+  /* A lagoa toma a cor do tema: tons derivados de --p com luminosidade fixa,
+     para o contraste valer em qualquer cor (o verde original sai no tema Verde). */
+  --musgo:oklch(from var(--p) .34 calc(c*.5) h);     /* topo, botões cheios */
+  --musgo-tx:var(--musgo);                            /* títulos */
+  --lago:oklch(from var(--p) .46 calc(c*.65) h);      /* feito, horários */
+  --sobre-lago:#fff;
+  --vitoria:oklch(from var(--p) .8 calc(c*.7) h);     /* folha do sapo, progresso */
+  --broto:oklch(from var(--p) .94 calc(c*.2) h);      /* fundo claro de destaque */
+  --top-tx:oklch(from var(--p) .97 .015 h); --top-mu:oklch(from var(--p) .87 calc(c*.28) h);
+  --mesa:oklch(from var(--p) .9 calc(c*.12) h); --moldura:oklch(from var(--p) .25 calc(c*.3) h);
+  --creme:#f6f2e7; --cartao:#fffdf7; --seixo:#e7e1d1; --linha:#efeadc; --bol-borda:#b9c4b4; --alca:#cfc8b6; --pessego:#f4b48c;
+  --tinta:#1b2a24; --tinta-2:#4f5e56;
+  /* pessoas e estados não mudam com o tema */
+  --victor:#2a64a8; --clara:#b23d68; --alerta:#b8401f; --sobre-alerta:#fff;
+  --v-bg:#dbe7f6; --v-tx:#2a64a8; --c-bg:#f8dde7; --c-tx:#9c3058; --ela-q:#8f2a50; --g-bg:#fff; --g-tx:#1d6a43;
+  --err-bg:#fde4da; --dica:#5b4136; --sx3-bg:#fbe1d2; --sx3:#a34a1c;
+}
+/* Escuro: a lagoa à noite. Fundo da própria cor do tema quase apagado, títulos e folha clareados. */
+:root[data-theme=dark]{
+  --musgo:oklch(from var(--p) .3 calc(c*.4) h);
+  --musgo-tx:oklch(from var(--p) .87 calc(c*.45) h);
+  --lago:oklch(from var(--p) .76 calc(c*.7) h); --sobre-lago:#0f1a15;
+  --vitoria:oklch(from var(--p) .76 calc(c*.65) h);
+  --broto:oklch(from var(--p) .32 calc(c*.28) h);
+  --mesa:oklch(from var(--p) .14 calc(c*.08) h);
+  --creme:oklch(from var(--p) .19 calc(c*.1) h); --cartao:oklch(from var(--p) .245 calc(c*.12) h); --seixo:oklch(from var(--p) .31 calc(c*.12) h);
+  --linha:oklch(from var(--p) .3 calc(c*.1) h); --bol-borda:oklch(from var(--p) .5 calc(c*.1) h); --alca:oklch(from var(--p) .4 calc(c*.1) h);
+  --tinta:oklch(from var(--p) .95 .012 h); --tinta-2:oklch(from var(--p) .79 .03 h);
+  --alerta:#ff8a6e; --sobre-alerta:#14171c;
+  --v-bg:rgba(96,165,250,.2); --v-tx:#a9c8ff; --c-bg:rgba(244,114,182,.2); --c-tx:#f9a8d4; --ela-q:#f9a8d4; --g-bg:rgba(111,214,173,.16); --g-tx:#8fe3bf;
+  --err-bg:#3d2420; --dica:#e7c7bb; --sx3-bg:rgba(251,146,60,.2); --sx3:#fdba8c;
+}
+:root[data-theme=dark] .b.ela{background:#3b2433}
+/* Miku e Preto & Verde trocam também fundo, cartões e texto, como no app. */
+:root[data-color-theme=miku],:root[data-color-theme=black-green]{
+  --creme:var(--t-bg); --cartao:var(--t-sf); --seixo:var(--t-sf2); --linha:var(--t-bd); --tinta:var(--t-tx); --tinta-2:var(--t-mu);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Mulish,system-ui,sans-serif;color:var(--tinta);background:#d9e2cf;width:1330px;padding:36px 40px 48px}
+body{font-family:Mulish,system-ui,sans-serif;color:var(--tinta);background:var(--mesa);width:1330px;padding:36px 40px 48px}
 .intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px}
 .intro .num{font:800 14px Mulish;letter-spacing:.14em;text-transform:uppercase;color:var(--lago)}
-.intro h1{font:700 46px/1.05 Fredoka,sans-serif;color:var(--musgo);margin:4px 0 10px}
+.intro h1{font:700 46px/1.05 Fredoka,sans-serif;color:var(--musgo-tx);margin:4px 0 10px}
 .intro p{font-size:17px;line-height:1.45;max-width:640px;color:var(--tinta-2)}
 .paleta{display:flex;gap:10px}
 .sw{width:78px;font-size:11.5px;font-weight:800;color:var(--tinta-2)}
-.sw i{display:block;height:52px;border-radius:26px;margin-bottom:6px;border:1px solid rgba(0,0,0,.1)}
+.sw i{display:block;height:52px;border-radius:26px;margin-bottom:6px;border:1px solid color-mix(in oklch,var(--tinta) 14%,transparent)}
+.sw em{font-style:normal}
 .fontes{margin-top:10px;font-size:13px;color:var(--tinta-2);text-align:right}.fontes b{color:var(--tinta)}
 .telas{display:flex;gap:30px}
 .cap{font:800 12px Mulish;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:10px}
-.fone{width:390px;height:844px;border-radius:40px;overflow:hidden;position:relative;background:var(--creme);display:flex;flex-direction:column;box-shadow:0 0 0 10px #22312a,0 24px 50px rgba(20,40,30,.35)}
+.fone{width:390px;height:844px;border-radius:40px;overflow:hidden;position:relative;background:var(--creme);display:flex;flex-direction:column;box-shadow:0 0 0 10px var(--moldura),0 24px 50px rgba(20,40,30,.35)}
 .status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:800}
-.lago-top .status{color:#e7f2df}
+.lago-top .status{color:var(--top-tx)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.lago-top{background:var(--musgo);color:#f2f7ec;border-radius:0 0 44px 44px;padding-bottom:22px;position:relative;
-  background-image:radial-gradient(circle at 85% 20%,rgba(168,207,114,.18) 0 60px,transparent 61px),radial-gradient(circle at 10% 90%,rgba(255,255,255,.06) 0 80px,transparent 81px)}
+.lago-top{background:var(--musgo);color:var(--top-tx);border-radius:0 0 44px 44px;padding-bottom:22px;position:relative;
+  background-image:radial-gradient(circle at 85% 20%,color-mix(in oklch,var(--vitoria) 18%,transparent) 0 60px,transparent 61px),radial-gradient(circle at 10% 90%,rgba(255,255,255,.06) 0 80px,transparent 81px)}
 .top{display:flex;justify-content:space-between;align-items:center;padding:4px 18px}
 .casal{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 15px Fredoka;border:3px solid var(--musgo)}
-.av.v{background:#cfe0f5;color:var(--victor)}.av.c{background:#f7d5e1;color:var(--clara);margin-left:-12px}
+.av.v{background:#cfe0f5;color:#23589a}.av.c{background:#f7d5e1;color:#9c3058;margin-left:-12px}
 .btn-r{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;position:relative}
 .btn-r .dot{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;background:var(--pessego);border:2px solid var(--musgo)}
 .saud{display:flex;align-items:center;gap:6px;padding:8px 18px 0}
 .saud h1{font:700 32px/1.05 Fredoka;flex:1}
-.saud h1 small{display:block;font:700 14px Mulish;color:#bcd6b0;margin-top:6px}
+.saud h1 small{display:block;font:700 14px Mulish;color:var(--top-mu);margin-top:6px}
 .pad{width:128px;height:128px;position:relative;flex:none}
-.pad::before{content:"";position:absolute;left:4px;right:4px;bottom:6px;height:44px;border-radius:50%;background:var(--vitoria);box-shadow:0 0 0 6px rgba(168,207,114,.25)}
+.pad::before{content:"";position:absolute;left:4px;right:4px;bottom:6px;height:44px;border-radius:50%;background:var(--vitoria);box-shadow:0 0 0 6px color-mix(in oklch,var(--vitoria) 25%,transparent)}
 .pad img{position:relative;width:118px;margin:4px 0 0 5px}
 .prog{display:flex;gap:6px;padding:14px 18px 0;align-items:center}
-.prog b{font:600 14px Fredoka;color:#e7f2df;margin-right:6px}
+.prog b{font:600 14px Fredoka;color:var(--top-tx);margin-right:6px}
 .prog i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
 .prog i.on{background:var(--vitoria)}
 .corpo{padding:16px 16px 0}
 .h2{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px}
-.h2 h2{font:600 21px Fredoka;color:var(--musgo)}
+.h2 h2{font:600 21px Fredoka;color:var(--musgo-tx)}
 .chips{display:flex;background:var(--seixo);border-radius:22px;padding:3px}
 .chips span{min-height:36px;padding:0 12px;display:inline-flex;align-items:center;border-radius:18px;font-weight:800;font-size:12.5px;color:var(--tinta-2)}
-.chips span.on{background:var(--cartao);color:var(--musgo);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips span.on{background:var(--cartao);color:var(--musgo-tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cards{background:var(--cartao);border-radius:26px;padding:4px 6px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(29,69,54,.08)}
-.it{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-bottom:1px solid #efeadc}
+.it{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-bottom:1px solid var(--linha)}
 .it:last-child{border:0}
-.bol{width:30px;height:30px;border-radius:50%;flex:none;border:2.5px solid #b9c4b4;display:grid;place-items:center}
-.bol.ok{background:var(--lago);border-color:var(--lago);color:#fff}
+.bol{width:30px;height:30px;border-radius:50%;flex:none;border:2.5px solid var(--bol-borda);display:grid;place-items:center}
+.bol.ok{background:var(--lago);border-color:var(--lago);color:var(--sobre-lago)}
 .bol.ok svg{width:18px;height:18px;stroke-width:3}
 .hr{width:46px;flex:none;font:600 15px Fredoka;color:var(--lago);text-align:center;background:var(--broto);border-radius:12px;padding:5px 0}
 .it .tx{flex:1}
@@ -63,51 +127,51 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .it small{font-size:12.5px;color:var(--tinta-2);font-weight:600}
 .it.feito b{color:var(--tinta-2);text-decoration:line-through}
 .who{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12.5px Fredoka;flex:none}
-.who.v{background:#dbe7f6;color:var(--victor)}.who.c{background:#f8dde7;color:var(--clara)}.who.d{background:var(--broto);color:var(--musgo);width:auto;padding:0 8px;border-radius:14px}
+.who.v{background:var(--v-bg);color:var(--v-tx)}.who.c{background:var(--c-bg);color:var(--c-tx)}.who.d{background:var(--broto);color:var(--musgo-tx);width:auto;padding:0 8px;border-radius:14px}
 .seixos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 4px 0}
 .sx{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:var(--tinta)}
 .sx span{width:60px;height:56px;border-radius:50% 50% 46% 54%/56% 52% 48% 44%;display:grid;place-items:center}
-.sx:nth-child(1) span{background:#d6e6f4;color:var(--victor)}.sx:nth-child(2) span{background:var(--broto);color:var(--lago)}.sx:nth-child(3) span{background:#fbe1d2;color:#a34a1c}.sx:nth-child(4) span{background:#f6e2ec;color:var(--clara)}
+.sx:nth-child(1) span{background:var(--v-bg);color:var(--v-tx)}.sx:nth-child(2) span{background:var(--broto);color:var(--musgo-tx)}.sx:nth-child(3) span{background:var(--sx3-bg);color:var(--sx3)}.sx:nth-child(4) span{background:var(--c-bg);color:var(--c-tx)}
 .sx svg{width:26px;height:26px}
-.falar{margin:auto 16px 18px;display:flex;align-items:center;gap:10px;background:var(--musgo);border-radius:30px;padding:6px 6px 6px 16px;color:#d9e8d0;font-weight:700;font-size:15px}
+.falar{margin:auto 16px 18px;display:flex;align-items:center;gap:10px;background:var(--musgo);border-radius:30px;padding:6px 6px 6px 16px;color:var(--top-mu);font-weight:700;font-size:15px}
 .falar span{flex:1}
 .falar .env{flex:none;width:46px;height:46px;border-radius:50%;background:var(--vitoria);color:var(--musgo);display:grid;place-items:center}
 /* conversa: folha sobre o lago */
 .fundo-lago{background:var(--musgo);flex:1;display:flex;flex-direction:column}
-.fundo-lago .status{color:#e7f2df}
+.fundo-lago .status{color:var(--top-tx)}
 .folha{background:var(--creme);border-radius:34px 34px 0 0;margin-top:46px;flex:1;display:flex;flex-direction:column;position:relative}
 .folha .sapo-borda{position:absolute;top:-58px;left:22px;width:96px}
-.folha .alca{width:44px;height:5px;border-radius:3px;background:#cfc8b6;margin:10px auto 0}
+.folha .alca{width:44px;height:5px;border-radius:3px;background:var(--alca);margin:10px auto 0}
 .fh{display:flex;align-items:center;padding:6px 16px 6px 124px}
-.fh h2{font:700 22px Fredoka;color:var(--musgo);flex:1}
+.fh h2{font:700 22px Fredoka;color:var(--musgo-tx);flex:1}
 .fh small{display:block;font:700 12.5px Mulish;color:var(--tinta-2)}
-.fh .btn-r{background:var(--seixo);color:var(--musgo)}
+.fh .btn-r{background:var(--seixo);color:var(--musgo-tx)}
 .msgs{padding:8px 14px;display:flex;flex-direction:column;gap:8px}
 .b{max-width:80%;padding:10px 14px;border-radius:22px;font-size:14.5px;line-height:1.4}
 .b .q{font-weight:800;font-size:12px;margin-bottom:2px;display:flex;align-items:center;gap:6px}
-.b.ela{background:#f8dde7;align-self:flex-start;border-bottom-left-radius:8px}.b.ela .q{color:#8f2a50}
+.b.ela{background:#f8dde7;align-self:flex-start;border-bottom-left-radius:8px}.b.ela .q{color:var(--ela-q)}
 .b.eu{background:var(--victor);color:#fff;align-self:flex-end;border-bottom-right-radius:8px}
-.grp{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:10px;background:#fff;color:#1d6a43}
+.grp{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:10px;background:var(--g-bg);color:var(--g-tx)}
 .rb{display:flex;gap:6px;align-items:flex-end;align-self:flex-start;max-width:90%}
 .rb img{width:36px;flex:none}
 .rb .b{background:var(--broto);border-bottom-left-radius:8px;max-width:none;color:var(--tinta)}
-.rb .b.err{background:#fde4da}
+.rb .b.err{background:var(--err-bg)}
 .okl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.okl b{font:600 14px Fredoka;color:var(--lago);background:#fff;padding:3px 10px;border-radius:12px}
-.okl a{font-weight:800;font-size:13px;color:var(--musgo);min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:18px;border:2px solid var(--lago)}
+.okl b{font:600 14px Fredoka;color:var(--musgo-tx);background:var(--cartao);padding:3px 10px;border-radius:12px}
+.okl a{font-weight:800;font-size:13px;color:var(--musgo-tx);min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:18px;border:2px solid var(--lago)}
 .esc{display:flex;gap:8px;margin-top:8px}
 .esc span{min-height:40px;padding:0 16px;border-radius:20px;background:var(--musgo);color:#fff;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center}
-.esc span+span{background:#fff;color:var(--musgo);border:2px solid var(--musgo)}
+.esc span+span{background:var(--cartao);color:var(--musgo-tx);border:2px solid var(--musgo-tx)}
 .xx{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--alerta)}
-.xx i{width:22px;height:22px;border-radius:50%;background:var(--alerta);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px}
-.dica{font-size:12.5px;color:#5b4136;margin-top:3px}
+.xx i{width:22px;height:22px;border-radius:50%;background:var(--alerta);color:var(--sobre-alerta);display:grid;place-items:center;font-style:normal;font-size:12px}
+.dica{font-size:12.5px;color:var(--dica);margin-top:3px}
 .folha .falar{margin-top:auto;background:var(--cartao);border:2px solid var(--seixo);color:var(--tinta-2)}
 /* hábitos */
 .pg-h{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 4px}
-.pg-h h2{font:700 32px Fredoka;color:var(--musgo)}
+.pg-h h2{font:700 32px Fredoka;color:var(--musgo-tx)}
 .pg-h .btn-r{background:var(--musgo)}
 .hab{background:var(--cartao);border-radius:26px;margin:0 16px 10px;padding:14px 14px 12px;display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(29,69,54,.07)}
-.seqc{width:62px;height:62px;border-radius:50%;background:var(--broto);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--musgo)}
+.seqc{width:62px;height:62px;border-radius:50%;background:var(--broto);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--musgo-tx)}
 .seqc b{font:700 24px/1 Fredoka}
 .seqc small{font-size:10.5px;font-weight:800}
 .seqc.fogo{background:var(--musgo);color:#fff}
@@ -117,12 +181,42 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .sem span{text-align:center;font-size:10.5px;font-weight:800;color:var(--tinta-2)}
 .sem span i{display:block;height:24px;border-radius:12px;background:var(--seixo);margin-top:3px}
 .sem span.f i{background:var(--lago)}
-.sem span.h i{background:#fff;border:2.5px dashed var(--lago)}
-.sem span.h{color:var(--musgo)}
+.sem span.h i{background:var(--cartao);border:2.5px dashed var(--lago)}
+.sem span.h{color:var(--musgo-tx)}
 .nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 10px 16px;background:var(--cartao);border-radius:30px 30px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
 .nav span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:var(--tinta-2);min-height:50px;justify-content:center;border-radius:20px}
-.nav span.on{background:var(--broto);color:var(--musgo)}
+.nav span.on{background:var(--broto);color:var(--musgo-tx)}
 </style>
+<script>
+/* Tema: lê ?cor=…&modo=claro|escuro, aceita window.aplicarTema(cor, modo) e
+   postMessage({tipo:'tema', cor, modo}) da página de comparação. */
+(function(){
+  var CORES=['indigo','rose','blue','green','orange','red','teal','amber','miku','black-green'];
+  var raiz=document.documentElement;
+  function hex(c){
+    try{var x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
+      var d=x.getImageData(0,0,1,1).data;return '#'+[d[0],d[1],d[2]].map(function(n){return n.toString(16).padStart(2,'0')}).join('')}catch(e){return ''}
+  }
+  function rotular(){
+    document.querySelectorAll('.sw').forEach(function(sw){
+      var i=sw.querySelector('i'),em=sw.querySelector('em');
+      if(i&&em){var h=hex(getComputedStyle(i).backgroundColor);if(h)em.textContent=h}
+    });
+  }
+  function aplicarTema(cor,modo){
+    cor=CORES.indexOf(cor)>=0?cor:'indigo';
+    modo=(modo==='escuro'||modo==='dark')?'dark':'light';
+    if(cor==='black-green'||raiz.hasAttribute('data-sempre-escuro'))modo='dark';
+    raiz.setAttribute('data-color-theme',cor);
+    raiz.setAttribute('data-theme',modo);
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rotular,{once:true});else rotular();
+  }
+  window.aplicarTema=aplicarTema;
+  var q=new URLSearchParams(location.search);
+  aplicarTema(q.get('cor')||raiz.getAttribute('data-color-theme'),q.get('modo')||raiz.getAttribute('data-theme'));
+  addEventListener('message',function(e){var d=e.data;if(d&&d.tipo==='tema')aplicarTema(d.cor,d.modo)});
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -147,14 +241,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
  </div>
  <div>
   <div class="paleta">
-   <div class="sw"><i style="background:#1d4536"></i>Musgo<br>#1d4536</div>
-   <div class="sw"><i style="background:#2c6450"></i>Lago<br>#2c6450</div>
-   <div class="sw"><i style="background:#a8cf72"></i>Vitória-régia<br>#a8cf72</div>
-   <div class="sw"><i style="background:#f6f2e7"></i>Creme<br>#f6f2e7</div>
-   <div class="sw"><i style="background:#e7e1d1"></i>Seixo<br>#e7e1d1</div>
-   <div class="sw"><i style="background:#f4b48c"></i>Pêssego<br>#f4b48c</div>
+   <div class="sw"><i style="background:var(--musgo)"></i>Musgo<br><em>#1d4536</em></div>
+   <div class="sw"><i style="background:var(--lago)"></i>Lago<br><em>#2c6450</em></div>
+   <div class="sw"><i style="background:var(--vitoria)"></i>Vitória-régia<br><em>#a8cf72</em></div>
+   <div class="sw"><i style="background:var(--creme)"></i>Creme<br><em>#f6f2e7</em></div>
+   <div class="sw"><i style="background:var(--seixo)"></i>Seixo<br><em>#e7e1d1</em></div>
+   <div class="sw"><i style="background:var(--pessego)"></i>Pêssego<br><em>#f4b48c</em></div>
   </div>
-  <div class="fontes">Títulos <b>Fredoka</b> · texto <b>Mulish</b></div>
+  <div class="fontes">Títulos <b>Fredoka</b> · texto <b>Mulish</b><br>Musgo, lago e vitória-régia saem da cor do tema</div>
  </div>
 </header>
 

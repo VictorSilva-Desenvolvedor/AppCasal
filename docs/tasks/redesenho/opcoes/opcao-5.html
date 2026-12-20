@@ -1,15 +1,51 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-color-theme="indigo" data-theme="dark" data-sempre-escuro>
 <head>
 <meta charset="utf-8">
 <title>Opção 5 — Fliperama noturno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="temas">
+/* Temas de cor do app, mesmos valores de calendario-web/frontend/src/styles/tokens.css.
+   --p = cor do tema (fundos cheios), --on-p = texto sobre ela, --p-ink = a mesma cor
+   quando vira texto/traço sobre fundo claro (escurecida onde o tom do app não chega a 4,5:1).
+   --t-* só existem em miku e black-green, que trocam também fundo, superfície e texto. */
+:root{--p:#2f3a8f;--p-ink:#2f3a8f;--on-p:#fff}
+:root[data-theme=dark]{--p:#9aa6f5;--p-ink:#9aa6f5;--on-p:#14171c}
+:root[data-color-theme=rose]{--p:#db2777;--p-ink:#be185d;--on-p:#fff}
+:root[data-color-theme=blue]{--p:#2563eb;--p-ink:#1d4ed8;--on-p:#fff}
+:root[data-color-theme=green]{--p:#16a34a;--p-ink:#166534;--on-p:#14171c}
+:root[data-color-theme=orange]{--p:#ea580c;--p-ink:#9a3412;--on-p:#14171c}
+:root[data-color-theme=red]{--p:#dc2626;--p-ink:#b91c1c;--on-p:#fff}
+:root[data-color-theme=teal]{--p:#0d9488;--p-ink:#115e59;--on-p:#14171c}
+:root[data-color-theme=amber]{--p:#d97706;--p-ink:#92400e;--on-p:#14171c}
+:root[data-color-theme=miku]{--p:#0b716c;--p-ink:#0b716c;--on-p:#fff;
+  --t-bg:#e2f5f3;--t-sf:#f8fdfc;--t-sf2:#dcedf5;--t-bd:#bcdcea;--t-tx:#001b29;--t-mu:#4d5f8a;--t-in:#fff;--t-mesa:#d6ecef}
+:root[data-theme=dark][data-color-theme=rose]{--p:#f472b6;--p-ink:#f472b6;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=blue]{--p:#60a5fa;--p-ink:#60a5fa;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=green]{--p:#4ade80;--p-ink:#4ade80;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=orange]{--p:#fb923c;--p-ink:#fb923c;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=red]{--p:#f87171;--p-ink:#f87171;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=teal]{--p:#2dd4bf;--p-ink:#2dd4bf;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=amber]{--p:#fbbf24;--p-ink:#fbbf24;--on-p:#14171c}
+:root[data-theme=dark][data-color-theme=miku]{--p:#4dd4cd;--p-ink:#4dd4cd;--on-p:#14171c;
+  --t-bg:#001b29;--t-sf:#0b2740;--t-sf2:#123350;--t-bd:#29496b;--t-tx:#eaf7f5;--t-mu:#8fb4d6;--t-in:#123350;--t-mesa:#00111a}
+/* Preto & Verde é sempre escuro (o script força data-theme=dark), como no app. */
+:root[data-theme=dark][data-color-theme=black-green]{--p:#39ff6a;--p-ink:#39ff6a;--on-p:#05100a;
+  --t-bg:#05080a;--t-sf:#0c1512;--t-sf2:#101d17;--t-bd:#1f3a2a;--t-tx:#d9ffe2;--t-mu:#7fae8c;--t-in:#101d17;--t-mesa:#020403}
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+</style>
 <style>
-:root{--noite:#0d1220;--painel:#161e31;--painel-2:#1e2842;--borda:#2e3a5a;--texto:#eef2fb;--texto-2:#a3aec8;
-  --led:#3fe08c;--led-escuro:#0f3b28;--ambar:#ffb84d;--victor:#79adff;--clara:#ff86b3;--erro:#ff6b5e}
+:root{--noite:#0d1220;--painel:#161e31;--painel-2:#1e2842;--borda:#2e3a5a;--texto:#eef2fb;--texto-2:#a3aec8;--mesa:#070a12;
+  /* O fliperama é sempre escuro: o LED usa a versão escura de cada tema do app (--p clara, --on-p escura). */
+  --led:var(--p);--sobre-led:var(--on-p);--led-escuro:oklch(from var(--p) .36 calc(c*.5) h);--led-fundo:oklch(from var(--p) .22 calc(c*.3) h);
+  --pontos:color-mix(in oklch,var(--p) 8%,transparent);
+  /* placar, jogadores e erro não mudam com o tema */
+  --ambar:#ffb84d;--victor:#79adff;--clara:#ff86b3;--erro:#ff6b5e}
+/* Miku e Preto & Verde trocam também o fundo e os painéis, como no app. */
+:root[data-color-theme=miku],:root[data-color-theme=black-green]{--noite:var(--t-bg);--painel:var(--t-sf);--painel-2:var(--t-sf2);--borda:var(--t-bd);--texto:var(--t-tx);--texto-2:var(--t-mu);--mesa:var(--t-mesa)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Chakra Petch",system-ui,sans-serif;color:var(--texto);background:#070a12;width:1330px;padding:36px 40px 48px}
+body{font-family:"Chakra Petch",system-ui,sans-serif;color:var(--texto);background:var(--mesa);width:1330px;padding:36px 40px 48px}
 .intro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:28px}
 .intro .num{font:700 13px Silkscreen;letter-spacing:.06em;color:var(--led)}
 .intro h1{font:400 38px/1.15 Silkscreen;margin:6px 0 10px}
@@ -17,11 +53,12 @@ body{font-family:"Chakra Petch",system-ui,sans-serif;color:var(--texto);backgrou
 .paleta{display:flex;gap:10px}
 .sw{width:78px;font-size:11.5px;font-weight:600;color:var(--texto-2)}
 .sw i{display:block;height:52px;margin-bottom:6px;border:2px solid #3a4666}
+.sw em{font-style:normal}
 .fontes{margin-top:10px;font-size:13px;color:var(--texto-2);text-align:right}.fontes b{color:var(--texto)}
 .telas{display:flex;gap:30px}
 .cap{font:400 12px Silkscreen;color:var(--texto-2);margin-bottom:10px}
 .fone{width:390px;height:844px;border-radius:30px;overflow:hidden;background:var(--noite);display:flex;flex-direction:column;box-shadow:0 0 0 10px #232b3d,0 24px 50px rgba(0,0,0,.6);
-  background-image:radial-gradient(rgba(63,224,140,.07) 1px,transparent 1px);background-size:12px 12px}
+  background-image:radial-gradient(var(--pontos) 1px,transparent 1px);background-size:12px 12px}
 .status{height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;font-weight:600;color:var(--texto-2)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
 /* canto chanfrado = pixel */
@@ -50,7 +87,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .q:last-child{border:0}
 .hr{font:400 13px Silkscreen;color:var(--led);width:44px;flex:none}
 .sel{width:26px;height:26px;flex:none;border:2px solid var(--texto-2);margin:0 9px;display:grid;place-items:center}
-.sel.ok{background:var(--led);border-color:var(--led);color:#062414}
+.sel.ok{background:var(--led);border-color:var(--led);color:var(--sobre-led)}
 .sel.ok svg{width:18px;height:18px;stroke-width:3}
 .q .tx{flex:1}
 .q b{font-weight:600;font-size:15px;display:block}
@@ -61,13 +98,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
 .ab{min-height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--painel-2);border:2px solid var(--borda);box-shadow:0 4px 0 #0a0e18;font-weight:700;font-size:14.5px}
 .ab i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
-.ab:nth-child(1) i{background:var(--victor);color:#0b1a33}.ab:nth-child(2) i{background:var(--led);color:#062414}.ab:nth-child(3) i{background:var(--ambar);color:#2a1a00}.ab:nth-child(4) i{background:var(--clara);color:#360b1d}
+.ab:nth-child(1) i{background:var(--victor);color:#0b1a33}.ab:nth-child(2) i{background:var(--led);color:var(--sobre-led)}.ab:nth-child(3) i{background:var(--ambar);color:#2a1a00}.ab:nth-child(4) i{background:var(--clara);color:#360b1d}
 .ab svg{width:18px;height:18px;stroke-width:2.4}
 .dock{margin-top:auto;padding:10px 16px 18px}
 .campo{display:flex;align-items:center;gap:10px;background:var(--painel);border:2px solid var(--led);padding:4px 4px 4px 12px}
 .campo .pr{font:700 14px Silkscreen;color:var(--led)}
 .campo span.ph{flex:1;color:var(--texto-2);font-size:15px}
-.campo .go{width:44px;height:44px;background:var(--led);color:#062414;display:grid;place-items:center}
+.campo .go{width:44px;height:44px;background:var(--led);color:var(--sobre-led);display:grid;place-items:center}
 /* conversa */
 .ch{display:flex;align-items:center;gap:10px;padding:6px 16px 10px;border-bottom:2px solid var(--borda)}
 .ch .tv{width:60px;height:56px;background:#14304a;border:2px solid var(--borda);display:grid;place-items:center;overflow:hidden}
@@ -79,18 +116,18 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .m .w{font:700 12px "Chakra Petch";letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px;display:flex;gap:6px;align-items:center}
 .m.ela{align-self:flex-start;border-color:#6b3a52}.m.ela .w{color:var(--clara)}
 .m.eu{align-self:flex-end;border-color:#2d4c86;background:#17254a}.m.eu .w{color:var(--victor)}
-.gr{font:700 10.5px "Chakra Petch";letter-spacing:.04em;color:#062414;background:var(--led);padding:2px 5px}
+.gr{font:700 10.5px "Chakra Petch";letter-spacing:.04em;color:var(--sobre-led);background:var(--led);padding:2px 5px}
 .r{display:flex;gap:8px;align-items:flex-end;align-self:flex-start;max-width:90%}
 .r .av{width:36px;height:36px;flex:none;background:#14304a;border:2px solid var(--borda);overflow:hidden;display:grid;place-items:center}
 .r .av img{width:36px;margin-top:4px}
-.r .m{max-width:none;border-color:var(--led-escuro);background:#0f2a22}
+.r .m{max-width:none;border-color:var(--led-escuro);background:var(--led-fundo)}
 .r .m .w{color:var(--led)}
 .ok{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.ok b{font:400 12px Silkscreen;color:#062414;background:var(--led);padding:4px 8px}
+.ok b{font:400 12px Silkscreen;color:var(--sobre-led);background:var(--led);padding:4px 8px}
 .ok a{font-weight:700;font-size:13.5px;color:var(--ambar);min-height:36px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 .esc{display:flex;gap:8px;margin-top:8px}
 .esc span{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;font-weight:700;font-size:13.5px;border:2px solid var(--led);color:var(--led)}
-.esc span:first-child{background:var(--led);color:#062414}
+.esc span:first-child{background:var(--led);color:var(--sobre-led)}
 .r .m.x{border-color:#6b2a26;background:#2a1414}
 .r .m.x .w{color:var(--erro)}
 .dica{font-size:13px;color:#d9c3c0}
@@ -117,6 +154,36 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .nav span{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 12px "Chakra Petch";color:var(--texto-2)}
 .nav span.on{color:var(--led)}
 </style>
+<script>
+/* Tema: lê ?cor=…&modo=claro|escuro, aceita window.aplicarTema(cor, modo) e
+   postMessage({tipo:'tema', cor, modo}) da página de comparação. */
+(function(){
+  var CORES=['indigo','rose','blue','green','orange','red','teal','amber','miku','black-green'];
+  var raiz=document.documentElement;
+  function hex(c){
+    try{var x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
+      var d=x.getImageData(0,0,1,1).data;return '#'+[d[0],d[1],d[2]].map(function(n){return n.toString(16).padStart(2,'0')}).join('')}catch(e){return ''}
+  }
+  function rotular(){
+    document.querySelectorAll('.sw').forEach(function(sw){
+      var i=sw.querySelector('i'),em=sw.querySelector('em');
+      if(i&&em){var h=hex(getComputedStyle(i).backgroundColor);if(h)em.textContent=h}
+    });
+  }
+  function aplicarTema(cor,modo){
+    cor=CORES.indexOf(cor)>=0?cor:'indigo';
+    modo=(modo==='escuro'||modo==='dark')?'dark':'light';
+    if(cor==='black-green'||raiz.hasAttribute('data-sempre-escuro'))modo='dark';
+    raiz.setAttribute('data-color-theme',cor);
+    raiz.setAttribute('data-theme',modo);
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rotular,{once:true});else rotular();
+  }
+  window.aplicarTema=aplicarTema;
+  var q=new URLSearchParams(location.search);
+  aplicarTema(q.get('cor')||raiz.getAttribute('data-color-theme'),q.get('modo')||raiz.getAttribute('data-theme'));
+  addEventListener('message',function(e){var d=e.data;if(d&&d.tipo==='tema')aplicarTema(d.cor,d.modo)});
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -141,14 +208,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  </div>
  <div>
   <div class="paleta">
-   <div class="sw"><i style="background:#0d1220"></i>Noite<br>#0d1220</div>
-   <div class="sw"><i style="background:#161e31"></i>Painel<br>#161e31</div>
-   <div class="sw"><i style="background:#3fe08c"></i>LED<br>#3fe08c</div>
+   <div class="sw"><i style="background:var(--noite)"></i>Noite<br><em>#0d1220</em></div>
+   <div class="sw"><i style="background:var(--painel)"></i>Painel<br><em>#161e31</em></div>
+   <div class="sw"><i style="background:var(--led)"></i>LED<br><em>#9aa6f5</em></div>
    <div class="sw"><i style="background:#ffb84d"></i>Placar<br>#ffb84d</div>
    <div class="sw"><i style="background:#79adff"></i>P1 Victor<br>#79adff</div>
    <div class="sw"><i style="background:#ff86b3"></i>P2 Clara<br>#ff86b3</div>
   </div>
-  <div class="fontes">Rótulos <b>Silkscreen</b> · texto <b>Chakra Petch</b></div>
+  <div class="fontes">Rótulos <b>Silkscreen</b> · texto <b>Chakra Petch</b><br>O LED segue o tema; a tela é sempre escura</div>
  </div>
 </header>
 

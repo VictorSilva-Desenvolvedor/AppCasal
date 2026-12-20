@@ -2,6 +2,8 @@
 
 Cada opção tem um `opcao-N.html` (abre no navegador) e um `opcao-N.png` com três telas em 390 px:
 início, conversa com o robô e hábitos. `comparativo.png` mostra o Início das cinco lado a lado.
+As cores seguem os temas do app: cada opção lê `data-color-theme` e `data-theme` no `<html>` (ou `?cor=green&modo=escuro` na URL)
+e a `index.html` tem as 10 bolinhas de cor e o botão Claro/Escuro. O padrão das capturas é Índigo claro; o Fliperama é sempre escuro.
 O sapo é o mesmo em todas (desenhos em `sapo/`, cópia de `docs/tasks/chat-inicio/prototipo/rosto/desenhado/`).
 
 | # | Nome | Ideia | O que muda no app | Custo | Para quem / sensação |
