@@ -201,7 +201,7 @@ Testes que já existem e precisam continuar passando: no backend, toda a pasta `
 - [x] Missão 16: Frontend — contador "confira" e a lista com "Está certo" e "Desfazer" — verify: build
 - [x] Missão 16b: Frontend — tocar numa pergunta do robô abre a resposta ligada a ela (`replyTo`), inclusive quando a pergunta foi feita ao par — verify: build
 - [x] Missão 17: Frontend — ordem de abertura, conta sem par e troca do endereço `/app` para a tela nova — verify: build
-- [ ] Missão 18: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build — **espera o redesenho com 5 opções de caminho visual**
+- [x] Missão 18: Frontend — acabamento: temas, claro e escuro, 390 px, tablet, leitor de tela e "reduzir movimento" — verify: build — feita no redesenho "Lagoa" (20/12/2026, `docs/tasks/redesenho/`): topo curvo, conversa em folha que cobre a tela (Esc e voltar do Android recolhem, foco vai para o "Recolher" e volta ao "Abrir"), contraste AA conferido por script nos 10 temas × claro/escuro, "reduzir movimento" corta a subida da folha; capturas em `docs/tasks/redesenho/capturas/`. Tablet só conferido pelo limite de 640 px da tela (não capturado)
 - [x] Missão 19: Frontend — aba "Uso da IA" em Configurações — verify: build
 - [x] Missão 20: Frontend — tirar o convite das telas: tela de Convites, item do menu, marcas no calendário, dados e chamadas — verify: build
 - [x] Missão 21: Backend — tirar o convite do servidor: rotas, controller e modelo (os dados ficam no banco) — verify: test (UC11)

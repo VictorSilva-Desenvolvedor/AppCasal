@@ -251,3 +251,9 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Trazer qualquer coisa do Google Agenda.
 - Corrigir a conta de dias da lista "próximos lembretes" do sino.
 - Redesenhar a lateral e a lista de próximos compromissos.
+
+### Redesenho "Lagoa" (20/12/2026)
+
+- Visual: o mês saiu da tela de ponto-cruz para um cartão creme redondo, hoje em broto com o número no musgo, Mês/Agenda em seixo, setas redondas. Todos os botões passaram a ter 44 px (a pendência dos 42 px).
+- Filtros (Missão 13): decidido manter como estão (busca em cima, "Filtros" recolhido no celular), só no visual novo em pílulas.
+- Protótipo (Missão 7): substituído pela opção 3 do redesenho. Capturas em `docs/tasks/redesenho/capturas/`.
