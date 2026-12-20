@@ -146,7 +146,7 @@ Testes que já existem e precisam continuar passando:
 - [x] Missão 10: Frontend — tirar o tipo do formulário, do cartão, das regras puras e do estilo da tela de Hábitos — verify: test (UC8)
 - [x] Missão 11: Frontend — tirar o caso alternado da faixa "hoje" — verify: test (UC9)
 - [x] Missão 12: Backend — por último: tirar "alternado" da lista de tipos do banco, apagar o campo da vez do código e limpá-lo dos registros, com a função de conferência — verify: test (UC7)
-- [ ] Missão 13 (PENDENTE, operação do dono): Operação — o dono roda a limpeza no banco de verdade e a conferência final; testes e build das duas pastas passando — verify: build
+- [x] Missão 13 (feita 18/12/2026: 0 alternados, campo da vez limpo de 7 hábitos, conferência OK): Operação — o dono roda a limpeza no banco de verdade e a conferência final; testes e build das duas pastas passando — verify: build
 
 ### Registro da execução (18/12/2026)
 

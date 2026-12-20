@@ -229,7 +229,7 @@ Copiar e conferir:
 - [x] Missão 11: Backend — rota de exportação de Doces e Atualizações, só do próprio casal, com contagem (as simulações não entram: ficam no banco) — verify: test (UC2)
 - [x] Missão 12: Backend — a exportação entrega também uma planilha simples por módulo — verify: test (UC3)
 - [x] Missão 13: Frontend — botão "Baixar meus dados" em Configurações, um por módulo — verify: build
-- [ ] Missão 14: Operação — o dono baixa os arquivos, abre cada um e confere a contagem com o que as telas de Doces e Atualizações ainda mostram — verify: build
+- [x] Missão 14: Operação — o dono baixa os arquivos, abre cada um e confere a contagem com o que as telas de Doces e Atualizações ainda mostram — verify: build
 
 Tirar o código dos módulos apagados:
 
@@ -240,8 +240,8 @@ Tirar o código dos módulos apagados:
 
 Apagar, por último:
 
-- [ ] Missão 19: Operação — apagar do banco os dados de Doces e Atualizações com o comando e os arquivos da missão 14; os dados das simulações não são tocados — verify: build
-- [ ] Missão 20: Full-stack — conferência depois de apagar: contagem zero de Doces e Atualizações no banco, simulações intactas, arquivos guardados, app sem os módulos; saem do código os modelos de Doces e Atualizações, as sementes, a exportação, o botão e o comando; testes e build — verify: build
+- [x] Missão 19: Operação — apagar do banco os dados de Doces e Atualizações com o comando e os arquivos da missão 14; os dados das simulações não são tocados — verify: build
+- [x] Missão 20: Full-stack — conferência depois de apagar: contagem zero de Doces e Atualizações no banco, simulações intactas, arquivos guardados, app sem os módulos; saem do código os modelos de Doces e Atualizações, as sementes, a exportação, o botão e o comando; testes e build — verify: build
 
 ## Execução (19/12/2026)
 

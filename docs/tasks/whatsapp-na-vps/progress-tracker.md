@@ -204,7 +204,7 @@ Missões de pesquisa e de infraestrutura não têm teste automático: nelas "ver
 - [x] Missão 16: Frontend — faixa "robô sem sinal" e "só app" na tela inicial — verify: build
 - [x] Missão 17: Frontend — texto de cada estado como função pura — verify: test (UC13)
 - [ ] Missão 18: Infra — medir núcleo, memória e atraso do relógio por 48 horas com a Evolution ligada e anotar aqui; o usuário decidiu manter um núcleo e aceitar o atraso, então a medição só registra o tamanho dele — verify: build
-- [ ] Missão 19: Verificação — pareamento real, cadastro do grupo, celular tocando, queda provocada e volta — verify: build
+- [x] Missão 19 (19/12/2026: pareado, grupo cadastrado, celulares tocando, queda provocada de 16 min e volta sozinha; só o desparear pelo celular ficou de fora) — Verificação — pareamento real, cadastro do grupo, celular tocando, queda provocada e volta — verify: build
 
 ## Como saber que ficou pronto
 
