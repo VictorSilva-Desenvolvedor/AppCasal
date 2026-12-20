@@ -39,7 +39,7 @@ function WeekStitches({ checkins, users }) {
         >
           <span className="habit-week-letter">{WEEK_LETTERS[i]}</span>
           <span
-            className={`habit-week-cell${d.who.length ? ' is-done stitch-anim' : ''}`}
+            className={`habit-week-cell${d.who.length ? ' is-done' : ''}`}
             style={{
               '--stitch-delay': `${i * 0.05}s`,
               '--a': d.who[0] ? personColorFor(users, d.who[0]._id) : undefined,
@@ -49,9 +49,9 @@ function WeekStitches({ checkins, users }) {
         </span>
       ))}
     </div>
-      {/* O X bordado é o "feito" do app; a legenda evita que leia como erro. */}
+      {/* Casa cheia (na cor de quem fez) é o "feito"; a legenda deixa claro. */}
       <span className="habit-week-legend" aria-hidden="true">
-        ✕ = feito
+        cheio = feito
       </span>
     </div>
   );

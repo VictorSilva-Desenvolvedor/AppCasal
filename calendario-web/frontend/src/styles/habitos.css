@@ -12,18 +12,12 @@
 .modal {
   --habit-coral: var(--color-primary);
   --habit-purple: var(--color-accent);
-  --habit-teal: var(--color-success);
-  /* No claro o verde de sucesso é escuro (#23735b) e pede texto branco; no
-     escuro ele clareia (#6fd6ad) e pede tinta escura (regra logo abaixo). */
-  --habit-on-teal: #ffffff;
+  /* "Feito" no lago do tema (Lagoa), com o texto que a paleta garante. */
+  --habit-teal: var(--lagoa-lago);
+  --habit-on-teal: var(--lagoa-sobre-lago);
   --habit-text: var(--color-text);
   --habit-text-muted: var(--color-text-muted);
   --habit-card-bg: var(--color-surface);
-}
-
-[data-theme='dark'] .habit-page,
-[data-theme='dark'] .modal {
-  --habit-on-teal: #14171c;
 }
 
 .habit-page {
@@ -598,7 +592,7 @@
 
 .habit-week {
   @apply flex justify-between gap-1 rounded-md px-2 py-2;
-  background: var(--texture-aida), var(--color-surface-alt);
+  background: transparent;
 }
 
 .habit-week-day {
@@ -662,4 +656,154 @@
 
 .habit-week-legend {
   @apply text-xs font-bold text-text-muted pb-2;
+}
+
+
+/* ---------- Lagoa (redesenho) ----------
+   Abas em "seixo" com a pílula clara no ativo, cartão redondo, a sequência
+   numa pedrinha de broto e a semana em pílulas cheias na cor de quem fez. */
+.habit-tabs,
+.habit-scope-tabs {
+  @apply inline-flex gap-0 rounded-full p-[3px];
+  background: var(--color-surface-alt);
+}
+
+.habit-scope-tabs {
+  @apply mb-4;
+}
+
+.habit-type-toggle-btn {
+  @apply border-none bg-transparent font-extrabold px-3.5;
+  min-height: 40px;
+  color: var(--color-text-muted);
+}
+
+.habit-type-toggle-btn.is-active {
+  @apply shadow-sm;
+  background: var(--color-surface);
+  color: var(--lagoa-musgo-tx);
+}
+
+.habit-page-header {
+  @apply flex-wrap;
+}
+
+.habit-logo {
+  display: none;
+}
+
+.habit-card {
+  @apply p-4 gap-3;
+}
+
+.habit-card.is-united::before {
+  background: linear-gradient(90deg, var(--lagoa-lago), var(--lagoa-vitoria));
+}
+
+.habit-card-emoji {
+  @apply w-12 h-12 text-2xl;
+  outline: none;
+  background: color-mix(in oklch, var(--habit-color, var(--color-primary)) 16%, var(--color-surface));
+}
+
+.habit-card-name {
+  @apply text-[1.02rem] font-extrabold;
+  font-family: var(--font-sans);
+}
+
+.habit-card-streak {
+  @apply rounded-full px-3 gap-1.5 text-base font-semibold;
+  font-family: var(--font-display);
+  background: var(--lagoa-broto);
+  color: var(--lagoa-musgo-tx);
+  min-height: 36px;
+}
+
+.habit-week {
+  @apply flex-1 gap-1 p-0;
+  max-width: 360px;
+}
+
+.habit-week-day {
+  @apply flex-1;
+}
+
+.habit-week-letter {
+  @apply text-[0.68rem];
+}
+
+.habit-week-cell {
+  width: 100%;
+  min-width: 26px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  box-shadow: none;
+}
+
+.habit-week-cell.is-done {
+  background: linear-gradient(135deg, var(--a, var(--lagoa-lago)) 0 50%, var(--b, var(--a, var(--lagoa-lago))) 50% 100%);
+}
+
+.habit-week-cell.is-done::before,
+.habit-week-cell.is-done::after {
+  display: none;
+}
+
+.habit-week-day.is-today .habit-week-cell {
+  outline: none;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2.5px var(--lagoa-lago);
+}
+
+.habit-week-day.is-today .habit-week-cell.is-done {
+  background: linear-gradient(135deg, var(--a, var(--lagoa-lago)) 0 50%, var(--b, var(--a, var(--lagoa-lago))) 50% 100%);
+}
+
+.habit-week-day.is-today .habit-week-letter {
+  color: var(--lagoa-musgo-tx);
+}
+
+/* Rotina: os dias são botões; alvo de toque inteiro na coluna. */
+button.habit-week-day {
+  @apply border-none bg-transparent p-0 cursor-pointer;
+  min-height: 44px;
+  font: inherit;
+}
+
+button.habit-week-day:disabled {
+  @apply cursor-default;
+}
+
+.habit-partner-chip {
+  @apply text-xs font-bold px-3 rounded-full inline-flex items-center;
+  min-height: 32px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+.habit-partner-chip.is-done {
+  background: var(--lagoa-broto);
+  color: var(--lagoa-musgo-tx);
+  box-shadow: none;
+}
+
+.habit-card-actions .icon-btn {
+  @apply w-11 h-11;
+}
+
+.habit-fab {
+  @apply font-extrabold;
+  background: var(--lagoa-musgo);
+  color: #fff;
+}
+
+.habit-fab:hover {
+  background: var(--lagoa-musgo);
+}
+
+.habit-subtask-summary {
+  background: var(--lagoa-broto);
+  color: var(--lagoa-musgo-tx);
 }

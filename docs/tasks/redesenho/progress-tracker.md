@@ -8,7 +8,7 @@
 - [x] 1. Tokens e fontes — paleta gerada por `calendario-web/frontend/scripts/redesenho/lagoa-paleta.mjs` (597 pares de contraste conferidos, nenhum abaixo do AA)
 - [x] 2. Casca — barra inferior nova no celular (Início, Agenda, Hábitos, Contas, Mais = a gaveta de sempre); botões em pílula, botões redondos de 44 px, campos com contorno 3:1, modal vira folha com alça no celular
 - [x] 3. Início e conversa — topo curvo no musgo com saudação, sapo na vitória-régia e progresso; "Hoje" em cartão com hora na pedrinha e bolinha de feito; atalhos em seixos; conversa fechada vira a barra "Fale com o sapo", aberta vira folha que cobre a tela (Esc e voltar do Android recolhem)
-- [ ] 4. Hábitos
+- [x] 4. Hábitos — abas em seixo, cartão redondo, sequência em pedrinha de broto, semana em pílulas cheias na cor de quem fez (o X de ponto-cruz saiu; legenda "cheio = feito"), "feito" no lago
 - [ ] 5. Calendário
 - [ ] 6. Tarefas
 - [ ] 7. Demais telas (financeiro, veículos, watchlist, emoções, configurações, login/cadastro)
