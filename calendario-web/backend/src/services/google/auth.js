@@ -26,15 +26,22 @@ function codedError(code, message, status = 400) {
 
 // A marca (`state`) que vai e volta do Google: assinada com a chave da
 // sessão, diz de quem é o pedido e vence em 10 minutos.
-function consentUrl({ userId, team }) {
+// `purpose` separa a agenda do Drive (contexto-no-drive), que usa o mesmo
+// retorno: a marca diz para qual dos dois era o pedido.
+function signState({ userId, team }, purpose = STATE_PURPOSE) {
+  return jwt.sign({ uid: String(userId), team, purpose }, process.env.JWT_SECRET, { expiresIn: STATE_TTL });
+}
+
+// O endereço de consentimento do Google com as permissões pedidas. Pede só o
+// que falta (`include_granted_scopes`): quem conecta o Drive não precisa dar
+// de novo a agenda, e quem só usa a agenda nunca vê o pedido do Drive.
+function buildConsentUrl({ scopes, state }) {
   const config = requireConfig();
-  if (!isGoogleEnabled(process.env, team)) throw disabledError();
-  const state = jwt.sign({ uid: String(userId), team, purpose: STATE_PURPOSE }, process.env.JWT_SECRET, { expiresIn: STATE_TTL });
   const params = new URLSearchParams({
     client_id: config.clientId,
     redirect_uri: config.redirectUri,
     response_type: 'code',
-    scope: SCOPES.join(' '),
+    scope: scopes.join(' '),
     access_type: 'offline',
     // Toda vez: sem isso o Google só devolve o refresh na primeira autorização.
     prompt: 'consent',
@@ -44,10 +51,25 @@ function consentUrl({ userId, team }) {
   return `${AUTH_URL}?${params.toString()}`;
 }
 
-function readState(state) {
+function consentUrl({ userId, team }) {
+  requireConfig();
+  if (!isGoogleEnabled(process.env, team)) throw disabledError();
+  return buildConsentUrl({ scopes: SCOPES, state: signState({ userId, team }) });
+}
+
+// Para qual pedido é a marca (null se inválida ou vencida).
+function statePurpose(state) {
+  try {
+    return jwt.verify(String(state || ''), process.env.JWT_SECRET).purpose || null;
+  } catch {
+    return null;
+  }
+}
+
+function readState(state, purpose = STATE_PURPOSE) {
   try {
     const payload = jwt.verify(String(state || ''), process.env.JWT_SECRET);
-    if (payload.purpose !== STATE_PURPOSE || !payload.uid) throw new Error('propósito');
+    if (payload.purpose !== purpose || !payload.uid) throw new Error('propósito');
     return { userId: payload.uid, team: payload.team };
   } catch {
     throw codedError('GOOGLE_BAD_STATE', 'Pedido de conexão inválido ou vencido');
@@ -156,4 +178,17 @@ async function disconnect(userId) {
   );
 }
 
-module.exports = { consentUrl, readState, exchangeCode, accessTokenFor, markNeedsReconnect, disconnect, codedError };
+module.exports = {
+  consentUrl,
+  buildConsentUrl,
+  signState,
+  statePurpose,
+  readState,
+  readIdToken,
+  tokenRequest,
+  exchangeCode,
+  accessTokenFor,
+  markNeedsReconnect,
+  disconnect,
+  codedError,
+};

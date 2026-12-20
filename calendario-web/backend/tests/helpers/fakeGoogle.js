@@ -6,8 +6,17 @@
 //   const google = fakeGoogle.install();   // em beforeEach
 //   google.addAccount({ code: 'cod-victor', email: 'victor@gmail.com', sub: 's1' });
 //   google.failNext(503)                    // a próxima chamada à agenda falha
+//   google.failNext(503, { match: '/drive/' }) // a próxima chamada ao Drive falha
+//
+// O Drive (contexto-no-drive) também mora aqui: `addAccount` com
+// `scope: DRIVE_GRANT` dá a permissão `drive.file`; `driveFiles()` lista o
+// que o app criou e `trashDriveFile(id)` imita a pessoa apagando à mão.
 //   fakeGoogle.uninstall();                 // em afterEach
 const transport = require('../../src/services/google/transport');
+
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_GRANT = `openid email ${DRIVE_SCOPE}`;
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
 
 const TEST_ENV = {
   GOOGLE_CLIENT_ID: 'cliente-teste.apps.googleusercontent.com',
@@ -30,7 +39,9 @@ function b64url(obj) {
 
 function createFake() {
   let seq = 0;
-  const accounts = new Map(); // code -> { email, sub }
+  const accounts = new Map(); // code -> { email, sub, scope }
+  const scopes = new Map(); // sub -> permissões dadas
+  const driveFiles = new Map(); // id -> { sub, name, mimeType, parents, content, trashed }
   const refreshTokens = new Map(); // refresh -> sub
   const accessTokens = new Map(); // access -> sub
   const calendars = new Map(); // calendarId -> { sub, summary, events: Map }
@@ -40,8 +51,24 @@ function createFake() {
   const api = {
     calls,
     calendars,
-    addAccount({ code, email, sub }) {
-      accounts.set(code, { email, sub });
+    addAccount({ code, email, sub, scope = 'openid email' }) {
+      accounts.set(code, { email, sub, scope });
+    },
+    driveFiles(sub = null) {
+      return [...driveFiles.entries()]
+        .filter(([, f]) => !sub || f.sub === sub)
+        .map(([id, f]) => ({ id, ...f }));
+    },
+    // O arquivo vivo (não apagado) com este nome.
+    driveFile(name) {
+      return api.driveFiles().find((f) => f.name === name && !f.trashed) || null;
+    },
+    trashDriveFile(id) {
+      const file = driveFiles.get(id);
+      if (file) file.trashed = true;
+    },
+    driveCalls() {
+      return calls.filter((c) => c.url.includes('/drive/v3/'));
     },
     // A próxima chamada que casar com `match` (texto do caminho; padrão: a
     // agenda) responde com este estado.
@@ -105,7 +132,10 @@ function createFake() {
         const refresh = `refresh-${account.sub}-${seq}`;
         refreshTokens.set(refresh, account.sub);
         const idToken = `${b64url({ alg: 'none' })}.${b64url({ sub: account.sub, email: account.email, email_verified: true })}.x`;
-        return json(200, { ...issueTokens(account.sub), refresh_token: refresh, id_token: idToken, scope: 'openid email' });
+        // Permissões somadas (include_granted_scopes): o que já tinha fica.
+        const granted = new Set([...(scopes.get(account.sub) || '').split(' '), ...account.scope.split(' ')].filter(Boolean));
+        scopes.set(account.sub, [...granted].join(' '));
+        return json(200, { ...issueTokens(account.sub), refresh_token: refresh, id_token: idToken, scope: account.scope });
       }
       if (form.grant_type === 'refresh_token') {
         const sub = refreshTokens.get(form.refresh_token);
@@ -124,6 +154,7 @@ function createFake() {
     const auth = (req.headers?.Authorization || '').replace('Bearer ', '');
     const sub = accessTokens.get(auth);
     if (!sub) return json(401, { error: { code: 401, message: 'Invalid Credentials' } });
+    if (url.pathname.includes('/drive/v3/')) return handleDrive(req, url, sub);
 
     const parts = url.pathname.replace('/calendar/v3/', '').split('/').map(decodeURIComponent);
     if (parts[0] === 'calendars' && parts.length === 1 && req.method === 'POST') {
@@ -158,6 +189,47 @@ function createFake() {
     return json(404, { error: { code: 404, message: 'rota de mentira desconhecida' } });
   }
 
+  // O Drive com a permissão `drive.file`: o app só vê o que ele mesmo criou.
+  function handleDrive(req, url, sub) {
+    if (!(scopes.get(sub) || '').split(' ').includes(DRIVE_SCOPE)) {
+      return json(403, { error: { code: 403, errors: [{ reason: 'insufficientPermissions' }], message: 'Insufficient Permission' } });
+    }
+    const upload = url.pathname.startsWith('/upload/');
+    const id = decodeURIComponent(url.pathname.replace(/^.*\/drive\/v3\/files\/?/, ''));
+    const mine = (fileId) => {
+      const f = driveFiles.get(fileId);
+      return f && f.sub === sub ? f : null;
+    };
+    if (!id && req.method === 'GET') {
+      const q = url.searchParams.get('q') || '';
+      const name = /name = '((?:[^'\\]|\\.)*)'/.exec(q)?.[1]?.replace(/\\(.)/g, '$1');
+      const parent = /'([^']+)' in parents/.exec(q)?.[1];
+      const mime = /mimeType = '([^']+)'/.exec(q)?.[1];
+      const files = [...driveFiles.entries()]
+        .filter(([, f]) => f.sub === sub && !f.trashed)
+        .filter(([, f]) => (name === undefined || f.name === name) && (!parent || f.parents.includes(parent)) && (!mime || f.mimeType === mime))
+        .map(([fileId, f]) => ({ id: fileId, name: f.name }));
+      return json(200, { files });
+    }
+    if (!id && req.method === 'POST' && !upload) {
+      seq += 1;
+      const fileId = `arquivo${seq}`;
+      const parents = req.json.parents || ['root'];
+      if (parents.some((p) => p !== 'root' && (!mine(p) || mine(p).trashed))) return json(404, { error: { code: 404, message: 'File not found' } });
+      driveFiles.set(fileId, { sub, name: req.json.name, mimeType: req.json.mimeType, parents, content: '', trashed: false });
+      return json(200, { id: fileId, name: req.json.name });
+    }
+    const file = id ? mine(id) : null;
+    if (!file) return json(404, { error: { code: 404, message: `File not found: ${id}` } });
+    if (req.method === 'GET') return json(200, { id, name: file.name, trashed: file.trashed });
+    if (req.method === 'PATCH' && upload) {
+      file.content = req.raw;
+      file.contentType = req.headers?.['Content-Type'];
+      return json(200, { id, name: file.name, trashed: file.trashed });
+    }
+    return json(404, { error: { code: 404, message: 'rota de mentira desconhecida' } });
+  }
+
   return api;
 }
 
@@ -173,4 +245,4 @@ function uninstall() {
   clearEnv();
 }
 
-module.exports = { install, uninstall, setEnv, clearEnv, TEST_ENV };
+module.exports = { install, uninstall, setEnv, clearEnv, TEST_ENV, DRIVE_SCOPE, DRIVE_GRANT, FOLDER_MIME };
