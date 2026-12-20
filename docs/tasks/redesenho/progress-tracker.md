@@ -9,7 +9,7 @@
 - [x] 2. Casca — barra inferior nova no celular (Início, Agenda, Hábitos, Contas, Mais = a gaveta de sempre); botões em pílula, botões redondos de 44 px, campos com contorno 3:1, modal vira folha com alça no celular
 - [x] 3. Início e conversa — topo curvo no musgo com saudação, sapo na vitória-régia e progresso; "Hoje" em cartão com hora na pedrinha e bolinha de feito; atalhos em seixos; conversa fechada vira a barra "Fale com o sapo", aberta vira folha que cobre a tela (Esc e voltar do Android recolhem)
 - [x] 4. Hábitos — abas em seixo, cartão redondo, sequência em pedrinha de broto, semana em pílulas cheias na cor de quem fez (o X de ponto-cruz saiu; legenda "cheio = feito"), "feito" no lago
-- [ ] 5. Calendário
+- [x] 5. Calendário — mês num cartão creme redondo (sem a tela de ponto-cruz), hoje em broto com o número no musgo, Mês/Agenda em seixo, setas redondas; botões com 44 px (a pendência dos 42 px de calendario-enxuto); busca e filtros em pílulas
 - [ ] 6. Tarefas
 - [ ] 7. Demais telas (financeiro, veículos, watchlist, emoções, configurações, login/cadastro)
 - [ ] 8. Capturas e fechamento

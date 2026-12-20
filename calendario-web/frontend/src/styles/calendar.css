@@ -942,3 +942,102 @@
     box-shadow: none;
   }
 }
+
+/* ---------- Lagoa (redesenho) ----------
+   O mês sai da tela de ponto-cruz: um cartão creme redondo, dias separados
+   por um fio, hoje numa pedrinha de broto com o número no musgo. */
+.calendar-view-toggle {
+  @apply inline-flex gap-0 rounded-full p-[3px];
+  background: var(--color-surface-alt);
+}
+
+.calendar-view-toggle-btn {
+  @apply border-none bg-transparent font-extrabold px-4;
+  min-height: 40px;
+  color: var(--color-text-muted);
+}
+
+.calendar-view-toggle-btn.is-active {
+  @apply shadow-sm;
+  background: var(--color-surface);
+  color: var(--lagoa-musgo-tx);
+}
+
+.calendar-nav .btn {
+  @apply rounded-full px-0;
+  min-width: 48px;
+}
+
+@media (min-width: 640px) {
+  .calendar-nav .btn {
+    @apply px-4;
+  }
+}
+
+.calendar-nav h2 {
+  @apply text-xl font-semibold;
+  color: var(--lagoa-musgo-tx);
+}
+
+.calendar-month-grid-wrap > .calendar-grid:first-child {
+  background: transparent;
+  border: none;
+  overflow: visible;
+}
+
+.calendar-weekday {
+  @apply text-[0.72rem] font-extrabold uppercase tracking-wide;
+}
+
+.calendar-month-grid-wrap > .calendar-grid.fade-in {
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 1279px) {
+  .calendar-month-grid-wrap > .calendar-grid.fade-in {
+    background: var(--color-surface);
+  }
+}
+
+.calendar-day,
+.calendar-day.is-empty {
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+}
+
+.calendar-day.is-today {
+  outline: none;
+  background: var(--lagoa-broto);
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+}
+
+.calendar-day.is-today .calendar-day-number {
+  @apply w-7 h-7 text-sm font-semibold;
+  font-family: var(--font-display);
+  background: var(--lagoa-musgo);
+  color: #fff;
+}
+
+.calendar-day-number {
+  @apply font-bold text-text;
+}
+
+@media (hover: hover) {
+  .calendar-day:hover {
+    background: color-mix(in oklch, var(--lagoa-broto) 60%, transparent);
+  }
+}
+
+.calendar-back-btn {
+  @apply mb-3;
+}
+
+.calendar-fab {
+  @apply font-extrabold;
+  background: var(--lagoa-musgo);
+  color: #fff;
+}
