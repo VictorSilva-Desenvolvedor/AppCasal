@@ -34,8 +34,9 @@ async function activeLink() {
 async function recordFailure(link, err) {
   const reason = err.message || String(err);
   console.error('[drive] rodada falhou:', reason);
-  const set = { lastError: reason, lastErrorAt: new Date() };
-  // GOOGLE_RECONNECT já foi marcado pela renovação do acesso.
+  // GOOGLE_RECONNECT já foi marcado pela renovação do acesso, com o motivo
+  // que o Google deu: não troca por um texto genérico.
+  const set = err.code === 'GOOGLE_RECONNECT' ? {} : { lastError: reason, lastErrorAt: new Date() };
   if (err.reconnect) set.status = 'needs-reconnect';
   await DriveLink.updateOne({ _id: link._id }, { $set: set, $inc: { failures: 1 } });
   return { error: reason };

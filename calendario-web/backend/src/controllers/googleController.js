@@ -45,14 +45,18 @@ async function connect(req, res) {
   }
 }
 
-function backToSettings(result) {
+function backToSettings(result, param = 'google') {
   const config = googleConfig();
   const origin = config ? new URL(config.redirectUri).origin : '';
-  return `${origin}/app/configuracoes?google=${result}`;
+  return `${origin}/app/configuracoes?${param}=${result}`;
 }
 
 async function callback(req, res) {
   const { code, state, error } = req.query;
+  // O mesmo retorno serve ao Drive (contexto-no-drive): a marca diz qual é.
+  if (auth.statePurpose(state) === require('../services/driveExport/auth').STATE_PURPOSE) {
+    return require('./driveController').callback(req, res, (result) => backToSettings(result, 'drive'));
+  }
   try {
     const who = auth.readState(state);
     if (error) return res.redirect(backToSettings('cancelado'));
