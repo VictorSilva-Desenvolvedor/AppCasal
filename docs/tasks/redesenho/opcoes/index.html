@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesenho do AppCasal: 5 opções</title>
+<meta name="claude:search" content="Página para comparar cinco caminhos visuais para o redesenho de um app de casal com um robô sapo. Cada opção mostra três telas de celular: início, conversa com o robô e hábitos, com paleta e fontes. Abas no topo trocam a opção; parecido com um quadro de propostas de design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--ink:light-dark(#1d2420,#eef0ec);--mut:light-dark(#55605a,#a9b2ac);--card:light-dark(#fffdf8,#1f2226);--line:light-dark(#ddd6c8,#33383d);--ac:#2c6450;--hi:light-dark(#e6efe4,#203129)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Mulish,system-ui,sans-serif;overflow-x:clip}
+header{padding:28px 16px 8px;max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,46px)/1.05 Fredoka,system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;color:var(--mut);max-width:70ch}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:8px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:10px 16px}
+.tabs a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;background:var(--card)}
+.tabs a b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--hi);font:700 14px Fredoka,sans-serif}
+.tabs a[aria-current=page]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tabs a[aria-current=page] b{background:#fff;color:var(--ac)}
+.tabs a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:start;margin-bottom:14px}
+.info h2{font:700 28px/1.1 Fredoka,sans-serif;margin:0}
+.info p{margin:4px 0 0;color:var(--mut)}
+.custo{padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;white-space:nowrap}
+.rec{background:var(--ac);color:#fff;border-radius:12px;padding:3px 10px;font-size:14px;margin-left:8px;vertical-align:middle}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.frame div{transform-origin:0 0}
+iframe{display:block;width:2000px;height:1720px;border:0}
+.abrir{display:inline-block;margin-top:10px;color:var(--ac);font-weight:700}
+section.resumo{margin-top:36px}
+section.resumo h2{font:700 26px/1.1 Fredoka,sans-serif;margin:0 0 12px}
+.lista{display:grid;gap:10px}
+.lista a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.lista a b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--hi);font:700 17px Fredoka,sans-serif}
+.lista small{display:block;color:var(--mut)}
+.bar{width:90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+footer{max-width:1240px;margin:28px auto;padding:0 16px 32px;color:var(--mut);font-size:14px}
+@media(max-width:600px){.info{grid-template-columns:minmax(0,1fr)}.custo{justify-self:start}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Redesenho do AppCasal</h1>
+  <p>Cinco caminhos visuais para o app inteiro, sempre com o sapo robô. Cada opção mostra três telas de celular: Início, conversa com o robô e Hábitos. Escolha uma, ou diga o que misturar.</p>
+</header>
+<nav aria-label="Opções"><div class="tabs" id="tabs"></div></nav>
+<main>
+  <div class="info">
+    <div><h2 id="nome"></h2><p id="ideia"></p></div>
+    <div class="custo" id="custo"></div>
+  </div>
+  <div class="frame" id="frame"><div id="wrap"><iframe id="tela" title="Telas da opção" loading="lazy"></iframe></div></div>
+  <a class="abrir" id="abrir" href="#">Abrir só esta opção em tela cheia</a>
+
+  <section class="resumo">
+    <h2>As cinco lado a lado</h2>
+    <div class="lista" id="lista"></div>
+  </section>
+</main>
+<footer>Telas com dados de exemplo (Victor e Clara). Recomendação: 3 · Lagoa — o verde vem do próprio sapo, é a mais legível das que mudam de verdade e o tema escuro sai quase pronto do musgo.</footer>
+<script>
+{
+const ops=[
+ {n:1,nome:'Bastidor',sub:'o bordado renovado',ideia:'Linho com trama, borda pespontada em anil, “feito” num X de ponto-cruz e o sapo num bastidor de madeira.',custo:'Baixo',c:1},
+ {n:2,nome:'Caderno do casal',sub:'papelaria, à mão',ideia:'Papel pautado com margem, caneta azul e fita adesiva; as respostas do robô são post-its verdes.',custo:'Médio-alto',c:3},
+ {n:3,nome:'Lagoa',sub:'aconchego verde',ideia:'Topo verde-musgo curvo com o sapo numa vitória-régia, fundo creme e tudo arredondado como seixo.',custo:'Médio',c:2,rec:true},
+ {n:4,nome:'Diário do casal',sub:'editorial, jornal',ideia:'Primeira página de jornal: serifada grande, réguas finas e um vermelho só; o sapo é o colunista.',custo:'Médio',c:2},
+ {n:5,nome:'Fliperama noturno',sub:'escuro e lúdico',ideia:'Tela escura com o verde de LED da carinha do sapo, “P1 Victor / P2 Clara” e combo nos hábitos.',custo:'Médio-alto',c:3}
+];
+const $=id=>document.getElementById(id);
+$('tabs').innerHTML=ops.map(o=>`<a href="#opcao-${o.n}" data-n="${o.n}"><b>${o.n}</b>${o.nome}</a>`).join('');
+$('lista').innerHTML=ops.map(o=>`<a href="#opcao-${o.n}"><b>${o.n}</b><span><strong>${o.nome}</strong>${o.rec?'<span class="rec">recomendada</span>':''}<small>${o.ideia}</small></span><span title="Custo de aplicar: ${o.custo}"><small>custo ${o.custo.toLowerCase()}</small><span class="bar"><i style="width:${o.c*33}%"></i></span></span></a>`).join('');
+function fit(){const w=$('frame').clientWidth,s=Math.min(1,w/2000);$('wrap').style.transform=`scale(${s})`;$('frame').style.height=(1720*s)+'px'}
+function show(){
+  const m=/^#opcao-([1-5])$/.exec(location.hash),n=m?+m[1]:3,o=ops[n-1];
+  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',+a.dataset.n===n)||a.removeAttribute('aria-current'));
+  document.querySelectorAll('.tabs a').forEach(a=>{if(+a.dataset.n===n)a.setAttribute('aria-current','page')});
+  $('nome').innerHTML=`${o.n} · ${o.nome}${o.rec?'<span class="rec">recomendada</span>':''}`;
+  $('ideia').textContent=`${o.sub[0].toUpperCase()+o.sub.slice(1)}. ${o.ideia}`;
+  $('custo').textContent=`Custo de aplicar: ${o.custo}`;
+  $('tela').src=`opcao-${n}.html`;$('abrir').href=`opcao-${n}.html`;
+  fit();
+}
+const ro=new ResizeObserver(fit);ro.observe($('frame'));
+addEventListener('hashchange',()=>{show();$('nome').scrollIntoView({block:'start'})});
+show();
+}
+</script>
+</body>
+</html>
