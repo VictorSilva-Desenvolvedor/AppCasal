@@ -343,7 +343,7 @@
 .emotion-sheet-overlay {
   @apply fixed inset-0 flex items-end justify-center;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.4);
+  background: color-mix(in oklch, var(--lagoa-musgo) 58%, transparent);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s var(--ease), visibility 0.2s var(--ease);
@@ -358,8 +358,8 @@
   @apply relative w-full max-w-[420px] overflow-y-auto;
   max-height: 88vh;
   background: var(--emo-bg);
-  border-radius: 24px 24px 0 0;
-  padding: 1.25rem 1.25rem 2rem;
+  border-radius: 34px 34px 0 0;
+  padding: 0.75rem 1.25rem calc(2rem + env(safe-area-inset-bottom, 0px));
   box-shadow: var(--shadow-lg);
   transform: translateY(24px);
   transition: transform 0.25s var(--ease);
@@ -371,21 +371,23 @@
 
 .emotion-sheet-handle {
   @apply mx-auto rounded-full;
-  width: 40px;
-  height: 4px;
-  background: var(--emo-text-muted);
-  opacity: 0.4;
+  width: 44px;
+  height: 5px;
+  background: var(--color-border-strong);
+  opacity: 0.55;
   margin-bottom: 0.75rem;
 }
 
 .emotion-sheet-close {
-  @apply absolute top-3 right-3 w-8 h-8;
-  color: var(--emo-text-muted);
+  @apply absolute top-3 right-3 w-11 h-11 rounded-full;
+  background: var(--color-surface-alt);
+  color: var(--lagoa-musgo-tx);
 }
 
 .emotion-sheet-back {
-  @apply absolute top-3 left-3 w-8 h-8;
-  color: var(--emo-text-muted);
+  @apply absolute top-3 left-3 w-11 h-11 rounded-full;
+  background: var(--color-surface-alt);
+  color: var(--lagoa-musgo-tx);
 }
 
 /* ---------- Diálogo de confirmação de remoção ---------- */
@@ -393,7 +395,7 @@
 .emotion-confirm-overlay {
   @apply fixed inset-0 flex items-center justify-center px-4;
   z-index: 110;
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in oklch, var(--lagoa-musgo) 62%, transparent);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s var(--ease), visibility 0.2s var(--ease);

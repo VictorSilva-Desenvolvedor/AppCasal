@@ -728,13 +728,12 @@
 .finance-tab-btn {
   @apply shrink-0 font-bold;
   scroll-snap-align: start;
-  min-height: 40px;
+  min-height: 44px;
   padding-inline: 1rem;
 }
 
 .finance-tab-btn.is-active {
-  outline: 1.5px dashed color-mix(in oklch, var(--color-on-primary) 55%, transparent);
-  outline-offset: -4px;
+  outline: none;
 }
 
 .finance-more {

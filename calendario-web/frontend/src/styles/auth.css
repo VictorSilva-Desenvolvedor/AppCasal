@@ -66,27 +66,14 @@
   width: 108px;
   height: 108px;
   padding: 7px;
-  background: linear-gradient(145deg, #a06a45, #7a4a2e);
-  box-shadow: var(--shadow-md);
-}
-
-.auth-hoop::before {
-  content: '';
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  width: 20px;
-  height: 14px;
-  transform: translateX(-50%);
-  border-radius: 4px;
-  background: #6a3f26;
+  /* Lagoa: a foto numa vitória-régia, no lugar do bastidor de bordar. */
+  background: var(--lagoa-vitoria);
+  box-shadow: 0 0 0 6px color-mix(in oklch, var(--lagoa-vitoria) 30%, transparent), var(--shadow-md);
 }
 
 .auth-hoop-photo {
   @apply grid place-items-center w-full h-full rounded-full bg-cover bg-center text-primary;
   background-color: var(--color-primary-light);
-  outline: 1.5px dashed color-mix(in oklch, #fff 70%, transparent);
-  outline-offset: -5px;
 }
 
 .auth-hoop-photo.has-photo .icon {
@@ -99,10 +86,11 @@
 }
 
 .auth-brand-compact h1 {
-  @apply m-0 text-text;
+  @apply m-0;
+  color: var(--lagoa-musgo-tx);
   font-size: var(--text-4xl);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .auth-brand-compact p {
@@ -119,6 +107,7 @@
 
 .auth-card h2 {
   @apply text-2xl m-0 mb-1;
+  color: var(--lagoa-musgo-tx);
 }
 
 .auth-card > p {
@@ -140,7 +129,7 @@
 
 .password-toggle {
   @apply absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center
-    w-9 h-9 rounded-sm border-none bg-transparent cursor-pointer p-0
+    w-11 h-11 rounded-full border-none bg-transparent cursor-pointer p-0
     text-text-muted transition-colors duration-150 hover:text-primary;
 }
 

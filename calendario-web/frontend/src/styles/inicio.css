@@ -712,10 +712,11 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-/* ---------- Folha de emoções (emocoes-popup; visual só funcional) ---------- */
+/* ---------- Folha de emoções (emocoes-popup; visual da Lagoa) ---------- */
 
 .inicio-emocao-title {
-  @apply text-lg font-bold m-0 mb-3 pr-10;
+  @apply text-xl font-semibold m-0 mb-3 pr-12;
+  color: var(--lagoa-musgo-tx);
 }
 
 .inicio-emocao-history {

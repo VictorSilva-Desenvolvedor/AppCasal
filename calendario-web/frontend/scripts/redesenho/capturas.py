@@ -61,6 +61,14 @@ TELAS = {
     "calendario": "/app/calendario",
     "tarefas": "/app/tarefas",
     "configuracoes": "/app/configuracoes",
+    # Extras (fora do padrão), para conferir as demais telas.
+    "financeiro": "/app/financeiro",
+    "veiculos": "/app/veiculos",
+    "watchlist": "/app/watchlist",
+    "emocoes": "/app/emocoes",
+    "emocao": "/app",  # a folha "Como estou" aberta pelo atalho
+    "mais": "/app/habitos",  # a gaveta aberta pelo "Mais" da barra inferior
+    "login": "/login",
 }
 
 # "Agora" das capturas: segunda-feira, 21/12/2026, 08:12 em São Paulo.
@@ -615,6 +623,12 @@ def montar_respostas(cor: str, modo: str):
         ("GET", "/finance-entries"): [],
         ("GET", "/finance-goals"): [],
         ("GET", "/finance-months"): [],
+        # Resumo do mês vazio (o Financeiro mostra o convite "Nada lançado").
+        ("GET", "/finance-entries/report"): {
+            "totalReceitas": 0, "totalDespesas": 0, "saldo": 0, "percentualGasto": 0,
+            "porCategoria": [], "porNatureza": [], "topDespesas": [], "comparativoMesAnterior": None,
+        },
+        ("GET", "/finance-entries/report/history"): [],
         ("GET", "/reimbursements"): [],
         ("GET", "/watchlist-items"): [],
         ("GET", "/watchlist-ratings"): [],
@@ -810,6 +824,9 @@ def capturar(args) -> int:
                 page.add_init_script(
                     script=f"({SCRIPT_INICIAL})({json.dumps({'token': 'token-falso-capturas', 'user': USUARIO_EU})})"
                 )
+                if tela == "login":
+                    # Sem sessão: apaga o passe que o script inicial gravou.
+                    page.add_init_script(script="localStorage.removeItem('calendario_token');localStorage.removeItem('calendario_user')")
                 instalar_rotas(page, cor, modo, faltas)
                 page.on("pageerror", lambda e, t=tela: print(f"  [erro na página {t}] {e}"))
 
@@ -820,6 +837,12 @@ def capturar(args) -> int:
                     if tela == "conversa":
                         abrir_conversa(page)
                         page.wait_for_timeout(300)
+                    elif tela == "emocao":
+                        page.get_by_role("button", name="Como estou").click()
+                        page.wait_for_timeout(500)
+                    elif tela == "mais":
+                        page.get_by_role("button", name="Mais").click()
+                        page.wait_for_timeout(500)
                     page.screenshot(path=str(saida / nome), full_page=args.pagina_inteira)
                     print(f"ok  {nome}")
                 except Exception as exc:  # segue para a próxima tela
