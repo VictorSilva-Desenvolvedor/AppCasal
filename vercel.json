@@ -1,5 +1,5 @@
 {
-  "installCommand": "npm install --prefix calendario-web/backend && npm install --prefix calendario-web/frontend",
+  "installCommand": "npm install --prefix calendario-web/frontend",
   "buildCommand": "npm run build --prefix calendario-web/frontend",
   "outputDirectory": "calendario-web/frontend/dist",
   "rewrites": [

@@ -160,7 +160,7 @@ As demais respostas da segunda rodada estão em
 - [x] **sessao-login** (publicada) — a sessão renova sozinha; quando o servidor recusa, o app volta para a
       tela de entrar em vez de mostrar telas vazias
       depends-on: []
-- [x] **servidor-na-vps** (publicada; falta medir uma semana e a limpeza depois de 25/12/2026) — o servidor do app passa a rodar na VPS, com endereço seguro,
+- [x] **servidor-na-vps** (publicada; medida e limpa em 20/12/2026) — o servidor do app passa a rodar na VPS, com endereço seguro,
       publicação a cada mudança e reinício automático; relógio de minuto ligado; as telas seguem
       na Vercel apontando para ele
       depends-on: []

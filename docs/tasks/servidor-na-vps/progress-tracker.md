@@ -356,8 +356,8 @@ só fecha com o resultado anotado neste arquivo):
 - [x] Missão 14: infra — fluxo no GitHub que, a cada mudança do servidor no `main`, roda os testes, atualiza a VPS, reinicia o serviço e confere a saúde, voltando à versão anterior se a conferência falhar — verify: test (UC12)
 - [x] Missão 15: infra — ensaio antes da troca: usar o servidor da VPS pelo endereço dele com a conta `Teste`, numa publicação de prévia da Vercel apontando para a VPS — verify: test (UC13)
 - [x] Missão 16: repo — a troca: num envio só, `vercel.json` passa a repassar `/api/` para a VPS e perde os dois agendamentos; o relógio da VPS é ligado na mesma hora e o serviço de fora que chamava o lembrete de hábito é cancelado, se existir — verify: test (UC14)
-- [ ] Missão 17: infra — medir o uso do núcleo e da memória por uma semana com o relógio ligado e anotar aqui, para `whatsapp-na-vps` decidir se 1 núcleo basta — verify: test (UC15)
-- [ ] Missão 18: repo — limpeza depois de uma semana estável: apagar a pasta `api/`, tirar a instalação do servidor do `vercel.json`, tirar `CRON_SECRET` da lista de variáveis e reescrever a seção "Deploy e cron jobs" do README — verify: build
+- [x] Missão 17 (20/12/2026): infra — medir o uso do núcleo e da memória por uma semana com o relógio ligado e anotar aqui, para `whatsapp-na-vps` decidir se 1 núcleo basta — verify: test (UC15)
+- [x] Missão 18 (20/12/2026): repo — limpeza depois de uma semana estável: apagar a pasta `api/`, tirar a instalação do servidor do `vercel.json`, tirar `CRON_SECRET` da lista de variáveis e reescrever a seção "Deploy e cron jobs" do README — verify: build
 
 ## Como saber que ficou pronto
 
@@ -456,3 +456,8 @@ Não estão em `costuras.md` e precisam entrar lá (nomes propostos):
 - Restringir o Atlas a aceitar só a VPS e restringir quais sites podem chamar o servidor
   (`app.js:39` aceita qualquer um); segurança além da mínima.
 - Recalcular sequências de dias anteriores a ontem.
+
+### Medição e limpeza (20/12/2026, adiantadas a pedido do dono)
+
+- Missão 17: a medição de `whatsapp-na-vps` (22 h, 268 amostras) cobre o servidor com o relógio ligado: carga média 0,02, máquina com 772 MB em média de 3,9 GB, atraso do relógio de 138 ms em média. Um núcleo basta.
+- Missão 18: pasta `api/` apagada (funções da Vercel, já sem uso desde o repasse para a VPS), `vercel.json` instala só o frontend, `CRON_SECRET` saiu do `.env.example` e do README, seção "Deploy e cron jobs" reescrita. Só arquivos do repositório; nenhum dado do banco foi tocado.

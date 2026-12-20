@@ -140,13 +140,12 @@ Copie `calendario-web/backend/.env.example` para `.env` e preencha:
 | `TMDB_API_KEY` | Busca de capas de filmes/séries na Watchlist |
 | `RAWG_API_KEY` | Busca de capas de jogos na Watchlist |
 | `FCM_SERVICE_ACCOUNT_JSON` | Push notifications nativas no app Android (Capacitor) |
-| `CRON_SECRET` | Autentica as chamadas aos endpoints `/api/cron/*` (ver [Deploy e cron jobs](#-deploy-e-cron-jobs)) |
 
 ## ☁️ Deploy e cron jobs
 
-O app roda inteiro na Vercel: o frontend (build do Vite) é servido como site estático e o backend vira Serverless Functions sob `/api/*` (ver `vercel.json` e `api/index.js` na raiz do repo). O projeto está conectado ao GitHub — todo push na branch `main` dispara um novo deploy.
-
-Os avisos (compromisso, hábito, tarefas, resumos e o que o parceiro fez) não usam mais agendamentos da Vercel nem serviço externo: saem todos pela fila de avisos (`calendario-web/backend/src/services/notify/`), rodada a cada minuto pelo relógio do servidor na VPS (`services/clock.js`, ligado com `CLOCK_ENABLED=true`).
+- **Telas:** a Vercel serve só o frontend (build do Vite). Todo push na `main` publica de novo. O `vercel.json` repassa `/api/*` para o servidor na VPS.
+- **Servidor:** o backend roda numa VPS (Hostinger), atrás do Caddy, como o serviço `appcasal` do systemd. Todo push na `main` roda os testes e publica pelo fluxo `.github/workflows/deploy-backend.yml`.
+- **Relógio:** não há agendamento na Vercel nem serviço externo. O relógio do próprio servidor (`calendario-web/backend/src/services/clock.js`, ligado com `CLOCK_ENABLED=true`) roda a cada minuto a fila de avisos, as tarefas da meia-noite, o WhatsApp e as demais rodadas.
 
 ## 📱 Gerando o APK do app Android
 
