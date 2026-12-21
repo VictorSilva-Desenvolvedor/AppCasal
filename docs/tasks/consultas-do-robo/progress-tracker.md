@@ -157,7 +157,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `tests/integr
 - [x] Missão 3: Backend — `services/bot/queries/period.js`: período de cada `range` pelo dia de São Paulo, com o padrão de cada assunto — verify: test (UC3)
 - [x] Missão 4: Backend — instruções da IA: consulta deixa de ser "ignore" e vira `query`; pergunta de um para o outro continua "ignore" — verify: test (UC4)
 - [x] Missão 5: Evals — frases novas (a 54 é "Quais eventos dessa semana?") e a 35 passa a esperar `query`; o corretor confere `subject` e `range` — verify: test (UC5)
-- [ ] Missão 6: Backend — consulta de compromissos, com a regra de quem vê no app e no grupo — verify: test (UC6)
+- [x] Missão 6: Backend — consulta de compromissos, com a regra de quem vê no app e no grupo — verify: test (UC6)
 - [ ] Missão 7: Backend — o motor responde: `answerQuery` no `receive`, desfecho `answered`, lista curta, pedido e pergunta juntos, e "isso eu ainda não consulto; consulto: …" para `subject: 'other'`; a frase de ajuda passa a listar o que já consulta — verify: test (UC7)
 - [ ] Missão 8: Frontend — a conversa mostra a resposta sem X e sem "Desfazer"; o arquivo do dia no Drive diz "respondeu" — verify: test + build (UC8)
 - [ ] Missão 9: Backend — grupo: a resposta sai no grupo citando a pergunta, só com o que é do casal ou de quem perguntou (conforme a Pergunta 2) — verify: test (UC9)
