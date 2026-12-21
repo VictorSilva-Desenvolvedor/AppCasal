@@ -466,15 +466,16 @@ Acrescentado por `contexto-no-drive` (19/12/2026). Caminhos relativos a `calenda
 | Drive de mentira | No mesmo `tests/helpers/fakeGoogle.js`: `addAccount({ scope: DRIVE_GRANT })`, `driveFiles()`, `driveFile(nome)`, `trashDriveFile(id)`, `failNext(503, { match: '/drive/' })` | `tests/helpers/fakeGoogle.js` |
 | Variáveis | `DRIVE_EXPORT_ENABLED=true` (sem ela, desligado) e as quatro do Google Agenda. `DRIVE_EXPORT_TEAM` (opcional, padrão `principal`; `teste` só na conferência, e a pasta ganha "(teste)") | `services/driveExport/config.js` |
 
-## Consultas do robô (planejado, consultas-do-robo, 21/12/2026)
+## Consultas do robô (consultas-do-robo, 21/12/2026)
 
-Nomes **propostos** pelo plano de `consultas-do-robo`; a missão final troca esta seção por "como ficou no código". Caminhos relativos a `calendario-web/backend/src/`.
+Como ficou no código. Caminhos relativos a `calendario-web/backend/src/`.
 
 | Nome | Para que serve | Onde |
 |---|---|---|
-| Tipo de ação `query` | A IA diz que a mensagem é uma pergunta: `subject` (`events`, `tasks`, `bills`, `spending`, `habits`, `watchlist`, `other`), `range` (`today`, `tomorrow`, `day`, `this_week`, `next_week`, `this_month`, `next_month`), `date` (só com `day`) e `person`. Decisão da IA fica `do`; a IA não recebe dado a mais nem escreve a resposta | `services/bot/actionTypes.js` (`QUERY_SUBJECTS`, `QUERY_RANGES`), `responseFormat.js` |
-| `answerQuery({ team, askerId, query, audience, now })` | Busca no banco e devolve as linhas da resposta, com frases prontas. `audience`: `{ where: 'app' }` (tudo do espaço do casal, como as telas) ou `{ where: 'group', askerId }` (só o que é do casal ou de quem perguntou) | `services/bot/queries/index.js` |
-| `rangeToDays(range, date, today)` | O período pelo dia de São Paulo; "esta semana" é de hoje a domingo | `services/bot/queries/period.js` |
-| Desfecho `answered` | A mensagem foi uma consulta e teve resposta. Sem `BotAction`, sem "Desfazer". No grupo, a resposta sai citando a pergunta | `models/BotMessage.js`, `services/whatsapp/groupInbox.js` |
-| `replies.answer`, `replies.help` | As frases de cada consulta (lista vazia incluída) e a ajuda que substitui o "não entendi" seco no app quando a mensagem parece pedido ou pergunta | `services/bot/replies.js` |
-| `monthTotals` | O total do mês do Financeiro (saído de `computeMonthTotals`, no controller), com o mês de São Paulo; o relatório da tela e a consulta usam o mesmo | `services/finance/monthTotals.js` |
+| Tipo de ação `query` | A IA diz que a mensagem é uma pergunta: `subject` (`events`, `tasks`, `bills`, `spending`, `habits`, `watchlist`, `other`), `range` (`today`, `tomorrow`, `day`, `this_week`, `next_week`, `this_month`, `next_month`), `date` (só com `day`) e `person`. Decisão da IA fica `do`; a IA não recebe dado a mais nem escreve a resposta. `validate.js` descarta `day` sem data e troca `day` de hoje/amanhã por `today`/`tomorrow` | `services/bot/actionTypes.js` (`QUERY_SUBJECTS`, `QUERY_RANGES`), `responseFormat.js`, `validate.js` |
+| `answerQuery({ action, team, askerId, today, audience, now })` | Recebe a `query` conferida, busca no banco e devolve a frase pronta. `audience`: `{ where: 'app' }` (tudo do espaço do casal, como as telas) ou `{ where: 'group', askerId }` (só o que é do casal ou de quem perguntou). Assunto novo: a palavra na lista, um arquivo na pasta e a frase em `replies.answer` (registro em `SUBJECTS`). `readySubjects()` dá os rótulos para a ajuda | `services/bot/queries/index.js`, um arquivo por assunto (`events.js`, `tasks.js`, `bills.js`, `spending.js`, `habits.js`, `watchlist.js`) |
+| `rangeToDays({ range, date, today, subject })` | O período pelo dia de São Paulo; "esta semana" é de hoje a domingo; padrão de cada assunto quando a pergunta não diz | `services/bot/queries/period.js` |
+| Desfecho `answered` | A mensagem foi só consulta e teve resposta. Sem `BotAction`, sem "Desfazer". Pedido e pergunta juntos ficam `done`, com a resposta depois. O resultado de `receive` traz `answers` à parte; no grupo, elas saem numa mensagem só citando a pergunta | `models/BotMessage.js`, `services/bot/receive.js`, `services/whatsapp/groupInbox.js` |
+| `replies.answer`, `replies.help`, `replies.looksLikeRequest` | As frases de cada consulta (lista vazia incluída, até 8 linhas e "e mais N") e a ajuda do "não entendi" no app quando a mensagem parece pedido ou pergunta | `services/bot/replies.js` |
+| `computeMonthTotals`, `byCategory`, `monthBounds` | O total do mês do Financeiro, fora do controller. O mês vai da meia-noite UTC do dia 1 à do dia 1 seguinte (o lançamento é data pura), em qualquer fuso da máquina. Relatório, lista do mês, aviso do mês, resumo semanal e a consulta usam o mesmo | `services/finance/monthTotals.js` |
+| `canUndoMessage` (tela) | "Desfazer" só com ação aberta; resposta de consulta nunca tem | `frontend/src/features/inicio/inicioUtils.js` |
