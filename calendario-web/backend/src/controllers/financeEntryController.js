@@ -11,6 +11,7 @@ const {
 const { partnerDid, withdraw } = require('../services/notify/partnerActivity');
 const { logActivity } = require('../services/activityLogger');
 const { ensureMonthUpTo } = require('./financeMonthController');
+const { computeMonthTotals, byCategory, monthBounds } = require('../services/finance/monthTotals');
 const { announceItemChanged } = require('../services/actions/announce');
 
 // A fila replaneja os avisos de conta do lançamento (catalogo-completo).
@@ -36,8 +37,7 @@ async function list(req, res) {
 
   if (month && year) {
     await ensureMonthUpTo(Number(month), Number(year), req.userTeam);
-    const start = new Date(Number(year), Number(month) - 1, 1);
-    const end = new Date(Number(year), Number(month), 1);
+    const { start, end } = monthBounds(month, year);
     filter.date = { $gte: start, $lt: end };
   }
   if (type) filter.type = type;
@@ -210,25 +210,6 @@ async function remove(req, res) {
   res.status(204).send();
 }
 
-async function computeMonthTotals(month, year, paidBy, team) {
-  const start = new Date(Number(year), Number(month) - 1, 1);
-  const end = new Date(Number(year), Number(month), 1);
-
-  const allEntries = await FinanceEntry.find({
-    date: { $gte: start, $lt: end },
-    team,
-    ...(paidBy && { paidBy }),
-  }).populate('category');
-  // Itens de planejamento futuro (necessidade/desejo) ainda não são gasto real,
-  // então ficam de fora do total/saldo do mês — só aparecem na aba Comodidades.
-  const entries = allEntries.filter((e) => !e.wishType);
-
-  const totalReceitas = entries.filter((e) => e.type === 'receita').reduce((sum, e) => sum + e.amount, 0);
-  const totalDespesas = entries.filter((e) => e.type === 'despesa').reduce((sum, e) => sum + e.amount, 0);
-
-  return { entries, totalReceitas, totalDespesas };
-}
-
 function pctChange(current, previous) {
   if (!previous) return null;
   return ((current - previous) / previous) * 100;
@@ -245,23 +226,10 @@ async function report(req, res) {
   const saldo = totalReceitas - totalDespesas;
   const percentualGasto = totalReceitas > 0 ? totalDespesas / totalReceitas : 0;
 
-  const categoryMap = new Map();
   const natureMap = new Map();
   entries
     .filter((e) => e.type === 'despesa')
     .forEach((e) => {
-      const cat = e.category;
-      const key = cat ? String(cat._id) : 'sem-categoria';
-      if (!categoryMap.has(key)) {
-        categoryMap.set(key, {
-          categoryId: cat ? cat._id : null,
-          name: cat ? cat.name : 'Sem categoria',
-          color: cat ? cat.color : '#64748b',
-          total: 0,
-        });
-      }
-      categoryMap.get(key).total += e.amount;
-
       const natureKey = e.nature || 'unica';
       natureMap.set(natureKey, (natureMap.get(natureKey) || 0) + e.amount);
     });
@@ -287,7 +255,7 @@ async function report(req, res) {
     totalDespesas,
     saldo,
     percentualGasto,
-    porCategoria: Array.from(categoryMap.values()).sort((a, b) => b.total - a.total),
+    porCategoria: byCategory(entries),
     porNatureza: Array.from(natureMap.entries()).map(([natureza, total]) => ({ natureza, total })),
     topDespesas,
     comparativoMesAnterior: {
@@ -332,5 +300,4 @@ module.exports = {
   report,
   history,
   assertMonthOpen,
-  computeMonthTotals,
 };

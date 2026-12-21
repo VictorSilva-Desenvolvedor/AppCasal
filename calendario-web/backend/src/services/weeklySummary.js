@@ -53,7 +53,7 @@ async function summarizeHabits(team, weekStart, weekEnd) {
 async function summarizeFinance(team) {
   // Exigidos aqui: moram em arquivos de rota.
   const { ensureCurrentMonth } = require('../controllers/financeMonthController');
-  const { computeMonthTotals } = require('../controllers/financeEntryController');
+  const { computeMonthTotals } = require('./finance/monthTotals');
   const monthRecord = await ensureCurrentMonth(team);
   const { totalReceitas, totalDespesas } = await computeMonthTotals(monthRecord.month, monthRecord.year, undefined, team);
   return {

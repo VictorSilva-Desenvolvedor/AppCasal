@@ -10,12 +10,14 @@ const { rangeToDays } = require('./period');
 const { queryEvents } = require('./events');
 const { queryTasks } = require('./tasks');
 const { queryBills } = require('./bills');
+const { querySpending } = require('./spending');
 
 // Os assuntos prontos, na ordem em que a ajuda os cita.
 const SUBJECTS = {
   events: { label: 'compromissos', run: queryEvents },
   tasks: { label: 'tarefas', run: queryTasks },
   bills: { label: 'contas e parcelas', run: queryBills },
+  spending: { label: 'gastos do mês', run: querySpending },
 };
 
 function readySubjects() {

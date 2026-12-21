@@ -271,6 +271,8 @@ function periodInline({ range, from, to }) {
   return lower(title);
 }
 
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
 const TASK_KIND_NOTE = { diaria: 'hoje', semanal: 'esta semana', mensal: 'este mês' };
 
 // As respostas das consultas, uma por assunto. A lista vazia também responde.
@@ -299,6 +301,13 @@ const answer = {
       b.late ? `${b.title}, venceu ${shortDay(b.day)} (atrasada): ${money(b.amount)}` : `${b.title}, vence ${shortDay(b.day)}: ${money(b.amount)}`
     );
     return `Contas e parcelas a pagar ${until}:\n${listLines(lines, 'no Financeiro')}`;
+  },
+  spending({ month, year, paid, total, categories }) {
+    const when = `${MONTHS[month - 1]} de ${year}`;
+    if (!total) return `Nenhuma despesa lançada em ${when}.`;
+    const head = `Gastos de ${when}: ${money(paid)} pagos de ${money(total)} lançados.`;
+    if (!categories.length) return head;
+    return `${head}\nMaiores categorias:\n${categories.map((c) => `- ${c.name}: ${money(c.total)}`).join('\n')}`;
   },
   other: (subjects) => `Isso eu ainda não consulto. Consulto ${joinWords(subjects)}.`,
 };

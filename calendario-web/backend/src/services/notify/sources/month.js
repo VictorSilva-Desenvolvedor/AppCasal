@@ -108,7 +108,7 @@ dayType({
 });
 
 async function monthTotals(team, dayKey) {
-  const { computeMonthTotals } = require('../../../controllers/financeEntryController');
+  const { computeMonthTotals } = require('../../finance/monthTotals');
   const { month, year } = monthOf(dayKey);
   return computeMonthTotals(month, year, null, team);
 }

@@ -4,6 +4,7 @@ const Event = require('../../../../src/models/Event');
 const TaskItem = require('../../../../src/models/TaskItem');
 const FinanceEntry = require('../../../../src/models/FinanceEntry');
 const Vehicle = require('../../../../src/models/Vehicle');
+const FinanceCategory = require('../../../../src/models/FinanceCategory');
 const VehiclePayment = require('../../../../src/models/VehiclePayment');
 const BotMessage = require('../../../../src/models/BotMessage');
 const BotAction = require('../../../../src/models/BotAction');
@@ -227,5 +228,49 @@ describe('contas e parcelas (UC11)', () => {
   test('sem período: os próximos 30 dias; nada a pagar responde também', async () => {
     aiReturns({ actions: [action('query', { subject: 'bills' })] });
     expect((await send('tem conta pra pagar?')).reply).toBe('Nenhuma conta ou parcela a pagar até qua 20/01.');
+  });
+});
+
+describe('gastos do mês (UC12)', () => {
+  function spent(fields) {
+    return FinanceEntry.create({ team: 'principal', type: 'despesa', nature: 'unica', paidBy: victor._id, creator: victor._id, ...fields });
+  }
+
+  async function seed() {
+    const casa = await FinanceCategory.create({ name: 'Casa', type: 'despesa', team: 'principal' });
+    const lazer = await FinanceCategory.create({ name: 'Lazer', type: 'despesa', team: 'principal' });
+    const mercado = await FinanceCategory.create({ name: 'Mercado', type: 'despesa', team: 'principal' });
+    const saude = await FinanceCategory.create({ name: 'Saúde', type: 'despesa', team: 'principal' });
+    await spent({ description: 'Aluguel', amount: 1500, paidAmount: 1500, category: casa._id, date: '2026-12-01' });
+    await spent({ description: 'Luz', amount: 200, category: casa._id, date: '2026-12-20', nature: 'fixa' });
+    await spent({ description: 'Feira', amount: 300, paidAmount: 300, category: mercado._id, date: '2026-12-10' });
+    await spent({ description: 'Cinema', amount: 80, paidAmount: 80, category: lazer._id, date: '2026-12-31' });
+    await spent({ description: 'Remédio', amount: 50, paidAmount: 50, category: saude._id, date: '2026-12-15' });
+    await spent({ description: 'Sofá novo', amount: 3000, date: '2026-12-12', wishType: 'desejo' });
+    await spent({ description: 'Janeiro', amount: 999, paidAmount: 999, date: '2027-01-01' });
+    await FinanceEntry.create({ type: 'receita', description: 'Salário', amount: 5000, date: '2026-12-05', paidBy: victor._id, creator: victor._id, team: 'principal' });
+  }
+
+  test('pagos de lançados e as 3 maiores categorias; Comodidades e outro mês fora', async () => {
+    await seed();
+    aiReturns({ actions: [action('query', { subject: 'spending', range: 'this_month' })] });
+    const out = await send('quanto a gente gastou esse mês?');
+    expect(out.reply).toBe(
+      'Gastos de dezembro de 2026: R$ 1.930,00 pagos de R$ 2.130,00 lançados.\nMaiores categorias:\n- Casa: R$ 1.700,00\n- Mercado: R$ 300,00\n- Lazer: R$ 80,00'
+    );
+  });
+
+  test('o mês é o de São Paulo: 31/12 às 23h ainda é dezembro; 1º/1 às 0h30 já é janeiro', async () => {
+    await seed();
+    aiReturns({ actions: [action('query', { subject: 'spending' })] });
+    const dec = await send('quanto gastamos?', { now: new Date('2027-01-01T02:00:00Z') });
+    expect(dec.reply).toMatch(/^Gastos de dezembro de 2026/);
+    const jan = await send('quanto gastamos?', { now: new Date('2027-01-01T03:30:00Z') });
+    expect(jan.reply).toBe('Gastos de janeiro de 2027: R$ 999,00 pagos de R$ 999,00 lançados.\nMaiores categorias:\n- Sem categoria: R$ 999,00');
+  });
+
+  test('mês sem despesa responde também', async () => {
+    aiReturns({ actions: [action('query', { subject: 'spending' })] });
+    expect((await send('quanto gastamos?')).reply).toBe('Nenhuma despesa lançada em dezembro de 2026.');
   });
 });
