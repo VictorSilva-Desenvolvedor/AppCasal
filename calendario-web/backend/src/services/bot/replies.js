@@ -271,6 +271,8 @@ function periodInline({ range, from, to }) {
   return lower(title);
 }
 
+const TASK_KIND_NOTE = { diaria: 'hoje', semanal: 'esta semana', mensal: 'este mês' };
+
 // As respostas das consultas, uma por assunto. A lista vazia também responde.
 const answer = {
   events({ items, range, from, to }) {
@@ -282,6 +284,13 @@ const answer = {
       return oneDay ? `${i.title}, ${at}` : `${i.title}, ${shortDay(i.day)}${i.time ? `, ${at}` : ''}`;
     });
     return `${title}:\n${listLines(lines, 'no Calendário')}`;
+  },
+  tasks({ items, ownerName, blocked }) {
+    if (blocked) return `As tarefas de ${ownerName || 'outra pessoa'} eu mostro só no app.`;
+    const list = ownerName ? `na lista de ${ownerName}` : 'na sua lista';
+    if (!items.length) return `Nenhuma tarefa aberta ${list}.`;
+    const lines = items.map((t) => (TASK_KIND_NOTE[t.kind] ? `${t.title} (${TASK_KIND_NOTE[t.kind]})` : t.title));
+    return `Tarefas abertas ${list}:\n${listLines(lines, 'em Tarefas')}`;
   },
   other: (subjects) => `Isso eu ainda não consulto. Consulto ${joinWords(subjects)}.`,
 };

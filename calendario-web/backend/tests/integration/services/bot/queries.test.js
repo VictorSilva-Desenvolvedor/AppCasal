@@ -1,6 +1,7 @@
 // consultas-do-robo: as consultas no banco de mentira (UC6, UC7, UC10 a UC14).
 const User = require('../../../../src/models/User');
 const Event = require('../../../../src/models/Event');
+const TaskItem = require('../../../../src/models/TaskItem');
 const BotMessage = require('../../../../src/models/BotMessage');
 const BotAction = require('../../../../src/models/BotAction');
 const db = require('../../../helpers/db');
@@ -139,6 +140,7 @@ describe('o motor responde (UC7)', () => {
     const out = await send('vai chover amanhã?');
     expect(out.outcome).toBe('answered');
     expect(out.reply).toMatch(/^Isso eu ainda não consulto\. Consulto compromissos/);
+    expect(out.reply).toContain("tarefas");
   });
 
   test('a mesma mensagem reenviada devolve a resposta guardada, sem nova chamada', async () => {
@@ -153,5 +155,41 @@ describe('o motor responde (UC7)', () => {
     aiReturns({ decision: 'ignore' });
     const out = await send('qual o saldo do banco?');
     expect(out.reply).toContain('respondo perguntas sobre compromissos');
+  });
+});
+
+describe('tarefas (UC10)', () => {
+  function task(fields) {
+    return TaskItem.create({ team: 'principal', createdBy: victor._id, belongsTo: victor._id, kind: 'unica', ...fields });
+  }
+
+  test('as abertas da lista de quem perguntou; diária feita hoje e de rotina não aparecem', async () => {
+    await task({ title: 'Comprar pão' });
+    await task({ title: 'Arrumar a cama', kind: 'diaria', period: 'manha' });
+    await task({ title: 'Lavar a louça', kind: 'diaria', completed: true, completedAt: NOW });
+    await task({ title: 'Terapia', kind: 'semanal', routine: victor._id });
+    await task({ title: 'Da Maria', belongsTo: maria._id });
+    aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+    const out = await send('tenho alguma tarefa pendente?');
+    expect(out).toMatchObject({ outcome: 'answered', reply: 'Tarefas abertas na sua lista:\n- Comprar pão\n- Arrumar a cama (hoje)' });
+  });
+
+  test('"e as da Maria?" no app mostra as dela', async () => {
+    await task({ title: 'Pagar a luz', belongsTo: maria._id });
+    aiReturns({ actions: [action('query', { subject: 'tasks', person: 'maria' })] });
+    const out = await send('e as tarefas da Maria?');
+    expect(out.reply).toBe('Tarefas abertas na lista de Maria:\n- Pagar a luz');
+  });
+
+  test('lista vazia responde também', async () => {
+    aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+    expect((await send('tenho tarefa?')).reply).toBe('Nenhuma tarefa aberta na sua lista.');
+  });
+
+  test('no grupo, a lista do par fica só no app', async () => {
+    await task({ title: 'Pagar a luz', belongsTo: maria._id });
+    aiReturns({ actions: [action('query', { subject: 'tasks', person: 'maria' })] });
+    const out = await send('e as tarefas da Maria?', { source: 'whatsapp', group: { questionsAllowed: true } });
+    expect(out.reply).toBe('As tarefas de Maria eu mostro só no app.');
   });
 });
