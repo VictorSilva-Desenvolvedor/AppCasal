@@ -6,10 +6,12 @@ const mongoose = require('mongoose');
 //
 // Desfechos: 'processing' (em andamento), 'done' (fez), 'asked' (perguntou),
 // 'refused' (entendeu, mas não faz; explica em texto), 'not_understood' e
-// 'error'. Os dois últimos ficam sem texto: a tela mostra um X.
+// 'error'. Os dois últimos ficam com o X na tela (no app, o "não entendi" de
+// uma pergunta leva a frase de ajuda). 'answered' (consultas-do-robo):
+// respondeu uma consulta, sem mudar nada.
 const ROLES = ['person', 'bot'];
 const SOURCES = ['app', 'whatsapp', 'system'];
-const OUTCOMES = ['processing', 'done', 'asked', 'refused', 'not_understood', 'error'];
+const OUTCOMES = ['processing', 'done', 'asked', 'refused', 'not_understood', 'error', 'answered'];
 
 const botMessageSchema = new mongoose.Schema(
   {

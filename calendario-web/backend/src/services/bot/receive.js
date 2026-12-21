@@ -20,6 +20,7 @@ const { validateAction } = require('./validate');
 const { executeAction } = require('./execute');
 const { similarTitle } = require('./actionTable');
 const { recordUsage } = require('./usage');
+const queries = require('./queries');
 const pendingModule = require('./pending');
 const replies = require('./replies');
 const { actionError } = require('../actions/errors');
@@ -38,7 +39,18 @@ const STALE_PROCESSING_MS = 2 * 60 * 1000;
 const CONFIDENCE_BANDS = { high: 'do', medium: 'ask', low: 'ignore' };
 
 function newState() {
-  return { lines: [], notes: new Set(), actions: [], question: null, done: 0, refused: 0, handled: false, reason: null, help: null };
+  return {
+    lines: [],
+    notes: new Set(),
+    actions: [],
+    answers: [],
+    question: null,
+    done: 0,
+    refused: 0,
+    handled: false,
+    reason: null,
+    help: null,
+  };
 }
 
 function addResult(state, out) {
@@ -53,16 +65,20 @@ function addResult(state, out) {
   }
 }
 
+// Respostas de consulta (consultas-do-robo) vão depois do que foi feito, uma
+// por parágrafo. Só consulta respondida: desfecho 'answered'.
 function finish(state) {
   let outcome = 'not_understood';
   if (state.question) outcome = 'asked';
   else if (state.done || state.handled) outcome = 'done';
+  else if (state.answers.length) outcome = 'answered';
   else if (state.refused) outcome = 'refused';
   const lines = [...state.lines, ...state.notes];
+  const parts = [...(lines.length ? [lines.join(' ')] : []), ...state.answers];
   return {
     outcome,
     reason: outcome === 'not_understood' ? state.reason : null,
-    reply: outcome === 'not_understood' ? state.help : lines.length ? lines.join(' ') : null,
+    reply: outcome === 'not_understood' ? state.help : parts.length ? parts.join('\n\n') : null,
     question: state.question,
     actions: state.actions,
   };
@@ -78,7 +94,7 @@ function notUnderstood(reason, help = null) {
 }
 
 function helpFor(text, group) {
-  return !group && replies.looksLikeRequest(text) ? replies.help() : null;
+  return !group && replies.looksLikeRequest(text) ? replies.help(queries.readySubjects()) : null;
 }
 
 // Perguntas obrigatórias, mesmo com confiança alta: compromisso sem dia (sem
@@ -287,12 +303,13 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
   if (ai.decision === 'refuse') {
     state.refused += 1;
     state.lines.push(replies.refusal.unknown);
-    if (!group) state.lines.push(replies.help());
+    if (!group) state.lines.push(replies.help(queries.readySubjects()));
     return finish(state);
   }
 
   const doList = [];
   const askList = [];
+  const queryList = [];
   const anyMedium = ai.actions.some((a) => a.confidence === 'medium');
   for (const raw of ai.actions) {
     const band = CONFIDENCE_BANDS[raw.confidence];
@@ -301,6 +318,13 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
     if (type && type.delivery === 2) {
       state.refused += 1;
       state.lines.push(replies.refusal.notYet(type.label));
+      continue;
+    }
+    // Consulta: não muda nada, então nem a dúvida vira pergunta; responde.
+    if (raw.type === 'query') {
+      const checked = validateAction(raw, { refs, today });
+      if (checked.ok) queryList.push(checked.action);
+      else console.warn(`[robô] consulta descartada na conferência: ${checked.reason}`);
       continue;
     }
     if (raw.type === 'answerPending') {
@@ -392,7 +416,13 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
     state.question = questionOf(pending);
   }
 
-  if (!state.question && !state.done && !state.refused) state.reason = 'nada passou na conferência';
+  // Consultas por último: "marca X e me diz o que mais tem" já vê o X.
+  const audience = group ? { where: 'group', askerId: String(authorId) } : { where: 'app' };
+  for (const action of queryList) {
+    state.answers.push(await queries.answerQuery({ action, team, askerId: authorId, today, audience, now: ref }));
+  }
+
+  if (!state.question && !state.done && !state.refused && !state.answers.length) state.reason = 'nada passou na conferência';
   return finish(state);
 }
 

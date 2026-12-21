@@ -165,7 +165,9 @@ function expectedOutcome(e) {
   if (e.decision === 'ignore') return 'not_understood';
   if (e.decision === 'refuse') return 'refused';
   const actions = e.actions || [];
-  return actions.some((a) => !isE2(a.type)) ? 'done' : 'refused';
+  if (actions.some((a) => !isE2(a.type) && a.type !== 'query')) return 'done';
+  // Consulta (consultas-do-robo): responde sem mudar nada.
+  return actions.some((a) => a.type === 'query') ? 'answered' : 'refused';
 }
 
 const plain = (v) => (v && typeof v === 'object' && v.anyOf ? v.anyOf[0] : v);
@@ -228,9 +230,7 @@ async function expectDone(a, phrase) {
   }
 }
 
-// As consultas (consultas-do-robo) entram quando o motor responder (Missão 7).
-const isQuery = (p) => (p.expect.actions || []).some((a) => a.type === 'query');
-const cases = phrases.filter((p) => !isQuery(p)).map((p) => [p.n, p.text, p]);
+const cases = phrases.map((p) => [p.n, p.text, p]);
 
 test.each(cases)('frase %i: %s', async (_n, _text, phrase) => {
   await seedPending(phrase);
@@ -251,7 +251,8 @@ test.each(cases)('frase %i: %s', async (_n, _text, phrase) => {
   expect(out.outcome).toBe(expectedOutcome(e));
 
   if (e.decision === 'do') {
-    const e1 = (e.actions || []).filter((a) => !isE2(a.type));
+    const e1 = (e.actions || []).filter((a) => !isE2(a.type) && a.type !== 'query');
+    if (e.actions.some((a) => a.type === 'query')) expect(out.reply).toEqual(expect.any(String));
     for (const a of e1) await expectDone(a, phrase);
     // Rotina "dos dois" grava uma de cada; cada rotina traz compromisso e tarefa.
     const routines = e1.filter((a) => a.type === 'createRoutine').reduce((sum, a) => sum + (a.owner === 'casal' ? 2 : 1), 0);

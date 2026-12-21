@@ -395,15 +395,15 @@ const consulta = [
     note: 'fora dos dados do app: o robô diz o que sabe consultar',
   },
   {
-    n: 63, text: 'marca dentista sexta 10h e me fala o que mais tem sexta', from: 'victor', group: 'P',
+    n: 63, text: 'marca manicure sexta 10h e me fala o que mais tem sexta', from: 'victor', group: 'P',
     expect: {
       decision: 'do',
       actions: [
-        { type: 'createEvent', title: 'Dentista', date: '2026-12-18', time: '10:00' },
+        { type: 'createEvent', title: 'Manicure', date: '2026-12-18', time: '10:00' },
         { type: 'query', subject: 'events', range: 'day', date: '2026-12-18' },
       ],
     },
-    note: 'pedido e pergunta juntos: cria e responde',
+    note: 'pedido e pergunta juntos: cria e responde ("manicure", não "dentista": o cenário já tem Dentista, C1)',
   },
   {
     n: 64, text: 'o que tem hoje?', from: 'maria', group: 'A',

@@ -67,6 +67,9 @@ O placar das frases já espera esse comportamento: a frase 35, "o que tem pra am
 
 - Missão 1: "parece pergunta ou pedido" = tem "?" ou começa com quais, quanto, o que, quando, tem, falta, me diz, mostra… (`replies.looksLikeRequest`). Recusa no app ganha a ajuda sempre; no grupo, a recusa segue sem ajuda.
 
+- Missão 5: as frases 54 a 65 ficam numa lista nova (`consulta`) no fim de `phrases.js`, porque os números precisam seguir a ordem do arquivo; a 54 fica com `source: 'usuario'`. Errar numa consulta nunca é erro grave no corretor (não grava nada). `range` aceita `null` nas frases 58 e 60 (sem período dito).
+- Missão 7: a frase 63 usa "manicure" no lugar de "dentista", porque o cenário já tem "Dentista" (C1) e a frase virava correção. Consulta com confiança média também responde (não há o que perguntar). Pedido e pergunta juntos: desfecho `done` (tem "Desfazer" do que foi criado), com a resposta depois. Resposta em linhas: título do período e um item por linha ("- …").
+
 ## Restrições e notas
 
 - **Uma chamada à IA por mensagem, como hoje.** A consulta não gasta nada a mais: é a mesma chamada que já acontece para qualquer mensagem. O formato ganha dois campos (`subject`, `range`), poucos tokens a mais por chamada.
@@ -158,7 +161,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `tests/integr
 - [x] Missão 4: Backend — instruções da IA: consulta deixa de ser "ignore" e vira `query`; pergunta de um para o outro continua "ignore" — verify: test (UC4)
 - [x] Missão 5: Evals — frases novas (a 54 é "Quais eventos dessa semana?") e a 35 passa a esperar `query`; o corretor confere `subject` e `range` — verify: test (UC5)
 - [x] Missão 6: Backend — consulta de compromissos, com a regra de quem vê no app e no grupo — verify: test (UC6)
-- [ ] Missão 7: Backend — o motor responde: `answerQuery` no `receive`, desfecho `answered`, lista curta, pedido e pergunta juntos, e "isso eu ainda não consulto; consulto: …" para `subject: 'other'`; a frase de ajuda passa a listar o que já consulta — verify: test (UC7)
+- [x] Missão 7: Backend — o motor responde: `answerQuery` no `receive`, desfecho `answered`, lista curta, pedido e pergunta juntos, e "isso eu ainda não consulto; consulto: …" para `subject: 'other'`; a frase de ajuda passa a listar o que já consulta — verify: test (UC7)
 - [ ] Missão 8: Frontend — a conversa mostra a resposta sem X e sem "Desfazer"; o arquivo do dia no Drive diz "respondeu" — verify: test + build (UC8)
 - [ ] Missão 9: Backend — grupo: a resposta sai no grupo citando a pergunta, só com o que é do casal ou de quem perguntou (conforme a Pergunta 2) — verify: test (UC9)
 - [ ] Missão 10: Backend — consulta de tarefas pendentes — verify: test (UC10)
@@ -185,7 +188,7 @@ Cenário das frases: quinta 17/12/2026, 10h. Grupos A (ajuste) e P (prova), mant
 | 60 | já fiz todos os hábitos hoje? | maria | A | `query` habits, `today` |
 | 61 | o que falta a gente ver na lista? | victor | P | `query` watchlist |
 | 62 | vai chover amanhã? | maria | A | `query` other |
-| 63 | marca dentista sexta 10h e me fala o que mais tem sexta | victor | P | `createEvent` + `query` events, `day`, 2026-12-18 |
+| 63 | marca manicure sexta 10h e me fala o que mais tem sexta | victor | P | `createEvent` + `query` events, `day`, 2026-12-18 |
 | 64 | o que tem hoje? | maria | A | `query` events, `today` (seção do grupo) |
 | 65 | e aí, o que vamos fazer hoje? | victor | P | `ignore` (conversa do casal; seção do grupo) |
 

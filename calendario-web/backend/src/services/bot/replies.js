@@ -216,10 +216,75 @@ const pending = {
 };
 
 // A frase de ajuda do "não entendi" no app (consultas-do-robo): o que o robô
-// anota e o que ele consulta.
-function help() {
-  return "Por aqui eu anoto compromissos, tarefas, hábitos, gastos, contas, filmes e como você está. Em breve, respondo perguntas como 'o que tem amanhã?'.";
+// anota e o que ele consulta (`subjects`: os rótulos dos assuntos prontos).
+function help(subjects = []) {
+  const notes = 'Por aqui eu anoto compromissos, tarefas, hábitos, gastos, contas, filmes e como você está.';
+  if (!subjects.length) return `${notes} Em breve, respondo perguntas como 'o que tem amanhã?'.`;
+  return `${notes} E respondo perguntas sobre ${joinWords(subjects)}, como 'o que tem amanhã?'.`;
 }
+
+const SHORT_WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+// "seg 21/12".
+function shortDay(dayKey) {
+  return `${SHORT_WEEKDAYS[dayOfWeekFromKey(dayKey)]} ${shortDate(dayKey)}`;
+}
+
+// Máximo de linhas de uma resposta; o resto vira "e mais N".
+const MAX_ANSWER_LINES = 8;
+
+function listLines(lines, where) {
+  const shown = lines.slice(0, MAX_ANSWER_LINES).map((l) => `- ${l}`);
+  if (lines.length > MAX_ANSWER_LINES) shown.push(`e mais ${lines.length - MAX_ANSWER_LINES} (veja ${where})`);
+  return shown.join('\n');
+}
+
+// O nome do período: "Esta semana (seg 21/12 a dom 27/12)".
+function periodTitle({ range, from, to }) {
+  const span = `(${shortDay(from)} a ${shortDay(to)})`;
+  switch (range) {
+    case 'today':
+      return `Hoje (${shortDay(from)})`;
+    case 'tomorrow':
+      return `Amanhã (${shortDay(from)})`;
+    case 'day':
+      return capitalize(dayLabel(from));
+    case 'this_week':
+      return `Esta semana ${span}`;
+    case 'next_week':
+      return `Semana que vem ${span}`;
+    case 'this_month':
+      return `Até o fim do mês ${span}`;
+    case 'next_month':
+      return `Mês que vem ${span}`;
+    default:
+      return `Nos próximos dias ${span}`;
+  }
+}
+
+// O período no meio da frase: "Nada marcado esta semana (…)".
+function periodInline({ range, from, to }) {
+  const title = periodTitle({ range, from, to });
+  if (range === 'day') return `para ${lower(title)}`;
+  if (range === 'next_week') return `na ${lower(title)}`;
+  if (range === 'next_month') return `no ${lower(title)}`;
+  return lower(title);
+}
+
+// As respostas das consultas, uma por assunto. A lista vazia também responde.
+const answer = {
+  events({ items, range, from, to }) {
+    const title = periodTitle({ range, from, to });
+    if (!items.length) return `Nada marcado ${periodInline({ range, from, to })}.`;
+    const oneDay = from === to;
+    const lines = items.map((i) => {
+      const at = i.time ? `às ${timeLabel(i.time)}` : 'o dia todo';
+      return oneDay ? `${i.title}, ${at}` : `${i.title}, ${shortDay(i.day)}${i.time ? `, ${at}` : ''}`;
+    });
+    return `${title}:\n${listLines(lines, 'no Calendário')}`;
+  },
+  other: (subjects) => `Isso eu ainda não consulto. Consulto ${joinWords(subjects)}.`,
+};
 
 const REQUEST_START = /^(quais?|quanto|quantos|quantas|o que|oque|que dia|quando|onde|tem|ainda tem|falta|faltam|me (diz|fala|mostra)|mostra|lista|consegue|pode|da pra|voce (sabe|pode|consegue))\b/;
 
@@ -256,4 +321,9 @@ module.exports = {
   undone,
   help,
   looksLikeRequest,
+  answer,
+  shortDay,
+  periodTitle,
+  periodInline,
+  MAX_ANSWER_LINES,
 };
