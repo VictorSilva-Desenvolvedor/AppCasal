@@ -793,3 +793,25 @@ Plano: [progress-tracker.md](../../tasks/whatsapp-na-vps/progress-tracker.md)
    - B. Pôr a Evolution numa segunda VPS pequena. Custo: duas máquinas para cuidar e um endereço protegido entre elas.
    - C. Manter um núcleo e aceitar avisos com alguns minutos de atraso nos picos. Custo: zero em dinheiro; fere a precisão de minuto que as notificações pedem.
    - Valor provisório: A, só se a medição de 48 horas mostrar atraso no relógio.
+
+## Entrega 4
+
+### consultas-do-robo
+
+Plano: [progress-tracker.md](../../tasks/consultas-do-robo/progress-tracker.md)
+
+1. **No app, o que o robô escreve quando não entende uma mensagem?** Em 17/12/2026 a resposta foi "só o X, sem texto" (cerebro-do-robo, 2).
+   - A. Continua só o X. Custo: nenhum; quem pergunta algo que o robô não sabe fica sem saber o que pode pedir.
+   - B. X com frase de ajuda só quando a mensagem parece pedido ou pergunta; conversa solta continua só com o X (recomendado). Custo: parte da Missão 1; às vezes uma conversa com "?" ganha a ajuda sem precisar.
+   - C. Ajuda em todo "não entendi". Custo: o mesmo; aparece também em "kkk" e cansa.
+   - Valor provisório: B. No grupo nada muda.
+2. **No grupo, o robô responde qualquer pergunta sobre o app ou só quando é chamado?**
+   - A. Toda pergunta clara sobre os dados do app; pergunta de um para o outro continua ignorada (recomendado). Custo: nenhum; às vezes responde algo que era para o par.
+   - B. Só quando chamado (nome do robô, "robô" ou 🤖). Custo: meia missão; quem esquece de chamar fica sem resposta.
+   - C. Consulta só no app. Custo: tira a Missão 9; o grupo perde o recurso.
+   - Valor provisório: A.
+3. **"Quanto gastamos este mês?": o que entra na conta?**
+   - A. Só o que foi pago. Custo: nenhum; o número fica menor que o da tela do Financeiro.
+   - B. Tudo o que está lançado como despesa no mês, como a tela. Custo: nenhum; não diz quanto já saiu de fato.
+   - C. Os dois numa linha ("R$ 2.300 pagos de R$ 3.100 lançados") e as 3 categorias maiores (recomendado). Custo: um pouco mais de frase e teste na Missão 12.
+   - Valor provisório: C.

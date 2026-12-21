@@ -265,6 +265,15 @@ As demais respostas da segunda rodada estão em
       enquete: votar marca como feita) também vão para o grupo
       depends-on: [robo-no-grupo, avisos-essenciais]
 
+### Entrega 4 — pedidos do uso real
+
+- [ ] **consultas-do-robo** — o robô responde perguntas sobre os dados do app (compromissos,
+      tarefas, contas e parcelas, gastos do mês, hábitos, watchlist), no app e no grupo; a IA só
+      diz o assunto e o período, e o código busca e responde com frases prontas. O "não entendi"
+      seco passa a dizer o que o robô sabe fazer (pedido de 21/12/2026: "Quais eventos dessa
+      semana?" deu "não entendi")
+      depends-on: [acoes-restantes, robo-no-grupo]
+
 ### Extra — no fim, depois de todas as entregas
 
 - [x] **contexto-no-drive** (19/12/2026; código publicado e desligado; falta o Google Cloud e a conferência, junto das credenciais do Google Agenda) — as conversas com o robô (app e grupo) e o contexto do casal viram
@@ -277,7 +286,7 @@ A aparência de cada tarefa segue o [plano de aparência](visual.md), que diz as
 
 Cada tarefa tem um plano em `docs/tasks/<tarefa>/progress-tracker.md`, com: o problema, como
 funciona hoje, o resultado, onde cada coisa mora, o plano de testes, as missões em ordem, como
-saber que ficou pronto, os riscos e as perguntas em aberto. São 455 missões no total. Os nomes
+saber que ficou pronto, os riscos e as perguntas em aberto. São 471 missões no total. Os nomes
 que as tarefas compartilham estão em [costuras.md](costuras.md); as perguntas que só o usuário
 pode responder, com o valor provisório que cada plano assumiu, em
 [perguntas-em-aberto.md](perguntas-em-aberto.md).
@@ -310,6 +319,7 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | 3 | resumo-no-grupo | 17 | [plano](../../tasks/resumo-no-grupo/progress-tracker.md) |
 | 3 | robo-no-grupo | 23 | [plano](../../tasks/robo-no-grupo/progress-tracker.md) |
 | 3 | whatsapp-na-vps | 19 | [plano](../../tasks/whatsapp-na-vps/progress-tracker.md) |
+| 4 | consultas-do-robo | 16 | [plano](../../tasks/consultas-do-robo/progress-tracker.md) |
 
 Dependências descobertas ao planejar, além das listadas nas tarefas acima:
 
@@ -414,6 +424,7 @@ Caminhos relativos a `calendario-web/`, salvo `api/` e `vercel.json`, que ficam 
 | A tarefa não tem hora nem prazo, só período; o hábito tem um horário de lembrete só, que ignora os dias; o compromisso não tem hora de fim | `TaskItem.js`, `Habit.js`, `Event.js` | avisos-essenciais, catalogo-completo |
 | As preferências de aviso são 5 chaves liga/desliga; o campo de canal é gravado e nenhum envio o lê | `backend/src/models/Settings.js` | ajustes-de-avisos |
 | Não existe rota para agir a partir de um aviso; só listar e marcar como lido | `backend/src/routes/notificationRoutes.js` | botoes-no-aviso |
+| As instruções da IA mandam ignorar perguntas sobre a agenda; pergunta vira "não entendi" sem texto, no app e no grupo | `backend/src/services/bot/instructions.js`, `receive.js` | consultas-do-robo |
 
 ## O que copiar do app-familia
 
