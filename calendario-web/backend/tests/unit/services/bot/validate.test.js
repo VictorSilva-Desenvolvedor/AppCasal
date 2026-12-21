@@ -109,6 +109,13 @@ describe('consulta (consultas-do-robo, UC2)', () => {
     expect(out.action.date).toBeUndefined();
   });
 
+  test('"day" com a data de hoje ou de amanhã vira "today" ou "tomorrow"', () => {
+    expect(check({ type: 'query', subject: 'events', range: 'day', date: '2026-12-17' }).action).toMatchObject({ range: 'today' });
+    const tomorrow = check({ type: 'query', subject: 'events', range: 'day', date: '2026-12-18' }).action;
+    expect(tomorrow.range).toBe('tomorrow');
+    expect(tomorrow.date).toBeUndefined();
+  });
+
   test('sem assunto é descartado', () => {
     expect(check({ type: 'query' })).toMatchObject({ ok: false });
   });

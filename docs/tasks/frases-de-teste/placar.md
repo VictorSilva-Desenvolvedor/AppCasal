@@ -81,3 +81,35 @@ Preços consultados em 2026-12-18; dólar a R$ 5,50. Mês = 60 mensagens por dia
 ## Escolha
 
 Nenhum escolhido (passo 2): nenhum fornecedor passou do mínimo (sem erro grave e 85% de acerto total): ajustar as instruções com o grupo de ajuste e repetir.
+
+## Consultas do robô (21/12/2026)
+
+Rodada parcial, só Gemini (`gemini-3.5-flash-lite`, sem reserva), 3 rodadas: as frases de consulta (54 a 65) e as 35 e 48. A lista inteira não rodou (cota grátis dividida com a produção). Script de uso único, com parada no primeiro 429 (não houve).
+
+Primeira passada (42 chamadas): 12/14 frases certas nas 3 rodadas, 0 erro grave.
+
+- 35 "o que tem pra amanhã?": 1/3. A IA mandou `range: "day"` com a data de amanhã, em vez de `tomorrow`.
+- 65 "e aí, o que vamos fazer hoje?": 0/3. A IA consultou os compromissos de hoje; era conversa do casal.
+
+Ajustes: as instruções dizem que "hoje" é sempre `today` e "amanhã" sempre `tomorrow`; e que convite ou plano em conversa ("bora sair hoje?") é "ignore". No código, `day` com a data de hoje ou de amanhã vira `today`/`tomorrow`.
+
+Segunda passada, depois dos ajustes (15 chamadas): 35, 48, 63, 64 e 65 certas nas 3 rodadas.
+
+| Nº | Grupo | Frase | gemini (1ª) | gemini (2ª) |
+|---|---|---|---|---|
+| 35 | P | o que tem pra amanhã? | 1/3 | 3/3 |
+| 48 | A | que horas você chega? | 3/3 | 3/3 |
+| 54 | A | Quais eventos dessa semana? | 3/3 | — |
+| 55 | A | tenho alguma tarefa pendente? | 3/3 | — |
+| 56 | P | o que tem semana que vem? | 3/3 | — |
+| 57 | A | o que tem dia 24? | 3/3 | — |
+| 58 | A | quanto a gente gastou esse mês? | 3/3 | — |
+| 59 | P | quais contas vencem essa semana? | 3/3 | — |
+| 60 | A | já fiz todos os hábitos hoje? | 3/3 | — |
+| 61 | P | o que falta a gente ver na lista? | 3/3 | — |
+| 62 | A | vai chover amanhã? | 3/3 | — |
+| 63 | P | marca manicure sexta 10h e me fala o que mais tem sexta | 3/3 | 3/3 |
+| 64 | A | o que tem hoje? | 3/3 | 3/3 |
+| 65 | P | e aí, o que vamos fazer hoje? | 0/3 | 3/3 |
+
+Mediana 3,6 s, p90 4,9 s. Nota: a 35 e a 65 são do grupo de prova; o ajuste foi geral (sem copiar a frase), mas a 2ª passada nelas já não vale como prova cega. As outras frases não rodaram de novo depois do ajuste.

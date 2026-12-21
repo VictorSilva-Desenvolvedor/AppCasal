@@ -74,6 +74,7 @@ O placar das frases já espera esse comportamento: a frase 35, "o que tem pra am
 - Missão 10: tarefa de rotina fica de fora da consulta (o "feita" dela vem do hábito da rotina e o item nunca fecha). A consulta não chama a virada das tarefas (`ensureTaskItemsReset`): lê `completed` como está, igual ao contexto da IA.
 - Missão 12: o dia do lançamento é gravado como data pura (meia-noite UTC). Por isso o mês do Financeiro passou a ir da meia-noite UTC do dia 1 à do dia 1 seguinte (`monthBounds`), e não pelo relógio da máquina: na VPS (UTC) nada muda; fora de UTC, o dia 1 e o último dia caíam no mês errado (o teste mostrou isso neste computador). A lista do mês (`list`) usa a mesma conta. "Este mês" da consulta sai do dia de São Paulo. "Pagos" = soma do `paidAmount` das despesas do mês (até o valor de cada uma). `month.js` e `weeklySummary.js` passaram a chamar o serviço.
 - Missão 13: a consulta não tem campo para citar um hábito; a sequência vai ao lado de cada um ("Academia: feito (sequência de 5)"). Hábito de rotina fica de fora, como na tela inicial. No grupo, `person` é ignorado: sempre os hábitos de quem perguntou.
+- Missão 15: placar parcial em `docs/tasks/frases-de-teste/placar.md` (seção "Consultas do robô"). 1ª passada: 12/14, 0 grave (35 com `day` no lugar de `tomorrow`; 65 consultava). Ajuste nas instruções e no código (`day` de hoje/amanhã vira `today`/`tomorrow`). 2ª passada: 35, 48, 63, 64, 65 em 3/3. 57 chamadas no total, nenhum 429. O `--write` do `eval:bot` reescreve o placar inteiro, então a rodada foi feita por um script de uso único e a seção foi escrita à mão.
 
 ## Restrições e notas
 
@@ -174,7 +175,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `tests/integr
 - [x] Missão 12: Backend — gastos do mês: teste da rota do relatório, extração de `computeMonthTotals` com o mês de São Paulo, e a consulta (total e por categoria, conforme a Pergunta 3) — verify: test (UC12)
 - [x] Missão 13: Backend — consulta de hábitos: feitos hoje, os que faltam e a sequência — verify: test (UC13)
 - [x] Missão 14: Backend — consulta da watchlist: o que falta ver — verify: test (UC14)
-- [ ] Missão 15: Evals — placar com a IA de verdade só nas frases novas e nas 35 e 48 (`npm run eval:bot -- --only …`, 3 rodadas, fora de horário de muito uso da cota); ajustar as instruções se alguma frase A errar — verify: manual (placar em `docs/tasks/frases-de-teste/placar.md`)
+- [x] Missão 15: Evals — placar com a IA de verdade só nas frases novas e nas 35 e 48 (`npm run eval:bot -- --only …`, 3 rodadas, fora de horário de muito uso da cota); ajustar as instruções se alguma frase A errar — verify: manual (placar em `docs/tasks/frases-de-teste/placar.md`)
 - [ ] Missão 16: Conferência final com a bateria inteira e registro do que ficou em `costuras.md` — verify: build
 
 ## Frases novas previstas (Missão 5)

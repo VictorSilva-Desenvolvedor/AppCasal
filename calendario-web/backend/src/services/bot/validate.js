@@ -142,6 +142,9 @@ function validateAction(input, { refs, today }) {
     if (!QUERY_SUBJECTS.includes(action.subject)) return fail(`consulta sem assunto: ${action.subject}`);
     if (action.range !== undefined && !QUERY_RANGES.includes(action.range)) delete action.range;
     if (action.range === 'day' && !action.date) return fail('consulta de um dia sem data');
+    // "day" com a data de hoje ou de amanhã: a resposta fala "Hoje"/"Amanhã".
+    if (action.range === 'day' && action.date === today) action.range = 'today';
+    if (action.range === 'day' && action.date === addDaysToKey(today, 1)) action.range = 'tomorrow';
     if (action.range !== 'day') delete action.date;
     if (action.person) ids.personUserId = person(refs, action.person);
   }

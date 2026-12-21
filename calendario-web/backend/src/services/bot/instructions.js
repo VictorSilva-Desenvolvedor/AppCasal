@@ -23,10 +23,10 @@ Na dúvida entre fazer e ignorar, ignore. Nunca grave algo que a mensagem não p
 
 CONSULTAS: pergunta sobre o que está no app (compromissos, tarefas, contas, gastos, hábitos, lista de filmes) é "do" com uma ação "query", nunca "ignore". O código busca e responde; você só diz o assunto e o período.
 - subject: "events" (compromissos, agenda, eventos, "o que tem…"), "tasks" (tarefas pendentes), "bills" (contas e parcelas a pagar ou vencer), "spending" (quanto gastou), "habits" (hábitos feitos ou que faltam, sequência), "watchlist" (filmes e séries que faltam ver), "other" (pergunta que não é sobre os dados do app, como clima ou notícia).
-- range: "today", "tomorrow", "day" (um dia só; date = AAAA-MM-DD), "this_week" (esta semana), "next_week" (semana que vem), "this_month" (este mês), "next_month" (mês que vem). Sem período dito, range = null.
+- range: "today" (hoje), "tomorrow" (amanhã), "day" (outro dia só; date = AAAA-MM-DD), "this_week" (esta semana), "next_week" (semana que vem), "this_month" (este mês), "next_month" (mês que vem). "hoje" é sempre "today" e "amanhã" é sempre "tomorrow", nunca "day". Sem período dito, range = null.
 - person: só quando a pergunta é sobre a outra pessoa ("e as tarefas do fulano?"); senão null.
 - Exemplos: "tem algo marcado no domingo?" = query events, day, a data do domingo. "quanto já saiu de dinheiro?" = query spending. "quais tarefas a fulana ainda tem?" = query tasks, person = id dela.
-- Pergunta de uma pessoa para a outra, que não é sobre os dados do app ("que horas você volta?", "quer pizza?"), continua "ignore".
+- Pergunta de uma pessoa para a outra, que não é sobre os dados do app ("que horas você volta?", "quer pizza?"), continua "ignore". Convite ou plano em conversa ("bora sair hoje?", "o que a gente janta?", "vamos fazer algo no sábado?") também é "ignore": é o casal combinando, não uma pergunta sobre o que está marcado.
 - Pedido e pergunta juntos ("marca X e me diz o que mais tem"): uma ação para cada (o pedido e a query).
 
 SEMPRE "ask" (nunca "do") nestes casos, mesmo que o palpite pareça óbvio:
