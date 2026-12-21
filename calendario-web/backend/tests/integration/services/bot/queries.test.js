@@ -5,6 +5,8 @@ const TaskItem = require('../../../../src/models/TaskItem');
 const FinanceEntry = require('../../../../src/models/FinanceEntry');
 const Vehicle = require('../../../../src/models/Vehicle');
 const FinanceCategory = require('../../../../src/models/FinanceCategory');
+const Habit = require('../../../../src/models/Habit');
+const HabitCheckin = require('../../../../src/models/HabitCheckin');
 const VehiclePayment = require('../../../../src/models/VehiclePayment');
 const BotMessage = require('../../../../src/models/BotMessage');
 const BotAction = require('../../../../src/models/BotAction');
@@ -272,5 +274,41 @@ describe('gastos do mês (UC12)', () => {
   test('mês sem despesa responde também', async () => {
     aiReturns({ actions: [action('query', { subject: 'spending' })] });
     expect((await send('quanto gastamos?')).reply).toBe('Nenhuma despesa lançada em dezembro de 2026.');
+  });
+});
+
+describe('hábitos (UC13)', () => {
+  function habit(fields) {
+    return Habit.create({ team: 'principal', createdBy: victor._id, type: 'casal', ...fields });
+  }
+
+  async function seed() {
+    const academia = await habit({ name: 'Academia', currentStreak: 5 });
+    await habit({ name: 'Leitura', type: 'individual', owner: victor._id });
+    await habit({ name: 'Yoga', type: 'individual', owner: maria._id });
+    await habit({ name: 'Natação', frequency: { kind: 'dias_semana', daysOfWeek: [2, 4] } });
+    await HabitCheckin.create({ habit: academia._id, user: victor._id, day: '2026-12-21', team: 'principal' });
+  }
+
+  test('feitos hoje e os que faltam, com a sequência; só os que valem hoje', async () => {
+    await seed();
+    aiReturns({ actions: [action('query', { subject: 'habits', range: 'today' })] });
+    const out = await send('já fiz todos os hábitos hoje?');
+    expect(out.reply).toBe('Hábitos hoje: 1 de 2 feitos.\n- Academia: feito (sequência de 5)\n- Leitura: falta');
+  });
+
+  test('no app, os da Maria quando a pergunta cita ela; no grupo, sempre os de quem perguntou', async () => {
+    await seed();
+    aiReturns({ actions: [action('query', { subject: 'habits', person: 'maria' })] });
+    const app = await send('a Maria fez os hábitos?');
+    expect(app.reply).toBe('Hábitos de Maria hoje: 0 de 2 feitos.\n- Academia: falta (sequência de 5)\n- Yoga: falta');
+    const group = await send('a Maria fez os hábitos?', { source: 'whatsapp', group: { questionsAllowed: true } });
+    expect(group.reply).not.toContain('Yoga');
+    expect(group.reply).toContain('Leitura');
+  });
+
+  test('sem hábito para o dia responde também', async () => {
+    aiReturns({ actions: [action('query', { subject: 'habits' })] });
+    expect((await send('e os hábitos?')).reply).toBe('Nenhum hábito para hoje.');
   });
 });

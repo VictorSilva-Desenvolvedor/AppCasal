@@ -309,6 +309,17 @@ const answer = {
     if (!categories.length) return head;
     return `${head}\nMaiores categorias:\n${categories.map((c) => `- ${c.name}: ${money(c.total)}`).join('\n')}`;
   },
+  habits({ items, day, today, personName }) {
+    const when = day === today ? 'hoje' : `em ${shortDay(day)}`;
+    const whose = personName ? ` de ${personName}` : '';
+    if (!items.length) return `Nenhum hábito${whose} para ${when}.`;
+    const done = items.filter((h) => h.done).length;
+    const lines = items.map((h) => {
+      const streak = h.streak ? ` (sequência de ${h.streak})` : '';
+      return `${h.name}: ${h.done ? 'feito' : 'falta'}${streak}`;
+    });
+    return `Hábitos${whose} ${when}: ${done} de ${items.length} feitos.\n${listLines(lines, 'em Hábitos')}`;
+  },
   other: (subjects) => `Isso eu ainda não consulto. Consulto ${joinWords(subjects)}.`,
 };
 
