@@ -215,6 +215,27 @@ const pending = {
   replacedWithoutGuess: (q) => `Deixei de lado a pergunta anterior ("${q}").`,
 };
 
+// A frase de ajuda do "não entendi" no app (consultas-do-robo): o que o robô
+// anota e o que ele consulta.
+function help() {
+  return "Por aqui eu anoto compromissos, tarefas, hábitos, gastos, contas, filmes e como você está. Em breve, respondo perguntas como 'o que tem amanhã?'.";
+}
+
+const REQUEST_START = /^(quais?|quanto|quantos|quantas|o que|oque|que dia|quando|onde|tem|ainda tem|falta|faltam|me (diz|fala|mostra)|mostra|lista|consegue|pode|da pra|voce (sabe|pode|consegue))\b/;
+
+// Mensagem que parece pedido ou pergunta: tem "?" ou começa como pergunta.
+// Conversa solta ("kkk", "te amo") fica de fora.
+function looksLikeRequest(text) {
+  const raw = String(text || '');
+  if (raw.includes('?')) return true;
+  const t = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+  return REQUEST_START.test(t);
+}
+
 function undone(changes) {
   return `Desfeito: ${changes.join('; ')}.`;
 }
@@ -233,4 +254,6 @@ module.exports = {
   refusal,
   pending,
   undone,
+  help,
+  looksLikeRequest,
 };

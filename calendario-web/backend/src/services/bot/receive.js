@@ -38,7 +38,7 @@ const STALE_PROCESSING_MS = 2 * 60 * 1000;
 const CONFIDENCE_BANDS = { high: 'do', medium: 'ask', low: 'ignore' };
 
 function newState() {
-  return { lines: [], notes: new Set(), actions: [], question: null, done: 0, refused: 0, handled: false, reason: null };
+  return { lines: [], notes: new Set(), actions: [], question: null, done: 0, refused: 0, handled: false, reason: null, help: null };
 }
 
 function addResult(state, out) {
@@ -62,16 +62,23 @@ function finish(state) {
   return {
     outcome,
     reason: outcome === 'not_understood' ? state.reason : null,
-    reply: outcome === 'not_understood' || !lines.length ? null : lines.join(' '),
+    reply: outcome === 'not_understood' ? state.help : lines.length ? lines.join(' ') : null,
     question: state.question,
     actions: state.actions,
   };
 }
 
-function notUnderstood(reason) {
+// `help`: a frase de ajuda (consultas-do-robo), só no app e só quando a
+// mensagem parece pergunta ou pedido. Conversa solta fica só com o X.
+function notUnderstood(reason, help = null) {
   const state = newState();
   state.reason = reason;
+  state.help = help;
   return finish(state);
+}
+
+function helpFor(text, group) {
+  return !group && replies.looksLikeRequest(text) ? replies.help() : null;
 }
 
 // Perguntas obrigatórias, mesmo com confiança alta: compromisso sem dia (sem
@@ -272,7 +279,7 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
   const state = newState();
   if (ai.decision === 'ignore') {
     // A IA só escreve "reply" ao ignorar quando o compromisso já existe.
-    if (!ai.reply) return notUnderstood('a IA não viu nada para anotar');
+    if (!ai.reply) return notUnderstood('a IA não viu nada para anotar', helpFor(text, group));
     state.refused += 1;
     state.lines.push(replies.refusal.alreadyHandled);
     return finish(state);
@@ -280,6 +287,7 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
   if (ai.decision === 'refuse') {
     state.refused += 1;
     state.lines.push(replies.refusal.unknown);
+    if (!group) state.lines.push(replies.help());
     return finish(state);
   }
 

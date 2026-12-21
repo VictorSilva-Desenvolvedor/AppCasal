@@ -1,6 +1,6 @@
 # Tarefa: O robô responde perguntas (consultas)
 
-**Status**: Planejada · **Tipo**: Backend (com um toque no frontend) · **Criada**: 2026-12-21 · **Roadmap**: app-ativo · **Entrega**: 4 (pedidos do uso real) · **Depende de**: acoes-restantes, robo-no-grupo (e, por meio delas, cerebro-do-robo e frases-de-teste)
+**Status**: Em andamento · **Tipo**: Backend (com um toque no frontend) · **Criada**: 2026-12-21 · **Roadmap**: app-ativo · **Entrega**: 4 (pedidos do uso real) · **Depende de**: acoes-restantes, robo-no-grupo (e, por meio delas, cerebro-do-robo e frases-de-teste)
 
 ## Problema
 
@@ -61,6 +61,12 @@ O placar das frases já espera esse comportamento: a frase 35, "o que tem pra am
 - **Desfecho novo `answered` em `BotMessage`.** Motivo: `done` sem ação faz o grupo ficar calado e mistura as métricas de "fez" com "respondeu". É só um valor a mais na lista do modelo, sem conversão de banco.
 - **Do código, a partir do roadmap**: todo cálculo de dia usa `utils/dayKey.js`; a IA não recebe valores em reais no contexto (`cerebro-do-robo`); `services/bot/` é o lugar do robô (`costuras.md`).
 
+- **Respostas do dono (21/12/2026)**: 1 B, 2 A, 3 C (ver "Perguntas para o dono").
+
+## Notas da execução
+
+- Missão 1: "parece pergunta ou pedido" = tem "?" ou começa com quais, quanto, o que, quando, tem, falta, me diz, mostra… (`replies.looksLikeRequest`). Recusa no app ganha a ajuda sempre; no grupo, a recusa segue sem ajuda.
+
 ## Restrições e notas
 
 - **Uma chamada à IA por mensagem, como hoje.** A consulta não gasta nada a mais: é a mesma chamada que já acontece para qualquer mensagem. O formato ganha dois campos (`subject`, `range`), poucos tokens a mais por chamada.
@@ -83,7 +89,7 @@ O placar das frases já espera esse comportamento: a frase 35, "o que tem pra am
 
 ## Perguntas para o dono
 
-Cada uma tem um valor provisório. O plano segue com ele até a resposta.
+Respondidas pelo dono em 21/12/2026.
 
 **1. No app, o que o robô escreve quando não entende uma mensagem?** Em 17/12/2026 você decidiu: só o X, sem texto. Agora a ideia é ajudar quem perguntou algo.
 
@@ -91,7 +97,7 @@ Cada uma tem um valor provisório. O plano segue com ele até a resposta.
 - **B. X com uma frase de ajuda só quando a mensagem parece pedido ou pergunta** (tem "?", começa com "quais", "quanto", "o que", "tem", ou a IA recusou). Conversa solta ("kkk", "te amo") continua só com o X. Custo: parte da Missão 1; às vezes uma conversa solta com "?" ganha a frase de ajuda sem precisar.
 - **C. Frase de ajuda em todo "não entendi".** Custo: o mesmo da B, sem a conferência; a ajuda aparece também em "kkk" e cansa.
 - **Recomendação**: B.
-- **Valor provisório**: B. No grupo nada muda: "não entendeu" segue em silêncio.
+- **Resposta (21/12/2026)**: B. X com frase de ajuda só quando parece pedido ou pergunta; conversa solta continua só o X. No grupo nada muda: "não entendeu" segue em silêncio.
 
 **2. No grupo do WhatsApp, o robô responde qualquer pergunta sobre o app ou só quando é chamado?** No grupo vocês conversam entre si: "o que tem amanhã?" pode ser para a outra pessoa.
 
@@ -99,7 +105,7 @@ Cada uma tem um valor provisório. O plano segue com ele até a resposta.
 - **B. Só quando a mensagem chama o robô** (pelo nome dele no grupo, por "robô" ou começando com 🤖). Custo: meia missão (a 9); quem esquece de chamar fica sem resposta.
 - **C. Consulta só no app; no grupo, nunca.** Custo: tira a Missão 9; o grupo perde o recurso.
 - **Recomendação**: A. A IA já separa pergunta sobre a agenda de conversa entre vocês, e uma resposta a mais no grupo incomoda pouco. Se incomodar no uso, troca para B sem mexer no resto.
-- **Valor provisório**: A.
+- **Resposta (21/12/2026)**: A. Responde toda pergunta clara sobre os dados do app; pergunta de um para o outro continua ignorada.
 
 **3. "Quanto gastamos este mês?": o que entra na conta?**
 
@@ -107,7 +113,7 @@ Cada uma tem um valor provisório. O plano segue com ele até a resposta.
 - **B. Tudo o que está lançado como despesa no mês, pago ou não** (igual ao total da tela do Financeiro, sem os itens de "Comodidades"). Custo: nenhum a mais. Bate com a tela; não diz quanto já saiu de fato.
 - **C. Os dois numa linha: "R$ 2.300 pagos de R$ 3.100 lançados"**, e as 3 categorias maiores. Custo: um pouco mais de frase e de teste na Missão 12.
 - **Recomendação**: C.
-- **Valor provisório**: C.
+- **Resposta (21/12/2026)**: C. "R$ X pagos de R$ Y lançados" e as 3 maiores categorias.
 
 ## Onde cada coisa mora
 
@@ -146,7 +152,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `tests/integr
 
 ## Missões
 
-- [ ] Missão 1: Backend — no app, pergunta ou pedido que o robô ignora ou recusa ganha a frase de ajuda (`replies.help`: o que ele anota e "em breve, respondo perguntas como 'o que tem amanhã?'"); conversa solta segue só com o X; grupo não muda — verify: test (UC1)
+- [x] Missão 1: Backend — no app, pergunta ou pedido que o robô ignora ou recusa ganha a frase de ajuda (`replies.help`: o que ele anota e "em breve, respondo perguntas como 'o que tem amanhã?'"); conversa solta segue só com o X; grupo não muda — verify: test (UC1)
 - [ ] Missão 2: Backend — formato: tipo `query` com `subject`, `range`, `date` e `person`, e a conferência em `contextCheck`/`validate` — verify: test (UC2)
 - [ ] Missão 3: Backend — `services/bot/queries/period.js`: período de cada `range` pelo dia de São Paulo, com o padrão de cada assunto — verify: test (UC3)
 - [ ] Missão 4: Backend — instruções da IA: consulta deixa de ser "ignore" e vira `query`; pergunta de um para o outro continua "ignore" — verify: test (UC4)

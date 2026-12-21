@@ -273,3 +273,23 @@ describe('registro de emoção', () => {
     expect(replies.refusal.emotionOnlySelf('Maria')).toBe('Como Maria está, só Maria anota; o registro de emoção é de cada um.');
   });
 });
+
+describe('ajuda no "não entendi" (consultas-do-robo, UC1)', () => {
+  test('a frase de ajuda diz o que o robô anota e dá um exemplo de pergunta', () => {
+    expect(replies.help()).toMatch(/^Por aqui eu anoto /);
+    expect(replies.help()).toContain('o que tem amanhã?');
+  });
+
+  test.each([
+    ['Quais eventos dessa semana?', true],
+    ['quanto gastamos', true],
+    ['o que falta ver', true],
+    ['tem dentista amanhã', true],
+    ['vai chover?', true],
+    ['kkkkk boa', false],
+    ['te amo', false],
+    ['tô chegando', false],
+  ])('"%s" parece pergunta ou pedido: %s', (text, expected) => {
+    expect(replies.looksLikeRequest(text)).toBe(expected);
+  });
+});

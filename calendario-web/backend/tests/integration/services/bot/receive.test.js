@@ -212,7 +212,34 @@ describe('faixas de confiança e perguntas obrigatórias (UC5)', () => {
   test('pedido sem tipo de ação: recusa explicando', async () => {
     aiReturns({ decision: 'refuse', reply: 'Ainda não sei criar pagamentos.' });
     const out = await send('pagamento novo, pagar vps 25 por mes');
-    expect(out).toMatchObject({ outcome: 'refused', reply: 'Ainda não sei fazer isso por aqui.' });
+    expect(out.outcome).toBe('refused');
+    expect(out.reply).toMatch(/^Ainda não sei fazer isso por aqui\./);
+  });
+});
+
+describe('frase de ajuda no "não entendi" (consultas-do-robo, UC1)', () => {
+  test('no app, pergunta que a IA ignora fica com o X e ganha a frase de ajuda', async () => {
+    aiReturns({ decision: 'ignore' });
+    const out = await send('Quais eventos dessa semana?');
+    expect(out.outcome).toBe('not_understood');
+    expect(out.reply).toMatch(/^Por aqui eu anoto /);
+    expect((await BotMessage.findById(out.messageId)).reply).toBe(out.reply);
+  });
+
+  test('no app, recusa ganha a frase de ajuda depois da recusa', async () => {
+    aiReturns({ decision: 'refuse', reply: 'x' });
+    const out = await send('cria um veículo novo');
+    expect(out.outcome).toBe('refused');
+    expect(out.reply).toMatch(/^Ainda não sei fazer isso por aqui\. Por aqui eu anoto /);
+  });
+
+  test('no grupo, nada muda: pergunta ignorada fica em silêncio e a recusa vai sem ajuda', async () => {
+    aiReturns({ decision: 'ignore' });
+    const quiet = await send('Quais eventos dessa semana?', { source: 'whatsapp', group: { questionsAllowed: true } });
+    expect(quiet).toMatchObject({ outcome: 'not_understood', reply: null });
+    aiReturns({ decision: 'refuse', reply: 'x' });
+    const refused = await send('cria um veículo novo', { source: 'whatsapp', group: { questionsAllowed: true } });
+    expect(refused.reply).toBe('Ainda não sei fazer isso por aqui.');
   });
 });
 
