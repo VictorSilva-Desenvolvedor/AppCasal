@@ -292,6 +292,14 @@ const answer = {
     const lines = items.map((t) => (TASK_KIND_NOTE[t.kind] ? `${t.title} (${TASK_KIND_NOTE[t.kind]})` : t.title));
     return `Tarefas abertas ${list}:\n${listLines(lines, 'em Tarefas')}`;
   },
+  bills({ items, to }) {
+    const until = `até ${shortDay(to)}`;
+    if (!items.length) return `Nenhuma conta ou parcela a pagar ${until}.`;
+    const lines = items.map((b) =>
+      b.late ? `${b.title}, venceu ${shortDay(b.day)} (atrasada): ${money(b.amount)}` : `${b.title}, vence ${shortDay(b.day)}: ${money(b.amount)}`
+    );
+    return `Contas e parcelas a pagar ${until}:\n${listLines(lines, 'no Financeiro')}`;
+  },
   other: (subjects) => `Isso eu ainda não consulto. Consulto ${joinWords(subjects)}.`,
 };
 

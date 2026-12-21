@@ -168,7 +168,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `tests/integr
 - [x] Missão 8: Frontend — a conversa mostra a resposta sem X e sem "Desfazer"; o arquivo do dia no Drive diz "respondeu" — verify: test + build (UC8)
 - [x] Missão 9: Backend — grupo: a resposta sai no grupo citando a pergunta, só com o que é do casal ou de quem perguntou (conforme a Pergunta 2) — verify: test (UC9)
 - [x] Missão 10: Backend — consulta de tarefas pendentes — verify: test (UC10)
-- [ ] Missão 11: Backend — consulta de contas e parcelas a vencer — verify: test (UC11)
+- [x] Missão 11: Backend — consulta de contas e parcelas a vencer — verify: test (UC11)
 - [ ] Missão 12: Backend — gastos do mês: teste da rota do relatório, extração de `computeMonthTotals` com o mês de São Paulo, e a consulta (total e por categoria, conforme a Pergunta 3) — verify: test (UC12)
 - [ ] Missão 13: Backend — consulta de hábitos: feitos hoje, os que faltam e a sequência — verify: test (UC13)
 - [ ] Missão 14: Backend — consulta da watchlist: o que falta ver — verify: test (UC14)

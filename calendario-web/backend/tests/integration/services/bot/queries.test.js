@@ -2,6 +2,9 @@
 const User = require('../../../../src/models/User');
 const Event = require('../../../../src/models/Event');
 const TaskItem = require('../../../../src/models/TaskItem');
+const FinanceEntry = require('../../../../src/models/FinanceEntry');
+const Vehicle = require('../../../../src/models/Vehicle');
+const VehiclePayment = require('../../../../src/models/VehiclePayment');
 const BotMessage = require('../../../../src/models/BotMessage');
 const BotAction = require('../../../../src/models/BotAction');
 const db = require('../../../helpers/db');
@@ -191,5 +194,38 @@ describe('tarefas (UC10)', () => {
     aiReturns({ actions: [action('query', { subject: 'tasks', person: 'maria' })] });
     const out = await send('e as tarefas da Maria?', { source: 'whatsapp', group: { questionsAllowed: true } });
     expect(out.reply).toBe('As tarefas de Maria eu mostro só no app.');
+  });
+});
+
+describe('contas e parcelas (UC11)', () => {
+  function bill(fields) {
+    return FinanceEntry.create({ team: 'principal', type: 'despesa', nature: 'fixa', paidBy: victor._id, creator: victor._id, ...fields });
+  }
+
+  test('em aberto no período, atrasadas primeiro, com valor; série mostra só a próxima em aberto', async () => {
+    const root = await bill({ description: 'Internet', amount: 120, date: new Date('2026-12-23T12:00:00Z') });
+    await bill({ description: 'Internet', amount: 120, date: new Date('2027-01-23T12:00:00Z'), recurringRootId: root._id });
+    await bill({ description: 'Luz', amount: 90, paidAmount: 30, date: new Date('2026-12-15T12:00:00Z') });
+    await bill({ description: 'Água', amount: 50, paidAmount: 50, date: new Date('2026-12-22T12:00:00Z') });
+    await bill({ description: 'Seguro', amount: 300, date: new Date('2027-02-10T12:00:00Z') });
+    await bill({ description: 'Mercado', amount: 200, nature: 'unica', date: new Date('2026-12-22T12:00:00Z') });
+    const moto = await Vehicle.create({ name: 'Moto', team: 'principal', creator: victor._id });
+    await VehiclePayment.create({ vehicle: moto._id, description: 'Parcela 7/24', amount: 612, dueDate: new Date('2026-12-26T00:00:00Z'), team: 'principal', creator: victor._id });
+    await VehiclePayment.create({ vehicle: moto._id, description: 'Parcela 6/24', amount: 612, dueDate: new Date('2026-11-26T00:00:00Z'), status: 'pago', team: 'principal', creator: victor._id });
+    aiReturns({ actions: [action('query', { subject: 'bills', range: 'this_week' })] });
+
+    const out = await send('quais contas vencem essa semana?');
+
+    expect(out.reply).toBe(
+      'Contas e parcelas a pagar até dom 27/12:\n' +
+        '- Luz, venceu ter 15/12 (atrasada): R$ 60,00\n' +
+        '- Internet, vence qua 23/12: R$ 120,00\n' +
+        '- Parcela 7/24 de Moto, vence sáb 26/12: R$ 612,00'
+    );
+  });
+
+  test('sem período: os próximos 30 dias; nada a pagar responde também', async () => {
+    aiReturns({ actions: [action('query', { subject: 'bills' })] });
+    expect((await send('tem conta pra pagar?')).reply).toBe('Nenhuma conta ou parcela a pagar até qua 20/01.');
   });
 });
