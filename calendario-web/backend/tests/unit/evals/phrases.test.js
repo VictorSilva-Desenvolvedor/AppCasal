@@ -10,6 +10,8 @@ const {
   CATEGORIES,
   MEDIA_TYPES,
   EMOTIONS,
+  QUERY_SUBJECTS,
+  QUERY_RANGES,
 } = require('../../../src/services/bot/actionTypes');
 const EmotionEntry = require('../../../src/models/EmotionEntry');
 
@@ -68,6 +70,10 @@ function fieldOk(field, value, phrase) {
     case 'quantity':
     case 'amount':
       return typeof value === 'number' && value > 0;
+    case 'subject':
+      return QUERY_SUBJECTS.includes(value);
+    case 'range':
+      return value === null || QUERY_RANGES.includes(value);
     case 'title':
     case 'description':
       return typeof value === 'string' && value.trim().length > 0;
@@ -109,6 +115,16 @@ test('robo-no-grupo (UC18): frases do grupo com sinais do dia a dia e conversa a
   expect(grupo.filter((p) => p.expect.decision === 'ignore').length).toBeGreaterThanOrEqual(5);
 });
 
+test('consultas-do-robo (UC5): a 35 e a 54 esperam query; a 48 e a 65 continuam "ignore"', () => {
+  const byN = (n) => phrases.find((p) => p.n === n);
+  expect(byN(35).expect.actions).toEqual([{ type: 'query', subject: 'events', range: 'tomorrow' }]);
+  expect(byN(54)).toMatchObject({ text: 'Quais eventos dessa semana?', source: 'usuario' });
+  expect(byN(54).expect.actions[0]).toMatchObject({ type: 'query', subject: 'events', range: 'this_week' });
+  expect(byN(48).expect.decision).toBe('ignore');
+  expect(byN(65).expect.decision).toBe('ignore');
+  expect(phrases.filter((p) => p.n >= 54).length).toBe(12);
+});
+
 test('há frases nos dois grupos', () => {
   expect(phrases.filter((p) => p.group === 'A').length).toBeGreaterThan(0);
   expect(phrases.filter((p) => p.group === 'P').length).toBeGreaterThan(0);
@@ -127,7 +143,7 @@ describe.each(phrases.map((p) => [p.n, p]))('frase %i', (_n, phrase) => {
   test('autor, grupo, texto e decisão válidos', () => {
     expect(people).toContain(phrase.from);
     expect(['A', 'P']).toContain(phrase.group);
-    expect(['plano', 'usuario', 'grupo']).toContain(phrase.source);
+    expect(['plano', 'usuario', 'grupo', 'consulta']).toContain(phrase.source);
     expect(typeof phrase.text).toBe('string');
     expect(phrase.text.trim()).not.toBe('');
     expect(DECISIONS).toContain(phrase.expect.decision);

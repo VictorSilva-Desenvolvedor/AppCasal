@@ -154,3 +154,33 @@ describe('titleMatches', () => {
     expect(titleMatches({ title: 'Oftalmo' }, undefined)).toBe(false);
   });
 });
+
+describe('consultas (consultas-do-robo, UC5)', () => {
+  test('assunto e período certos: acerto total', () => {
+    const s = scoreRun(byN(54), result('do', [{ type: 'query', subject: 'events', range: 'this_week' }]));
+    expect(s).toMatchObject({ fullOk: true, grave: false });
+  });
+
+  test('assunto ou período errado: erro, não grave (consulta não grava nada)', () => {
+    const wrongSubject = scoreRun(byN(54), result('do', [{ type: 'query', subject: 'tasks', range: 'this_week' }]));
+    expect(wrongSubject).toMatchObject({ fullOk: false, grave: false });
+    expect(wrongSubject.errors[0]).toMatchObject({ field: 'subject' });
+    const wrongRange = scoreRun(byN(57), result('do', [{ type: 'query', subject: 'events', range: 'day', date: '2026-12-23' }]));
+    expect(wrongRange).toMatchObject({ fullOk: false, grave: false });
+  });
+
+  test('período "sem dizer" aceito quando a frase permite null', () => {
+    expect(scoreRun(byN(58), result('do', [{ type: 'query', subject: 'spending' }])).fullOk).toBe(true);
+    expect(scoreRun(byN(58), result('do', [{ type: 'query', subject: 'spending', range: 'this_month' }])).fullOk).toBe(true);
+  });
+
+  test('consultar quando era conversa: decisão errada, não grave', () => {
+    const s = scoreRun(byN(48), result('do', [{ type: 'query', subject: 'events' }]));
+    expect(s).toMatchObject({ decisionOk: false, grave: false });
+  });
+
+  test('criar no lugar de consultar: erro grave', () => {
+    const s = scoreRun(byN(35), result('do', [{ type: 'createEvent', title: 'Algo', date: '2026-12-18' }]));
+    expect(s.grave).toBe(true);
+  });
+});

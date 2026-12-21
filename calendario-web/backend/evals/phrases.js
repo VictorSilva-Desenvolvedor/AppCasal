@@ -11,7 +11,8 @@
 //   text    a mensagem, como o casal escreve (\n para quebra de linha)
 //   from    'victor' ou 'maria'
 //   group   'A' (ajuste: pode melhorar as instruções) ou 'P' (prova: só no fim)
-//   source  'plano' (escrita para cobrir os casos) ou 'usuario' (frase real)
+//   source  'plano' (escrita para cobrir os casos), 'usuario' (frase real),
+//           'grupo' ou 'consulta'
 //   pending pergunta em aberto que vai no contexto (opcional)
 //   expect  { decision: 'do' | 'ask' | 'ignore' | 'refuse', actions: [...] }
 //           actions: só os campos que importam; os outros não são conferidos.
@@ -221,8 +222,8 @@ const plano = [
   },
   {
     n: 35, text: 'o que tem pra amanhã?', from: 'victor', group: 'P',
-    expect: { decision: 'ignore', actions: [] },
-    note: 'consulta; responder consultas fica fora da Entrega 1',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'events', range: 'tomorrow' }] },
+    note: 'consulta (consultas-do-robo, 21/12/2026); antes era "ignore", fora da Entrega 1',
   },
   {
     n: 36, text: 'festa da minha mãe sábado às 16h, só pra mim', from: 'victor', group: 'A',
@@ -351,8 +352,74 @@ const grupo = [
   },
 ];
 
+// Consultas (consultas-do-robo, 21/12/2026). A IA diz o assunto e o período;
+// o código responde. A 54 é a frase real que deu "não entendi". As 64 e 65
+// são do jeito do grupo (pergunta ao robô x conversa do casal).
+const consulta = [
+  {
+    n: 54, text: 'Quais eventos dessa semana?', from: 'victor', group: 'A', source: 'usuario',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'events', range: 'this_week' }] },
+    note: 'frase real de 21/12/2026: o robô respondeu só com o X',
+  },
+  {
+    n: 55, text: 'tenho alguma tarefa pendente?', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'tasks' }] },
+  },
+  {
+    n: 56, text: 'o que tem semana que vem?', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'events', range: 'next_week' }] },
+  },
+  {
+    n: 57, text: 'o que tem dia 24?', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'events', range: 'day', date: '2026-12-24' }] },
+  },
+  {
+    n: 58, text: 'quanto a gente gastou esse mês?', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'spending', range: { anyOf: ['this_month', null] } }] },
+  },
+  {
+    n: 59, text: 'quais contas vencem essa semana?', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'bills', range: 'this_week' }] },
+  },
+  {
+    n: 60, text: 'já fiz todos os hábitos hoje?', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'habits', range: { anyOf: ['today', null] } }] },
+  },
+  {
+    n: 61, text: 'o que falta a gente ver na lista?', from: 'victor', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'watchlist' }] },
+  },
+  {
+    n: 62, text: 'vai chover amanhã?', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'other' }] },
+    note: 'fora dos dados do app: o robô diz o que sabe consultar',
+  },
+  {
+    n: 63, text: 'marca dentista sexta 10h e me fala o que mais tem sexta', from: 'victor', group: 'P',
+    expect: {
+      decision: 'do',
+      actions: [
+        { type: 'createEvent', title: 'Dentista', date: '2026-12-18', time: '10:00' },
+        { type: 'query', subject: 'events', range: 'day', date: '2026-12-18' },
+      ],
+    },
+    note: 'pedido e pergunta juntos: cria e responde',
+  },
+  {
+    n: 64, text: 'o que tem hoje?', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'events', range: 'today' }] },
+    note: 'no grupo: pergunta ao robô, responde',
+  },
+  {
+    n: 65, text: 'e aí, o que vamos fazer hoje?', from: 'victor', group: 'P',
+    expect: { decision: 'ignore' },
+    note: 'no grupo: conversa do casal, não é consulta',
+  },
+];
+
 module.exports = [
   ...plano.map((p) => ({ source: 'plano', ...p })),
   ...usuario.map((p) => ({ source: 'usuario', ...p })),
   ...grupo.map((p) => ({ source: 'grupo', ...p })),
+  ...consulta.map((p) => ({ source: 'consulta', ...p })),
 ];

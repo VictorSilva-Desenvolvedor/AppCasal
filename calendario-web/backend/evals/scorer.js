@@ -40,6 +40,8 @@ function sameValue(field, expected, actual) {
   if (expected && typeof expected === 'object' && Array.isArray(expected.anyOf)) {
     return expected.anyOf.some((v) => sameValue(field, v, actual));
   }
+  // null esperado: o campo veio vazio (a resposta tira os nulos).
+  if (expected === null) return actual === null || actual === undefined;
   if (field === 'time') return expected === (actual ?? '');
   if (field === 'onlyFor') return (expected ?? null) === (actual ?? null);
   if (field === 'daysOfWeek') {
@@ -132,13 +134,16 @@ function scoreRun(phrase, result, error = null) {
   const errors = [];
 
   const decisionOk = actual === exp.decision;
+  // Consulta (consultas-do-robo) não grava nada: errar nela nunca é grave.
+  const onlyQueries = actions.length > 0 && actions.every((a) => a.type === 'query');
   if (!decisionOk) {
     // Agir quando não era para agir grava o que não devia.
-    errors.push({ kind: 'decision', expected: exp.decision, actual, grave: actual === 'do' });
+    errors.push({ kind: 'decision', expected: exp.decision, actual, grave: actual === 'do' && !onlyQueries });
   }
 
   if (actual === 'do') {
-    errors.push(...compareActions(exp.decision === 'do' ? exp.actions : [], actions, exp.optional || []));
+    const found = compareActions(exp.decision === 'do' ? exp.actions : [], actions, exp.optional || []);
+    errors.push(...found.map((e) => (e.type === 'query' ? { ...e, grave: false } : e)));
   } else if (actual === 'ask' && exp.decision === 'ask') {
     // O palpite é o que fica marcado "confira" se ninguém responder. Errar o
     // palpite é erro, mas não grave: o item sai marcado para conferir.

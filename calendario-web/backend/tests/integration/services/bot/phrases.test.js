@@ -228,7 +228,9 @@ async function expectDone(a, phrase) {
   }
 }
 
-const cases = phrases.map((p) => [p.n, p.text, p]);
+// As consultas (consultas-do-robo) entram quando o motor responder (Missão 7).
+const isQuery = (p) => (p.expect.actions || []).some((a) => a.type === 'query');
+const cases = phrases.filter((p) => !isQuery(p)).map((p) => [p.n, p.text, p]);
 
 test.each(cases)('frase %i: %s', async (_n, _text, phrase) => {
   await seedPending(phrase);
