@@ -89,3 +89,27 @@ test('isRealDay', () => {
   expect(isRealDay('2027-02-29')).toBe(false);
   expect(isRealDay('2026-12-1')).toBe(false);
 });
+
+describe('consulta (consultas-do-robo, UC2)', () => {
+  test('passa com assunto e período; a pessoa vira o id do banco', () => {
+    const out = check({ type: 'query', subject: 'tasks', person: 'maria' });
+    expect(out.ok).toBe(true);
+    expect(out.action.ids.personUserId).toBe('u-maria');
+    expect(check({ type: 'query', subject: 'events', range: 'this_week' }).action.ids.personUserId).toBeUndefined();
+  });
+
+  test('"day" sem data é descartado', () => {
+    expect(check({ type: 'query', subject: 'events', range: 'day' })).toMatchObject({ ok: false });
+    expect(check({ type: 'query', subject: 'events', range: 'day', date: '2026-12-24' }).ok).toBe(true);
+  });
+
+  test('data sem "day" é deixada de lado', () => {
+    const out = check({ type: 'query', subject: 'events', range: 'tomorrow', date: '2026-12-24' });
+    expect(out.ok).toBe(true);
+    expect(out.action.date).toBeUndefined();
+  });
+
+  test('sem assunto é descartado', () => {
+    expect(check({ type: 'query' })).toMatchObject({ ok: false });
+  });
+});

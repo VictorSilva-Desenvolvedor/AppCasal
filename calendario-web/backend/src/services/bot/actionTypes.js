@@ -54,7 +54,15 @@ const ACTION_TYPES = {
     label: 'registrar sentimento',
     fields: ['emotion', 'intensity', 'person', 'day', 'period'],
   },
+  // Consulta (consultas-do-robo): a IA diz o assunto e o período; o código
+  // busca no banco e responde com frase pronta. Não muda nada, não tem
+  // "Desfazer". date: só com range "day". person: de quem (tarefas).
+  query: { label: 'consultar', fields: ['subject', 'range', 'date', 'person'] },
 };
+
+// Assuntos e períodos das consultas, em listas fechadas.
+const QUERY_SUBJECTS = ['events', 'tasks', 'bills', 'spending', 'habits', 'watchlist', 'other'];
+const QUERY_RANGES = ['today', 'tomorrow', 'day', 'this_week', 'next_week', 'this_month', 'next_month'];
 
 // do: fazer; ask: perguntar; ignore: conversa, nada a anotar; refuse: entendeu
 // o pedido, mas não há tipo de ação para ele ("ainda não sei criar pagamento").
@@ -97,6 +105,8 @@ const ALL_FIELDS = [
   'intensity',
   'months',
   'financeCategory',
+  'subject',
+  'range',
 ];
 
 module.exports = {
@@ -111,4 +121,6 @@ module.exports = {
   MEDIA_TYPES,
   EMOTIONS,
   ALL_FIELDS,
+  QUERY_SUBJECTS,
+  QUERY_RANGES,
 };

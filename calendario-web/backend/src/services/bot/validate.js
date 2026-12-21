@@ -2,7 +2,7 @@
 // Função pura (sem banco): usa a tradução dos IDs curtos montada por
 // buildContext. Devolve { ok: true, action } com `action.ids` (os IDs do banco
 // e as pessoas) ou { ok: false, reason }. O que não passa é descartado.
-const { ACTION_TYPES, EMOTIONS } = require('./actionTypes');
+const { ACTION_TYPES, EMOTIONS, QUERY_SUBJECTS, QUERY_RANGES } = require('./actionTypes');
 const { addDaysToKey } = require('../../utils/dayKey');
 
 // Que tipo de item cada ação cita em `itemId` (pagar parcela aceita a parcela
@@ -137,6 +137,13 @@ function validateAction(input, { refs, today }) {
   if (action.type === 'createRoutine') {
     if (!action.title || !Array.isArray(action.daysOfWeek) || !action.daysOfWeek.length) return fail('rotina sem nome ou sem dias');
     if (!ids.bothOwners) ids.ownerUserId = action.owner ? person(refs, action.owner) : ids.ownerUserId || refs.sender;
+  }
+  if (action.type === 'query') {
+    if (!QUERY_SUBJECTS.includes(action.subject)) return fail(`consulta sem assunto: ${action.subject}`);
+    if (action.range !== undefined && !QUERY_RANGES.includes(action.range)) delete action.range;
+    if (action.range === 'day' && !action.date) return fail('consulta de um dia sem data');
+    if (action.range !== 'day') delete action.date;
+    if (action.person) ids.personUserId = person(refs, action.person);
   }
   return { ok: true, action };
 }

@@ -50,6 +50,7 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 - updateEvent (corrigir compromisso que já existe): itemId e os campos que mudam (title, date, time, onlyFor); repita a data da ocorrência se ela não muda. onlyFor = id da pessoa ("é só meu") ou "casal" ("é dos dois").
 - deleteEvent (apagar ou cancelar compromisso): itemId.
 - createEmotionEntry (registrar como a pessoa está se sentindo): emotion, intensity (1 a 5, se der para dizer), person, day, period.
+- query (consultar os dados do app): subject, range, date, person.
 Uma mensagem pode pedir mais de uma coisa: devolva uma ação para cada.
 
 REGRAS DOS CAMPOS:

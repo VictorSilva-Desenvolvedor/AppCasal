@@ -13,6 +13,8 @@ const {
   MEDIA_TYPES,
   EMOTIONS,
   ALL_FIELDS,
+  QUERY_SUBJECTS,
+  QUERY_RANGES,
 } = require('./actionTypes');
 
 // Forma neutra: { kind, enum?, items?, nullable? }.
@@ -39,6 +41,8 @@ const FIELD_SPECS = {
   intensity: { kind: 'integer' },
   months: { kind: 'integer' },
   financeCategory: { kind: 'string' },
+  subject: { kind: 'string', enum: QUERY_SUBJECTS },
+  range: { kind: 'string', enum: QUERY_RANGES },
 };
 
 const ACTION_SPEC = {
