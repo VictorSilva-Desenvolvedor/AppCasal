@@ -154,7 +154,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `tests/integr
 
 - [x] Missão 1: Backend — no app, pergunta ou pedido que o robô ignora ou recusa ganha a frase de ajuda (`replies.help`: o que ele anota e "em breve, respondo perguntas como 'o que tem amanhã?'"); conversa solta segue só com o X; grupo não muda — verify: test (UC1)
 - [x] Missão 2: Backend — formato: tipo `query` com `subject`, `range`, `date` e `person`, e a conferência em `contextCheck`/`validate` — verify: test (UC2)
-- [ ] Missão 3: Backend — `services/bot/queries/period.js`: período de cada `range` pelo dia de São Paulo, com o padrão de cada assunto — verify: test (UC3)
+- [x] Missão 3: Backend — `services/bot/queries/period.js`: período de cada `range` pelo dia de São Paulo, com o padrão de cada assunto — verify: test (UC3)
 - [ ] Missão 4: Backend — instruções da IA: consulta deixa de ser "ignore" e vira `query`; pergunta de um para o outro continua "ignore" — verify: test (UC4)
 - [ ] Missão 5: Evals — frases novas (a 54 é "Quais eventos dessa semana?") e a 35 passa a esperar `query`; o corretor confere `subject` e `range` — verify: test (UC5)
 - [ ] Missão 6: Backend — consulta de compromissos, com a regra de quem vê no app e no grupo — verify: test (UC6)
