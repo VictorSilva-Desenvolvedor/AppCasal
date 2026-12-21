@@ -107,7 +107,8 @@ async function describe(actionIds) {
 }
 
 // A resposta no grupo: ✅ e linha curta quando fez; a pergunta citando a
-// mensagem quando falta um dado; ❌ no erro; silêncio no resto.
+// mensagem quando falta um dado; a resposta da consulta citando a pergunta;
+// ❌ no erro; silêncio no resto.
 // `heard`: o texto transcrito de um áudio. Toda ação nascida de áudio diz o
 // que foi entendido, para a pessoa conferir nomes e números.
 async function respond({ team, msg, result, botMessage, heard = null }) {
@@ -132,6 +133,13 @@ async function respond({ team, msg, result, botMessage, heard = null }) {
     if (out?.id) sent.push(out.id);
   } else if (result.outcome === 'refused' && result.reply) {
     const out = await safely('responder', () => sendToGroup({ team, text: result.reply, quote: { key: msg.key, text: msg.text } }));
+    if (out?.id) sent.push(out.id);
+  }
+  // Consulta (consultas-do-robo): a resposta numa mensagem só, citando a
+  // pergunta. O que aparece já vem filtrado para o grupo pelo motor.
+  if (result.answers && result.answers.length) {
+    const text = result.answers.join('\n\n');
+    const out = await safely('responder consulta', () => sendToGroup({ team, text, quote: { key: msg.key, text: msg.text } }));
     if (out?.id) sent.push(out.id);
   }
   if (sent.length && botMessage) {

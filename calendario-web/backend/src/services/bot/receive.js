@@ -81,6 +81,7 @@ function finish(state) {
     reply: outcome === 'not_understood' ? state.help : parts.length ? parts.join('\n\n') : null,
     question: state.question,
     actions: state.actions,
+    answers: state.answers,
   };
 }
 
@@ -493,6 +494,8 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
     reply: out.reply,
     question: out.question,
     actions: out.actions,
+    // As respostas de consulta, à parte: o grupo manda numa mensagem só.
+    answers: out.answers || [],
   };
   msg.outcome = out.outcome;
   msg.reason = out.reason || null;

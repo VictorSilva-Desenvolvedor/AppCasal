@@ -439,6 +439,39 @@ describe('UC13: mensagem apagada', () => {
   });
 });
 
+describe('consultas-do-robo (UC9): consulta no grupo', () => {
+  test('a resposta sai numa mensagem só, citando a pergunta, sem reação', async () => {
+    await Event.create({ title: 'Cinema', date: new Date('2026-12-19T00:00:00Z'), time: '20:00', creator: victor._id, team: 'principal' });
+    aiReturns({ actions: [action('query', { subject: 'events', range: 'tomorrow' })] });
+    await post(textMsg('o que tem amanhã?', { id: 'WC1' }));
+    expect(evo.reactions).toHaveLength(0);
+    expect(evo.sent.map((s) => s.text)).toEqual([`${MARK}🤖 Amanhã (sáb 19/12):\n- Cinema, às 20h`]);
+    const call = evo.calls.find((c) => c.path.includes('sendText'));
+    expect(call.json.quoted.key.id).toBe('WC1');
+    const msg = await BotMessage.findOne({ clientId: 'WC1' });
+    expect(msg.outcome).toBe('answered');
+    expect(msg.groupReplyIds).toEqual([evo.sent[0].id]);
+  });
+
+  test('compromisso "só da outra pessoa" não aparece; o de quem perguntou, sim', async () => {
+    const day = new Date('2026-12-19T00:00:00Z');
+    await Event.create({ title: 'Manicure', date: day, onlyFor: maria._id, creator: maria._id, team: 'principal' });
+    await Event.create({ title: 'Barbeiro', date: day, onlyFor: victor._id, creator: victor._id, team: 'principal' });
+    aiReturns({ actions: [action('query', { subject: 'events', range: 'tomorrow' })] });
+    await post(textMsg('o que tem amanhã?', { from: 'victor' }));
+    expect(evo.sent[0].text).toContain('Barbeiro');
+    expect(evo.sent[0].text).not.toContain('Manicure');
+  });
+
+  test('em "só app", nada sai', async () => {
+    aiReturns({ actions: [action('query', { subject: 'events', range: 'tomorrow' })] });
+    await WhatsappLink.updateOne({ team: 'principal' }, { $set: { appOnlyForced: true } });
+    await post(textMsg('o que tem amanhã?'));
+    expect(evo.sent).toHaveLength(0);
+    expect(aiSpy()).not.toHaveBeenCalled();
+  });
+});
+
 describe('UC14 e UC15: tetos e "grupo ativo?"', () => {
   test('em "só app" ou sem sinal, nada é lido nem enviado', async () => {
     dentist();
