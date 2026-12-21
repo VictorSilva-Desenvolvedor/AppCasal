@@ -123,3 +123,16 @@ test('dia sem mensagens: diz que não houve conversa', async () => {
   const md = await buildDayMarkdown({ team: 'principal', dayKey: '2026-12-18' });
   expect(md).toContain('Nenhuma mensagem neste dia.');
 });
+
+test('consultas-do-robo (UC8): consulta respondida diz "respondeu"', async () => {
+  await message('2026-12-18T11:00:00Z', {
+    source: 'app',
+    author: victor._id,
+    text: 'o que tem amanhã?',
+    reply: 'Amanhã (sáb 19/12):\n- Cinema, às 20h',
+    outcome: 'answered',
+  });
+  const md = await buildDayMarkdown({ team: 'principal', dayKey: '2026-12-18' });
+  expect(md).toContain('Desfecho: respondeu');
+  expect(md).toContain('Robô: Amanhã (sáb 19/12):');
+});

@@ -14,6 +14,7 @@ import {
   robotAnimation,
   robotLabel,
   reviewRows,
+  canUndoMessage,
 } from './inicioUtils.js';
 
 const ME = 'victor';
@@ -256,6 +257,7 @@ describe('UC12 — marca de cada fala', () => {
     ['asked', 'none'],
     ['refused', 'none'],
     ['processing', 'none'],
+    ['answered', 'none'],
   ])('desfecho %s → %s', (outcome, mark) => {
     expect(messageMark({ role: 'person', outcome })).toBe(mark);
   });
@@ -331,6 +333,8 @@ describe('Missão 12b — a animação do robô conforme a situação', () => {
     expect(robotAnimation({ event: 'undone' })).toBe('desfez');
     expect(robotAnimation({ event: 'asked' })).toBe('perguntando');
     expect(robotAnimation({ event: 'refused' })).toBe('parado');
+    // consultas-do-robo: consulta respondida.
+    expect(robotAnimation({ event: 'answered' })).toBe('feito');
   });
 
   test('sem nada acontecendo: perguntando se há pergunta em aberto, senão parado', () => {
@@ -433,5 +437,26 @@ describe('Saudação do topo', () => {
   test('sem hora, só "Olá!"', () => {
     expect(greeting('')).toBe('Olá!');
     expect(greeting(undefined)).toBe('Olá!');
+  });
+});
+
+describe('consultas-do-robo (UC8) — resposta de consulta', () => {
+  const answered = {
+    id: 'm1',
+    role: 'person',
+    author: { id: ME },
+    outcome: 'answered',
+    reply: 'Esta semana (seg 21/12 a dom 27/12):\n- Dentista, ter 22/12, às 15h',
+    actions: [],
+  };
+
+  test('sem X e sem "Desfazer"', () => {
+    expect(messageMark(answered)).toBe('none');
+    expect(canUndoMessage(answered, ME)).toBe(false);
+  });
+
+  test('mensagem com ação ainda aberta tem "Desfazer"', () => {
+    expect(canUndoMessage({ ...answered, outcome: 'done', actions: [{ id: 'a1' }] }, ME)).toBe(true);
+    expect(canUndoMessage({ ...answered, outcome: 'done', actions: [{ id: 'a1', undoneAt: 'x' }] }, ME)).toBe(false);
   });
 });

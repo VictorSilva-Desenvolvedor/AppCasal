@@ -185,6 +185,13 @@ export function messageMark(message) {
   return 'none';
 }
 
+// "Desfazer" só na fala de quem mandou, com ação ainda aberta. Consulta
+// respondida (consultas-do-robo) não muda nada, então nunca tem.
+export function canUndoMessage(message, me) {
+  const open = (message.actions || []).filter((a) => !a.undoneAt);
+  return message.role === 'person' && message.author?.id === me && open.length > 0 && !message.undoneAt;
+}
+
 // O rótulo de onde veio a fala (robo-no-grupo): "do grupo", "de áudio",
 // "editada", "apagada no grupo". Fala do app: vazio.
 export function sourceLabel(message) {
@@ -243,6 +250,7 @@ export function choiceFromOnlyFor(onlyFor, me) {
 const READING_MS = 1500;
 const EVENT_ANIMATION = {
   done: 'feito',
+  answered: 'feito',
   not_understood: 'nao-entendi',
   error: 'erro',
   undone: 'desfez',

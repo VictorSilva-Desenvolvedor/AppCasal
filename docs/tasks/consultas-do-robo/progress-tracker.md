@@ -69,6 +69,7 @@ O placar das frases já espera esse comportamento: a frase 35, "o que tem pra am
 
 - Missão 5: as frases 54 a 65 ficam numa lista nova (`consulta`) no fim de `phrases.js`, porque os números precisam seguir a ordem do arquivo; a 54 fica com `source: 'usuario'`. Errar numa consulta nunca é erro grave no corretor (não grava nada). `range` aceita `null` nas frases 58 e 60 (sem período dito).
 - Missão 7: a frase 63 usa "manicure" no lugar de "dentista", porque o cenário já tem "Dentista" (C1) e a frase virava correção. Consulta com confiança média também responde (não há o que perguntar). Pedido e pergunta juntos: desfecho `done` (tem "Desfazer" do que foi criado), com a resposta depois. Resposta em linhas: título do período e um item por linha ("- …").
+- Missão 8: a quebra de linha já aparecia (`.inicio-msg-text` tem `whitespace-pre-wrap`); sem mudança de CSS. "Desfazer" virou `canUndoMessage` em `inicioUtils.js` para ter teste. Consulta respondida toca a animação "feito".
 
 ## Restrições e notas
 
@@ -162,7 +163,7 @@ Testes que já existem e precisam continuar passando: toda a pasta `tests/integr
 - [x] Missão 5: Evals — frases novas (a 54 é "Quais eventos dessa semana?") e a 35 passa a esperar `query`; o corretor confere `subject` e `range` — verify: test (UC5)
 - [x] Missão 6: Backend — consulta de compromissos, com a regra de quem vê no app e no grupo — verify: test (UC6)
 - [x] Missão 7: Backend — o motor responde: `answerQuery` no `receive`, desfecho `answered`, lista curta, pedido e pergunta juntos, e "isso eu ainda não consulto; consulto: …" para `subject: 'other'`; a frase de ajuda passa a listar o que já consulta — verify: test (UC7)
-- [ ] Missão 8: Frontend — a conversa mostra a resposta sem X e sem "Desfazer"; o arquivo do dia no Drive diz "respondeu" — verify: test + build (UC8)
+- [x] Missão 8: Frontend — a conversa mostra a resposta sem X e sem "Desfazer"; o arquivo do dia no Drive diz "respondeu" — verify: test + build (UC8)
 - [ ] Missão 9: Backend — grupo: a resposta sai no grupo citando a pergunta, só com o que é do casal ou de quem perguntou (conforme a Pergunta 2) — verify: test (UC9)
 - [ ] Missão 10: Backend — consulta de tarefas pendentes — verify: test (UC10)
 - [ ] Missão 11: Backend — consulta de contas e parcelas a vencer — verify: test (UC11)

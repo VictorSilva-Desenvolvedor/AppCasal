@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from '../../components/ui/index.js';
 import { useCloseOnBack } from '../../hooks/useCloseOnBack.js';
 import { Sapo } from '../../components/sapo/Sapo.jsx';
-import { messageMark, robotLabel, sourceLabel } from './inicioUtils.js';
+import { canUndoMessage, messageMark, robotLabel, sourceLabel } from './inicioUtils.js';
 
 function hourOf(iso) {
   if (!iso) return '';
@@ -40,8 +40,7 @@ function PersonLine({ message, me, nameOf, onRetry }) {
 
 function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
   const text = message.role === 'bot' ? message.text : message.reply;
-  const openActions = (message.actions || []).filter((a) => !a.undoneAt);
-  const canUndo = message.role === 'person' && message.author?.id === me && openActions.length > 0 && !message.undoneAt;
+  const canUndo = canUndoMessage(message, me);
   const question = message.question && message.questionOpen ? message.question : null;
   // No "não entendi" e no erro (o servidor não manda texto), o sapo aparece
   // com a cara da situação e uma frase curta.

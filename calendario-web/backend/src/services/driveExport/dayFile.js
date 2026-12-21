@@ -20,6 +20,7 @@ const OUTCOMES = {
   refused: 'recusou',
   not_understood: 'não entendeu',
   error: 'erro',
+  answered: 'respondeu',
 };
 
 // O que cada tipo de ação fez, em palavras.

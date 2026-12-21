@@ -216,7 +216,7 @@ export function InicioPage() {
         const result = await api.sendBotMessage({ text, clientId, replyTo: linked || undefined });
         await loadConversation();
         setLocalSends((prev) => prev.filter((l) => l.clientId !== clientId));
-        setRobotEvent(['done', 'asked', 'not_understood', 'error'].includes(result.outcome) ? result.outcome : null);
+        setRobotEvent(['done', 'asked', 'not_understood', 'error', 'answered'].includes(result.outcome) ? result.outcome : null);
         if (result.actions?.length) {
           loadToday();
           showToast(result.reply || 'Feito', 'success', {
