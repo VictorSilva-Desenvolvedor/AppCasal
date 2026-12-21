@@ -92,3 +92,19 @@ describe('formato de resposta', () => {
     expect(action.properties.type).toEqual({ type: 'string', enum: ACTION_TYPE_NAMES });
   });
 });
+
+describe('consultas (consultas-do-robo, UC4)', () => {
+  test('pergunta sobre a agenda deixa de ser "ignore"', () => {
+    expect(SYSTEM).not.toContain('perguntas sobre a agenda');
+  });
+
+  test('descreve query com todos os assuntos e períodos', () => {
+    const { QUERY_SUBJECTS, QUERY_RANGES } = require('../../../../src/services/bot/actionTypes');
+    for (const s of QUERY_SUBJECTS) expect(SYSTEM).toContain(`"${s}"`);
+    for (const r of QUERY_RANGES) expect(SYSTEM).toContain(`"${r}"`);
+  });
+
+  test('pergunta de um para o outro continua "ignore"', () => {
+    expect(SYSTEM).toMatch(/pergunta de uma pessoa para a outra/i);
+  });
+});
