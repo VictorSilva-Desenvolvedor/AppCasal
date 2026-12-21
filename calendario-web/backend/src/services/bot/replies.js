@@ -273,6 +273,8 @@ function periodInline({ range, from, to }) {
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
+const WATCH_LABEL = { filme: 'Filmes', serie: 'Séries', jogo: 'Jogos' };
+
 const TASK_KIND_NOTE = { diaria: 'hoje', semanal: 'esta semana', mensal: 'este mês' };
 
 // As respostas das consultas, uma por assunto. A lista vazia também responde.
@@ -319,6 +321,15 @@ const answer = {
       return `${h.name}: ${h.done ? 'feito' : 'falta'}${streak}`;
     });
     return `Hábitos${whose} ${when}: ${done} de ${items.length} feitos.\n${listLines(lines, 'em Hábitos')}`;
+  },
+  watchlist({ groups, total }) {
+    if (!total) return 'A lista para ver está vazia.';
+    const lines = groups.map((g) => {
+      const shown = g.titles.slice(0, MAX_ANSWER_LINES);
+      const more = g.titles.length > shown.length ? ` e mais ${g.titles.length - shown.length}` : '';
+      return `${WATCH_LABEL[g.type]}: ${shown.join(', ')}${more}`;
+    });
+    return `Falta ver ${total === 1 ? '1 item' : `${total} itens`}:\n${lines.map((l) => `- ${l}`).join('\n')}`;
   },
   other: (subjects) => `Isso eu ainda não consulto. Consulto ${joinWords(subjects)}.`,
 };

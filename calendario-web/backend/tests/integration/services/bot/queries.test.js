@@ -7,6 +7,7 @@ const Vehicle = require('../../../../src/models/Vehicle');
 const FinanceCategory = require('../../../../src/models/FinanceCategory');
 const Habit = require('../../../../src/models/Habit');
 const HabitCheckin = require('../../../../src/models/HabitCheckin');
+const WatchlistItem = require('../../../../src/models/WatchlistItem');
 const VehiclePayment = require('../../../../src/models/VehiclePayment');
 const BotMessage = require('../../../../src/models/BotMessage');
 const BotAction = require('../../../../src/models/BotAction');
@@ -145,8 +146,9 @@ describe('o motor responde (UC7)', () => {
     aiReturns({ actions: [action('query', { subject: 'other' })] });
     const out = await send('vai chover amanhã?');
     expect(out.outcome).toBe('answered');
-    expect(out.reply).toMatch(/^Isso eu ainda não consulto\. Consulto compromissos/);
-    expect(out.reply).toContain("tarefas");
+    expect(out.reply).toBe(
+      'Isso eu ainda não consulto. Consulto compromissos, tarefas, contas e parcelas, gastos do mês, hábitos e a lista de filmes e séries.'
+    );
   });
 
   test('a mesma mensagem reenviada devolve a resposta guardada, sem nova chamada', async () => {
@@ -310,5 +312,29 @@ describe('hábitos (UC13)', () => {
   test('sem hábito para o dia responde também', async () => {
     aiReturns({ actions: [action('query', { subject: 'habits' })] });
     expect((await send('e os hábitos?')).reply).toBe('Nenhum hábito para hoje.');
+  });
+});
+
+describe('watchlist (UC14)', () => {
+  async function item(title, type, status = 'quero_ver', at = '2026-12-01T00:00:00Z') {
+    const doc = new WatchlistItem({ title, type, status, team: 'principal', creator: victor._id, createdAt: new Date(at), updatedAt: new Date(at) });
+    return doc.save({ timestamps: false });
+  }
+
+  test('só o que falta ver, filmes e séries separados, mais novos primeiro', async () => {
+    await item('Matrix', 'filme', 'quero_ver', '2026-12-01T00:00:00Z');
+    await item('Duna', 'filme', 'quero_ver', '2026-12-10T00:00:00Z');
+    await item('Dark', 'serie');
+    await item('Titanic', 'filme', 'visto_ouvido');
+    await item('Lost', 'serie', 'em_andamento');
+    await WatchlistItem.create({ title: 'Alheio', type: 'filme', team: 'teste', creator: victor._id });
+    aiReturns({ actions: [action('query', { subject: 'watchlist' })] });
+    const out = await send('o que falta a gente ver na lista?');
+    expect(out.reply).toBe('Falta ver 3 itens:\n- Filmes: Duna, Matrix\n- Séries: Dark');
+  });
+
+  test('lista vazia responde também', async () => {
+    aiReturns({ actions: [action('query', { subject: 'watchlist' })] });
+    expect((await send('o que falta ver?')).reply).toBe('A lista para ver está vazia.');
   });
 });

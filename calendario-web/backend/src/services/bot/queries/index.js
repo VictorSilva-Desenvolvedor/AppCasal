@@ -12,6 +12,7 @@ const { queryTasks } = require('./tasks');
 const { queryBills } = require('./bills');
 const { querySpending } = require('./spending');
 const { queryHabits } = require('./habits');
+const { queryWatchlist } = require('./watchlist');
 
 // Os assuntos prontos, na ordem em que a ajuda os cita.
 const SUBJECTS = {
@@ -20,6 +21,7 @@ const SUBJECTS = {
   bills: { label: 'contas e parcelas', run: queryBills },
   spending: { label: 'gastos do mês', run: querySpending },
   habits: { label: 'hábitos', run: queryHabits },
+  watchlist: { label: 'a lista de filmes e séries', run: queryWatchlist },
 };
 
 function readySubjects() {
