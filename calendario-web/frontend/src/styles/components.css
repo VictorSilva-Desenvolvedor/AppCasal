@@ -605,3 +605,42 @@
     animation: none;
   }
 }
+
+/* ---------- Barra de progresso de quantidade ("3/8 copos") ----------
+   Trilho no broto e cheio no lago: o par lago × broto passa de 4,5:1 nos 10
+   temas × claro/escuro (conferido em scripts/redesenho/lagoa-paleta.mjs). */
+.progress {
+  @apply flex items-center gap-2 min-w-0;
+}
+
+.progress-track {
+  @apply relative flex-1 overflow-hidden rounded-full;
+  height: 8px;
+  min-width: 48px;
+  background: var(--lagoa-broto);
+}
+
+.progress.is-sm .progress-track {
+  height: 6px;
+}
+
+.progress-fill {
+  @apply block h-full rounded-full;
+  background: var(--lagoa-lago);
+  transition: width 0.35s var(--ease);
+}
+
+.progress-text {
+  @apply text-xs font-bold shrink-0 text-text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress.is-complete .progress-text {
+  color: var(--lagoa-musgo-tx);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none;
+  }
+}

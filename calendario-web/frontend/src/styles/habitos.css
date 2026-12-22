@@ -348,9 +348,8 @@
 
 /* ---------- Progresso semanal ---------- */
 
-.habit-week-progress {
-  @apply text-xs m-0;
-  color: var(--habit-text-muted);
+.habit-progress {
+  @apply w-full;
 }
 
 /* ---------- Colaborativo: resumo + checklist ---------- */
@@ -804,6 +803,8 @@ button.habit-week-day:disabled {
 }
 
 .habit-subtask-summary {
-  background: var(--lagoa-broto);
+  @apply w-full rounded-md px-2;
+  background: transparent;
   color: var(--lagoa-musgo-tx);
+  min-height: 44px;
 }

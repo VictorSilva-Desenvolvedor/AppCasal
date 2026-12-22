@@ -177,3 +177,14 @@ export function routineWeekDays(routine, checkins, today = new Date()) {
     skipped: (routine.skippedWeeks || []).includes(weekStart),
   };
 }
+
+// Barra de quantidade do cartão ("3/8 copos"): a soma do dia de quem vê
+// (no individual, de quem é o hábito). Hábito de sim/não: nulo.
+export function todayQuantity(habit, checkins, viewerId, todayKey) {
+  if (habit.goalType !== 'quantitativo') return null;
+  const ownerId = habit.type === 'individual' ? (habit.owner?._id ?? habit.owner) : viewerId;
+  const value = checkins
+    .filter((c) => c.day === todayKey && String(c.user?._id ?? c.user) === String(ownerId))
+    .reduce((acc, c) => acc + (Number(c.value) || 0), 0);
+  return { value, target: habit.targetValue, unit: habit.unit || '' };
+}

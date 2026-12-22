@@ -11,3 +11,4 @@ export { Modal } from './Modal.jsx';
 export { ConfirmDialog } from './ConfirmDialog.jsx';
 export { Spinner } from './Spinner.jsx';
 export { HeartLoader } from './HeartLoader.jsx';
+export { ProgressBar } from './ProgressBar.jsx';

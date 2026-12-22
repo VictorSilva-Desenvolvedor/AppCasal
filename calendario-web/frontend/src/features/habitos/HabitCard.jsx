@@ -1,10 +1,11 @@
-import { Icon, InfoTooltip, IconButton, Button } from '../../components/ui/index.js';
+import { Icon, InfoTooltip, IconButton, Button, ProgressBar } from '../../components/ui/index.js';
 import {
   displayStreak,
   computeWeekProgress,
   routineWeekDays,
   getPartnerColor,
   toDayKey,
+  todayQuantity,
   HABIT_TYPE_LABELS,
   HABIT_TYPE_DESCRIPTIONS,
 } from './habitUtils.js';
@@ -86,9 +87,11 @@ function RoutineWeek({ routine, checkins, canMark, pending, onMarkDay, onUnmarkD
           );
         })}
       </div>
-      <span className="habit-week-legend">
-        {week.skipped ? 'Semana pulada' : `${week.done}/${week.expected} esta semana`}
-      </span>
+      {week.skipped ? (
+        <span className="habit-week-legend">Semana pulada</span>
+      ) : (
+        <ProgressBar className="habit-progress" value={week.done} max={week.expected} unit="esta semana" label="Rotina: dias feitos nesta semana" />
+      )}
       {canMark && (
         <Button type="button" variant="secondary" disabled={pending} onClick={() => onSkipWeek(week)}>
           {week.skipped ? 'Desfazer o pulo' : 'Pular esta semana'}
@@ -123,6 +126,7 @@ export function HabitCard({
   const todayKey = toDayKey(new Date());
   const streak = displayStreak(habit, checkins, users);
   const weekProgress = computeWeekProgress(habit, checkins, users);
+  const quantity = todayQuantity(habit, checkins, currentUserId, todayKey);
   const isIndividual = habit.type === 'individual';
   const isColaborativo = habit.type === 'colaborativo';
   const ownerId = habit.owner?._id ?? habit.owner;
@@ -198,15 +202,34 @@ export function HabitCard({
         <WeekStitches checkins={checkins} users={users} />
       )}
 
+      {quantity && !isArchived && (
+        <ProgressBar
+          className="habit-progress"
+          value={quantity.value}
+          max={quantity.target}
+          unit={`${quantity.unit ? `${quantity.unit} ` : ''}hoje`}
+          label={`${habit.name}: quantidade de hoje`}
+        />
+      )}
+
       {weekProgress && (
-        <p className="habit-week-progress">
-          {weekProgress.done}/{weekProgress.target} esta semana
-        </p>
+        <ProgressBar
+          className="habit-progress"
+          value={weekProgress.done}
+          max={weekProgress.target}
+          unit="esta semana"
+          label={`${habit.name}: vezes nesta semana`}
+        />
       )}
 
       {isColaborativo && (
-        <button type="button" className="habit-subtask-summary" onClick={() => onCheckin(habit)}>
-          {subtasksDoneCount}/{activeSubtasks.length} hoje
+        <button
+          type="button"
+          className="habit-subtask-summary"
+          onClick={() => onCheckin(habit)}
+          aria-label={`Subtarefas de hoje: ${subtasksDoneCount} de ${activeSubtasks.length}. Abrir a lista`}
+        >
+          <ProgressBar value={subtasksDoneCount} max={activeSubtasks.length} unit="hoje" size="sm" decorative />
         </button>
       )}
 

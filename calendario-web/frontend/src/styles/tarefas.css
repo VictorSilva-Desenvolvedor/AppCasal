@@ -114,8 +114,8 @@
 }
 
 .tarefas-group-count {
-  @apply text-xs;
-  color: var(--color-text-muted);
+  @apply ml-auto;
+  width: 120px;
 }
 
 /* ---------- Sub-listas do dia (só dentro das diárias) ---------- */

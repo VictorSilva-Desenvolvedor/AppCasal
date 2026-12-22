@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api.js';
-import { HeartLoader, Button, ConfirmDialog, Modal, Icon } from '../../components/ui/index.js';
+import { HeartLoader, Button, ConfirmDialog, Modal, Icon, ProgressBar } from '../../components/ui/index.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { useToast } from '../../hooks/useToast.js';
@@ -319,9 +319,7 @@ export function TarefasPage() {
             <div className="tarefas-group-head">
               <span className="tarefas-group-dot" style={{ background: `var(--tarefas-${kind})` }} />
               <h3>{KIND_LABELS[kind]}</h3>
-              <span className="tarefas-group-count">
-                {done}/{total}
-              </span>
+              <ProgressBar className="tarefas-group-count" value={done} max={total} size="sm" label={`${KIND_LABELS[kind]}: concluídas`} />
             </div>
 
             {/* Só as diárias se dividem em manhã/tarde/noite/o dia todo. Os

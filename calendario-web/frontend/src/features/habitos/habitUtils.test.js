@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import {
   displayStreak,
   groupCheckinsByDay,
@@ -6,6 +6,7 @@ import {
   HABIT_TYPE_LABELS,
   isDayComplete,
   routineWeekDays,
+  todayQuantity,
 } from './habitUtils.js';
 
 const me = { _id: 'u1', name: 'Eu' };
@@ -93,5 +94,28 @@ describe('rotina', () => {
     const week = routineWeekDays(routine, checkins, today);
     expect([week.done, week.expected, week.complete, week.skipped]).toEqual([0, 2, false, true]);
     expect(week.weekStart).toBe('2026-10-12');
+  });
+});
+
+describe('todayQuantity — barra de quantidade no cartão (22/12/2026)', () => {
+  const agua = { _id: 'h1', type: 'casal', goalType: 'quantitativo', targetValue: 8, unit: 'copos' };
+  const checkins = [
+    { habit: 'h1', user: 'eu', day: '2026-12-22', value: 2 },
+    { habit: 'h1', user: { _id: 'eu' }, day: '2026-12-22', value: 1 },
+    { habit: 'h1', user: 'par', day: '2026-12-22', value: 5 },
+    { habit: 'h1', user: 'eu', day: '2026-12-21', value: 8 },
+  ];
+
+  test('soma o meu dia, com a meta e a unidade', () => {
+    expect(todayQuantity(agua, checkins, 'eu', '2026-12-22')).toEqual({ value: 3, target: 8, unit: 'copos' });
+  });
+
+  test('individual do par: mostra o dia de quem é o hábito', () => {
+    const dele = { ...agua, type: 'individual', owner: { _id: 'par' } };
+    expect(todayQuantity(dele, checkins, 'eu', '2026-12-22')).toEqual({ value: 5, target: 8, unit: 'copos' });
+  });
+
+  test('hábito de sim/não não tem barra', () => {
+    expect(todayQuantity({ ...agua, goalType: 'binario' }, checkins, 'eu', '2026-12-22')).toBeNull();
   });
 });
