@@ -64,22 +64,10 @@ export function predominantEmotion(entries) {
   )[0][0];
 }
 
-// Alternativa textual da jarra: as bolhas são só <span> coloridos, então sem
-// isto um leitor de tela não tem nada pra anunciar no elemento mais importante
-// da tela. Ordena por contagem e depois por rótulo, pra leitura ser estável.
-export function describeJar(entries) {
-  if (!entries.length) return 'Jarra vazia, nenhum registro hoje';
-
-  const counts = new Map();
-  entries.forEach((entry) => counts.set(entry.emotion, (counts.get(entry.emotion) || 0) + 1));
-
-  const parts = [...counts.entries()]
-    .map(([key, count]) => ({ count, label: EMOTIONS[key]?.label || key }))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
-    .map(({ count, label }) => `${count} de ${label}`);
-
-  const total = `${entries.length} ${entries.length === 1 ? 'registro' : 'registros'} de hoje`;
-  return `Jarra com ${total}: ${parts.join(', ')}`;
+// Tamanho da bolinha de prévia da intensidade (folha de registro): raio em
+// px, diâmetro 16/22/28/34/40 para intensidade 1–5.
+export function radiusForIntensity(intensity) {
+  return 5 + intensity * 3;
 }
 
 export function mostIntenseEntry(entries) {

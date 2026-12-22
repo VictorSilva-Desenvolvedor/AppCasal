@@ -230,3 +230,7 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 - Uma chave para desligar a folha (pode entrar com `ajustes-de-avisos`).
 - Registrar humor pela conversa com o robô.
 - Corrigir dia e faixa para o horário de São Paulo quando o aparelho está em outro fuso.
+
+## Mudança depois da entrega
+
+- **22/12/2026: o dono pediu para tirar o pote** (antes a decisão era mantê-lo). Saíram `EmotionJar.jsx`, `useEmotionJarPhysics.js`, `useDeviceTilt.js`, `usePrefersReducedMotion.js` (só o pote usava), `describeJar`, as bolinhas de resumo e os estilos do pote. Ficam o registro (folha "Como estou" e o botão da tela) e o histórico em lista. `radiusForIntensity` foi para `emocoesUtils.js` (a prévia da intensidade usa). Na tela, a visão do par diz "Você está vendo o dia de X."; os botões "Meu/par" e o do histórico ganharam 44 px.

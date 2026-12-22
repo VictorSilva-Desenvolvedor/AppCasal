@@ -16,8 +16,8 @@ export function useEmotionClock() {
   useEffect(() => {
     const id = setInterval(() => {
       // Devolve o objeto anterior quando nada mudou: sem isso o setState de
-      // cada tick re-renderizaria a página (e re-publicaria toda a física da
-      // jarra) a cada 30s sem nenhuma mudança visível.
+      // cada tick re-renderizaria a página a cada 30s sem nenhuma mudança
+      // visível.
       setClock((prev) => {
         const next = readClock();
         return prev.dayKey === next.dayKey && prev.period === next.period ? prev : next;

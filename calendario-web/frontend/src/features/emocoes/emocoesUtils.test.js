@@ -6,7 +6,7 @@ import {
   decideEmotionAsk,
   periodSlot,
   shouldAskEmotion,
-  describeJar,
+  radiusForIntensity,
   formatDayLabel,
   groupEntriesByDay,
   mostIntenseEntry,
@@ -180,23 +180,9 @@ describe('predominantEmotion', () => {
   });
 });
 
-describe('describeJar', () => {
-  test('descreve jarra vazia', () => {
-    expect(describeJar([])).toBe('Jarra vazia, nenhum registro hoje');
-  });
-
-  test('usa singular com um unico registro', () => {
-    expect(describeJar([entry('feliz')])).toBe('Jarra com 1 registro de hoje: 1 de Feliz');
-  });
-
-  test('agrupa por emocao e ordena pela contagem', () => {
-    expect(describeJar([entry('ansioso'), entry('feliz'), entry('feliz')])).toBe(
-      'Jarra com 3 registros de hoje: 2 de Feliz, 1 de Ansioso'
-    );
-  });
-
-  test('inclui as emocoes novas com o rotulo correto', () => {
-    expect(describeJar([entry('saudade'), entry('eros')])).toBe('Jarra com 2 registros de hoje: 1 de Eros, 1 de Saudade');
+describe('radiusForIntensity', () => {
+  test('diâmetro cresce de 16 a 40 px com a intensidade', () => {
+    expect([1, 2, 3, 4, 5].map((i) => radiusForIntensity(i) * 2)).toEqual([16, 22, 28, 34, 40]);
   });
 });
 

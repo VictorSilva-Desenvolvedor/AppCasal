@@ -50,10 +50,8 @@
   color: var(--emo-brand);
 }
 
-/* A jarra é a parte mais animada do app. Quem liga "reduzir movimento" costuma
-   fazer isso por enjoo/vertigem, então aqui some tanto a simulação em tempo
-   real (ver usePrefersReducedMotion em EmotionJar) quanto o deslize dos
-   painéis e a entrada dos overlays — o conteúdo continua o mesmo. */
+/* Quem liga "reduzir movimento" costuma fazer isso por enjoo/vertigem: some o
+   deslize dos painéis e a entrada dos overlays; o conteúdo continua o mesmo. */
 @media (prefers-reduced-motion: reduce) {
   .emotion-page *,
   .emotion-sheet-overlay *,
@@ -61,11 +59,6 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .emotion-jar.is-static {
-    cursor: default;
-    touch-action: auto;
   }
 }
 
@@ -99,7 +92,7 @@
 }
 
 .emotion-history-btn {
-  @apply w-10 h-10;
+  @apply w-11 h-11;
   background: var(--emo-glass);
   backdrop-filter: blur(6px);
 }
@@ -111,7 +104,8 @@
 }
 
 .emotion-type-toggle-btn {
-  @apply text-sm font-semibold px-3 py-1.5 rounded-full border-none cursor-pointer;
+  @apply text-sm font-semibold px-4 py-1.5 rounded-full border-none cursor-pointer;
+  min-height: 44px;
   background: transparent;
   color: var(--emo-text-muted);
   transition: background-color 0.15s, color 0.15s;
@@ -122,7 +116,7 @@
   color: var(--color-on-primary);
 }
 
-/* ---------- Tela inicial (hero: chip + pergunta + jarra + FAB) ---------- */
+/* ---------- Tela inicial (chip + pergunta + botão + resumo do dia) ---------- */
 
 .emotion-hero {
   @apply flex flex-col items-center text-center gap-3 pt-2 pb-6;
@@ -146,16 +140,6 @@
   max-width: 26rem;
 }
 
-.emotion-mini-summary {
-  @apply flex items-center justify-center gap-2;
-}
-
-.emotion-mini-dot {
-  @apply inline-block rounded-full;
-  width: 14px;
-  height: 14px;
-}
-
 .emotion-fab {
   @apply flex items-center justify-center rounded-full border-none cursor-pointer;
   width: 64px;
@@ -177,165 +161,6 @@
 .emotion-fab .icon {
   width: 28px;
   height: 28px;
-}
-
-/* ---------- Jarra ---------- */
-
-.emotion-jar {
-  /* .emotion-jar-glass só tem filhos position:absolute (não contribuem pra
-     largura intrínseca) — dentro de um pai flex com align-items:center, isso
-     colapsava a jarra pra ~0px de largura. width:100% explícito quebra esse
-     encolhimento e dá uma base real pro w-full/max-w do vidro abaixo. */
-  @apply flex flex-col items-center gap-1 w-full;
-  cursor: grab;
-  touch-action: none;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.emotion-jar.is-dragging {
-  cursor: grabbing;
-  transition: none;
-}
-
-.emotion-jar-glass {
-  @apply relative w-full max-w-[280px] rounded-t-2xl rounded-b-3xl overflow-hidden;
-  height: clamp(280px, 45vh, 420px);
-  border: 2px solid color-mix(in oklch, var(--emo-text) 25%, transparent);
-  background: linear-gradient(
-    180deg,
-    var(--emo-glass),
-    color-mix(in oklch, var(--emo-glass) 70%, var(--emo-text) 20%)
-  );
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.12), var(--shadow-md);
-}
-
-/* Reflexo diagonal de vidro — uma faixa clara e desfocada por cima do
-   conteúdo, sugerindo luz refletindo na lateral da jarra (seção 4). */
-.emotion-jar-glass::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 14%;
-  width: 16%;
-  height: 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.04) 55%, transparent);
-  border-radius: 999px;
-  filter: blur(2px);
-  pointer-events: none;
-}
-
-.emotion-jar-lid {
-  @apply relative w-[58%] max-w-[190px] h-4 rounded-md mx-auto;
-  background: linear-gradient(180deg, var(--emo-glass), color-mix(in oklch, var(--emo-text) 25%, var(--emo-glass)));
-  border: 2px solid var(--emo-glass);
-  margin-bottom: -7px;
-  z-index: 1;
-}
-
-.emotion-jar-lid::before {
-  content: '';
-  position: absolute;
-  inset: 2px 6px;
-  border-radius: 3px;
-  opacity: 0.5;
-  background: repeating-linear-gradient(
-    90deg,
-    color-mix(in oklch, var(--emo-text) 40%, transparent) 0px,
-    color-mix(in oklch, var(--emo-text) 40%, transparent) 2px,
-    transparent 2px,
-    transparent 6px
-  );
-}
-
-.emotion-blob {
-  position: absolute;
-  top: 0;
-  left: 0;
-  /* Posição é escrita a cada frame via style.transform pelo hook de física —
-     uma transition CSS aqui competiria com a simulação. As animações visuais
-     (squash, glow, pulso) ficam no .emotion-blob-inner, sem posição própria. */
-}
-
-.emotion-blob-inner {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  /* Brilho branco sutil no canto superior esquerdo, reforçando o efeito
-     "vidro/gel" (seção 5), por cima da cor cheia da emoção. */
-  background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.65), transparent 45%), var(--blob-color);
-  box-shadow: var(--shadow-sm);
-}
-
-@keyframes emotionSquash {
-  0% {
-    transform: scale(1, 1);
-  }
-  30% {
-    transform: scale(1.25, 0.75);
-  }
-  60% {
-    transform: scale(0.92, 1.08);
-  }
-  100% {
-    transform: scale(1, 1);
-  }
-}
-
-@keyframes emotionPulseRing {
-  0%,
-  100% {
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--blob-color) 35%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 5px color-mix(in oklch, var(--blob-color) 55%, transparent);
-  }
-}
-
-/* Verniz visual por categoria (seção 5) — o corpo físico continua um círculo
-   simples; só a aparência do .emotion-blob-inner muda. */
-.emotion-blob.is-settled .emotion-blob-inner {
-  animation: emotionSquash 0.35s ease-out;
-}
-
-.emotion-blob[data-category='positiva'] .emotion-blob-inner {
-  box-shadow: 0 0 14px 3px color-mix(in oklch, var(--blob-color) 60%, transparent);
-}
-
-.emotion-blob[data-category='neutra'] .emotion-blob-inner {
-  opacity: 0.88;
-}
-
-.emotion-blob[data-category='dificil'].is-settled .emotion-blob-inner {
-  animation: emotionSquash 0.35s ease-out, emotionPulseRing 1.6s ease-in-out infinite;
-}
-
-@keyframes emotionPop {
-  0% {
-    transform: scale(1);
-    filter: brightness(1);
-    opacity: 1;
-  }
-  40% {
-    transform: scale(1.18);
-    filter: brightness(1.4);
-  }
-  100% {
-    transform: scale(0);
-    opacity: 0;
-  }
-}
-
-.emotion-blob.is-popping .emotion-blob-inner {
-  animation: emotionPop 0.32s ease-in forwards;
-  pointer-events: none;
-}
-
-.emotion-jar-empty-hint {
-  @apply absolute inset-0 flex items-center justify-center text-center text-sm px-6;
-  color: var(--emo-text-muted);
 }
 
 /* ---------- Bottom sheet de registro ---------- */
@@ -879,7 +704,7 @@
   color: var(--emo-text-muted);
 }
 
-.emotion-history-jar {
+.emotion-history-dots {
   @apply flex flex-wrap items-end gap-1.5 p-2 rounded-xl;
   background: color-mix(in oklch, var(--emo-text-muted) 8%, transparent);
   min-height: 32px;

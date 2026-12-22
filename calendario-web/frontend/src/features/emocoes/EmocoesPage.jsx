@@ -7,8 +7,6 @@ import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useToast } from '../../hooks/useToast.js';
 import { useEmotionClock } from '../../hooks/useEmotionClock.js';
-import { EMOTIONS } from '../../constants/emotions.js';
-import { EmotionJar } from './EmotionJar.jsx';
 import { EmotionBottomSheet } from './EmotionBottomSheet.jsx';
 import { EmotionEntryForm } from './EmotionEntryForm.jsx';
 import { EmotionDaySummary } from './EmotionDaySummary.jsx';
@@ -194,8 +192,7 @@ export function EmocoesPage() {
     const entry = deleteTarget;
     if (!entry) return;
     setDeleteTarget(null);
-    // Otimista: some da UI (e a bolha correspondente "estoura" na jarra) na
-    // hora; o DELETE real só é chamado se "Desfazer" não for clicado a tempo.
+    // Otimista: some da UI na hora; o DELETE real só é chamado se "Desfazer" não for clicado a tempo.
     setEntries((prev) => prev.filter((e) => e._id !== entry._id));
     showToast('Registro removido', 'info', {
       duration: UNDO_TOAST_MS,
@@ -276,28 +273,12 @@ export function EmocoesPage() {
 
           <h1 className="emotion-hero-question">{PERIOD_QUESTIONS[period]}</h1>
 
-          <EmotionJar entries={todayEntries} resetKey={viewScope} />
-
-          {todayEntries.length > 0 && (
-            // Redundante com o resumo textual logo abaixo — rotular cada ponto
-            // só geraria ruído pra quem usa leitor de tela.
-            <div className="emotion-mini-summary" aria-hidden="true">
-              {todayEntries.slice(-3).map((entry) => (
-                <span
-                  key={entry._id}
-                  className="emotion-mini-dot"
-                  style={{ background: EMOTIONS[entry.emotion]?.color }}
-                />
-              ))}
-            </div>
-          )}
-
           {isMyView ? (
             <button type="button" className="emotion-fab" onClick={handleOpenSheet} aria-label="Registrar emoção">
               <Icon name="plus" />
             </button>
           ) : (
-            <p className="emotion-summary-empty">Você está vendo a jarra de {otherUser?.name}.</p>
+            <p className="emotion-summary-empty">Você está vendo o dia de {otherUser?.name}.</p>
           )}
 
           <EmotionDaySummary

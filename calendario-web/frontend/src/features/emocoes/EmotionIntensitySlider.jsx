@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Field, Icon } from '../../components/ui/index.js';
 import { EMOTIONS } from '../../constants/emotions.js';
-import { radiusForIntensity } from '../../hooks/useEmotionJarPhysics.js';
+import { radiusForIntensity } from './emocoesUtils.js';
 
 const DEFAULT_INTENSITY = 3;
 
