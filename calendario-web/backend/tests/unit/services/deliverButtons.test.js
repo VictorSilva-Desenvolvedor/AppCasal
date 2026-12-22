@@ -82,10 +82,10 @@ describe('botões no aviso (UC1)', () => {
     expect(sent.actions).toEqual(['done', 'reply', 'open']);
   });
 
-  test('tipo sem botões manda a lista vazia', async () => {
+  test('tipo sem botões manda só "Abrir" (decisão A, 22/12/2026)', async () => {
     await scheduleAt('G.teste', NOON);
     await queue.runTick({ now: NOON });
-    expect(deliverSpy.mock.calls[0][1].buttons).toEqual([]);
+    expect(deliverSpy.mock.calls[0][1].buttons).toEqual([{ code: 'open', label: 'Abrir' }]);
   });
 
   test('"Adiar 1h" só aparece enquanto a volta cabe no limite do tipo', async () => {

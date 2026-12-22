@@ -29,9 +29,13 @@
 // Botões no aviso (botoes-no-aviso), todos opcionais:
 // - buttons(job, item, now): até três { code, label } (use BUTTONS). Códigos
 //   padrão: 'done', 'snooze', 'reply'; 'open' só abre o item no aparelho e não
-//   chama o servidor. 'snooze' só sai enquanto a volta cabe no limite.
+//   chama o servidor. 'snooze' só sai enquanto a volta cabe no limite. Tipo
+//   sem `buttons` sai com "Abrir" (decisão A de 22/12/2026: todo aviso tem
+//   botão). Código novo é só declarar aqui e em onAction: o aparelho manda
+//   qualquer código que não seja 'open' para a rota.
 // - onAction: { done({ job, item, actor }), reply({ job, item, actor, text }) }
 //   -> { message } (frase curta que o aparelho mostra). O 'snooze' é da rota.
+//   A chave é o código do botão (ex.: 'humor-bem' do G.como-esta).
 // - snoozeUntil(job): até quando faz sentido adiar (sem isso, não adia).
 //
 // Segunda linha escrita pela IA (texto-por-ia). Todo tipo tem `ai`: null (só
@@ -113,9 +117,9 @@ function canSnooze(def, job, now = new Date()) {
 }
 
 // Os botões deste aviso agora: os do tipo, sem o "Adiar" que não cabe mais,
-// no máximo três.
+// no máximo três. Sem botões declarados, "Abrir".
 async function buttonsFor(def, job, item, now = new Date()) {
-  if (!def.buttons) return [];
+  if (!def.buttons) return [BUTTONS.open];
   const list = (await def.buttons(job, item, now)) || [];
   return list.filter((b) => b && (b.code !== 'snooze' || canSnooze(def, job, now))).slice(0, MAX_BUTTONS);
 }

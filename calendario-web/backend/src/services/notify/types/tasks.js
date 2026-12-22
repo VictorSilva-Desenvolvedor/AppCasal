@@ -34,9 +34,9 @@ function openApp() {
   return err;
 }
 
-// Botões só no fim do período: "Feito" quando resta uma tarefa só, "Adiar 1h"
-// enquanto a volta cabe no período.
-const closingButtons = {
+// Botões na abertura e no fim do período: "Feito" quando há uma tarefa só
+// ("Abrir" quando são várias) e "Adiar 1h" enquanto a volta cabe no período.
+const periodButtons = {
   buttons: (job, data) => [data.tasks.length === 1 ? BUTTONS.done : BUTTONS.open, BUTTONS.snooze],
   snoozeUntil: (job) => zonedDateTime(job.day, PERIODS[job.basis.period].end),
   onAction: {
@@ -85,6 +85,7 @@ periodType({
   code: 'C.abre-periodo',
   soundGroup: 'sistema',
   at: 'opens',
+  extra: periodButtons,
   validityMs: 2 * 60 * MIN,
   text: (period, tasks) => ({ title: `${period.label}: ${plural(tasks.length, 'tarefa', 'tarefas')}`, body: titles(tasks) }),
 });
@@ -94,7 +95,7 @@ periodType({
   soundGroup: 'atencao',
   at: 'closes',
   until: 'end',
-  extra: closingButtons,
+  extra: periodButtons,
   validityMs: 90 * MIN,
   text: (period, tasks, job, now) => {
     const left = Math.round((zonedDateTime(job.day, period.end).getTime() - now.getTime()) / MIN);

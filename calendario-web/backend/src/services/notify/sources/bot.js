@@ -22,6 +22,7 @@ const User = require('../../../models/User');
 const { PRIORITY, BUTTONS, defineType } = require('../catalog');
 const { dayKeyFromDate, zonedDateTime } = require('../../../utils/dayKey');
 const { TIMES } = require('../timetable');
+const { logMood } = require('../doneActions');
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -207,6 +208,25 @@ const PERIODS = [
   ['noite', 'nesta noite'],
 ];
 
+// Humor com um toque, sem abrir o app (decisão A de 22/12/2026). Três
+// emoções da lista do app (EmotionEntry.EMOTIONS), uma de cada categoria
+// (positiva, neutra, difícil), com a intensidade do meio. Quem quer dizer
+// mais toca no corpo do aviso e usa a folha. No navegador só cabem os dois
+// primeiros.
+const MOODS = [
+  { code: 'humor-bem', label: 'Bem', emotion: 'feliz' },
+  { code: 'humor-meio', label: 'Mais ou menos', emotion: 'indiferente' },
+  { code: 'humor-mal', label: 'Mal', emotion: 'triste' },
+];
+const MOOD_INTENSITY = 3;
+
+const moodActions = Object.fromEntries(
+  MOODS.map((m) => [
+    m.code,
+    ({ job, actor, now }) => logMood(actor, { day: job.day, period: job.basis.period, emotion: m.emotion, intensity: MOOD_INTENSITY }, now),
+  ])
+);
+
 defineType({
   code: 'G.como-esta',
   family: 'G',
@@ -215,6 +235,8 @@ defineType({
   validityMs: 2 * HOUR,
   load: async (job) => ({ logged: Boolean(await EmotionEntry.exists({ user: job.user, day: job.day, period: job.basis.period })) }),
   isDone: ({ logged }) => logged,
+  buttons: () => MOODS.map(({ code, label }) => ({ code, label })),
+  onAction: moodActions,
   build: (job) => ({
     title: `Como você está ${PERIODS.find(([p]) => p === job.basis.period)[1]}?`,
     body: 'Um toque e pronto.',
