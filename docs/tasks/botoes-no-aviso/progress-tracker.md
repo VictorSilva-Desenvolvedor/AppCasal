@@ -272,3 +272,21 @@ Segue a ordem de [visual.md](../../roadmaps/app-ativo/visual.md): capturas "ante
 ## Aparelho (18/12/2026)
 
 O dono instalou o APK novo (assinado com a chave fixa, já com o sapo) nos dois celulares e confirmou que está funcionando. Avisos chegam nos dois aparelhos.
+
+## 22/12/2026: botões em quase todos os avisos (decisão A)
+
+O dono viu que quase nenhum aviso chegava com botão (em 3 dias, 7 de ~40, todos só "Abrir"). Decisão A: quase todo aviso ganha botão com ação de verdade.
+
+| Tipo | Botões |
+| --- | --- |
+| `G.como-esta` | "Bem" (`humor-bem`), "Mais ou menos" (`humor-meio`), "Mal" (`humor-mal`) |
+| `C.abre-periodo` e `C.fecha-periodo` | uma tarefa: "Feito" + "Adiar 1h"; várias: "Abrir" + "Adiar 1h" ("Adiar" só enquanto a volta cabe no período) |
+| `B.na-hora`, `B.sequencia-em-risco`, `A.foi`, `A.rotina-1h`, `A.rotina-foi`, contas (`D.conta-*`), `G.pergunta` | sem mudança |
+| Todos os outros (resumos `H.*`, avisos do par `E.*`, `A.contagem`, filmes `F.*`, `D.pulso`, `B.parcial`, `G.resposta` etc.) | "Abrir" |
+
+- **Humor pelo aviso.** Cada botão registra pela mesma ação da tela (`createEmotionEntry`, via `logMood` em `services/notify/doneActions.js`), no dia e na faixa do aviso: "Bem" = `feliz`, "Mais ou menos" = `indiferente`, "Mal" = `triste`, uma de cada categoria da lista (positiva, neutra, difícil), intensidade 3 (o meio da escala de 1 a 5). O aviso ao par (`E.humor`) sai igual ao registro feito na tela. Se a faixa já tem registro (pelo app ou por outro toque), responde "Já estava registrado." e não grava. Tocar duas vezes o mesmo botão devolve a mesma resposta (regra da rota). Deu certo, o aviso some.
+- **"Abrir" de todo tipo sem botão.** Mora em `catalog.buttonsFor`: tipo sem `buttons` sai com `BUTTONS.open`. Leva ao `link` do aviso; não passa pelo servidor.
+- **APK.** Não precisa de APK novo: `Notices.java` monta qualquer código vindo no aviso (até três) e o `NoticeActionReceiver` manda qualquer código que não seja `open` para a rota. O `sw.js` faz o mesmo.
+- **Navegador.** Mostra só os dois primeiros botões: no "Como você está?" ficam "Bem" e "Mais ou menos"; o "Mal" fica só no Android. O toque no corpo abre a folha de emoções.
+- **Testes.** `backend/tests/integration/services/notify/allButtons.test.js`.
+
