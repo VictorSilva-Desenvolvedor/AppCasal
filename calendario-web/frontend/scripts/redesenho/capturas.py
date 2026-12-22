@@ -70,11 +70,21 @@ TELAS = {
     "emocao-antes": "/app",  # a folha antes de marcar: convite no lugar do pote
     "emocao-depois": "/app",  # a folha logo depois de marcar: o pote dos dois
     "mais": "/app/habitos",  # a gaveta aberta pelo "Mais" da barra inferior
+    # 22/12/2026: Meu dia por faixa, barras, barra inferior fixa, avisos.
+    "inicio-manha": "/app",  # "Meu dia" às 08:12 (manhã)
+    "inicio-tarde": "/app",  # às 14:30: tarde + sobras da manhã, "Depois" aberto
+    "habitos-barra": "/app/habitos",  # cartão de quantidade com a barra
+    "habitos-rolada": "/app/habitos",  # página rolada: a barra inferior fica
+    "avisos-aberto": "/app",  # o painel do sino no Início (topo da Lagoa)
+    "avisos-aberto-habitos": "/app/habitos",  # e numa tela da casca
+    "agenda-desktop": "/app/calendario",
+    "conversa-teclado": "/app",  # campo da conversa em foco: a barra inferior sai  # a lateral no computador: "Novo evento" direto
     "login": "/login",
 }
 
 # "Agora" das capturas: segunda-feira, 21/12/2026, 08:12 em São Paulo.
 AGORA = "2026-12-21T08:12:00-03:00"
+AGORA_TARDE = "2026-12-21T14:30:00-03:00"
 HOJE = "2026-12-21"
 
 # ---------------------------------------------------------------------------
@@ -499,6 +509,7 @@ def habito_hoje(h):
         "goalType": h["goalType"],
         "targetValue": h["targetValue"],
         "unit": h["unit"],
+        "reminderTime": h["reminderTime"],
         "frequency": h["frequency"]["kind"],
         "owner": dono,
         "people": [pessoa_habito(h["_id"], uid) for uid in pessoas],
@@ -817,6 +828,34 @@ def abrir_conversa(page: Page) -> None:
     page.wait_for_timeout(200)
 
 
+def conferir_barra_fixa(page: Page) -> None:
+    """A barra inferior colada no pé da tela depois de rolar (e a página rolou)."""
+    r = page.evaluate(
+        """() => {
+          const nav = document.querySelector('.bottom-nav');
+          if (!nav) return { nav: false };
+          const b = nav.getBoundingClientRect();
+          return { nav: true, bottom: Math.round(b.bottom), altura: window.innerHeight, rolou: window.scrollY,
+                   posicao: getComputedStyle(nav).position };
+        }"""
+    )
+    if not r["nav"] or r["posicao"] != "fixed" or abs(r["bottom"] - r["altura"]) > 1 or r["rolou"] <= 0:
+        raise AssertionError(f"barra inferior fora do pé da tela: {r}")
+    print(f"  barra inferior fixa: pé em {r['bottom']}px de {r['altura']}px, rolou {r['rolou']}px")
+
+
+def conferir_dentro_da_tela(page: Page, seletor: str) -> None:
+    """O elemento cabe inteiro na largura da tela e ocupa quase toda ela (folha)."""
+    r = page.evaluate(
+        "(sel) => { const b = document.querySelector(sel).getBoundingClientRect();"
+        " return { esquerda: Math.round(b.left), direita: Math.round(b.right), largura: window.innerWidth }; }",
+        seletor,
+    )
+    if r["esquerda"] < 0 or r["direita"] > r["largura"] or (r["direita"] - r["esquerda"]) < r["largura"] * 0.85:
+        raise AssertionError(f"{seletor} sai da tela: {r}")
+    print(f"  {seletor} dentro da tela: {r['esquerda']}..{r['direita']} de {r['largura']}px")
+
+
 def capturar(args) -> int:
     temas = parse_temas(args.temas)
     telas = [t.strip() for t in args.telas.split(",") if t.strip()]
@@ -846,7 +885,9 @@ def capturar(args) -> int:
             for tela in telas:
                 page = contexto.new_page()
                 if not args.sem_relogio:
-                    page.clock.set_fixed_time(AGORA)
+                    page.clock.set_fixed_time(AGORA_TARDE if tela == "inicio-tarde" else AGORA)
+                if tela == "agenda-desktop":
+                    page.set_viewport_size({"width": 1280, "height": 800})
                 page.add_init_script(
                     script=f"({SCRIPT_INICIAL})({json.dumps({'token': 'token-falso-capturas', 'user': USUARIO_EU})})"
                 )
@@ -877,6 +918,34 @@ def capturar(args) -> int:
                     elif tela == "mais":
                         page.get_by_role("button", name="Mais").click()
                         page.wait_for_timeout(500)
+                    elif tela in ("inicio-manha", "inicio-tarde"):
+                        if tela == "inicio-tarde":
+                            page.locator(".inicio-depois-toggle").click()
+                        page.locator("#inicio-meu-dia").scroll_into_view_if_needed()
+                        page.evaluate("() => document.querySelector('#inicio-meu-dia').scrollIntoView({ block: 'start' })")
+                        page.evaluate("() => window.scrollBy(0, -16)")
+                        page.wait_for_timeout(300)
+                    elif tela == "habitos-barra":
+                        page.locator(".habit-card .progress").first.wait_for(timeout=8000)
+                        page.evaluate("() => document.querySelector('.habit-card .progress').closest('.habit-card').scrollIntoView({ block: 'center' })")
+                        page.wait_for_timeout(300)
+                    elif tela == "conversa-teclado":
+                        abrir_conversa(page)
+                        page.locator(".inicio-conversa.is-open :is(textarea, input[type=text])").first.focus()
+                        page.wait_for_timeout(300)
+                        if page.locator(".bottom-nav").is_visible():
+                            raise AssertionError("barra inferior à vista com o campo de texto em foco")
+                        print("  campo em foco: a barra inferior saiu")
+                    elif tela == "habitos-rolada":
+                        page.mouse.wheel(0, 1400)
+                        page.evaluate("() => window.scrollBy(0, 1400)")
+                        page.wait_for_timeout(400)
+                        conferir_barra_fixa(page)
+                    elif tela in ("avisos-aberto", "avisos-aberto-habitos"):
+                        page.locator(".notification-bell").first.click()
+                        page.locator(".notification-bell-panel").wait_for(timeout=5000)
+                        page.wait_for_timeout(400)
+                        conferir_dentro_da_tela(page, ".notification-bell-panel")
                     page.screenshot(path=str(saida / nome), full_page=args.pagina_inteira)
                     print(f"ok  {nome}")
                 except Exception as exc:  # segue para a próxima tela
