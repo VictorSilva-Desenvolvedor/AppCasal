@@ -9,6 +9,8 @@
 
 .inicio-page {
   @apply min-h-screen flex flex-col mx-auto w-full max-w-[640px] pb-6;
+  /* O fim da página não fica escondido atrás da barra inferior. */
+  padding-bottom: calc(var(--bottom-nav-h, 0px) + 1.5rem);
   /* Seixos dos atalhos: tons fixos, como as pessoas (não mudam com o tema). */
   --seixo-azul-bg: #dbe7f6;
   --seixo-azul: #2a64a8;
@@ -527,9 +529,12 @@
   color: var(--lagoa-topo-tx);
 }
 
-/* Aberta: folha creme que sobe da lagoa e cobre a tela, o sapo na borda. */
+/* Aberta: folha creme que sobe da lagoa e cobre a tela, o sapo na borda.
+   No celular para acima da barra inferior, que segue à vista (some com o
+   teclado aberto, e aí a folha desce até o pé). */
 .inicio-conversa.is-open {
   @apply fixed inset-0 z-[60] m-0 flex flex-col;
+  bottom: var(--bottom-nav-h, 0px);
   background: var(--lagoa-musgo);
   padding-top: calc(env(safe-area-inset-top, 0px) + 58px);
   animation: inicio-folha-sobe 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);

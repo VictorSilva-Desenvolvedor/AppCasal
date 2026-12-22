@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Icon, IconButton, Modal } from '../../components/ui/index.js';
 import { NotificationBell } from '../../components/layout/NotificationBell.jsx';
+import { BottomNav } from '../../components/layout/BottomNav.jsx';
+import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useToast } from '../../hooks/useToast.js';
@@ -74,6 +76,9 @@ export function InicioPage() {
   const navigate = useNavigate();
   const { isPending, run } = usePendingIds();
   const isDark = theme === 'dark';
+  // A barra inferior do celular também no Início (a casca do resto do app
+  // não envolve esta tela); o "Mais" abre "A casa".
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   // ---- faixa "hoje"
   const [today, setToday] = useState(null);
@@ -321,7 +326,7 @@ export function InicioPage() {
   });
 
   return (
-    <div className="inicio-page">
+    <div className={`inicio-page${isMobile ? ' has-bottom-nav' : ''}`}>
       <div className="inicio-topo">
       <header className="inicio-header">
         <button type="button" className="inicio-couple" onClick={() => setCasaOpen(true)} aria-label="Abrir a casa: módulos e conta">
@@ -511,6 +516,7 @@ export function InicioPage() {
           </>
         )}
       </Modal>
+      {isMobile && <BottomNav moreOpen={casaOpen} onMore={() => setCasaOpen((open) => !open)} />}
     </div>
   );
 }

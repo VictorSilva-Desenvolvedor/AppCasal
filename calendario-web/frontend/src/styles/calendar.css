@@ -184,8 +184,23 @@
    Fica acima da gaveta lateral para o "Mais" abrir e fechar a gaveta. */
 /* Na própria casca (herdado por tudo dentro dela): o :root do tokens.css fica
    fora das camadas e venceria uma regra daqui. */
-.app-shell.has-bottom-nav {
+/* Fica fixa no pé da tela em todas as páginas, inclusive no Início (que não
+   usa a casca): .has-bottom-nav vai na casca e na página do Início. */
+.has-bottom-nav {
   --bottom-nav-h: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Teclado aberto no celular (campo de texto em foco): a barra sai, como no
+   Android, e não empurra o campo para cima; a altura dela vira zero para o
+   conteúdo e os botões flutuantes descerem junto. */
+@media (pointer: coarse) {
+  .has-bottom-nav:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='file'], [type='color']), textarea, select, [contenteditable='true']):focus) {
+    --bottom-nav-h: 0px;
+  }
+
+  .has-bottom-nav:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='file'], [type='color']), textarea, select, [contenteditable='true']):focus) .bottom-nav {
+    display: none;
+  }
 }
 
 .bottom-nav {
