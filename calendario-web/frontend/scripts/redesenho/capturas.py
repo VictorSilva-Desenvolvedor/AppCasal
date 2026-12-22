@@ -67,6 +67,8 @@ TELAS = {
     "watchlist": "/app/watchlist",
     "emocoes": "/app/emocoes",
     "emocao": "/app",  # a folha "Como estou" aberta pelo atalho
+    "emocao-antes": "/app",  # a folha antes de marcar: convite no lugar do pote
+    "emocao-depois": "/app",  # a folha logo depois de marcar: o pote dos dois
     "mais": "/app/habitos",  # a gaveta aberta pelo "Mais" da barra inferior
     "login": "/login",
 }
@@ -638,9 +640,19 @@ def montar_respostas(cor: str, modo: str):
     }
 
 
-def emocoes(query: dict) -> list:
+def emocoes_do_par() -> list:
+    """Emoções da Clara hoje: só aparecem no pote depois que eu marco a minha."""
+    return [
+        {"_id": oid("e31", n), "user": ref(CLARA), "day": HOJE, "period": "manha", "emotion": emocao,
+         "intensity": forca, "reasons": [], "note": "", "team": EQUIPE, "createdAt": iso(HOJE, hora)}
+        for n, (emocao, forca, hora) in enumerate([("calmo", 3, "06:40"), ("grato", 4, "07:10"), ("cansado", 2, "07:50")], 1)
+    ]
+
+
+def emocoes(query: dict, gravadas: list | None = None) -> list:
     """Com período na consulta (pergunta da folha de emoções), devolve uma
-    anotação para a folha não subir sozinha. Sem período: lista vazia."""
+    anotação para a folha não subir sozinha. Sem período: as emoções do par
+    mais as que esta captura gravou, filtradas por pessoa e dia."""
     if "period" in query:
         return [{
             "_id": oid("e30", 1),
@@ -653,7 +665,12 @@ def emocoes(query: dict) -> list:
             "team": EQUIPE,
             "createdAt": iso(HOJE, "07:30"),
         }]
-    return []
+    lista = emocoes_do_par() + list(gravadas or [])
+    if "user" in query:
+        lista = [e for e in lista if e["user"]["_id"] == query["user"][0]]
+    if "day" in query:
+        lista = [e for e in lista if e["day"] == query["day"][0]]
+    return lista
 
 
 def responder(route: Route, status: int, corpo) -> None:
@@ -666,6 +683,7 @@ def responder(route: Route, status: int, corpo) -> None:
 
 def instalar_rotas(page: Page, cor: str, modo: str, faltas: set) -> None:
     respostas = montar_respostas(cor, modo)
+    gravadas: list = []  # emoções marcadas nesta página (POST /emotion-entries)
 
     def tratar(route: Route) -> None:
         req = route.request
@@ -684,7 +702,15 @@ def instalar_rotas(page: Page, cor: str, modo: str, faltas: set) -> None:
             return
 
         if metodo == "GET" and caminho == "/emotion-entries":
-            responder(route, 200, emocoes(query))
+            responder(route, 200, emocoes(query, gravadas))
+            return
+
+        if metodo == "POST" and caminho == "/emotion-entries":
+            corpo = json.loads(req.post_data or "{}")
+            nova = {**corpo, "_id": oid("e32", len(gravadas) + 1), "user": ref(VICTOR), "team": EQUIPE,
+                    "createdAt": iso(HOJE, "08:12")}
+            gravadas.append(nova)
+            responder(route, 201, nova)
             return
 
         chave = (metodo, caminho)
@@ -837,9 +863,17 @@ def capturar(args) -> int:
                     if tela == "conversa":
                         abrir_conversa(page)
                         page.wait_for_timeout(300)
-                    elif tela == "emocao":
+                    elif tela in ("emocao", "emocao-antes"):
                         page.get_by_role("button", name="Como estou").click()
                         page.wait_for_timeout(500)
+                    elif tela == "emocao-depois":
+                        page.get_by_role("button", name="Como estou").click()
+                        page.wait_for_timeout(400)
+                        page.locator(".emotion-category-btn").first.click()
+                        page.get_by_role("button", name="Continuar").click()
+                        page.get_by_role("button", name="Salvar").click()
+                        page.get_by_role("button", name="Pronto").wait_for()
+                        page.wait_for_timeout(600)
                     elif tela == "mais":
                         page.get_by_role("button", name="Mais").click()
                         page.wait_for_timeout(500)

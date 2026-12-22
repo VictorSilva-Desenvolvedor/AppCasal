@@ -732,6 +732,10 @@
   color: var(--lagoa-musgo-tx);
 }
 
+.inicio-emocao-pote {
+  @apply flex justify-center mt-4;
+}
+
 .inicio-emocao-history {
   @apply text-sm text-center m-0 mt-4;
 }

@@ -7,6 +7,8 @@ import {
   periodSlot,
   shouldAskEmotion,
   radiusForIntensity,
+  describeJar,
+  todayJar,
   formatDayLabel,
   groupEntriesByDay,
   mostIntenseEntry,
@@ -183,6 +185,50 @@ describe('predominantEmotion', () => {
 describe('radiusForIntensity', () => {
   test('diâmetro cresce de 16 a 40 px com a intensidade', () => {
     expect([1, 2, 3, 4, 5].map((i) => radiusForIntensity(i) * 2)).toEqual([16, 22, 28, 34, 40]);
+  });
+});
+
+describe('todayJar', () => {
+  const hoje = '2026-12-22';
+  const minha = (emotion, day = hoje) => ({ _id: `eu-${emotion}-${day}`, emotion, intensity: 3, day, user: { _id: 'eu', name: 'Victor' } });
+  const dela = (emotion, day = hoje) => ({ _id: `ela-${emotion}-${day}`, emotion, intensity: 3, day, user: 'ela' });
+
+  test('quem marcou hoje ve o pote com as emocoes dos dois', () => {
+    const jar = todayJar({ entries: [minha('feliz'), dela('triste'), dela('calmo', '2026-12-21')], userId: 'eu', dayKey: hoje });
+    expect(jar.visible).toBe(true);
+    expect(jar.entries.map((e) => e._id)).toEqual(['eu-feliz-2026-12-22', 'ela-triste-2026-12-22']);
+  });
+
+  test('quem nao marcou hoje ve o convite e nenhuma emocao do par', () => {
+    const jar = todayJar({ entries: [dela('triste'), minha('feliz', '2026-12-21')], userId: 'eu', dayKey: hoje });
+    expect(jar.visible).toBe(false);
+    expect(jar.entries).toEqual([]);
+  });
+
+  test('aceita o usuario do registro como id ou como objeto', () => {
+    expect(todayJar({ entries: [dela('triste')], userId: 'ela', dayKey: hoje }).visible).toBe(true);
+    expect(todayJar({ entries: [minha('feliz')], userId: 'eu', dayKey: hoje }).visible).toBe(true);
+  });
+
+  test('sem usuario ou sem registros nao mostra o pote', () => {
+    expect(todayJar({ entries: [minha('feliz')], userId: undefined, dayKey: hoje }).visible).toBe(false);
+    expect(todayJar({ entries: [], userId: 'eu', dayKey: hoje }).visible).toBe(false);
+  });
+});
+
+describe('describeJar', () => {
+  test('descreve pote vazio', () => {
+    expect(describeJar([])).toBe('Pote vazio, nenhum registro hoje');
+  });
+
+  test('usa singular com um unico registro', () => {
+    expect(describeJar([entry('feliz')])).toBe('Pote de vocês dois com 1 registro de hoje: 1 de Feliz');
+  });
+
+  test('agrupa por emocao e ordena pela contagem', () => {
+    expect(describeJar([entry('ansioso'), entry('feliz'), entry('feliz')])).toBe(
+      'Pote de vocês dois com 3 registros de hoje: 2 de Feliz, 1 de Ansioso'
+    );
   });
 });
 

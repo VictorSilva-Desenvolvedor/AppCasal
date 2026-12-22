@@ -13,6 +13,7 @@ import { EmotionDaySummary } from './EmotionDaySummary.jsx';
 import { EmotionHistoryList } from './EmotionHistoryList.jsx';
 import { EmotionDeleteConfirmDialog } from './EmotionDeleteConfirmDialog.jsx';
 import { EmotionDetailCard } from './EmotionDetailCard.jsx';
+import { PoteDoDia } from './PoteDoDia.jsx';
 import { PERIOD_ICONS, PERIOD_LABELS, PERIOD_QUESTIONS, groupEntriesByDay } from './emocoesUtils.js';
 
 // A janela de "Desfazer" precisa ser menor que a folga do DELETE real: o toast
@@ -30,6 +31,8 @@ export function EmocoesPage() {
   const [activeTab, setActiveTab] = useState('hoje');
   const [viewScope, setViewScope] = useState(() => user?._id ?? null);
   const [entries, setEntries] = useState([]);
+  // Registros de hoje dos dois, para o pote (só aparece para quem já marcou).
+  const [dayEntries, setDayEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -78,6 +81,21 @@ export function EmocoesPage() {
   useEffect(() => {
     reloadEntries({ showLoader: true });
   }, [reloadEntries]);
+
+  const jarSeqRef = useRef(0);
+  const reloadJar = useCallback(async () => {
+    const seq = ++jarSeqRef.current;
+    try {
+      const data = await api.getEmotionEntries({ day: todayKey });
+      if (seq === jarSeqRef.current) setDayEntries(data);
+    } catch (err) {
+      console.error('Falha ao carregar o pote do dia', err);
+    }
+  }, [todayKey]);
+
+  useEffect(() => {
+    reloadJar();
+  }, [reloadJar]);
 
   // Ao sair da tela o "Desfazer" deixa de ser alcançável, então os deletes
   // ainda em espera são efetivados na hora — sem isso ficavam timers órfãos
@@ -154,7 +172,7 @@ export function EmocoesPage() {
   }
 
   async function handleSaved() {
-    await reloadEntries();
+    await Promise.all([reloadEntries(), reloadJar()]);
     showToast('Emoção registrada', 'success');
     handleCloseSheet();
   }
@@ -186,6 +204,7 @@ export function EmocoesPage() {
     // dispara depois de DELETE_GRACE_MS, então o servidor ainda tem o registro
     // intacto (evita reinserir um doc "stale" se ele foi editado em paralelo).
     reloadEntries();
+    reloadJar();
   }
 
   function handleConfirmDelete() {
@@ -194,6 +213,7 @@ export function EmocoesPage() {
     setDeleteTarget(null);
     // Otimista: some da UI na hora; o DELETE real só é chamado se "Desfazer" não for clicado a tempo.
     setEntries((prev) => prev.filter((e) => e._id !== entry._id));
+    setDayEntries((prev) => prev.filter((e) => e._id !== entry._id));
     showToast('Registro removido', 'info', {
       duration: UNDO_TOAST_MS,
       action: { label: 'Desfazer', onClick: () => handleUndoDelete(entry._id) },
@@ -212,6 +232,7 @@ export function EmocoesPage() {
 
   function handleEntryUpdated(updatedEntry) {
     setEntries((prev) => prev.map((e) => (e._id === updatedEntry._id ? updatedEntry : e)));
+    setDayEntries((prev) => prev.map((e) => (e._id === updatedEntry._id ? updatedEntry : e)));
   }
 
   return (
@@ -272,6 +293,8 @@ export function EmocoesPage() {
           </span>
 
           <h1 className="emotion-hero-question">{PERIOD_QUESTIONS[period]}</h1>
+
+          <PoteDoDia entries={dayEntries} userId={user?._id} dayKey={todayKey} partnerName={otherUser?.name} />
 
           {isMyView ? (
             <button type="button" className="emotion-fab" onClick={handleOpenSheet} aria-label="Registrar emoção">

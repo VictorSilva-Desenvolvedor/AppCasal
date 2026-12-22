@@ -70,6 +70,36 @@ export function radiusForIntensity(intensity) {
   return 5 + intensity * 3;
 }
 
+function entryUserId(entry) {
+  return String(entry.user?._id ?? entry.user ?? '');
+}
+
+// O pote do dia junta as emoções dos dois, mas só abre para quem já marcou a
+// sua hoje: quem não marcou recebe `visible: false` e nenhuma emoção do par.
+export function todayJar({ entries, userId, dayKey }) {
+  const today = entries.filter((entry) => entry.day === dayKey);
+  const marked = Boolean(userId) && today.some((entry) => entryUserId(entry) === String(userId));
+  return marked ? { visible: true, entries: today } : { visible: false, entries: [] };
+}
+
+// Alternativa textual do pote: as bolinhas são só <span> coloridos, então sem
+// isto um leitor de tela não tem nada pra anunciar. Ordena por contagem e
+// depois por rótulo, pra leitura ser estável.
+export function describeJar(entries) {
+  if (!entries.length) return 'Pote vazio, nenhum registro hoje';
+
+  const counts = new Map();
+  entries.forEach((entry) => counts.set(entry.emotion, (counts.get(entry.emotion) || 0) + 1));
+
+  const parts = [...counts.entries()]
+    .map(([key, count]) => ({ count, label: EMOTIONS[key]?.label || key }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .map(({ count, label }) => `${count} de ${label}`);
+
+  const total = `${entries.length} ${entries.length === 1 ? 'registro' : 'registros'} de hoje`;
+  return `Pote de vocês dois com ${total}: ${parts.join(', ')}`;
+}
+
 export function mostIntenseEntry(entries) {
   if (!entries.length) return null;
   return [...entries].sort((a, b) => b.intensity - a.intensity)[0];
