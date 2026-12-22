@@ -291,9 +291,12 @@ export function HabitCard({
         <IconButton aria-label="Ver histórico" onClick={() => onViewHistory(habit)}>
           <Icon name="calendar" />
         </IconButton>
-        <IconButton aria-label="Editar hábito" onClick={() => onEdit(habit)}>
-          <Icon name="settings" />
-        </IconButton>
+        {/* Editar continua só com quem criou (o servidor recusa o resto). */}
+        {String(habit.createdBy?._id ?? habit.createdBy) === String(currentUserId) && (
+          <IconButton aria-label="Editar hábito" onClick={() => onEdit(habit)}>
+            <Icon name="settings" />
+          </IconButton>
+        )}
         {isArchived ? (
           <>
             <IconButton aria-label="Restaurar hábito" loading={pending} onClick={() => onUnarchive(habit)}>
@@ -313,9 +316,16 @@ export function HabitCard({
             Apagar rotina
           </Button>
         ) : (
-          <IconButton aria-label="Arquivar hábito" loading={pending} onClick={() => onArchive(habit)}>
-            <Icon name="archive" />
-          </IconButton>
+          <>
+            <IconButton aria-label="Arquivar hábito" loading={pending} onClick={() => onArchive(habit)}>
+              <Icon name="archive" />
+            </IconButton>
+            {/* Apagar ao lado de arquivar, para o hábito de qualquer um do
+                casal (22/12/2026). Confirma antes, como no arquivado. */}
+            <IconButton className="icon-btn-danger" aria-label="Apagar hábito" loading={pending} onClick={() => onDelete(habit)}>
+              <Icon name="trash" />
+            </IconButton>
+          </>
         )}
       </div>
     </div>

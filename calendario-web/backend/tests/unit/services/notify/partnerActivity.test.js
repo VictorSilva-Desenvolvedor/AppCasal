@@ -3,7 +3,7 @@ const { classify, KINDS } = require('../../../../src/services/notify/partnerActi
 
 describe('classify (UC9)', () => {
   test('ações do dia a dia entram no agrupado', () => {
-    for (const kind of ['habit-checkin', 'expense', 'income', 'bill-paid', 'event-created', 'event-deleted', 'watchlist-added', 'watchlist-rated', 'goal-created', 'month-closed', 'habit-created', 'routine-created']) {
+    for (const kind of ['habit-checkin', 'expense', 'income', 'bill-paid', 'event-created', 'event-deleted', 'watchlist-added', 'watchlist-rated', 'goal-created', 'month-closed', 'habit-created', 'habit-deleted', 'routine-created']) {
       expect([kind, classify({ kind, actorId: 'a' })]).toEqual([kind, 'grouped']);
     }
   });

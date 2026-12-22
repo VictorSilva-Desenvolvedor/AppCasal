@@ -131,13 +131,16 @@ describe('arquivar e apagar de vez', () => {
     expect(await HabitCheckin.countDocuments({ habit: habit._id })).toBe(2);
   });
 
-  test('apagar de vez exige arquivar antes', async () => {
+  // 22/12/2026: apagar fica ao lado de arquivar (o dono pediu "apagar além
+  // de arquivar"); não precisa mais arquivar antes.
+  test('apagar de vez um hábito ativo leva o hábito e as marcações', async () => {
     const habit = await habitWithCheckins();
 
     const res = await request(app).delete(`/api/habits/${habit._id}/permanent`).set(meAuth);
 
-    expect(res.status).toBe(400);
-    expect(await Habit.countDocuments()).toBe(1);
+    expect(res.status).toBe(204);
+    expect(await Habit.findById(habit._id)).toBeNull();
+    expect(await HabitCheckin.countDocuments({ habit: habit._id })).toBe(0);
   });
 
   test('apagar de vez um hábito arquivado leva o hábito e as marcações', async () => {
@@ -149,5 +152,93 @@ describe('arquivar e apagar de vez', () => {
     expect(res.status).toBe(204);
     expect(await Habit.findById(habit._id)).toBeNull();
     expect(await HabitCheckin.countDocuments({ habit: habit._id })).toBe(0);
+  });
+});
+
+// Hábitos do par (22/12/2026): qualquer pessoa do casal cria para o outro,
+// arquiva, reativa e apaga o hábito que o outro criou; quem criou é avisado
+// quando o par apaga.
+describe('hábito criado pelo par', () => {
+  const HabitCheckin = require('../../../src/models/HabitCheckin');
+  const { waitForPartnerFact, countPartnerFactsAfterWait } = require('../../helpers/waitFor');
+
+  function partnerHabit(extra = {}) {
+    return Habit.create({ name: 'Yoga', type: 'individual', owner: partner._id, createdBy: partner._id, team: 'principal', ...extra });
+  }
+
+  test('criar um hábito individual para o par', async () => {
+    const res = await create({ name: 'Remédio', type: 'individual', owner: partner._id.toString() });
+
+    expect(res.status).toBe(201);
+    expect(res.body.owner._id).toBe(String(partner._id));
+    expect(res.body.createdBy._id).toBe(String(me._id));
+  });
+
+  test('criar para alguém de fora do casal é recusado', async () => {
+    const stranger = await User.create({ name: 'Outro', password: 'senha123', team: 'teste' });
+
+    const res = await create({ name: 'Remédio', type: 'individual', owner: stranger._id.toString() });
+
+    expect(res.status).toBe(400);
+    expect(await Habit.countDocuments()).toBe(0);
+  });
+
+  test('arquivar o hábito do par', async () => {
+    const habit = await partnerHabit();
+
+    const res = await request(app).delete(`/api/habits/${habit._id}`).set(meAuth);
+
+    expect(res.status).toBe(200);
+    expect((await Habit.findById(habit._id)).active).toBe(false);
+  });
+
+  test('reativar o hábito do par', async () => {
+    const habit = await partnerHabit({ active: false });
+
+    const res = await request(app).put(`/api/habits/${habit._id}`).set(meAuth).send({ active: true });
+
+    expect(res.status).toBe(200);
+    expect((await Habit.findById(habit._id)).active).toBe(true);
+  });
+
+  test('editar o hábito do par continua só com quem criou', async () => {
+    const habit = await partnerHabit();
+
+    const res = await request(app).put(`/api/habits/${habit._id}`).set(meAuth).send({ name: 'Pilates' });
+
+    expect(res.status).toBe(403);
+    expect((await Habit.findById(habit._id)).name).toBe('Yoga');
+  });
+
+  test('apagar o hábito do par leva o hábito e as marcações e avisa quem criou', async () => {
+    const habit = await partnerHabit();
+    await HabitCheckin.create({ habit: habit._id, user: partner._id, day: '2026-12-01', team: 'principal' });
+
+    const res = await request(app).delete(`/api/habits/${habit._id}/permanent`).set(meAuth);
+
+    expect(res.status).toBe(204);
+    expect(await Habit.findById(habit._id)).toBeNull();
+    expect(await HabitCheckin.countDocuments({ habit: habit._id })).toBe(0);
+    const { fact } = await waitForPartnerFact({ recipient: partner._id, kind: 'habit-deleted' });
+    expect(fact.name).toBe('Yoga');
+    expect(await countPartnerFactsAfterWait({ recipient: me._id })).toBe(0);
+  });
+
+  test('apagar o próprio hábito não avisa ninguém', async () => {
+    const habit = await Habit.create({ name: 'Ler', type: 'casal', createdBy: me._id, team: 'principal' });
+
+    await request(app).delete(`/api/habits/${habit._id}/permanent`).set(meAuth);
+
+    expect(await countPartnerFactsAfterWait({ kind: 'habit-deleted' })).toBe(0);
+  });
+
+  test('hábito de outro casal continua fora de alcance', async () => {
+    const stranger = await User.create({ name: 'Outro', password: 'senha123', team: 'teste' });
+    const habit = await Habit.create({ name: 'Deles', type: 'casal', createdBy: stranger._id, team: 'teste' });
+
+    const res = await request(app).delete(`/api/habits/${habit._id}/permanent`).set(meAuth);
+
+    expect(res.status).toBe(404);
+    expect(await Habit.countDocuments()).toBe(1);
   });
 });

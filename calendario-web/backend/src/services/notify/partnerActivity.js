@@ -39,6 +39,7 @@ const KINDS = {
   'month-reopened': { route: 'grouped', one: 'mês reaberto', many: 'meses reabertos' },
   'finance-import': { route: 'grouped', one: 'importação de planilha', many: 'importações de planilha' },
   'habit-created': { route: 'grouped', one: 'hábito novo', many: 'hábitos novos' },
+  'habit-deleted': { route: 'grouped', one: 'hábito apagado', many: 'hábitos apagados', gone: true },
   'routine-created': { route: 'grouped', one: 'rotina nova', many: 'rotinas novas' },
   // Imediato: o tipo próprio
   'task-for-you': { route: 'immediate', type: 'E.tarefa-para-voce' },

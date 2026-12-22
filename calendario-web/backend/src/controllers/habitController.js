@@ -1,4 +1,5 @@
 const Habit = require('../models/Habit');
+const User = require('../models/User');
 const HabitCheckin = require('../models/HabitCheckin');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 const { partnerDid } = require('../services/notify/partnerActivity');
@@ -143,6 +144,10 @@ async function create(req, res) {
   if (type === 'individual' && !owner) {
     return res.status(400).json({ message: 'Hábitos individuais precisam de um dono' });
   }
+  // O dono pode ser o par (criar hábito para o outro), mas só alguém do casal.
+  if (type === 'individual' && !(await User.exists({ _id: owner, team: req.userTeam }))) {
+    return res.status(400).json({ message: 'O dono do hábito precisa ser do casal' });
+  }
 
   const validSubtasks = Array.isArray(subtasks) ? subtasks.filter((s) => s && s.label && s.label.trim()) : [];
   if (type === 'colaborativo' && validSubtasks.length === 0) {
@@ -191,10 +196,14 @@ async function create(req, res) {
   await partnerDid({ actorId: req.userId, kind: 'habit-created', name: habit.name, itemType: 'Habit', itemId: habit._id, link: '/app/habitos' });
 }
 
+// Só reativar (o "Restaurar" dos arquivados): pedido com `active: true` e
+// nada mais. Vale para qualquer pessoa do casal, como arquivar (22/12/2026).
+const onlyRestores = (body) => Object.keys(body || {}).every((k) => k === 'active') && body.active === true;
+
 async function update(req, res) {
   const habit = await Habit.findById(req.params.id);
   if (!habit || String(habit.team) !== req.userTeam) return res.status(404).json({ message: 'Hábito não encontrado' });
-  if (String(habit.createdBy) !== req.userId) {
+  if (String(habit.createdBy) !== req.userId && !onlyRestores(req.body)) {
     const err = new Error('Você só pode editar hábitos que você criou');
     err.status = 403;
     throw err;
@@ -313,11 +322,7 @@ async function update(req, res) {
 async function archive(req, res) {
   const habit = await Habit.findById(req.params.id);
   if (!habit || String(habit.team) !== req.userTeam) return res.status(404).json({ message: 'Hábito não encontrado' });
-  if (String(habit.createdBy) !== req.userId) {
-    const err = new Error('Você só pode arquivar hábitos que você criou');
-    err.status = 403;
-    throw err;
-  }
+  // Qualquer pessoa do casal arquiva, inclusive o hábito que o par criou.
   const routine = await activeRoutineOf(habit);
   if (routine) throw lockedError(routine);
 
@@ -343,14 +348,8 @@ async function archive(req, res) {
 async function remove(req, res) {
   const habit = await Habit.findById(req.params.id);
   if (!habit || String(habit.team) !== req.userTeam) return res.status(404).json({ message: 'Hábito não encontrado' });
-  if (String(habit.createdBy) !== req.userId) {
-    const err = new Error('Você só pode excluir hábitos que você criou');
-    err.status = 403;
-    throw err;
-  }
-  if (habit.active) {
-    return res.status(400).json({ message: 'Arquive o hábito antes de excluí-lo permanentemente' });
-  }
+  // Qualquer pessoa do casal apaga, inclusive o hábito que o par criou, e
+  // sem precisar arquivar antes (22/12/2026: "apagar além de arquivar").
   // O hábito de uma rotina guarda o histórico dela: nunca sai de vez.
   if (habit.routine) {
     return res.status(409).json({ message: 'Este hábito guarda o histórico de uma rotina e não pode ser excluído' });
@@ -371,6 +370,11 @@ async function remove(req, res) {
   await habitChanged(req, habit, 'deleted');
 
   res.status(204).send();
+
+  // Quem criou fica sabendo quando o par apaga (agrupado "o par fez").
+  if (String(habit.createdBy) !== req.userId) {
+    await partnerDid({ actorId: req.userId, recipientId: habit.createdBy, kind: 'habit-deleted', name: habit.name, itemType: 'Habit', itemId: habit._id, link: '/app/habitos' });
+  }
 }
 
 async function freeze(req, res) {
