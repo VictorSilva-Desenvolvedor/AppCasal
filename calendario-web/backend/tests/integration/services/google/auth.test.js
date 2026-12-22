@@ -99,6 +99,17 @@ test('código inválido não conecta', async () => {
   expect(await GoogleLink.findOne({ user: victor._id, status: 'connected' })).toBeNull();
 });
 
+test('sem a caixinha da agenda marcada, recusa e não conecta (nem estraga a conexão de antes)', async () => {
+  google.addAccount({ code: 'cod-sem-agenda', email: 'victor@gmail.com', sub: 'sub-victor', scope: 'openid email' });
+  await expect(auth.exchangeCode({ code: 'cod-sem-agenda', ...actor(victor) })).rejects.toMatchObject({ code: 'GOOGLE_SCOPE_MISSING' });
+  expect(await GoogleLink.findOne({ user: victor._id })).toBeNull();
+
+  await auth.exchangeCode({ code: 'cod-victor', ...actor(victor) });
+  google.addAccount({ code: 'cod-sem-agenda-2', email: 'victor@gmail.com', sub: 'sub-victor', scope: 'openid email' });
+  await expect(auth.exchangeCode({ code: 'cod-sem-agenda-2', ...actor(victor) })).rejects.toMatchObject({ code: 'GOOGLE_SCOPE_MISSING' });
+  expect(await GoogleLink.findOne({ user: victor._id })).toMatchObject({ status: 'connected', email: 'victor@gmail.com' });
+});
+
 test('reconectar com outra conta Google esquece a agenda antiga', async () => {
   await auth.exchangeCode({ code: 'cod-victor', ...actor(victor) });
   await GoogleLink.updateOne({ user: victor._id }, { calendarId: 'agenda-velha' });

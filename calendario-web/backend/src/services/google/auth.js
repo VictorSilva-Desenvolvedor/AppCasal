@@ -7,7 +7,7 @@ const GoogleLink = require('../../models/GoogleLink');
 const GoogleEventLink = require('../../models/GoogleEventLink');
 const transport = require('./transport');
 const { encrypt, decrypt } = require('./crypto');
-const { requireConfig, isGoogleEnabled, disabledError, SCOPES } = require('./config');
+const { requireConfig, isGoogleEnabled, disabledError, SCOPES, CALENDAR_SCOPE } = require('./config');
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -94,7 +94,9 @@ async function tokenRequest(form) {
   });
 }
 
-// Troca o código do retorno do Google pelos tokens e grava a conexão. Outra
+// Troca o código do retorno do Google pelos tokens e grava a conexão. Se a
+// pessoa desmarcou a agenda na tela do Google, a permissão não vem: recusa
+// (GOOGLE_SCOPE_MISSING) sem mexer na conexão que já havia. Outra
 // conta Google na mesma pessoa: esquece a agenda e os envios antigos (a
 // agenda velha fica na conta velha; tudo é reenviado para a nova).
 async function exchangeCode({ code, userId, team }) {
@@ -102,6 +104,9 @@ async function exchangeCode({ code, userId, team }) {
   const { status, body } = await tokenRequest({ code, grant_type: 'authorization_code', redirect_uri: config.redirectUri });
   if (status !== 200 || !body?.access_token) {
     throw codedError('GOOGLE_EXCHANGE_FAILED', `O Google recusou a conexão (${body?.error || status})`, 502);
+  }
+  if (!String(body.scope || '').split(' ').includes(CALENDAR_SCOPE)) {
+    throw codedError('GOOGLE_SCOPE_MISSING', 'A permissão da agenda não foi dada', 400);
   }
   const claims = readIdToken(body.id_token);
   const previous = await GoogleLink.findOne({ user: userId });

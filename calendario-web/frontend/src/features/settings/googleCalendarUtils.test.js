@@ -61,6 +61,7 @@ describe('googleReturnMessage', () => {
     expect(googleReturnMessage('ok')).toBe('Google Agenda conectado.');
     expect(googleReturnMessage('cancelado')).toBe('Conexão cancelada no Google.');
     expect(googleReturnMessage('erro')).toBe('Não deu para conectar o Google Agenda. Tente de novo.');
+    expect(googleReturnMessage('sem-permissao')).toBe('Faltou marcar a permissão da agenda. Conecte de novo e marque todas as caixinhas.');
     expect(googleReturnMessage(null)).toBe(null);
   });
 });

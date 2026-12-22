@@ -56,9 +56,10 @@ export function googleStatusText(data, { now = new Date(), native = false } = {}
   return { headline, lines, action, partner };
 }
 
-// A volta do Google para Configurações (?google=ok|cancelado|erro).
+// A volta do Google para Configurações (?google=ok|cancelado|erro|sem-permissao).
 export function googleReturnMessage(result) {
   if (result === 'ok') return 'Google Agenda conectado.';
+  if (result === 'sem-permissao') return 'Faltou marcar a permissão da agenda. Conecte de novo e marque todas as caixinhas.';
   if (result === 'cancelado') return 'Conexão cancelada no Google.';
   if (result === 'erro') return 'Não deu para conectar o Google Agenda. Tente de novo.';
   return null;

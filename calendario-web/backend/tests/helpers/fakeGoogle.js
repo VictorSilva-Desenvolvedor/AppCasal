@@ -16,6 +16,10 @@ const transport = require('../../src/services/google/transport');
 
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const DRIVE_GRANT = `openid email ${DRIVE_SCOPE}`;
+// Padrão de `addAccount`: a pessoa marcou a caixinha da agenda. Para imitar
+// quem desmarcou, passe `scope: 'openid email'`.
+const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created';
+const CALENDAR_GRANT = `openid email ${CALENDAR_SCOPE}`;
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 
 const TEST_ENV = {
@@ -51,7 +55,7 @@ function createFake() {
   const api = {
     calls,
     calendars,
-    addAccount({ code, email, sub, scope = 'openid email' }) {
+    addAccount({ code, email, sub, scope = CALENDAR_GRANT }) {
       accounts.set(code, { email, sub, scope });
     },
     driveFiles(sub = null) {
@@ -245,4 +249,4 @@ function uninstall() {
   clearEnv();
 }
 
-module.exports = { install, uninstall, setEnv, clearEnv, TEST_ENV, DRIVE_SCOPE, DRIVE_GRANT, FOLDER_MIME };
+module.exports = { install, uninstall, setEnv, clearEnv, TEST_ENV, DRIVE_SCOPE, DRIVE_GRANT, CALENDAR_SCOPE, CALENDAR_GRANT, FOLDER_MIME };

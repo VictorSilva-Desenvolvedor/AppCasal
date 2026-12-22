@@ -81,6 +81,15 @@ test('UC19: retorno com marca inválida ou vencida é recusado', async () => {
   expect(await GoogleLink.countDocuments({ status: 'connected' })).toBe(0);
 });
 
+test('voltar sem a permissão da agenda leva a Configurações com "sem-permissao" e não conecta', async () => {
+  google.addAccount({ code: 'cod-sem-agenda', email: 'victor@gmail.com', sub: 'sub-victor', scope: 'openid email' });
+  const state = await stateFor();
+  const res = await request(app).get('/api/google/callback').query({ code: 'cod-sem-agenda', state });
+  expect(res.status).toBe(302);
+  expect(res.headers.location).toBe('https://app.teste/app/configuracoes?google=sem-permissao');
+  expect(await GoogleLink.countDocuments({ status: 'connected' })).toBe(0);
+});
+
 test('quem recusou no Google volta com "cancelado"', async () => {
   const state = await stateFor();
   const res = await request(app).get('/api/google/callback').query({ error: 'access_denied', state });

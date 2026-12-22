@@ -67,7 +67,7 @@ async function callback(req, res) {
     return res.redirect(backToSettings('ok'));
   } catch (err) {
     console.error('[google] retorno recusado:', err.message);
-    return res.redirect(backToSettings('erro'));
+    return res.redirect(backToSettings(err.code === 'GOOGLE_SCOPE_MISSING' ? 'sem-permissao' : 'erro'));
   }
 }
 

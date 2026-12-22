@@ -26,7 +26,7 @@ export function GoogleCalendarCard() {
 
   useEffect(() => {
     load();
-    // A volta do Google: ?google=ok|cancelado|erro. Mostra e limpa o endereço.
+    // A volta do Google: ?google=ok|cancelado|erro|sem-permissao. Mostra e limpa o endereço.
     const params = new URLSearchParams(window.location.search);
     const message = googleReturnMessage(params.get('google'));
     if (message) {

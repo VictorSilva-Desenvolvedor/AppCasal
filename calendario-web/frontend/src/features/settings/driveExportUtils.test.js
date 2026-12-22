@@ -53,7 +53,7 @@ describe('driveStatusText', () => {
 describe('driveReturnMessage', () => {
   it('traduz a volta do Google', () => {
     expect(driveReturnMessage('ok')).toBe('Google Drive conectado.');
-    expect(driveReturnMessage('sem-permissao')).toMatch(/permissão do Drive/);
+    expect(driveReturnMessage('sem-permissao')).toBe('Faltou marcar a permissão do Drive. Conecte de novo e marque todas as caixinhas.');
     expect(driveReturnMessage('cancelado')).toBe('Conexão cancelada no Google.');
     expect(driveReturnMessage('erro')).toMatch(/Não deu/);
     expect(driveReturnMessage(null)).toBe(null);

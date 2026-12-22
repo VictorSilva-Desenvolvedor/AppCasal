@@ -39,7 +39,7 @@ export function driveStatusText(data, { now = new Date(), native = false } = {})
 // A volta do Google para Configurações (?drive=ok|cancelado|erro|sem-permissao).
 export function driveReturnMessage(result) {
   if (result === 'ok') return 'Google Drive conectado.';
-  if (result === 'sem-permissao') return 'Faltou marcar a permissão do Drive na tela do Google. Conecte de novo e deixe marcada.';
+  if (result === 'sem-permissao') return 'Faltou marcar a permissão do Drive. Conecte de novo e marque todas as caixinhas.';
   if (result === 'cancelado') return 'Conexão cancelada no Google.';
   if (result === 'erro') return 'Não deu para conectar o Google Drive. Tente de novo.';
   return null;

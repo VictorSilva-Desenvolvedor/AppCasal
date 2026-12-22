@@ -3,7 +3,8 @@
 // cartão diz que ainda não foi configurada.
 const REQUIRED = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI', 'GOOGLE_TOKEN_KEY'];
 
-const SCOPES = ['openid', 'email', 'https://www.googleapis.com/auth/calendar.app.created'];
+const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created';
+const SCOPES = ['openid', 'email', CALENDAR_SCOPE];
 
 function googleConfig(env = process.env) {
   if (REQUIRED.some((key) => !env[key])) return null;
@@ -38,4 +39,4 @@ function requireConfig(env = process.env) {
   return config;
 }
 
-module.exports = { googleConfig, isGoogleEnabled, requireConfig, disabledError, SCOPES };
+module.exports = { googleConfig, isGoogleEnabled, requireConfig, disabledError, SCOPES, CALENDAR_SCOPE };
