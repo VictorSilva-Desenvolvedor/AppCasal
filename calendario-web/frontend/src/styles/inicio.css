@@ -1,8 +1,10 @@
 /*
   @layer components — tela inicial (o dia, atalhos e a conversa com o robô).
-  Visual da Lagoa (docs/tasks/redesenho): topo curvo no musgo do tema com o
-  casal, a saudação e o sapo numa vitória-régia; "Hoje" em cartões; atalhos
-  redondos como seixos; a conversa vira uma folha creme que sobe da lagoa.
+  Visual da Lagoa (docs/tasks/redesenho). Desde 22/12/2026 a conversa vem
+  primeiro: topo curvo e enxuto no musgo (casal, saudação, progresso); o
+  cartão da conversa sobe por cima da borda do topo, com o sapo sentado na
+  vitória-régia; depois "Meu dia" e os atalhos em seixos. "Ver tudo" abre a
+  conversa inteira numa folha creme que cobre a tela.
 */
 
 .inicio-page {
@@ -36,7 +38,8 @@
     var(--lagoa-musgo);
   color: var(--lagoa-topo-tx);
   border-radius: 0 0 44px 44px;
-  padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 1.1rem 1.4rem;
+  /* Embaixo sobra espaço para o sapo e o cartão da conversa subirem. */
+  padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 1.1rem 4.25rem;
 }
 
 @media (min-width: 640px) {
@@ -111,75 +114,32 @@
 }
 
 .inicio-day {
-  @apply flex items-center gap-1.5 mt-2;
-}
-
-.inicio-day-text {
-  @apply flex flex-col items-start gap-1.5 flex-1 min-w-0;
+  @apply flex flex-col gap-3 mt-3 px-1;
 }
 
 .inicio-date {
-  @apply m-0 flex flex-col;
+  @apply m-0;
   font-family: var(--font-display);
   color: var(--lagoa-topo-tx);
-  font-size: clamp(1.7rem, 8vw, 2rem);
+  font-size: 1.55rem;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .inicio-date-day {
-  @apply text-[1.15rem] font-semibold mt-1;
-  line-height: 1.2;
-}
-
-.inicio-date-day::first-letter {
-  text-transform: uppercase;
-}
-
-.inicio-summary {
-  @apply m-0 text-sm font-bold;
+  @apply text-[1.05rem] font-semibold;
   color: var(--lagoa-topo-mu);
 }
 
-.inicio-confira {
-  @apply text-sm font-extrabold rounded-full px-4 cursor-pointer border-none;
-  background: var(--lagoa-vitoria);
-  color: var(--lagoa-musgo);
-  min-height: 44px;
-}
-
-/* O sapo sentado na vitória-régia. */
-.inicio-vitoria {
-  @apply relative flex-none grid place-items-end justify-center;
-  width: 124px;
-  height: 118px;
-}
-
-.inicio-vitoria::before {
-  content: '';
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  bottom: 4px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--lagoa-vitoria);
-  box-shadow: 0 0 0 6px color-mix(in oklch, var(--lagoa-vitoria) 25%, transparent);
-}
-
-.inicio-vitoria .sapo {
-  position: relative;
-  margin-bottom: 10px;
-}
-
 .inicio-progresso {
-  @apply flex items-center gap-2.5 mt-3;
+  @apply flex items-center gap-3;
 }
 
-.inicio-progresso b {
-  @apply text-sm font-semibold;
-  font-family: var(--font-display);
+.inicio-summary {
+  @apply text-sm font-bold shrink-0;
   color: var(--lagoa-topo-tx);
+  font-variant-numeric: tabular-nums;
 }
 
 .inicio-progresso-trilho {
@@ -193,10 +153,20 @@
   transition: width 0.4s var(--ease);
 }
 
+.inicio-confira {
+  @apply text-sm font-extrabold rounded-full px-4 cursor-pointer border-none shrink-0 ml-auto;
+  background: var(--lagoa-vitoria);
+  color: var(--lagoa-musgo);
+  min-height: 44px;
+  font-family: inherit;
+}
+
 /* ---------- Corpo ---------- */
 
 .inicio-main {
-  @apply flex flex-col gap-4 mt-4 flex-1 px-4;
+  @apply relative flex flex-col gap-5 flex-1 px-4;
+  /* O cartão da conversa sobe por cima da borda curva do topo. */
+  margin-top: -3rem;
 }
 
 /* Faixa "robô sem sinal" / "só app" (whatsapp-na-vps). */
@@ -223,10 +193,6 @@
 
 .inicio-muted {
   @apply text-sm text-text-muted m-0;
-}
-
-.inicio-strip-empty {
-  @apply flex flex-col items-center gap-2 py-2 text-center;
 }
 
 /* ---------- Faixa "hoje" ---------- */
@@ -379,26 +345,82 @@
   visibility: hidden;
 }
 
-/* ---------- Conversa ---------- */
+/* ---------- Conversa: o primeiro bloco ---------- */
 
-/* Fechada: o sapo, "Abrir conversa" e a barra "Fale com o sapo" no musgo. */
-.inicio-conversa {
-  @apply mt-auto pt-2;
-}
-
+/* No Início: cartão creme por cima da borda do topo, o sapo sentado na
+   vitória-régia saindo do cartão, as últimas falas e o campo à vista. */
 .inicio-conversa-folha {
-  @apply flex flex-col gap-2;
+  @apply relative flex flex-col gap-3 rounded-[30px] bg-surface border border-border;
+  padding: 10px 12px 12px;
+  box-shadow: 0 14px 32px -18px color-mix(in oklch, var(--lagoa-musgo) 70%, transparent);
 }
 
 .inicio-conversa-head {
-  @apply flex items-center gap-2;
+  @apply relative flex flex-wrap items-center gap-2;
+  min-height: 52px;
+  padding-left: 96px;
+}
+
+/* "Desfazer último" desce para a linha de baixo, sem apertar o título. */
+.inicio-conversa-head .inicio-btn-sm {
+  order: 3;
+}
+
+/* A vitória-régia sob o sapo, metade no musgo, metade no cartão. */
+.inicio-conversa-vitoria {
+  position: absolute;
+  left: 4px;
+  top: -46px;
+  width: 88px;
+  height: 92px;
+  display: grid;
+  place-items: end center;
+}
+
+.inicio-conversa-vitoria::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--lagoa-vitoria);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--lagoa-vitoria) 30%, transparent);
+}
+
+.inicio-conversa-vitoria .sapo {
+  position: relative;
+  margin-bottom: 6px;
+}
+
+/* Base no tamanho do texto: assim "Desfazer último" quebra para a linha de
+   baixo em vez de espremer o título. */
+.inicio-conversa-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.inicio-conversa-titulo h2 {
+  @apply m-0 text-[1.3rem] font-bold;
+  color: var(--lagoa-musgo-tx);
+  line-height: 1.1;
+}
+
+.inicio-conversa-titulo small {
+  @apply block text-xs font-bold text-text-muted;
 }
 
 .inicio-conversa-toggle {
-  @apply flex-1 text-left text-sm font-extrabold bg-transparent border-none cursor-pointer rounded-full px-2;
+  @apply shrink-0 text-sm font-extrabold border-none cursor-pointer rounded-full px-4;
+  background: var(--lagoa-broto);
   color: var(--lagoa-musgo-tx);
   min-height: 44px;
   font-family: inherit;
+}
+
+.inicio-conversa-toggle:hover {
+  background: color-mix(in oklch, var(--lagoa-broto) 80%, var(--lagoa-lago));
 }
 
 .inicio-composer {
@@ -475,10 +497,11 @@
 }
 
 .inicio-conversa.is-open .inicio-conversa-folha {
-  @apply relative flex-1 min-h-0 gap-0 mx-auto w-full max-w-[640px];
+  @apply flex-1 min-h-0 gap-0 mx-auto w-full max-w-[640px] border-none;
   background: var(--color-bg);
   border-radius: 34px 34px 0 0;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: none;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
 }
 
 .inicio-conversa.is-open .inicio-conversa-folha::before {
@@ -493,36 +516,21 @@
 }
 
 .inicio-conversa.is-open .inicio-conversa-head {
+  flex-wrap: wrap;
   padding: 4px 14px 8px 124px;
   min-height: 56px;
 }
 
-.inicio-conversa.is-open .inicio-conversa-head {
-  flex-wrap: wrap;
+/* Na folha, o sapo maior fica na borda de cima, sobre o musgo. */
+.inicio-conversa.is-open .inicio-conversa-vitoria {
+  top: -78px;
+  left: 14px;
+  width: 104px;
+  height: 120px;
 }
 
-/* "Desfazer último" desce para a linha de baixo, sem apertar o título. */
-.inicio-conversa.is-open .inicio-conversa-head .inicio-btn-sm {
-  order: 3;
-}
-
-.inicio-conversa.is-open .inicio-conversa-sapo {
-  position: absolute;
-  top: -60px;
-  left: 20px;
-}
-
-.inicio-conversa-titulo {
-  @apply flex-1 min-w-0;
-}
-
-.inicio-conversa-titulo h2 {
-  @apply m-0 text-[1.35rem] font-bold;
-  color: var(--lagoa-musgo-tx);
-}
-
-.inicio-conversa-titulo small {
-  @apply block text-xs font-bold text-text-muted;
+.inicio-conversa.is-open .inicio-conversa-vitoria::before {
+  height: 30px;
 }
 
 .inicio-conversa-fechar {
@@ -536,8 +544,13 @@
   height: 20px;
 }
 
+/* No cartão: só as últimas falas, sem rolagem própria. */
 .inicio-msgs {
-  @apply flex flex-col gap-2 list-none m-0 overflow-y-auto flex-1 min-h-0;
+  @apply flex flex-col gap-2 list-none m-0 p-0 px-1;
+}
+
+.inicio-conversa.is-open .inicio-msgs {
+  @apply overflow-y-auto flex-1 min-h-0;
   padding: 8px 14px 12px;
   overscroll-behavior: contain;
 }

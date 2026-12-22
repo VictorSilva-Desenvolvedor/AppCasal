@@ -22,7 +22,6 @@ import {
   reviewRows,
   greeting,
 } from './inicioUtils.js';
-import { Sapo } from '../../components/sapo/Sapo.jsx';
 import { HojeStrip } from './HojeStrip.jsx';
 import { Conversa } from './Conversa.jsx';
 import { AtalhosRapidos } from './AtalhosRapidos.jsx';
@@ -62,9 +61,10 @@ function Avatar({ users, person }) {
   );
 }
 
-// Tela inicial: o dia primeiro (faixa "hoje"), atalhos e a conversa com o
-// robô. Visual da Lagoa (redesenho): topo curvo no musgo com o casal, a
-// saudação, o sapo numa vitória-régia e o progresso do dia.
+// Tela inicial (22/12/2026: a conversa primeiro). Visual da Lagoa: topo curvo
+// e enxuto no musgo com o casal, a saudação e o progresso do dia; logo abaixo
+// a conversa com o sapo (últimas falas e o campo à vista), depois "Meu dia"
+// (só os itens de quem está usando) e os atalhos.
 export function InicioPage() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -339,40 +339,49 @@ export function InicioPage() {
       </header>
 
         <div className="inicio-day">
-          <div className="inicio-day-text">
-            <h1 className="inicio-date">
-              <span className="inicio-ola">{greeting(SP_TIME.format(new Date()))}</span>
-              <span className="inicio-date-day">{SP_DATE.format(new Date())}</span>
-            </h1>
-            {strip && strip.summary.total > 0 && (
-              <p className="inicio-summary">
-                {strip.summary.done} de {strip.summary.total} feitos
-              </p>
-            )}
-            {rows.length > 0 && (
-              <button type="button" className="inicio-confira" onClick={() => setConfiraOpen(true)}>
-                Confira {today.review.count}
-              </button>
-            )}
-          </div>
-          <div className="inicio-vitoria" aria-hidden="true">
-            <Sapo name="parado" size={112} />
-          </div>
+          <h1 className="inicio-date">
+            <span className="inicio-ola">{greeting(SP_TIME.format(new Date()))}</span>{' '}
+            <span className="inicio-date-day">{SP_DATE.format(new Date())}</span>
+          </h1>
+          {(rows.length > 0 || (strip && strip.summary.total > 0)) && (
+            <div className="inicio-progresso">
+              {strip && strip.summary.total > 0 && (
+                <>
+                  <span className="inicio-summary">
+                    {strip.summary.done} de {strip.summary.total} feitos
+                  </span>
+                  <span className="inicio-progresso-trilho" aria-hidden="true">
+                    <span style={{ width: `${Math.round((strip.summary.done / strip.summary.total) * 100)}%` }} />
+                  </span>
+                </>
+              )}
+              {rows.length > 0 && (
+                <button type="button" className="inicio-confira" onClick={() => setConfiraOpen(true)}>
+                  Confira {today.review.count}
+                </button>
+              )}
+            </div>
+          )}
         </div>
-
-        {strip && strip.summary.total > 0 && (
-          <div className="inicio-progresso" aria-hidden="true">
-            <b>
-              {strip.summary.done}/{strip.summary.total}
-            </b>
-            <span className="inicio-progresso-trilho">
-              <span style={{ width: `${Math.round((strip.summary.done / strip.summary.total) * 100)}%` }} />
-            </span>
-          </div>
-        )}
       </div>
 
       <main className="inicio-main">
+        <Conversa
+          messages={messages}
+          me={me}
+          nameOf={nameOf}
+          state={convState}
+          robot={robot}
+          onRobotEnd={() => setRobotEvent(null)}
+          onSend={send}
+          onRetry={retry}
+          onUndo={(id) => undo(id)}
+          onUndoLast={() => undoTarget && undo(undoTarget.id)}
+          hasUndoLast={Boolean(undoTarget)}
+          replyTo={replyTo}
+          onAnswer={(pendingId) => setReplyTo(pendingId)}
+          onCancelReply={() => setReplyTo(null)}
+        />
 
         {whatsappNotice && (
           <Link to="/app/configuracoes" className="inicio-whatsapp-banner" role="status">
@@ -391,7 +400,6 @@ export function InicioPage() {
         <HojeStrip
           state={todayState}
           strip={strip}
-          partnerName={partner?.name}
           isPending={isPending}
           onTap={handleTap}
           onRetry={() => {
@@ -401,23 +409,6 @@ export function InicioPage() {
         />
 
         <AtalhosRapidos me={meP} partner={partner} day={today?.day} onSaved={loadToday} onEmotion={emotion.openSheet} />
-
-        <Conversa
-          messages={messages}
-          me={me}
-          nameOf={nameOf}
-          state={convState}
-          robot={robot}
-          onRobotEnd={() => setRobotEvent(null)}
-          onSend={send}
-          onRetry={retry}
-          onUndo={(id) => undo(id)}
-          onUndoLast={() => undoTarget && undo(undoTarget.id)}
-          hasUndoLast={Boolean(undoTarget)}
-          replyTo={replyTo}
-          onAnswer={(pendingId) => setReplyTo(pendingId)}
-          onCancelReply={() => setReplyTo(null)}
-        />
       </main>
 
       <Modal open={casaOpen} onClose={() => setCasaOpen(false)} title="A casa">

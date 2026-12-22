@@ -1,5 +1,4 @@
 import { Button, Icon } from '../../components/ui/index.js';
-import { Sapo } from '../../components/sapo/Sapo.jsx';
 
 function itemMeta(item) {
   if (item.kind === 'event') return item.time || 'dia todo';
@@ -65,10 +64,11 @@ function StripList({ title, items, isPending, onTap, emptyText }) {
   );
 }
 
-// A faixa "hoje": meus itens e os do par (o resumo "x de y feitos" fica no
-// topo da tela). Compromisso abre o calendário; tarefa e hábito marcam com um
-// toque (bolinha cheia = feito).
-export function HojeStrip({ state, strip, partnerName, isPending, onTap, onRetry }) {
+// A faixa "hoje": só os itens de quem está usando (os do casal entram aqui;
+// os só do par saíram do Início em 22/12/2026). O resumo "x de y feitos"
+// fica no topo da tela. Compromisso abre o calendário; tarefa e hábito
+// marcam com um toque (bolinha cheia = feito).
+export function HojeStrip({ state, strip, isPending, onTap, onRetry }) {
   if (state === 'loading') return <p className="inicio-muted" role="status">Carregando o dia…</p>;
   if (state === 'error') {
     return (
@@ -81,27 +81,9 @@ export function HojeStrip({ state, strip, partnerName, isPending, onTap, onRetry
     );
   }
   if (!strip) return null;
-  const empty = !strip.mine.length && !strip.partner.length;
-  if (empty) {
-    return (
-      <div className="inicio-strip-empty">
-        <Sapo name="parado" size={160} />
-        <p className="inicio-muted">Nada para hoje. Conte ao robô o que vem por aí.</p>
-      </div>
-    );
-  }
   return (
     <div className="inicio-strip">
-      <StripList title="Meu dia" items={strip.mine} isPending={isPending} onTap={onTap} emptyText="Nada seu hoje." />
-      {partnerName && (
-        <StripList
-          title={`Dia de ${partnerName}`}
-          items={strip.partner}
-          isPending={isPending}
-          onTap={onTap}
-          emptyText={`Nada de ${partnerName} hoje.`}
-        />
-      )}
+      <StripList title="Meu dia" items={strip.mine} isPending={isPending} onTap={onTap} emptyText="Nada seu hoje. Conte ao sapo o que vem por aí." />
     </div>
   );
 }

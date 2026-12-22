@@ -25,3 +25,16 @@
 - **Pessoas**: as cores de cada pessoa (`--color-person-*`) continuam as mesmas; não mudam com o tema.
 - **Fontes**: Fredoka e Mulish pelo `@fontsource` (no pacote do app); saiu o link do Google Fonts.
 - **Não conferido**: aparelho Android (teclado com a folha da conversa aberta, área segura) e tablet em captura.
+
+## Início com o chat primeiro (22/12/2026)
+
+Pedido do dono: a conversa com o sapo vem primeiro, "Meu dia" sem os itens do par, e o pote sai do "Como estou". Feito com o skill impeccable (modo Operate, refinamento dentro da Lagoa; o `DESIGN.md` ainda descreve o Bordado e não foi mexido).
+
+- **Ordem da tela**: topo enxuto → conversa → aviso do WhatsApp → boas-vindas (sem par) → "Meu dia" → atalhos.
+- **Topo enxuto**: casal e botões; "Bom dia!" e a data numa linha; "x de y feitos" com a barra e o "Confira" na mesma linha. O sapo grande e a vitória-régia saíram do topo (o sapo passou para a conversa, para não ter dois sapos).
+- **Conversa no próprio Início**: cartão creme que sobe por cima da borda do topo, com o sapo na vitória-régia saindo do cartão. Mostra as 2 últimas falas (cada uma com a resposta do robô) e o campo de digitar sempre à vista. Se uma pergunta do robô segue aberta mais atrás, o recorte começa nela (`previewMessages`, com teste). Sem rolagem dentro do cartão.
+- **"Ver tudo"** abre a conversa inteira na folha de tela cheia de antes (Esc e voltar do Android recolhem; o foco volta para o "Ver tudo"). Tocar no campo não abre mais a folha. Responder a uma pergunta só leva o foco ao campo.
+- **"Desfazer último"** desce para a linha de baixo do cabeçalho, sem apertar o título. Desfazer por fala, consultas respondidas e o "não entendi" seguem iguais.
+- **"Meu dia"**: saiu a lista "Dia de Clara/Victor". Itens do casal (compromisso sem "só de", hábito do casal) continuam em "Meu dia". `buildStrip` não mudou (ainda separa os do par; só não são mostrados). Dia vazio: "Nada seu hoje. Conte ao sapo o que vem por aí."
+- **Contraste**: só pares já conferidos pelo `lagoa-paleta.mjs` (musgo-tx sobre broto, texto e texto suave do topo sobre musgo). Alvos de 44 px; com `prefers-reduced-motion` a folha não anima.
+- **Capturas**: `capturas/inicio-*`, `capturas/conversa-*` (refeitas) e `capturas/emocao-*` (folha "Como estou"), nos 4 temas. O `capturas.py` abre a conversa pelo "Ver tudo".

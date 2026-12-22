@@ -775,7 +775,7 @@ def esperar_assentar(page: Page, cor: str, modo: str) -> None:
 
 
 def abrir_conversa(page: Page) -> None:
-    botao = page.get_by_role("button", name=re.compile(r"Abrir conversa|Fale com o sapo", re.I)).first
+    botao = page.get_by_role("button", name=re.compile(r"Ver a conversa toda|Abrir conversa", re.I)).first
     botao.wait_for(state="visible", timeout=10000)
     botao.click()
     page.wait_for_timeout(600)

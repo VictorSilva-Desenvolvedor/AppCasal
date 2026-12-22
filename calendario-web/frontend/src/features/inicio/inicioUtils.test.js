@@ -15,6 +15,7 @@ import {
   robotLabel,
   reviewRows,
   canUndoMessage,
+  previewMessages,
 } from './inicioUtils.js';
 
 const ME = 'victor';
@@ -458,5 +459,34 @@ describe('consultas-do-robo (UC8) — resposta de consulta', () => {
   test('mensagem com ação ainda aberta tem "Desfazer"', () => {
     expect(canUndoMessage({ ...answered, outcome: 'done', actions: [{ id: 'a1' }] }, ME)).toBe(true);
     expect(canUndoMessage({ ...answered, outcome: 'done', actions: [{ id: 'a1', undoneAt: 'x' }] }, ME)).toBe(false);
+  });
+});
+
+describe('previewMessages — conversa no próprio Início', () => {
+  const msgs = (n) => Array.from({ length: n }, (_, i) => ({ id: `m${i}`, role: 'person' }));
+
+  test('mostra as 2 últimas falas e conta as de fora', () => {
+    const { shown, hidden } = previewMessages(msgs(5));
+    expect(shown.map((m) => m.id)).toEqual(['m3', 'm4']);
+    expect(hidden).toBe(3);
+  });
+
+  test('com poucas falas mostra todas', () => {
+    expect(previewMessages(msgs(2))).toEqual({ shown: msgs(2), hidden: 0 });
+    expect(previewMessages([])).toEqual({ shown: [], hidden: 0 });
+  });
+
+  test('pergunta aberta mais atrás não some: o recorte começa nela', () => {
+    const list = msgs(6);
+    list[1] = { ...list[1], question: 'Que horas?', questionOpen: true };
+    const { shown, hidden } = previewMessages(list);
+    expect(shown[0].id).toBe('m1');
+    expect(hidden).toBe(1);
+  });
+
+  test('pergunta já respondida não puxa o recorte', () => {
+    const list = msgs(6);
+    list[1] = { ...list[1], question: 'Que horas?', questionOpen: false };
+    expect(previewMessages(list).hidden).toBe(4);
   });
 });

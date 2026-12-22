@@ -119,6 +119,17 @@ export function buildStrip(today, nowTime) {
   return { mine, partner, summary: { done: countable.filter((i) => i.done).length, total: countable.length } };
 }
 
+// Recorte da conversa no Início: as últimas `count` falas (2) (cada fala do casal
+// já traz a resposta do robô). Se uma pergunta do robô segue aberta mais
+// atrás, o recorte começa nela, para a pergunta não sumir da tela.
+// `hidden` = quantas falas ficaram de fora (vão para "Ver tudo").
+export function previewMessages(messages, count = 2) {
+  let start = Math.max(0, messages.length - count);
+  const openIdx = messages.findIndex((m) => m.question && m.questionOpen);
+  if (openIdx !== -1 && openIdx < start) start = openIdx;
+  return { shown: messages.slice(start), hidden: start };
+}
+
 // O que um toque faz no item da faixa.
 export function tapAction(item, me) {
   if (item.kind === 'event') return { type: 'openCalendar', day: item.day, id: item.id };

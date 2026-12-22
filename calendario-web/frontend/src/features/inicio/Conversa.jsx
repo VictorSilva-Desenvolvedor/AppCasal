@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from '../../components/ui/index.js';
 import { useCloseOnBack } from '../../hooks/useCloseOnBack.js';
 import { Sapo } from '../../components/sapo/Sapo.jsx';
-import { canUndoMessage, messageMark, robotLabel, sourceLabel } from './inicioUtils.js';
+import { canUndoMessage, messageMark, previewMessages, robotLabel, sourceLabel } from './inicioUtils.js';
 
 function hourOf(iso) {
   if (!iso) return '';
@@ -82,10 +82,10 @@ function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
   );
 }
 
-// A conversa do casal com o robô: o robô em cima, as falas e o campo de envio.
-// Fechada, é a barra "Fale com o sapo" no fim da tela; aberta, vira uma folha
-// creme que sobe da lagoa e cobre a tela (redesenho Lagoa). O voltar do
-// Android e o Esc recolhem a folha.
+// A conversa do casal com o robô, o primeiro bloco do Início (22/12/2026):
+// o sapo na borda do cartão, as últimas falas e o campo de digitar sempre à
+// vista. "Ver tudo" abre a conversa inteira numa folha que cobre a tela; o
+// voltar do Android e o Esc recolhem a folha.
 export function Conversa({
   messages,
   me,
@@ -111,7 +111,7 @@ export function Conversa({
   const wasOpen = useRef(false);
 
   // O botão que abriu/fechou some ao trocar de estado: o foco passa para o
-  // "Recolher" (ao abrir) ou volta para o "Abrir conversa" (ao fechar).
+  // "Recolher" (ao abrir) ou volta para o "Ver tudo" (ao fechar).
   useEffect(() => {
     const lost = !document.activeElement || document.activeElement === document.body;
     if (open && !wasOpen.current && lost) closeRef.current?.focus();
@@ -133,11 +133,9 @@ export function Conversa({
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // A pergunta já está à vista no cartão: responder só leva o foco ao campo.
   useEffect(() => {
-    if (replyTo) {
-      setOpen(true);
-      inputRef.current?.focus();
-    }
+    if (replyTo) inputRef.current?.focus();
   }, [replyTo]);
 
   function handleSubmit(e) {
@@ -148,48 +146,59 @@ export function Conversa({
     setText('');
   }
 
+  const { shown, hidden } = open ? { shown: messages, hidden: 0 } : previewMessages(messages);
+
   return (
-    <section className={`inicio-conversa${open ? ' is-open' : ''}`} aria-label="Conversa com o robô">
+    <section className={`inicio-conversa${open ? ' is-open' : ''}`} aria-labelledby="inicio-conversa-titulo">
       <div className="inicio-conversa-folha">
-      <div className="inicio-conversa-head">
-        <Sapo className="inicio-conversa-sapo" name={robot} size={open ? 96 : 48} label={robotLabel(robot)} onEnd={onRobotEnd} />
-        {open ? (
+        <div className="inicio-conversa-head">
+          <span className="inicio-conversa-vitoria">
+            <Sapo className="inicio-conversa-sapo" name={robot} size={open ? 96 : 72} label={robotLabel(robot)} onEnd={onRobotEnd} />
+          </span>
           <div className="inicio-conversa-titulo">
-            <h2>Sapo</h2>
+            <h2 id="inicio-conversa-titulo">Sapo</h2>
             <small>Anota para os dois</small>
           </div>
-        ) : (
-          <button ref={toggleRef} type="button" className="inicio-conversa-toggle" aria-expanded={open} onClick={() => setOpen(true)}>
-            Abrir conversa
-          </button>
-        )}
-        {hasUndoLast && (
-          <Button variant="secondary" className="inicio-btn-sm" onClick={onUndoLast}>
-            Desfazer último
-          </Button>
-        )}
-        {open && (
-          <button
-            ref={closeRef}
-            type="button"
-            className="inicio-conversa-fechar"
-            aria-expanded={open}
-            aria-label="Recolher conversa"
-            title="Recolher conversa"
-            onClick={() => setOpen(false)}
-          >
-            <Icon name="x" />
-          </button>
-        )}
-      </div>
+          {hasUndoLast && (
+            <Button variant="secondary" className="inicio-btn-sm" onClick={onUndoLast}>
+              Desfazer último
+            </Button>
+          )}
+          {open ? (
+            <button
+              ref={closeRef}
+              type="button"
+              className="inicio-conversa-fechar"
+              aria-expanded={open}
+              aria-label="Recolher conversa"
+              title="Recolher conversa"
+              onClick={() => setOpen(false)}
+            >
+              <Icon name="x" />
+            </button>
+          ) : (
+            messages.length > 0 && (
+              <button
+                ref={toggleRef}
+                type="button"
+                className="inicio-conversa-toggle"
+                aria-expanded={open}
+                aria-label={hidden ? `Ver a conversa toda (mais ${hidden} antes)` : 'Ver a conversa toda'}
+                onClick={() => setOpen(true)}
+              >
+                Ver tudo
+              </button>
+            )
+          )}
+        </div>
 
-      {open && (
         <ol className="inicio-msgs" ref={listRef} aria-live="polite">
+          {state === 'loading' && !messages.length && <li className="inicio-muted">Lendo a conversa…</li>}
           {state === 'error' && !messages.length && <li className="inicio-muted">Não deu para ler a conversa.</li>}
           {state === 'ready' && !messages.length && (
             <li className="inicio-muted">Escreva o que aconteceu ou o que vem por aí, que o robô anota.</li>
           )}
-          {messages.map((m) =>
+          {shown.map((m) =>
             m.role === 'bot' ? (
               <BotLine key={m.id} message={m} me={me} onUndo={onUndo} onAnswer={onAnswer} replyTo={replyTo} />
             ) : (
@@ -197,36 +206,34 @@ export function Conversa({
             ),
           )}
         </ol>
-      )}
 
-      <form className="inicio-composer" onSubmit={handleSubmit}>
-        {replyTo && (
-          <p className="inicio-replying">
-            Respondendo à pergunta do robô.{' '}
-            <button type="button" className="inicio-link" onClick={onCancelReply}>
-              Cancelar
-            </button>
-          </p>
-        )}
-        <label htmlFor="inicio-texto" className="inicio-sr">
-          Mensagem para o robô
-        </label>
-        <input
-          id="inicio-texto"
-          ref={inputRef}
-          type="text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onFocus={() => setOpen(true)}
-          placeholder={replyTo ? 'Sua resposta' : open ? 'Ex.: dentista quinta às 15h' : 'Fale com o sapo…'}
-          maxLength={1000}
-          autoComplete="off"
-          enterKeyHint="send"
-        />
-        <button type="submit" className="inicio-enviar" disabled={!text.trim()} aria-label="Enviar" title="Enviar">
-          <Icon name="arrow-right" />
-        </button>
-      </form>
+        <form className="inicio-composer" onSubmit={handleSubmit}>
+          {replyTo && (
+            <p className="inicio-replying">
+              Respondendo à pergunta do robô.{' '}
+              <button type="button" className="inicio-link" onClick={onCancelReply}>
+                Cancelar
+              </button>
+            </p>
+          )}
+          <label htmlFor="inicio-texto" className="inicio-sr">
+            Mensagem para o robô
+          </label>
+          <input
+            id="inicio-texto"
+            ref={inputRef}
+            type="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={replyTo ? 'Sua resposta' : 'Ex.: dentista quinta às 15h'}
+            maxLength={1000}
+            autoComplete="off"
+            enterKeyHint="send"
+          />
+          <button type="submit" className="inicio-enviar" disabled={!text.trim()} aria-label="Enviar" title="Enviar">
+            <Icon name="arrow-right" />
+          </button>
+        </form>
       </div>
     </section>
   );
