@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, Icon, IconButton, Modal } from '../../components/ui/index.js';
 import { NotificationBell } from '../../components/layout/NotificationBell.jsx';
 import { BottomNav } from '../../components/layout/BottomNav.jsx';
-import { useMediaQuery } from '../../hooks/useMediaQuery.js';
+import { useLayout } from '../../hooks/useLayout.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useToast } from '../../hooks/useToast.js';
@@ -78,7 +78,12 @@ export function InicioPage() {
   const isDark = theme === 'dark';
   // A barra inferior do celular também no Início (a casca do resto do app
   // não envolve esta tela); o "Mais" abre "A casa".
-  const isMobile = useMediaQuery('(max-width: 768px)');
+  // Na web (a partir de 769 px) o Início fica dentro da casca: a lateral e o
+  // cabeçalho já têm o sino, o tema e o casal; aqui ficam a saudação, a
+  // conversa encaixada numa coluna alta e, ao lado, o dia (22/12/2026).
+  const layout = useLayout();
+  const isMobile = layout === 'mobile';
+  const web = !isMobile;
 
   // ---- faixa "hoje"
   const [today, setToday] = useState(null);
@@ -325,9 +330,43 @@ export function InicioPage() {
     busy: () => openQuestion || Boolean(replyTo) || sendingSince !== null,
   });
 
+  // Tudo o que vem depois da conversa: no celular segue na mesma coluna; na
+  // web vira a coluna do lado.
+  const side = (
+    <>
+      {whatsappNotice && (
+        <Link to="/app/configuracoes" className="inicio-whatsapp-banner" role="status">
+          {whatsappNotice}
+        </Link>
+      )}
+
+      {peopleLoaded && !partner && (
+        <section className="inicio-welcome" aria-labelledby="inicio-welcome-title">
+          <h2 id="inicio-welcome-title">Bem-vindos ao AppCasal</h2>
+          <p>O app é do casal: traga seu par para o mesmo espaço, e o robô anota para os dois.</p>
+          <Button onClick={() => setPairingOpen(true)}>Convidar seu par</Button>
+        </section>
+      )}
+
+      <HojeStrip
+        state={todayState}
+        bands={bands}
+        isPending={isPending}
+        onTap={handleTap}
+        onRetry={() => {
+          setTodayState('loading');
+          loadToday();
+        }}
+      />
+
+      <AtalhosRapidos me={meP} partner={partner} day={today?.day} onSaved={loadToday} onEmotion={emotion.openSheet} />
+    </>
+  );
+
   return (
-    <div className={`inicio-page${isMobile ? ' has-bottom-nav' : ''}`}>
+    <div className={`inicio-page${isMobile ? ' has-bottom-nav' : ` is-web is-${layout}`}`}>
       <div className="inicio-topo">
+      {!web && (
       <header className="inicio-header">
         <button type="button" className="inicio-couple" onClick={() => setCasaOpen(true)} aria-label="Abrir a casa: módulos e conta">
           <span className="inicio-avatars">
@@ -350,6 +389,7 @@ export function InicioPage() {
           </IconButton>
         </div>
       </header>
+      )}
 
         <div className="inicio-day">
           <h1 className="inicio-date">
@@ -394,34 +434,10 @@ export function InicioPage() {
           replyTo={replyTo}
           onAnswer={(pendingId) => setReplyTo(pendingId)}
           onCancelReply={() => setReplyTo(null)}
+          docked={web}
         />
 
-        {whatsappNotice && (
-          <Link to="/app/configuracoes" className="inicio-whatsapp-banner" role="status">
-            {whatsappNotice}
-          </Link>
-        )}
-
-        {peopleLoaded && !partner && (
-          <section className="inicio-welcome" aria-labelledby="inicio-welcome-title">
-            <h2 id="inicio-welcome-title">Bem-vindos ao AppCasal</h2>
-            <p>O app é do casal: traga seu par para o mesmo espaço, e o robô anota para os dois.</p>
-            <Button onClick={() => setPairingOpen(true)}>Convidar seu par</Button>
-          </section>
-        )}
-
-        <HojeStrip
-          state={todayState}
-          bands={bands}
-          isPending={isPending}
-          onTap={handleTap}
-          onRetry={() => {
-            setTodayState('loading');
-            loadToday();
-          }}
-        />
-
-        <AtalhosRapidos me={meP} partner={partner} day={today?.day} onSaved={loadToday} onEmotion={emotion.openSheet} />
+        {web ? <aside className="inicio-lado" aria-label="O seu dia">{side}</aside> : side}
       </main>
 
       <Modal open={casaOpen} onClose={() => setCasaOpen(false)} title="A casa">

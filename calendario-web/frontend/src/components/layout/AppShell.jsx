@@ -3,13 +3,11 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar.jsx';
 import { Topbar } from './Topbar.jsx';
 import { BottomNav } from './BottomNav.jsx';
-import { useMediaQuery } from '../../hooks/useMediaQuery.js';
+import { useLayout } from '../../hooks/useLayout.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
 import { HeartLoader } from '../ui/HeartLoader.jsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.jsx';
-
-const MOBILE_QUERY = '(max-width: 768px)';
 
 // A URL vai direto para dentro de `url("...")` num style inline, então só
 // aceitamos endereços http(s)/data sem aspas, parênteses ou espaços — assim
@@ -35,7 +33,9 @@ function AppMainContent() {
 export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
-  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const layout = useLayout();
+  const isMobile = layout === 'mobile';
+  const isInicio = location.pathname === '/app';
   const { sidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed, background } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -65,9 +65,13 @@ export function AppShell() {
 
   const backgroundImage = toCssBackgroundImage(background);
 
+  // No celular o Início é a tela de sempre, sem casca (topo curvo, a própria
+  // barra inferior e "A casa").
+  if (isMobile && isInicio) return <Outlet />;
+
   return (
     <div
-      className={`app-shell${backgroundImage ? ' has-custom-background' : ''}${isMobile ? ' has-bottom-nav' : ''}`}
+      className={`app-shell${backgroundImage ? ' has-custom-background' : ''}${isMobile ? ' has-bottom-nav' : ` is-web is-${layout}`}${isInicio ? ' is-inicio' : ''}`}
       style={backgroundImage ? { '--app-background-image': backgroundImage } : undefined}
     >
       {showSidebar && (
@@ -78,6 +82,8 @@ export function AppShell() {
             offscreen={isMobile && !mobileOpen}
             onCloseMobile={() => setMobileOpen(false)}
             onQuickNewEvent={isMobile ? undefined : handleQuickNewEvent}
+            web={!isMobile}
+            onToggleCollapsed={() => setCollapsed(!collapsed)}
           />
           <div
             className={`sidebar-backdrop${mobileOpen ? ' is-visible' : ''}`}
@@ -91,6 +97,7 @@ export function AppShell() {
           onToggleSidebar={handleToggleSidebar}
           showFilterBar={showFilterBar}
           showSidebarToggle={showSidebar}
+          web={!isMobile}
         />
         <AppMainContent />
       </main>

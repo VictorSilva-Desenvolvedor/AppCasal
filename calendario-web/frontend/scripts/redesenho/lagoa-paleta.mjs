@@ -236,6 +236,11 @@ for (const tema of Object.keys(TEMAS)) {
     conferir(`${n} lago (marca) sobre cartão`, t.lago, t.cartao, 3);
     conferir(`${n} vitória-régia sobre musgo`, t.vitoria, t.musgo, 3);
     conferir(`${n} musgo sobre vitória-régia (botão enviar)`, t.musgo, t.vitoria, 4.5);
+    // Lateral da web (22/12/2026): a margem da lagoa no musgo. Item em
+    // repouso/hover (véu branco de 10%) e contorno do "Sair".
+    conferir(`${n} lateral: texto sobre musgo com véu (hover)`, t.topoTx, mix(t.musgo, '#ffffff', 0.1), 4.5);
+    conferir(`${n} lateral: texto suave sobre musgo com véu`, t.topoMu, mix(t.musgo, '#ffffff', 0.1), 4.5);
+    conferir(`${n} lateral: vitória-régia (foco) sobre musgo com véu`, t.vitoria, mix(t.musgo, '#ffffff', 0.1), 3);
     conferir(`${n} contorno de campo sobre cartão`, t.forte, t.cartao, 3);
     conferir(`${n} contorno de campo sobre fundo`, t.forte, t.creme, 3);
     const sobre = (cor) => (cor.startsWith('rgba') ? mix(t.cartao, '#' + 'ffffff', 0) : cor);

@@ -2,6 +2,7 @@
 // calendário só aparecem na seção do calendário). Endereços de módulos que
 // saíram (enxugar-modulos) não têm seção própria e caem no padrão.
 export function getAppSection(pathname) {
+  if (pathname === '/app' || pathname === '/app/') return 'inicio';
   if (pathname.startsWith('/app/financeiro')) return 'financeiro';
   if (pathname.startsWith('/app/emocoes')) return 'emocoes';
   if (pathname.startsWith('/app/habitos')) return 'habitos';

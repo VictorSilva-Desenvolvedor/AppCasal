@@ -86,7 +86,10 @@ function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
 // o sapo na borda do cartão, as últimas falas e o campo de digitar sempre à
 // vista. "Ver tudo" abre a conversa inteira numa folha que cobre a tela; o
 // voltar do Android e o Esc recolhem a folha.
+// `docked` (web): a conversa é a coluna alta do Início, já inteira, com a
+// lista rolando por dentro e o campo sempre no pé; não há folha nem "Ver tudo".
 export function Conversa({
+  docked = false,
   messages,
   me,
   nameOf,
@@ -120,8 +123,8 @@ export function Conversa({
   }, [open]);
 
   useEffect(() => {
-    if (open && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-  }, [open, messages.length]);
+    if ((open || docked) && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [open, docked, messages.length]);
 
   useCloseOnBack(open, () => setOpen(false));
   useEffect(() => {
@@ -146,10 +149,10 @@ export function Conversa({
     setText('');
   }
 
-  const { shown, hidden } = open ? { shown: messages, hidden: 0 } : previewMessages(messages);
+  const { shown, hidden } = open || docked ? { shown: messages, hidden: 0 } : previewMessages(messages);
 
   return (
-    <section className={`inicio-conversa${open ? ' is-open' : ''}`} aria-labelledby="inicio-conversa-titulo">
+    <section className={`inicio-conversa${open ? ' is-open' : ''}${docked ? ' is-docked' : ''}`} aria-labelledby="inicio-conversa-titulo">
       <div className="inicio-conversa-folha">
         <div className="inicio-conversa-head">
           <span className="inicio-conversa-vitoria">
@@ -164,7 +167,7 @@ export function Conversa({
               Desfazer último
             </Button>
           )}
-          {open ? (
+          {docked ? null : open ? (
             <button
               ref={closeRef}
               type="button"

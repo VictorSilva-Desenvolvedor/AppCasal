@@ -9,6 +9,11 @@ describe('getAppSection', () => {
     expect(getAppSection('/app/configuracoes/avisos')).toBe('configuracoes');
   });
 
+  it('o Início é seção própria (na web ele está na casca: sem os atalhos da Agenda)', () => {
+    expect(getAppSection('/app')).toBe('inicio');
+    expect(getAppSection('/app/')).toBe('inicio');
+  });
+
   it('os módulos que ficam mantêm a sua seção', () => {
     expect(getAppSection('/app/calendario')).toBe('calendario');
     expect(getAppSection('/app/financeiro')).toBe('financeiro');

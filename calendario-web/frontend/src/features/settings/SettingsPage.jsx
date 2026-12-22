@@ -67,7 +67,7 @@ export function SettingsPage() {
   }
 
   return (
-    <section className="view">
+    <section className="view settings-page">
       <h2>Configurações</h2>
       <p>A aparência (tema, cor e plano de fundo) vale só para a sua conta.</p>
 

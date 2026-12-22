@@ -17,7 +17,10 @@ function initialsOf(name) {
     .join('');
 }
 
-export function Sidebar({ collapsed, mobileOpen, offscreen = false, onCloseMobile, onQuickNewEvent }) {
+// Na web (`web`, a partir de 769 px) a lateral é a margem da lagoa: fica
+// fixa, começa pelo Início e recolhe para só os ícones pelo botão do topo
+// dela (`onToggleCollapsed`). No celular segue sendo a gaveta do "Mais".
+export function Sidebar({ collapsed, mobileOpen, offscreen = false, onCloseMobile, onQuickNewEvent, web = false, onToggleCollapsed }) {
   const { user, logout } = useAuth();
   const { users } = useCalendarData();
   const location = useLocation();
@@ -37,10 +40,24 @@ export function Sidebar({ collapsed, mobileOpen, offscreen = false, onCloseMobil
     // e do Tab — senão o "Novo evento" escondido competia com o botão visível.
     <aside className={className} inert={offscreen} aria-hidden={offscreen || undefined}>
       <div className="sidebar-header">
-        <Link to="/app" className="sidebar-title" title="Voltar para a tela inicial">
-          <Icon name="heart" />
-          AppCasal
-        </Link>
+        <div className="sidebar-brand-row">
+          <Link to="/app" className="sidebar-title" title="Voltar para a tela inicial">
+            <Icon name="heart" />
+            <span className="sidebar-nav-label">AppCasal</span>
+          </Link>
+          {web && onToggleCollapsed && (
+            <button
+              type="button"
+              className="sidebar-collapse"
+              aria-label={collapsed ? 'Abrir a barra lateral' : 'Recolher a barra lateral'}
+              title={collapsed ? 'Abrir a barra lateral' : 'Recolher a barra lateral'}
+              aria-expanded={!collapsed}
+              onClick={onToggleCollapsed}
+            >
+              <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} />
+            </button>
+          )}
+        </div>
         <div className="sidebar-user-row">
           <div
             className="sidebar-avatar"
@@ -56,12 +73,17 @@ export function Sidebar({ collapsed, mobileOpen, offscreen = false, onCloseMobil
           >
             {user ? initialsOf(user.name) : ''}
           </div>
-          <div className="sidebar-user">{user ? `Olá, ${user.name}` : ''}</div>
+          <div className="sidebar-user sidebar-nav-label">{user ? `Olá, ${user.name}` : ''}</div>
         </div>
       </div>
 
       <div className="sidebar-scroll">
         <nav className="sidebar-nav" aria-label="Módulos do aplicativo">
+          {web && (
+            <SidebarNavItem to="/app" icon="home" end>
+              Início
+            </SidebarNavItem>
+          )}
           {APP_MODULES.map((item) => (
             <SidebarNavItem key={item.to} to={item.to} icon={item.icon} onClick={onCloseMobile}>
               {item.label}
@@ -73,9 +95,9 @@ export function Sidebar({ collapsed, mobileOpen, offscreen = false, onCloseMobil
             não fazia sentido. No celular a Agenda já tem o "Novo evento"
             flutuante, então ele não aparece na gaveta (sem onQuickNewEvent). */}
         {isCalendarSection && onQuickNewEvent && (
-          <Button block onClick={onQuickNewEvent}>
+          <Button block className="sidebar-new-event" onClick={onQuickNewEvent} title="Novo evento">
             <Icon name="plus" />
-            Novo evento
+            <span className="sidebar-nav-label">Novo evento</span>
           </Button>
         )}
 
@@ -87,8 +109,9 @@ export function Sidebar({ collapsed, mobileOpen, offscreen = false, onCloseMobil
         )}
       </div>
 
-      <Button variant="secondary" block onClick={logout}>
-        Sair
+      <Button variant="secondary" block className="sidebar-logout" onClick={logout} title="Sair">
+        {web && <Icon name="arrow-right" />}
+        <span className="sidebar-nav-label">Sair</span>
       </Button>
     </aside>
   );

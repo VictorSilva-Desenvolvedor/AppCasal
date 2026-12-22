@@ -40,8 +40,10 @@ export default function App() {
             </Route>
 
             <Route element={<ProtectedRoute />}>
-              <Route path="/app" element={<InicioPage />} />
+              {/* O Início também passa pela casca: no celular ela o deixa
+                  sozinho (topo curvo próprio); na web ganha a lateral. */}
               <Route element={<AppShell />}>
+                <Route path="/app" element={<InicioPage />} />
                 <Route path="/app/calendario" element={<CalendarPage />} />
                 <Route path="/app/financeiro" element={<FinanceiroPage />} />
                 <Route path="/app/emocoes" element={<EmocoesPage />} />

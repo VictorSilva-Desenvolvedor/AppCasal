@@ -1,0 +1,522 @@
+/*
+  @layer components — versão web (22/12/2026). O desenho de origem é o
+  celular: topo curvo no musgo, conversa em cartão, barra inferior. Na tela
+  larga o musgo deixa de ser o topo e vira a MARGEM DA LAGOA: a lateral fixa
+  à esquerda, com os módulos, o casal e (na Agenda) os próximos eventos. O
+  resto da tela é o creme, com o conteúdo em colunas.
+
+  Tudo aqui fica preso às classes que só existem fora do celular
+  (.app-shell.is-web, .inicio-page.is-web, .toolbar.is-web; .is-desktop a
+  partir de 1024 px, ver hooks/layout.js). Assim o celular (até 768 px) não
+  muda. Contraste dos pares novos no musgo conferido por
+  scripts/redesenho/lagoa-paleta.mjs ("lateral: ...").
+*/
+
+/* ---------- Superfícies do navegador ---------- */
+
+.app-shell.is-web ::selection {
+  background: var(--lagoa-broto);
+  color: var(--color-text);
+}
+
+.app-shell.is-web {
+  caret-color: var(--color-primary);
+  scrollbar-color: color-mix(in oklch, var(--color-text) 22%, transparent) transparent;
+}
+
+/* ---------- Lateral: a margem da lagoa ---------- */
+
+.app-shell.is-web .sidebar {
+  --rail-veil: color-mix(in srgb, var(--lagoa-musgo) 90%, #ffffff);
+  width: 252px;
+  padding: 1.25rem 0.875rem 1rem;
+  gap: 1.1rem;
+  border: none;
+  border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+  color: var(--lagoa-topo-tx);
+  /* As mesmas bolhas do topo curvo do celular: aqui descem pela margem. */
+  background:
+    radial-gradient(circle at 112% 6%, color-mix(in oklch, var(--lagoa-vitoria) 16%, transparent) 0 92px, transparent 93px),
+    radial-gradient(circle at -20% 96%, rgba(255, 255, 255, 0.05) 0 120px, transparent 121px),
+    var(--lagoa-musgo);
+  scrollbar-color: color-mix(in srgb, var(--lagoa-topo-mu) 45%, transparent) transparent;
+}
+
+.app-shell.is-web .sidebar-brand-row {
+  @apply flex items-center justify-between gap-2;
+}
+
+.app-shell.is-web .sidebar-title {
+  color: var(--lagoa-topo-tx);
+  font-size: 1.35rem;
+  padding-inline: 0.35rem;
+  border-radius: var(--radius-sm);
+}
+
+.app-shell.is-web .sidebar-title .icon {
+  color: var(--lagoa-vitoria);
+}
+
+.app-shell.is-web .sidebar-collapse {
+  @apply inline-grid place-items-center rounded-full border-none cursor-pointer shrink-0;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  color: var(--lagoa-topo-mu);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.app-shell.is-web .sidebar-collapse:hover {
+  background: var(--rail-veil);
+  color: var(--lagoa-topo-tx);
+}
+
+.app-shell.is-web .sidebar-user-row {
+  padding-inline: 0.35rem;
+}
+
+.app-shell.is-web .sidebar-user {
+  color: var(--lagoa-topo-mu);
+}
+
+.app-shell.is-web .sidebar-avatar {
+  box-shadow: 0 0 0 2px var(--lagoa-musgo), 0 0 0 4px color-mix(in oklch, var(--lagoa-vitoria) 55%, transparent);
+}
+
+.app-shell.is-web .sidebar-nav {
+  gap: 2px;
+}
+
+.app-shell.is-web .sidebar-nav-item {
+  color: var(--lagoa-topo-tx);
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+}
+
+.app-shell.is-web .sidebar-nav-item .icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--lagoa-topo-mu);
+}
+
+.app-shell.is-web .sidebar-nav-item:hover {
+  background: var(--rail-veil);
+}
+
+/* O módulo aberto é uma vitória-régia: o mesmo par do botão de enviar. */
+.app-shell.is-web .sidebar-nav-item.is-active,
+.app-shell.is-web .sidebar-nav-item.is-active:hover {
+  background: var(--lagoa-vitoria);
+  color: var(--lagoa-musgo);
+}
+
+.app-shell.is-web .sidebar-nav-item.is-active .icon {
+  color: var(--lagoa-musgo);
+}
+
+.app-shell.is-web .sidebar :focus-visible {
+  outline: 2px solid var(--lagoa-vitoria);
+  outline-offset: 2px;
+}
+
+.app-shell.is-web .sidebar-section h3 {
+  color: var(--lagoa-topo-tx);
+  padding-inline: 0.35rem;
+}
+
+.app-shell.is-web .sidebar-list-item {
+  /* O próximo evento é uma pedrinha creme na margem: o texto volta à tinta. */
+  color: var(--color-text);
+}
+
+.app-shell.is-web .sidebar-empty {
+  color: var(--lagoa-topo-mu);
+}
+
+.app-shell.is-web .sidebar .btn.sidebar-new-event {
+  background: var(--lagoa-vitoria);
+  color: var(--lagoa-musgo);
+  border-color: transparent;
+}
+
+.app-shell.is-web .sidebar .btn.sidebar-new-event:hover {
+  background: color-mix(in oklch, var(--lagoa-vitoria) 88%, white);
+}
+
+.app-shell.is-web .sidebar .btn.sidebar-logout {
+  background: transparent;
+  color: var(--lagoa-topo-tx);
+  border: 1.5px solid var(--lagoa-topo-mu);
+}
+
+.app-shell.is-web .sidebar .btn.sidebar-logout:hover {
+  background: var(--rail-veil);
+}
+
+.app-shell.is-web .sidebar-logout .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Recolhida (e sempre no tablet, onde a largura é do conteúdo): a margem
+   fica estreita, só os ícones. Antes, recolhida, ela sumia de vez e só o menu
+   da barra de cima a trazia de volta. */
+:is(.app-shell.is-web .sidebar.is-collapsed, .app-shell.is-tablet .sidebar) {
+  width: 84px;
+  padding-inline: 0.75rem;
+}
+
+:is(.app-shell.is-web .sidebar.is-collapsed, .app-shell.is-tablet .sidebar) > * {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+:is(.app-shell.is-web .sidebar.is-collapsed, .app-shell.is-tablet .sidebar) .sidebar-nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:is(.app-shell.is-web .sidebar.is-collapsed, .app-shell.is-tablet .sidebar) .sidebar-brand-row {
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+:is(.app-shell.is-web .sidebar.is-collapsed, .app-shell.is-tablet .sidebar) :is(.sidebar-title, .sidebar-user-row, .sidebar-nav-item, .btn) {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+:is(.app-shell.is-web .sidebar.is-collapsed, .app-shell.is-tablet .sidebar) .sidebar-section {
+  display: none;
+}
+
+.app-shell.is-tablet .sidebar-collapse {
+  display: none;
+}
+
+/* ---------- Cabeçalho enxuto ---------- */
+
+.toolbar.is-web {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.toolbar.is-web .toolbar-actions {
+  order: 10;
+  margin-left: auto;
+  gap: 0.5rem;
+}
+
+.toolbar.is-web .global-search {
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+
+/* Filtros da Agenda: a segunda linha do cabeçalho, sem cartão em volta (na
+   primeira ficam a busca e, à direita, o sino, o tema e o casal). */
+.toolbar.is-web .filter-bar {
+  order: 20;
+  flex: 1 1 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.toolbar.is-web .filter-bar select {
+  width: auto;
+}
+
+.toolbar.is-web .icon-btn.toolbar-theme {
+  @apply inline-grid place-items-center rounded-full border-none bg-surface-alt w-11 h-11 cursor-pointer;
+  color: var(--lagoa-musgo-tx);
+}
+
+.toolbar.is-web .icon-btn.toolbar-theme:hover {
+  background: var(--color-primary-light);
+}
+
+.toolbar-couple {
+  @apply inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5;
+  min-height: 44px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.toolbar-couple-avatars {
+  @apply inline-flex;
+}
+
+.toolbar-couple-avatars > span {
+  @apply inline-grid place-items-center rounded-full text-xs font-extrabold;
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.toolbar-couple-avatars > span:first-child {
+  position: relative;
+  z-index: 1;
+}
+
+.toolbar-couple-avatars > span + span {
+  margin-left: -6px;
+}
+
+.toolbar-couple-names {
+  @apply text-sm font-bold whitespace-nowrap;
+  color: var(--color-text);
+}
+
+/* Na web o painel do sino se ancora no sino pela direita (duas classes:
+   vence o left/right 0 do .global-search-results) e cabe na altura da tela. */
+.toolbar.is-web .global-search-results.notification-bell-panel {
+  left: auto;
+  right: 0;
+  width: min(360px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+}
+
+/* ---------- Início na web ---------- */
+
+.inicio-page.is-web {
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Sem o topo curvo: a saudação é o título da página, no creme. */
+.inicio-page.is-web .inicio-topo {
+  background: none;
+  color: var(--color-text);
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.inicio-page.is-web .inicio-day {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.inicio-page.is-web .inicio-date {
+  color: var(--lagoa-musgo-tx);
+  font-size: var(--text-3xl);
+  line-height: 1.05;
+}
+
+.inicio-page.is-web .inicio-date-day {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.inicio-page.is-web .inicio-progresso {
+  flex: 0 1 380px;
+}
+
+.inicio-page.is-web .inicio-summary {
+  color: var(--color-text);
+}
+
+.inicio-page.is-web .inicio-progresso-trilho {
+  background: var(--lagoa-broto);
+}
+
+.inicio-page.is-web .inicio-progresso-trilho > span {
+  background: var(--lagoa-lago);
+}
+
+.inicio-page.is-web .inicio-confira {
+  background: var(--lagoa-broto);
+  color: var(--lagoa-musgo-tx);
+}
+
+.inicio-page.is-web .inicio-confira:hover {
+  background: var(--color-primary-light);
+  box-shadow: inset 0 0 0 1.5px var(--lagoa-musgo-tx);
+}
+
+.inicio-page.is-web .inicio-topo :focus-visible {
+  outline-color: var(--color-primary);
+}
+
+.inicio-page.is-web .inicio-main {
+  margin-top: 0;
+  padding: 0;
+  gap: 1.5rem;
+}
+
+.inicio-lado {
+  @apply flex flex-col gap-6 min-w-0;
+}
+
+/* A conversa encaixada: um poço alto com o sapo na borda, a lista rolando
+   por dentro e o campo sempre no pé. Espaço em cima para o sapo sair. */
+.inicio-conversa.is-docked {
+  margin-top: 2.75rem;
+  height: clamp(440px, 62dvh, 640px);
+}
+
+.inicio-conversa.is-docked .inicio-conversa-folha {
+  height: 100%;
+  gap: 0;
+  padding: 12px 0 0;
+  border-radius: var(--radius-xl);
+  overflow: visible;
+}
+
+.inicio-conversa.is-docked .inicio-conversa-head {
+  padding: 0 18px 10px 112px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inicio-conversa.is-docked .inicio-conversa-vitoria {
+  left: 14px;
+  top: -52px;
+}
+
+.inicio-conversa.is-docked .inicio-msgs {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 0.6rem;
+  padding: 18px 22px;
+}
+
+.inicio-conversa.is-docked .inicio-msg {
+  max-width: min(74%, 560px);
+}
+
+.inicio-conversa.is-docked .inicio-composer {
+  margin: 0;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+/* ---------- Computador (≥ 1024 px): o Início em duas colunas ---------- */
+
+@media (min-width: 1024px) {
+  .inicio-page.is-desktop {
+    gap: 0.5rem;
+  }
+
+  .inicio-page.is-desktop .inicio-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+    align-items: start;
+    gap: 0 2rem;
+  }
+
+  /* A coluna da conversa acompanha a rolagem; ela ocupa quase toda a altura. */
+  .inicio-page.is-desktop .inicio-conversa.is-docked {
+    position: sticky;
+    top: 3.5rem;
+    height: calc(100dvh - 12.5rem);
+    min-height: 460px;
+    max-height: 820px;
+  }
+
+  .inicio-page.is-desktop .inicio-lado {
+    padding-top: 1.25rem;
+  }
+
+  .inicio-page.is-desktop .inicio-atalhos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Telas em colunas ---------- */
+
+@media (min-width: 1280px) {
+  /* Hábitos: dois cartões por linha. */
+  .app-shell.is-web .habit-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+
+  /* Tarefas: o cabeçalho, as abas e o progresso em cima; os grupos (diária,
+     semanal, mensal, única) lado a lado. */
+  .app-shell.is-web .tarefas-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 1.25rem;
+  }
+
+  .app-shell.is-web .tarefas-page > :not(.tarefas-group) {
+    grid-column: 1 / -1;
+  }
+
+  /* Configurações: os cartões em duas colunas, sem esticar. */
+  .app-shell.is-web .settings-page {
+    columns: 2 400px;
+    column-gap: 1.25rem;
+    max-width: 1080px;
+  }
+
+  .app-shell.is-web .settings-page > :is(h2, p) {
+    column-span: all;
+  }
+
+  .app-shell.is-web .settings-page > * {
+    break-inside: avoid;
+  }
+
+  .app-shell.is-web .settings-page > .settings-form {
+    max-width: none;
+    margin: 0 0 1.25rem;
+  }
+
+  .app-shell.is-web .settings-page > p {
+    margin-bottom: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .app-shell.is-web .settings-page > .settings-form {
+    max-width: 640px;
+  }
+}
+
+/* Mais respiro nas bordas da área de conteúdo. */
+@media (min-width: 1024px) {
+  .app-shell.is-web .main-content {
+    padding: 1.25rem 2rem 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.is-web .sidebar,
+  .app-shell.is-web .sidebar-nav-item,
+  .app-shell.is-web .sidebar-collapse {
+    transition: none;
+  }
+}

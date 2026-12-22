@@ -1,16 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Icon } from '../ui/index.js';
+import { Icon, IconButton } from '../ui/index.js';
 import { useCalendarData } from '../../hooks/useCalendarData.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useTheme } from '../../hooks/useTheme.js';
 import { NotificationBell } from './NotificationBell.jsx';
 import { GlobalSearchResults } from '../../features/calendar/GlobalSearchResults.jsx';
-import { compareDateOnly, dateOnlyKey, matchesSearchTerm } from '../../features/calendar/calendarUtils.js';
+import { compareDateOnly, dateOnlyKey, matchesSearchTerm, personColorFor, personTextColorFor } from '../../features/calendar/calendarUtils.js';
 import { CATEGORIES } from '../../constants/categories.js';
 
 const GLOBAL_SEARCH_RESULT_LIMIT = 20;
 
-export function Topbar({ onToggleSidebar, showFilterBar, showSidebarToggle = true }) {
+// O casal no canto do cabeçalho da web: as duas bolinhas e os nomes.
+function CoupleChip({ users, me }) {
+  const ordered = [...users].sort((a, b) => (a._id === me ? -1 : b._id === me ? 1 : 0)).slice(0, 2);
+  if (!ordered.length) return null;
+  return (
+    <div className="toolbar-couple">
+      <span className="toolbar-couple-avatars" aria-hidden="true">
+        {ordered.map((u) => (
+          <span key={u._id} style={{ background: personColorFor(users, u._id), color: personTextColorFor(users, u._id) }}>
+            {u.name?.[0]?.toUpperCase()}
+          </span>
+        ))}
+      </span>
+      <span className="toolbar-couple-names">{ordered.map((u) => u.name).join(' & ')}</span>
+    </div>
+  );
+}
+
+// `web` (a partir de 769 px): cabeçalho enxuto, sem o voltar e o menu do
+// celular (a lateral fixa já leva ao Início e recolhe por conta própria); à
+// direita o sino, o tema e o casal.
+export function Topbar({ onToggleSidebar, showFilterBar, showSidebarToggle = true, web = false }) {
   const { events, users, filters, setFilters } = useCalendarData();
+  const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
   const navigate = useNavigate();
   const location = useLocation();
   // A busca de eventos só faz sentido no calendário, não em Configurações/Atividades.
@@ -57,8 +83,9 @@ export function Topbar({ onToggleSidebar, showFilterBar, showSidebarToggle = tru
   }
 
   return (
-    <div className="toolbar">
+    <div className={`toolbar${web ? ' is-web' : ''}`}>
       <div className="toolbar-actions">
+        {!web && (
         <button
           type="button"
           className="sidebar-toggle"
@@ -68,8 +95,9 @@ export function Topbar({ onToggleSidebar, showFilterBar, showSidebarToggle = tru
         >
           <Icon name="chevron-left" />
         </button>
+        )}
 
-        {showSidebarToggle && (
+        {!web && showSidebarToggle && (
           <button
             type="button"
             className="sidebar-toggle"
@@ -82,6 +110,19 @@ export function Topbar({ onToggleSidebar, showFilterBar, showSidebarToggle = tru
         )}
 
         <NotificationBell />
+        {web && (
+          <>
+            <IconButton
+              className="toolbar-theme"
+              title={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
+              aria-label={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
+              onClick={toggleTheme}
+            >
+              <Icon name={isDark ? 'sun' : 'moon'} />
+            </IconButton>
+            <CoupleChip users={users} me={String(user?._id ?? user?.id ?? '')} />
+          </>
+        )}
       </div>
 
       {isCalendarSection && (
