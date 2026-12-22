@@ -844,16 +844,29 @@ def conferir_barra_fixa(page: Page) -> None:
     print(f"  barra inferior fixa: pé em {r['bottom']}px de {r['altura']}px, rolou {r['rolou']}px")
 
 
-def conferir_dentro_da_tela(page: Page, seletor: str) -> None:
-    """O elemento cabe inteiro na largura da tela e ocupa quase toda ela (folha)."""
+def conferir_dentro_da_tela(page: Page, seletor: str, folha: bool = True) -> None:
+    """O elemento cabe inteiro na tela; no celular (folha) ocupa quase toda a largura.
+    No computador o painel se ancora no sino: só precisa caber, também na altura."""
     r = page.evaluate(
         "(sel) => { const b = document.querySelector(sel).getBoundingClientRect();"
-        " return { esquerda: Math.round(b.left), direita: Math.round(b.right), largura: window.innerWidth }; }",
+        " return { esquerda: Math.round(b.left), direita: Math.round(b.right), largura: window.innerWidth,"
+        " fundo: Math.round(b.bottom), altura: window.innerHeight }; }",
         seletor,
     )
-    if r["esquerda"] < 0 or r["direita"] > r["largura"] or (r["direita"] - r["esquerda"]) < r["largura"] * 0.85:
+    estreito = folha and (r["direita"] - r["esquerda"]) < r["largura"] * 0.85
+    if r["esquerda"] < 0 or r["direita"] > r["largura"] or r["fundo"] > r["altura"] or estreito:
         raise AssertionError(f"{seletor} sai da tela: {r}")
     print(f"  {seletor} dentro da tela: {r['esquerda']}..{r['direita']} de {r['largura']}px")
+
+
+def parse_largura(texto: str | None):
+    """'1440x900' -> viewport de computador (sem toque, escala 1). Vazio: celular."""
+    if not texto:
+        return None
+    m = re.fullmatch(r"(\d+)x(\d+)", texto.strip())
+    if not m:
+        sys.exit(f"Largura inválida '{texto}': use LxA (ex.: 1440x900)")
+    return {"width": int(m.group(1)), "height": int(m.group(2))}
 
 
 def capturar(args) -> int:
@@ -871,11 +884,12 @@ def capturar(args) -> int:
     with sync_playwright() as pw:
         navegador = pw.chromium.launch()
         for cor, modo in temas:
+            larga = parse_largura(args.largura)
             contexto = navegador.new_context(
-                viewport={"width": 390, "height": 844},
-                device_scale_factor=2,
-                is_mobile=True,
-                has_touch=True,
+                viewport=larga or {"width": 390, "height": 844},
+                device_scale_factor=1 if larga else 2,
+                is_mobile=not larga,
+                has_touch=not larga,
                 reduced_motion="reduce",
                 color_scheme=modo,
                 timezone_id="America/Sao_Paulo",
@@ -897,7 +911,7 @@ def capturar(args) -> int:
                 instalar_rotas(page, cor, modo, faltas)
                 page.on("pageerror", lambda e, t=tela: print(f"  [erro na página {t}] {e}"))
 
-                nome = f"{tela}-{cor}-{modo}.png"
+                nome = f"{tela}-{cor}-{modo}{'-' + str(larga['width']) if larga else ''}.png"
                 try:
                     page.goto(base + TELAS[tela], wait_until="domcontentloaded")
                     esperar_assentar(page, cor, modo)
@@ -945,7 +959,7 @@ def capturar(args) -> int:
                         page.locator(".notification-bell").first.click()
                         page.locator(".notification-bell-panel").wait_for(timeout=5000)
                         page.wait_for_timeout(400)
-                        conferir_dentro_da_tela(page, ".notification-bell-panel")
+                        conferir_dentro_da_tela(page, ".notification-bell-panel", folha=not larga)
                     page.screenshot(path=str(saida / nome), full_page=args.pagina_inteira)
                     print(f"ok  {nome}")
                 except Exception as exc:  # segue para a próxima tela
@@ -973,6 +987,7 @@ def main() -> None:
     parser.add_argument("--saida", default=str(SAIDA_PADRAO), help="pasta das imagens (padrão: docs/tasks/redesenho/capturas)")
     parser.add_argument("--temas", default=TEMAS_PADRAO, help="lista cor:modo separada por vírgula (padrão: %(default)s)")
     parser.add_argument("--telas", default=TELAS_PADRAO, help="lista de telas (padrão: %(default)s)")
+    parser.add_argument("--largura", default="", help="tela de computador LxA (ex.: 1440x900); sem ela, celular 390x844")
     parser.add_argument("--pagina-inteira", action="store_true", help="captura a página inteira, não só a tela")
     parser.add_argument("--sem-relogio", action="store_true", help="usa a hora real em vez de 21/12/2026 08:12")
     sys.exit(capturar(parser.parse_args()))
