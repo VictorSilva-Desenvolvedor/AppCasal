@@ -111,6 +111,26 @@
   @apply left-auto right-0 w-72;
 }
 
+/* No celular o painel não se ancora no sino (no Início o sino fica à
+   esquerda e o painel saía pela borda): vira uma folha de largura total,
+   presa à tela logo abaixo do topo e acima da barra inferior. */
+@media (max-width: 768px) {
+  /* Duas classes: vence o .global-search-results (absolute, left/right 0),
+     que vem depois neste arquivo. */
+  .global-search-results.notification-bell-panel {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 64px - var(--bottom-nav-h, 0px) - 1rem);
+    z-index: 70;
+    margin-top: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.18));
+  }
+}
+
 .sidebar-header {
   @apply flex flex-col gap-[0.6rem];
 }
