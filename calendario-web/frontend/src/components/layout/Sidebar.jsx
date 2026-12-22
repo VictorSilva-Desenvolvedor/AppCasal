@@ -69,14 +69,14 @@ export function Sidebar({ collapsed, mobileOpen, offscreen = false, onCloseMobil
           ))}
         </nav>
 
-        {isCalendarSection && (
-          <div className="sidebar-section">
-            <h3>Atalhos</h3>
-            <Button block onClick={onQuickNewEvent}>
-              <Icon name="plus" />
-              Novo evento
-            </Button>
-          </div>
+        {/* Um botão direto (22/12/2026): a seção "Atalhos" com uma opção só
+            não fazia sentido. No celular a Agenda já tem o "Novo evento"
+            flutuante, então ele não aparece na gaveta (sem onQuickNewEvent). */}
+        {isCalendarSection && onQuickNewEvent && (
+          <Button block onClick={onQuickNewEvent}>
+            <Icon name="plus" />
+            Novo evento
+          </Button>
         )}
 
         {isCalendarSection && (

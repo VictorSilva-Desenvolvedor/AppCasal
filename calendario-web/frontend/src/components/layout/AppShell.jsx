@@ -77,7 +77,7 @@ export function AppShell() {
             mobileOpen={mobileOpen}
             offscreen={isMobile && !mobileOpen}
             onCloseMobile={() => setMobileOpen(false)}
-            onQuickNewEvent={handleQuickNewEvent}
+            onQuickNewEvent={isMobile ? undefined : handleQuickNewEvent}
           />
           <div
             className={`sidebar-backdrop${mobileOpen ? ' is-visible' : ''}`}
