@@ -60,6 +60,8 @@ async function habitsOn(team, day, users) {
       goalType: habit.goalType,
       targetValue: habit.targetValue,
       unit: habit.unit,
+      // A hora do lembrete põe o hábito na faixa do dia ("Meu dia" no Início).
+      reminderTime: habit.reminderTime || null,
       frequency: habit.frequency.kind,
       owner: habit.type === 'individual' ? idOf(habit.owner) : null,
       people: targets.map(({ user, done }) => {

@@ -14,6 +14,7 @@ import { CouplePairing } from '../lobby/CouplePairing.jsx';
 import { HabitCheckinForm } from '../habitos/HabitCheckinForm.jsx';
 import {
   buildStrip,
+  dayBands,
   tapAction,
   mergeConversation,
   lastUndoable,
@@ -120,7 +121,14 @@ export function InicioPage() {
   const meP = people.find((p) => p.id === me) ?? (user ? { id: me, name: user.name } : null);
   const partner = people.find((p) => p.id !== me) ?? null;
   const nameOf = useCallback((id) => people.find((p) => p.id === id)?.name, [people]);
-  const strip = useMemo(() => (today ? buildStrip(today, SP_TIME.format(new Date())) : null), [today]);
+  // A hora de São Paulo, renovada a cada minuto: muda a faixa do "Meu dia".
+  const [nowTime, setNowTime] = useState(() => SP_TIME.format(new Date()));
+  useEffect(() => {
+    const timer = setInterval(() => setNowTime(SP_TIME.format(new Date())), 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const strip = useMemo(() => (today ? buildStrip(today, nowTime) : null), [today, nowTime]);
+  const bands = useMemo(() => (strip ? dayBands(strip.mine, nowTime) : null), [strip, nowTime]);
 
   // ---- conversa
   const [serverMessages, setServerMessages] = useState([]);
@@ -399,7 +407,7 @@ export function InicioPage() {
 
         <HojeStrip
           state={todayState}
-          strip={strip}
+          bands={bands}
           isPending={isPending}
           onTap={handleTap}
           onRetry={() => {

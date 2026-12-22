@@ -283,6 +283,56 @@
   @apply text-xs font-semibold text-text-muted shrink-0;
 }
 
+.inicio-faixa {
+  @apply text-[0.95rem] font-bold ml-1 align-middle;
+  font-family: var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+/* Sobra de uma faixa anterior: marca discreta ("da manhã"). */
+.inicio-item-sobra {
+  @apply text-[0.7rem] font-bold shrink-0 rounded-full px-2 py-0.5;
+  background: var(--lagoa-broto);
+  color: var(--lagoa-musgo-tx);
+}
+
+.inicio-item-progress {
+  @apply shrink-0;
+  width: 112px;
+}
+
+/* "Depois: noite · 4": as faixas seguintes, recolhidas. */
+.inicio-depois {
+  @apply mt-2;
+}
+
+.inicio-depois-toggle {
+  @apply flex items-center justify-between gap-2 w-full rounded-lg border border-border bg-transparent cursor-pointer
+    text-sm font-bold text-text-muted px-3;
+  min-height: 44px;
+  font-family: inherit;
+}
+
+.inicio-depois-toggle .icon {
+  width: 18px;
+  height: 18px;
+  transform: rotate(90deg);
+  transition: transform 0.2s var(--ease);
+}
+
+.inicio-depois-toggle[aria-expanded='true'] .icon {
+  transform: rotate(-90deg);
+}
+
+.inicio-depois-lista {
+  @apply flex flex-col gap-2 mt-2;
+}
+
+.inicio-depois-title {
+  @apply text-sm font-bold m-0 mx-1;
+  color: var(--lagoa-musgo-tx);
+}
+
 .inicio-strip-error {
   @apply flex items-center justify-between gap-2 p-4 rounded-lg;
   background: var(--color-danger-bg);

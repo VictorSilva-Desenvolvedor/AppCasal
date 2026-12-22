@@ -165,6 +165,18 @@ describe('UC2 — o dia pelo horário de São Paulo', () => {
     expect(h.people[0]).toMatchObject({ userId: String(maria._id), done: false, value: 3 });
   });
 
+  test('hábito traz a hora do lembrete (faixa do "Meu dia"); sem lembrete vem nula', async () => {
+    await Habit.create({ name: 'Ler', type: 'casal', reminderTime: '21:00', createdBy: victor._id, team: 'principal' });
+    await Habit.create({ name: 'Água', type: 'casal', createdBy: victor._id, team: 'principal' });
+
+    const out = await today();
+
+    expect(out.habits.map((h) => [h.name, h.reminderTime])).toEqual([
+      ['Ler', '21:00'],
+      ['Água', null],
+    ]);
+  });
+
   test('tarefas: as diárias (feitas ou não) e as avulsas abertas; as semanais, mensais e de outro casal ficam de fora', async () => {
     await task({ title: 'Levar o lixo', completed: true, completedBy: maria._id, completedAt: NOW });
     await task({ title: 'Lavar a louça', belongsTo: maria._id, period: 'noite' });

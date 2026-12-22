@@ -34,6 +34,7 @@ function habitItem(h, me) {
     title: h.name,
     emoji: h.emoji,
     habitType: h.type,
+    time: h.reminderTime || '',
     quantity: h.goalType === 'quantitativo',
     value: viewer.value,
     target: h.targetValue,
@@ -117,6 +118,67 @@ export function buildStrip(today, nowTime) {
   partner.sort(compareItems);
   const countable = mine.filter((i) => i.markable);
   return { mine, partner, summary: { done: countable.filter((i) => i.done).length, total: countable.length } };
+}
+
+// ---------------------------------------------------------------------------
+// "Meu dia" por faixa (22/12/2026). Os cortes são os mesmos dos avisos de
+// período (backend services/notify/timetable.js): manhã até 12h, tarde até
+// 18h, noite depois. Madrugada conta como manhã (o dia começa nela).
+
+export const DAY_PERIODS = ['manha', 'tarde', 'noite'];
+export const DAY_PERIOD_LABELS = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+
+// A faixa de uma hora "HH:MM" de São Paulo.
+export function periodAt(time) {
+  const match = /^(\d{2}):\d{2}/.exec(String(time || ''));
+  const hour = match ? Number(match[1]) : 12;
+  if (hour < 12) return 'manha';
+  if (hour < 18) return 'tarde';
+  return 'noite';
+}
+
+// A faixa de um item: a da tarefa (manhã/tarde/noite); senão a da hora
+// (compromisso, hábito com lembrete, rotina); sem nenhuma, a faixa atual.
+function periodOfItem(item, current) {
+  if (DAY_PERIODS.includes(item.period)) return item.period;
+  if (item.time) return periodAt(item.time);
+  return current;
+}
+
+// Divide os meus itens do dia (`buildStrip(...).mine`) pela hora `nowTime`:
+// - `now`: os da faixa atual (feitos seguem riscados) e, antes deles, os das
+//   faixas anteriores ainda não feitos (`carriedFrom`). Compromisso não tem
+//   "feito": o que passou fica para trás.
+// - `later`: as faixas seguintes, cada uma com os seus itens.
+export function dayBands(items, nowTime) {
+  const current = periodAt(nowTime);
+  const currentIdx = DAY_PERIODS.indexOf(current);
+  const carried = [];
+  const here = [];
+  const later = DAY_PERIODS.slice(currentIdx + 1).map((period) => ({ period, label: DAY_PERIOD_LABELS[period], items: [] }));
+
+  for (const item of items) {
+    const period = periodOfItem(item, current);
+    const idx = DAY_PERIODS.indexOf(period);
+    if (idx === currentIdx) here.push(item);
+    else if (idx > currentIdx) later[idx - currentIdx - 1].items.push(item);
+    else if (item.markable && !item.done) carried.push({ ...item, carriedFrom: period });
+  }
+
+  carried.sort((a, b) => DAY_PERIODS.indexOf(a.carriedFrom) - DAY_PERIODS.indexOf(b.carriedFrom));
+  const open = here.filter((i) => !i.done);
+  const done = here.filter((i) => i.done);
+  return {
+    current,
+    label: DAY_PERIOD_LABELS[current],
+    now: [...carried, ...open, ...done],
+    later: later.filter((band) => band.items.length > 0),
+  };
+}
+
+// "da manhã", "da tarde" (a marca discreta da sobra).
+export function carriedLabel(period) {
+  return `da ${(DAY_PERIOD_LABELS[period] || '').toLowerCase()}`;
 }
 
 // Recorte da conversa no Início: as últimas `count` falas (2) (cada fala do casal

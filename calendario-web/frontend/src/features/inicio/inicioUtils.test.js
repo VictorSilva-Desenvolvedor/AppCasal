@@ -16,6 +16,8 @@ import {
   reviewRows,
   canUndoMessage,
   previewMessages,
+  periodAt,
+  dayBands,
 } from './inicioUtils.js';
 
 const ME = 'victor';
@@ -488,5 +490,84 @@ describe('previewMessages — conversa no próprio Início', () => {
     const list = msgs(6);
     list[1] = { ...list[1], question: 'Que horas?', questionOpen: false };
     expect(previewMessages(list).hidden).toBe(4);
+  });
+});
+
+describe('Meu dia por faixa (22/12/2026)', () => {
+  const tasks = (period, n, extra = {}) =>
+    Array.from({ length: n }, (_, i) => task({ title: `${period}-${i}`, period, ...extra }));
+  const bandsAt = (data, nowTime) => dayBands(buildStrip(today(data), nowTime).mine, nowTime);
+  const titles = (items) => items.map((i) => i.title);
+
+  test('faixa pela hora de São Paulo, nos mesmos cortes dos avisos', () => {
+    expect(periodAt('06:30')).toBe('manha');
+    expect(periodAt('11:59')).toBe('manha');
+    expect(periodAt('12:00')).toBe('tarde');
+    expect(periodAt('17:59')).toBe('tarde');
+    expect(periodAt('18:00')).toBe('noite');
+    expect(periodAt('23:30')).toBe('noite');
+  });
+
+  test('de manhã com 5 coisas: mostra as 5', () => {
+    const bands = bandsAt({ tasks: [...tasks('manha', 5), ...tasks('tarde', 3)] }, '09:00');
+    expect(bands.current).toBe('manha');
+    expect(bands.label).toBe('Manhã');
+    expect(bands.now).toHaveLength(5);
+    expect(bands.later).toEqual([{ period: 'tarde', label: 'Tarde', items: expect.any(Array) }]);
+    expect(bands.later[0].items).toHaveLength(3);
+  });
+
+  test('à tarde com 3 + 2 da manhã não feitas: mostra 5, as da manhã marcadas', () => {
+    const manha = [...tasks('manha', 2), ...tasks('manha', 3, { completed: true, completedBy: ME }).map((t, i) => ({ ...t, id: `f${i}`, title: `feita-${i}` }))];
+    const bands = bandsAt({ tasks: [...manha, ...tasks('tarde', 3)] }, '14:00');
+    expect(bands.current).toBe('tarde');
+    expect(bands.now).toHaveLength(5);
+    expect(bands.now.filter((i) => i.carriedFrom === 'manha')).toHaveLength(2);
+    // As que sobraram vêm primeiro.
+    expect(titles(bands.now.slice(0, 2))).toEqual(['manha-0', 'manha-1']);
+  });
+
+  test('feito da manhã não volta à tarde', () => {
+    const bands = bandsAt({ tasks: [task({ title: 'Café', period: 'manha', completed: true, completedBy: ME })] }, '13:00');
+    expect(bands.now).toHaveLength(0);
+    expect(bands.later).toHaveLength(0);
+  });
+
+  test('feito da faixa atual continua à vista', () => {
+    const bands = bandsAt({ tasks: [task({ title: 'Almoço', period: 'tarde', completed: true, completedBy: ME })] }, '13:00');
+    expect(titles(bands.now)).toEqual(['Almoço']);
+    expect(bands.now[0].done).toBe(true);
+  });
+
+  test('à noite mostra as sobras da manhã e da tarde', () => {
+    const bands = bandsAt({ tasks: [...tasks('manha', 1), ...tasks('tarde', 2), ...tasks('noite', 1)] }, '19:00');
+    expect(bands.now).toHaveLength(4);
+    expect(bands.now.map((i) => i.carriedFrom || null)).toEqual(['manha', 'tarde', 'tarde', null]);
+    expect(bands.later).toEqual([]);
+  });
+
+  test('item com hora entra na faixa da hora; sem faixa nem hora fica na atual', () => {
+    const bands = bandsAt(
+      {
+        events: [event({ title: 'Dentista', time: '19:30' }), event({ title: 'Aniversário' })],
+        habits: [habit({ name: 'Ler', reminderTime: '21:00' }), habit({ name: 'Água' })],
+        tasks: [task({ title: 'Lixo' })],
+      },
+      '10:00'
+    );
+    expect(titles(bands.now).sort()).toEqual(['Aniversário', 'Lixo', 'Água'].sort());
+    expect(bands.later).toHaveLength(1);
+    expect(bands.later[0].period).toBe('noite');
+    expect(titles(bands.later[0].items).sort()).toEqual(['Dentista', 'Ler']);
+  });
+
+  test('compromisso que já passou não vira sobra', () => {
+    const bands = bandsAt({ events: [event({ title: 'Reunião', time: '09:00' })] }, '15:00');
+    expect(bands.now).toHaveLength(0);
+  });
+
+  test('rotina pela hora dela', () => {
+    const bands = bandsAt({ routines: [{ id: 'r1', name: 'Academia', time: '07:30', owner: ME, habitId: 'h', streak: 0, done: false }] }, '13:00');
+    expect(bands.now[0].carriedFrom).toBe('manha');
   });
 });
