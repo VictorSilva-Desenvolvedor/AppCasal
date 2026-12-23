@@ -80,6 +80,7 @@ app.use('/api/vehicle-maintenances', vehicleMaintenanceRoutes);
 app.use('/api/vehicle-payments', vehiclePaymentRoutes);
 app.use('/api/bot', botRoutes);
 app.use('/api/today', todayRoutes);
+app.use('/api/checklist', require('./routes/checklistRoutes'));
 app.use('/api/routines', routineRoutes);
 app.use('/api/google', require('./routes/googleRoutes'));
 app.use('/api/whatsapp', require('./routes/whatsappRoutes'));

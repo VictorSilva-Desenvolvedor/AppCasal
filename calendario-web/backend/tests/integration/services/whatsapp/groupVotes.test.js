@@ -231,3 +231,41 @@ describe('UC18: votos que não fazem nada', () => {
     expect((await fresh(lixo)).completed).toBe(false);
   });
 });
+
+describe('enquete de consulta (consultas-do-robo, 23/12/2026)', () => {
+  const Habit = require('../../../../src/models/Habit');
+  const HabitCheckin = require('../../../../src/models/HabitCheckin');
+  let leitura;
+
+  beforeEach(async () => {
+    await GroupPost.deleteMany({});
+    leitura = await Habit.create({ name: 'Leitura', type: 'casal', createdBy: maria._id, team: 'principal' });
+    await poll({
+      subject: 'consulta',
+      key: 'principal:consulta:msg1:0',
+      options: [
+        { name: 'Lixo', task: lixo._id },
+        { name: 'Leitura', habit: leitura._id },
+      ],
+    });
+  });
+
+  test('o voto marca a tarefa e faz o check-in do hábito de quem perguntou', async () => {
+    await post(vote(['Lixo', 'Leitura']));
+    expect((await fresh(lixo)).completed).toBe(true);
+    expect(await HabitCheckin.countDocuments({ habit: leitura._id, user: maria._id, day: '2026-12-24' })).toBe(1);
+    silent();
+  });
+
+  test('tirar o voto desfaz o que a enquete marcou', async () => {
+    await post(vote(['Lixo', 'Leitura']));
+    await post(vote([]));
+    expect((await fresh(lixo)).completed).toBe(false);
+    expect(await HabitCheckin.countDocuments({ habit: leitura._id })).toBe(0);
+  });
+
+  test('o voto do par no hábito de quem perguntou não marca nada para ele', async () => {
+    await post(vote(['Leitura'], { from: 'victor' }));
+    expect(await HabitCheckin.countDocuments({ habit: leitura._id })).toBe(0);
+  });
+});

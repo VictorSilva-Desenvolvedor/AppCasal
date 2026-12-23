@@ -122,7 +122,7 @@ test('consultas-do-robo (UC5): a 35 e a 54 esperam query; a 48 e a 65 continuam 
   expect(byN(54).expect.actions[0]).toMatchObject({ type: 'query', subject: 'events', range: 'this_week' });
   expect(byN(48).expect.decision).toBe('ignore');
   expect(byN(65).expect.decision).toBe('ignore');
-  expect(phrases.filter((p) => p.n >= 54).length).toBe(12);
+  expect(phrases.filter((p) => p.n >= 54).length).toBe(17);
 });
 
 test('há frases nos dois grupos', () => {

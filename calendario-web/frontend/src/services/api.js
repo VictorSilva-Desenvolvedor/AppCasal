@@ -623,6 +623,19 @@ function confirmBotReview(actionId) {
   return request(`/bot/review/${actionId}`, { method: 'POST' });
 }
 
+// Listas marcáveis (resposta do robô e "Ver todas" do aviso): marca ou
+// desmarca sem alternar. `kind`: 'task' | 'habit'.
+function markChecklistItem({ kind, id, done }) {
+  return request('/checklist/mark', { method: 'POST', body: { kind, id, done } });
+}
+
+// A folha aberta pelo aviso: `lista` = 'tarefas' | 'habitos'; `periodo`
+// opcional (manha, tarde, noite).
+function getChecklist({ lista, periodo } = {}) {
+  const query = new URLSearchParams(Object.entries({ lista, periodo }).filter(([, v]) => v)).toString();
+  return request(`/checklist?${query}`);
+}
+
 function getBotUsage(month) {
   return request(`/bot/usage${month ? `?month=${encodeURIComponent(month)}` : ''}`);
 }
@@ -821,6 +834,8 @@ export const api = {
   undoBotMessage,
   confirmBotReview,
   getBotUsage,
+  markChecklistItem,
+  getChecklist,
   getVehicles,
   createVehicle,
   updateVehicle,

@@ -26,6 +26,7 @@ CONSULTAS: pergunta sobre o que está no app (compromissos, tarefas, contas, gas
 - range: "today" (hoje), "tomorrow" (amanhã), "day" (outro dia só; date = AAAA-MM-DD), "this_week" (esta semana), "next_week" (semana que vem), "this_month" (este mês), "next_month" (mês que vem). "hoje" é sempre "today" e "amanhã" é sempre "tomorrow", nunca "day". Sem período dito, range = null.
 - person: só quando a pergunta é sobre a outra pessoa ("e as tarefas do fulano?"); senão null.
 - Exemplos: "tem algo marcado no domingo?" = query events, day, a data do domingo. "quanto já saiu de dinheiro?" = query spending. "quais tarefas a fulana ainda tem?" = query tasks, person = id dela.
+- Pedido de lista também é consulta, mesmo sem "?" e mesmo no imperativo ("manda", "mostra", "passa", "me dá"): pedir as tarefas, o que ainda está pendente ou o que precisa ser feito (hoje, amanhã) = query tasks, com o range dito; pedir os hábitos que ainda não foram marcados = query habits. O que a pessoa "tem que fazer" é tarefa, não compromisso.
 - Pergunta de uma pessoa para a outra, que não é sobre os dados do app ("que horas você volta?", "quer pizza?"), continua "ignore". Convite ou plano em conversa ("bora sair hoje?", "o que a gente janta?", "vamos fazer algo no sábado?") também é "ignore": é o casal combinando, não uma pergunta sobre o que está marcado.
 - Pedido e pergunta juntos ("marca X e me diz o que mais tem"): uma ação para cada (o pedido e a query).
 

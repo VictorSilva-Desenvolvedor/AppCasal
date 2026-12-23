@@ -136,10 +136,25 @@ async function respond({ team, msg, result, botMessage, heard = null }) {
     if (out?.id) sent.push(out.id);
   }
   // Consulta (consultas-do-robo): a resposta numa mensagem só, citando a
-  // pergunta. O que aparece já vem filtrado para o grupo pelo motor.
+  // pergunta. O que aparece já vem filtrado para o grupo pelo motor. Lista
+  // de tarefas ou hábitos com item aberto vira enquete marcável (23/12/2026);
+  // se a enquete não sair, vai o texto.
   if (result.answers && result.answers.length) {
-    const text = result.answers.join('\n\n');
-    const out = await safely('responder consulta', () => sendToGroup({ team, text, quote: { key: msg.key, text: msg.text } }));
+    const lists = new Map((result.checklists || []).map((c) => [c.answerIndex, c]));
+    const texts = [];
+    for (const [index, answer] of result.answers.entries()) {
+      const checklist = lists.get(index);
+      if (checklist) {
+        const { sendQueryPoll } = require('./groupPosts/queryPoll');
+        const out = await safely('mandar enquete', () => sendQueryPoll({ team, botMessageId: botMessage, checklist, index }));
+        if (out) {
+          if (out.id) sent.push(out.id);
+          continue;
+        }
+      }
+      texts.push(answer);
+    }
+    const out = texts.length ? await safely('responder consulta', () => sendToGroup({ team, text: texts.join('\n\n'), quote: { key: msg.key, text: msg.text } })) : null;
     if (out?.id) sent.push(out.id);
   }
   if (sent.length && botMessage) {

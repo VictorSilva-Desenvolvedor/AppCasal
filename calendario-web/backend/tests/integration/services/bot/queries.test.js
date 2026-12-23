@@ -189,6 +189,32 @@ describe('tarefas (UC10)', () => {
     expect(out.reply).toBe('Tarefas abertas na lista de Maria:\n- Pagar a luz');
   });
 
+  test('a resposta leva a lista marcável com os ids (consultas-do-robo, 23/12)', async () => {
+    const pao = await task({ title: 'Comprar pão' });
+    const cama = await task({ title: 'Arrumar a cama', kind: 'diaria', period: 'manha' });
+    aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+    const out = await send('me dê as tarefas de hoje');
+    expect(out.checklists).toEqual([
+      expect.objectContaining({
+        list: 'tasks',
+        title: 'Tarefas abertas na sua lista:',
+        personId: String(victor._id),
+        items: [
+          expect.objectContaining({ kind: 'task', id: String(pao._id), title: 'Comprar pão', done: false, checkable: true }),
+          expect.objectContaining({ kind: 'task', id: String(cama._id), title: 'Arrumar a cama', note: 'hoje', done: false }),
+        ],
+      }),
+    ]);
+    expect(out.reply).toContain(out.checklists[0].text);
+    const saved = await BotMessage.findById(out.messageId);
+    expect(saved.result.checklists).toHaveLength(1);
+  });
+
+  test('lista vazia não tem lista marcável', async () => {
+    aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+    expect((await send('tenho tarefa?')).checklists).toEqual([]);
+  });
+
   test('lista vazia responde também', async () => {
     aiReturns({ actions: [action('query', { subject: 'tasks' })] });
     expect((await send('tenho tarefa?')).reply).toBe('Nenhuma tarefa aberta na sua lista.');
@@ -307,6 +333,26 @@ describe('hábitos (UC13)', () => {
     const group = await send('a Maria fez os hábitos?', { source: 'whatsapp', group: { questionsAllowed: true } });
     expect(group.reply).not.toContain('Yoga');
     expect(group.reply).toContain('Leitura');
+  });
+
+  test('lista marcável dos hábitos: feito marcado; quantidade não marca por aqui', async () => {
+    await seed();
+    const agua = await habit({ name: 'Água', goalType: 'quantitativo', targetValue: 8, unit: 'copos' });
+    aiReturns({ actions: [action('query', { subject: 'habits', range: 'today' })] });
+    const out = await send('quais hábitos faltam?');
+    const [list] = out.checklists;
+    expect(list).toEqual(expect.objectContaining({ list: 'habits', day: '2026-12-21', personId: String(victor._id) }));
+    const byTitle = Object.fromEntries(list.items.map((i) => [i.title, i]));
+    expect(byTitle.Academia).toEqual(expect.objectContaining({ kind: 'habit', done: true, checkable: true }));
+    expect(byTitle.Leitura).toEqual(expect.objectContaining({ done: false, checkable: true }));
+    expect(byTitle['Água']).toEqual(expect.objectContaining({ id: String(agua._id), checkable: false }));
+  });
+
+  test('hábitos de outro dia: lista sem marcar', async () => {
+    await seed();
+    aiReturns({ actions: [action('query', { subject: 'habits', range: 'tomorrow' })] });
+    const out = await send('quais hábitos amanhã?');
+    expect(out.checklists[0].items.every((i) => !i.checkable)).toBe(true);
   });
 
   test('sem hábito para o dia responde também', async () => {

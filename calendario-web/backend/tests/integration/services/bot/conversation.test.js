@@ -87,3 +87,20 @@ test('o relógio de minuto chama a varredura, que fecha as vencidas sem chamar a
   expect(await BotPending.countDocuments()).toBe(0);
   expect(await BotAction.countDocuments({ needsReview: true })).toBe(1);
 });
+
+test('a lista marcável da consulta volta na conversa com o estado de agora', async () => {
+  const TaskItem = require('../../../../src/models/TaskItem');
+  const pao = await TaskItem.create({ team: 'principal', createdBy: victor._id, belongsTo: victor._id, kind: 'unica', title: 'Comprar pão' });
+  const luz = await TaskItem.create({ team: 'principal', createdBy: victor._id, belongsTo: victor._id, kind: 'unica', title: 'Pagar luz' });
+  aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+  await receive({ team: 'principal', authorId: victor._id, text: 'o que falta fazer?', clientId: 'lista1' });
+
+  // Feita pela tela depois da resposta; a outra apagada.
+  await TaskItem.updateOne({ _id: pao._id }, { completed: true, completedAt: new Date() });
+  await TaskItem.deleteOne({ _id: luz._id });
+
+  const { messages } = await listConversation({ team: 'principal' });
+  const [list] = messages[0].checklists;
+  expect(list).toEqual(expect.objectContaining({ list: 'tasks', title: 'Tarefas abertas na sua lista:' }));
+  expect(list.items).toEqual([expect.objectContaining({ id: String(pao._id), done: true })]);
+});

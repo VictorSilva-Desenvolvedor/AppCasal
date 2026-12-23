@@ -3,8 +3,7 @@ const Habit = require('../models/Habit');
 const { partnerDid } = require('../services/notify/partnerActivity');
 const { checkinHabit, CHECKIN_POPULATE: POPULATE } = require('../services/actions/checkinHabit');
 const { appActor } = require('../services/actions/actor');
-const { announceItemChanged } = require('../services/actions/announce');
-const { recalcRoutineStreak } = require('../services/routineStreakRecalc');
+const { removeHabitCheckin } = require('../services/actions/uncheckHabit');
 
 async function list(req, res) {
   const { habit, user, day } = req.query;
@@ -25,17 +24,7 @@ async function create(req, res) {
 async function remove(req, res) {
   const checkin = await HabitCheckin.findById(req.params.id);
   if (!checkin || String(checkin.team) !== req.userTeam) return res.status(404).json({ message: 'Check-in não encontrado' });
-  if (String(checkin.user) !== req.userId) {
-    const err = new Error('Você só pode excluir seus próprios check-ins');
-    err.status = 403;
-    throw err;
-  }
-
-  await HabitCheckin.findByIdAndDelete(checkin._id);
-  // Rotina: a sequência é refeita sem a marcação (habito-tarefa).
-  await recalcRoutineStreak(checkin.habit);
-  // Desfazer a marcação: o aviso do hábito pode voltar a valer hoje.
-  await announceItemChanged(appActor(req), { itemType: 'HabitCheckin', itemId: checkin._id, change: 'deleted' });
+  await removeHabitCheckin(appActor(req), checkin);
   res.status(204).send();
 }
 

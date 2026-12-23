@@ -688,6 +688,79 @@
   color: var(--color-danger);
 }
 
+/* Lista marcável (consultas-do-robo e botoes-no-aviso, 23/12/2026): a
+   resposta do robô a "quais minhas tarefas?" e a folha do aviso. */
+.lista-marcavel {
+  @apply flex flex-col gap-1 rounded-[18px] px-3 py-2;
+  background: var(--color-surface);
+  min-width: min(260px, 100%);
+}
+
+.lista-marcavel-head {
+  @apply flex items-baseline justify-between gap-3;
+}
+
+.lista-marcavel-titulo {
+  @apply text-sm font-extrabold text-text;
+}
+
+.lista-marcavel-conta {
+  @apply text-xs font-bold text-text-muted whitespace-nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lista-marcavel-itens {
+  @apply m-0 p-0 list-none flex flex-col;
+}
+
+.lista-marcavel-item {
+  @apply flex items-center gap-3;
+  min-height: 44px;
+}
+
+.lista-marcavel-check {
+  @apply rounded-full flex-shrink-0 flex items-center justify-center cursor-pointer font-bold;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--lagoa-sobre-lago);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.lista-marcavel-check.is-checked {
+  background: var(--lagoa-lago);
+  border-color: var(--lagoa-lago);
+}
+
+.lista-marcavel-check:disabled {
+  @apply cursor-default;
+  opacity: 0.45;
+}
+
+.lista-marcavel-check:focus-visible {
+  outline: 2px solid var(--lagoa-lago);
+  outline-offset: 3px;
+}
+
+.lista-marcavel-texto {
+  @apply text-[0.92rem] font-bold text-text;
+  line-height: 1.3;
+}
+
+.lista-marcavel-texto small {
+  @apply font-normal text-text-muted;
+}
+
+.lista-marcavel-item.is-done .lista-marcavel-texto {
+  @apply text-text-muted;
+  text-decoration: line-through;
+}
+
+.inicio-msg.is-bot .lista-marcavel {
+  @apply mt-1;
+}
+
 .inicio-question {
   @apply text-left text-sm font-bold text-text bg-surface rounded-[18px] px-3 py-1.5 cursor-pointer;
   border: 2px dashed var(--lagoa-lago);

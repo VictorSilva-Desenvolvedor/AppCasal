@@ -463,6 +463,46 @@ describe('consultas-do-robo (UC9): consulta no grupo', () => {
     expect(evo.sent[0].text).not.toContain('Manicure');
   });
 
+  test('"me dê as tarefas de hoje": responde com enquete marcável, não com texto', async () => {
+    const TaskItem = require('../../../../src/models/TaskItem');
+    const GroupPost = require('../../../../src/models/GroupPost');
+    const lixo = await TaskItem.create({ team: 'principal', createdBy: maria._id, belongsTo: maria._id, kind: 'diaria', period: 'manha', title: 'Lixo' });
+    const louca = await TaskItem.create({ team: 'principal', createdBy: maria._id, belongsTo: maria._id, kind: 'unica', title: 'Louça' });
+    aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+    await post(textMsg('me dê as tarefas de hoje', { id: 'WT1' }));
+    expect(evo.sent).toHaveLength(0);
+    expect(evo.polls).toHaveLength(1);
+    expect(evo.polls[0].name).toBe(`${MARK}🤖 Tarefas abertas na sua lista. Marque o que já fez.`);
+    expect(evo.polls[0].values).toEqual(['Louça', 'Lixo']);
+    const saved = await GroupPost.findOne({ subject: 'consulta' });
+    expect(saved).toEqual(expect.objectContaining({ state: 'sent', day: '2026-12-18', messageId: evo.polls[0].id }));
+    expect(String(saved.person)).toBe(String(maria._id));
+    expect(saved.options.map((o) => [o.name, String(o.task)])).toEqual([
+      ['Louça', String(louca._id)],
+      ['Lixo', String(lixo._id)],
+    ]);
+    expect((await BotMessage.findOne({ clientId: 'WT1' })).groupReplyIds).toEqual([evo.polls[0].id]);
+  });
+
+  test('mais tarefas que o limite da enquete: as primeiras e quantas faltam', async () => {
+    const TaskItem = require('../../../../src/models/TaskItem');
+    const { POLL_MAX_OPTIONS } = require('../../../../src/services/whatsapp/groupPosts/compose');
+    for (let i = 0; i < POLL_MAX_OPTIONS + 2; i += 1) {
+      await TaskItem.create({ team: 'principal', createdBy: maria._id, belongsTo: maria._id, kind: 'unica', title: `Tarefa ${i}`, order: i });
+    }
+    aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+    await post(textMsg('o que falta fazer?'));
+    expect(evo.polls[0].values).toHaveLength(POLL_MAX_OPTIONS);
+    expect(evo.polls[0].name).toContain('Mais 2 no app.');
+  });
+
+  test('sem nada aberto: texto, como antes', async () => {
+    aiReturns({ actions: [action('query', { subject: 'tasks' })] });
+    await post(textMsg('lista de tarefas'));
+    expect(evo.polls).toHaveLength(0);
+    expect(evo.sent.map((s) => s.text)).toEqual([`${MARK}🤖 Nenhuma tarefa aberta na sua lista.`]);
+  });
+
   test('em "só app", nada sai', async () => {
     aiReturns({ actions: [action('query', { subject: 'events', range: 'tomorrow' })] });
     await WhatsappLink.updateOne({ team: 'principal' }, { $set: { appOnlyForced: true } });

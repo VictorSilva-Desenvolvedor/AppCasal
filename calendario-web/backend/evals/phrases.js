@@ -415,6 +415,30 @@ const consulta = [
     expect: { decision: 'ignore' },
     note: 'no grupo: conversa do casal, não é consulta',
   },
+  // Variações naturais (23/12/2026): o dono pediu "me dê as tarefas de hoje"
+  // pelo WhatsApp; a resposta vira lista marcável (app) ou enquete (grupo).
+  {
+    n: 66, text: 'me dê as tarefas de hoje', from: 'victor', group: 'A', source: 'usuario',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'tasks', range: { anyOf: ['today', null] } }] },
+    note: 'frase real de 23/12/2026 (WhatsApp)',
+  },
+  {
+    n: 67, text: 'o que falta fazer?', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'tasks' }] },
+  },
+  {
+    n: 68, text: 'quais hábitos faltam?', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'habits', range: { anyOf: ['today', null] } }] },
+  },
+  {
+    n: 69, text: 'lista de tarefas', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'tasks' }] },
+  },
+  {
+    n: 70, text: 'o que tenho pra fazer amanhã?', from: 'victor', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'tasks', range: 'tomorrow' }] },
+    note: '"pra fazer" é tarefa, não compromisso',
+  },
 ];
 
 module.exports = [

@@ -234,3 +234,15 @@ Conferido com `docs/roadmaps/app-ativo/costuras.md` (os nomes novos estão lá, 
 - Uma segunda chamada à IA para escrever a resposta de forma livre.
 - Reconhecer consultas pelo código, sem IA (fica como corte de cota, nos riscos).
 - Mudar a aparência da conversa além de tirar o X e o "Desfazer" da resposta.
+
+## 23/12/2026: respostas marcáveis e frases naturais
+
+Pedido do dono: "me dê as tarefas de hoje" (pelo WhatsApp) veio em texto. Devia vir como lista para já marcar o que fez.
+
+- **App (chat do Início e conversa em tela cheia).** Consulta de tarefas abertas ou de hábitos do dia vem com caixinhas (`ListaMarcavel`). Marcar conclui a tarefa ou faz o check-in do hábito pelas ações da tela; desmarcar desfaz (tarefa: `completeTask` com `completed: false`; hábito: `uncheckHabitDay`, ação nova que a rota de apagar marcação também usa). Nenhum dos dois alterna: tocar duas vezes no mesmo estado não muda nada. Hábito de quantidade ou de etapas aparece sem caixinha ("marque em Hábitos"); hábito do par aparece, mas só quem é dono marca (marcar marcaria a parte de quem toca). Hábitos de outro dia: lista sem marcar. A conversa relê o estado a cada leitura (o que foi marcado na tela, no aviso ou no grupo aparece marcado).
+- **Dados.** `answerQuery` devolve `{ text, checklist }`; o resultado de `receive` leva `checklists` (com `answerIndex`) e o `BotMessage.result` guarda. O texto da resposta continua inteiro (`reply`); a tela troca a parte da lista pelo título.
+- **WhatsApp.** Só existe o grupo (a porta descarta conversa direta, `inbox.js`). No grupo, a consulta com item aberto vira enquete de múltipla escolha ("Tarefas abertas na sua lista. Marque o que já fez."), pelo mesmo mecanismo da enquete de tarefas (`GroupPost`, `handleVote`, `sendPollToGroup`, com o disjuntor). Até 10 opções (`POLL_MAX_OPTIONS`); passou, as primeiras e "Mais N no app.". Hábito: só o voto de quem perguntou marca. Sem item aberto, ou enquete recusada: o texto de antes.
+- **Frases.** As instruções ganharam a regra geral (pedido de lista no imperativo e sem "?" também é consulta; "tem que fazer" é tarefa), sem copiar frase de teste (o teste das instruções barra cópia). Frases 66 a 70 em `evals/phrases.js`: "me dê as tarefas de hoje", "o que falta fazer?", "quais hábitos faltam?", "lista de tarefas", "o que tenho pra fazer amanhã?".
+- **Placar com IA de verdade (só as frases novas, 3 rodadas, Gemini 3.5 Flash-Lite, sem 429):** 66 3/3, 67 3/3, 68 3/3, 69 3/3, 70 3/3. Acerto total 5/5, nenhum erro grave, mediana 2,35 s.
+- **Captura.** `docs/tasks/redesenho/capturas/chat-lista-green-light.png`.
+- **Testes.** `tests/integration/services/bot/queries.test.js`, `conversation.test.js`, `tests/integration/controllers/checklistController.test.js`, `tests/integration/services/whatsapp/groupInbox.test.js`, `groupVotes.test.js`; na tela, `features/inicio/listaMarcavel.test.js`.

@@ -3,6 +3,8 @@ import { Button, Icon } from '../../components/ui/index.js';
 import { useCloseOnBack } from '../../hooks/useCloseOnBack.js';
 import { Sapo } from '../../components/sapo/Sapo.jsx';
 import { canUndoMessage, messageMark, previewMessages, robotLabel, sourceLabel } from './inicioUtils.js';
+import { replyWithoutLists } from './listaMarcavel.js';
+import { ListaMarcavel } from './ListaMarcavel.jsx';
 
 function hourOf(iso) {
   if (!iso) return '';
@@ -38,8 +40,10 @@ function PersonLine({ message, me, nameOf, onRetry }) {
   );
 }
 
-function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
-  const text = message.role === 'bot' ? message.text : message.reply;
+function BotLine({ message, me, onUndo, onAnswer, replyTo, onListChanged }) {
+  // Consulta de tarefas ou hábitos: a lista vira caixinhas (23/12/2026).
+  const lists = message.checklists || [];
+  const text = message.role === 'bot' ? message.text : lists.length ? replyWithoutLists(message.reply, lists) : message.reply;
   const canUndo = canUndoMessage(message, me);
   const question = message.question && message.questionOpen ? message.question : null;
   // No "não entendi" e no erro (o servidor não manda texto), o sapo aparece
@@ -50,7 +54,7 @@ function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
       : message.role === 'person' && message.outcome === 'error'
         ? 'erro'
         : null;
-  if (!text && !question && !message.undoneAt && !face) return null;
+  if (!text && !lists.length && !question && !message.undoneAt && !face) return null;
   return (
     <li className="inicio-msg is-bot">
       {face ? (
@@ -62,6 +66,9 @@ function BotLine({ message, me, onUndo, onAnswer, replyTo }) {
         <span className="inicio-msg-who">Robô</span>
       )}
       {text && <p className="inicio-msg-text">{text}</p>}
+      {lists.map((list, i) => (
+        <ListaMarcavel key={`${message.id}:${i}`} list={list} me={me} onChanged={onListChanged} />
+      ))}
       {!text && face && <p className="inicio-msg-text">{face === 'erro' ? 'Deu erro aqui. Tente de novo.' : 'Não entendi.'}</p>}
       {question && (
         <button
@@ -104,6 +111,7 @@ export function Conversa({
   replyTo,
   onAnswer,
   onCancelReply,
+  onListChanged,
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -203,9 +211,19 @@ export function Conversa({
           )}
           {shown.map((m) =>
             m.role === 'bot' ? (
-              <BotLine key={m.id} message={m} me={me} onUndo={onUndo} onAnswer={onAnswer} replyTo={replyTo} />
+              <BotLine key={m.id} message={m} me={me} onUndo={onUndo} onAnswer={onAnswer} replyTo={replyTo} onListChanged={onListChanged} />
             ) : (
-              <PersonOrPair key={m.id} message={m} me={me} nameOf={nameOf} onRetry={onRetry} onUndo={onUndo} onAnswer={onAnswer} replyTo={replyTo} />
+              <PersonOrPair
+                key={m.id}
+                message={m}
+                me={me}
+                nameOf={nameOf}
+                onRetry={onRetry}
+                onUndo={onUndo}
+                onAnswer={onAnswer}
+                replyTo={replyTo}
+                onListChanged={onListChanged}
+              />
             ),
           )}
         </ol>

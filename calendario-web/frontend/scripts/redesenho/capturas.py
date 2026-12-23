@@ -79,6 +79,9 @@ TELAS = {
     "avisos-aberto-habitos": "/app/habitos",  # e numa tela da casca
     "agenda-desktop": "/app/calendario",
     "conversa-teclado": "/app",  # campo da conversa em foco: a barra inferior sai  # a lateral no computador: "Novo evento" direto
+    # 23/12/2026: respostas marcáveis do robô e a folha do "Ver todas" do aviso.
+    "chat-lista": "/app",  # "me dê as tarefas de hoje" respondido com caixinhas
+    "aviso-lista": "/app?marcar=tarefas-manha&de=aviso",  # a folha aberta pelo aviso
     "login": "/login",
 }
 
@@ -485,6 +488,41 @@ CONVERSA = {
     "hasMore": False,
 }
 
+# Consulta respondida com lista marcável (consultas-do-robo, 23/12/2026).
+M_LISTA = oid("b07", 6)
+TEXTO_LISTA = "Tarefas abertas na sua lista:\n- Tomar banho (hoje)\n- Arrumar roupa de chuva (hoje)\n- Comprar presente da Clara"
+LISTA_TAREFAS = {
+    "list": "tasks",
+    "title": "Tarefas abertas na sua lista:",
+    "text": TEXTO_LISTA,
+    "day": HOJE,
+    "personId": VICTOR,
+    "answerIndex": 0,
+    "items": [
+        {"kind": "task", "id": oid("t1a", 1), "title": "Tomar banho", "note": "hoje", "done": True, "checkable": True},
+        {"kind": "task", "id": oid("t1a", 2), "title": "Arrumar roupa de chuva", "note": "hoje", "done": False, "checkable": True},
+        {"kind": "task", "id": oid("t1a", 3), "title": "Comprar presente da Clara", "note": "", "done": False, "checkable": True},
+    ],
+}
+CONVERSA_LISTA = {
+    "messages": CONVERSA["messages"][:2] + [
+        {**fala(M_LISTA, "person", "me dê as tarefas de hoje", iso(HOJE, "08:11"), autor=VICTOR, resultado="answered",
+                resposta=TEXTO_LISTA), "checklists": [LISTA_TAREFAS]},
+    ],
+    "hasMore": False,
+}
+FOLHA_TAREFAS = {
+    "list": "tasks",
+    "title": "Manhã: tarefas",
+    "day": HOJE,
+    "personId": VICTOR,
+    "items": [
+        {"kind": "task", "id": oid("t1b", 1), "title": "Arrumar a cama", "note": "", "done": True, "checkable": True},
+        {"kind": "task", "id": oid("t1b", 2), "title": "Tomar remédio", "note": "", "done": False, "checkable": True},
+        {"kind": "task", "id": oid("t1b", 3), "title": "Tirar o lixo", "note": "", "done": False, "checkable": True},
+    ],
+}
+
 # ---- dia de hoje (GET /api/today) -------------------------------------------
 
 
@@ -692,8 +730,11 @@ def responder(route: Route, status: int, corpo) -> None:
     )
 
 
-def instalar_rotas(page: Page, cor: str, modo: str, faltas: set) -> None:
+def instalar_rotas(page: Page, cor: str, modo: str, faltas: set, tela: str = "") -> None:
     respostas = montar_respostas(cor, modo)
+    if tela == "chat-lista":
+        respostas[("GET", "/bot/conversation")] = CONVERSA_LISTA
+    respostas[("GET", "/checklist")] = FOLHA_TAREFAS
     gravadas: list = []  # emoções marcadas nesta página (POST /emotion-entries)
 
     def tratar(route: Route) -> None:
@@ -908,7 +949,7 @@ def capturar(args) -> int:
                 if tela == "login":
                     # Sem sessão: apaga o passe que o script inicial gravou.
                     page.add_init_script(script="localStorage.removeItem('calendario_token');localStorage.removeItem('calendario_user')")
-                instalar_rotas(page, cor, modo, faltas)
+                instalar_rotas(page, cor, modo, faltas, tela)
                 page.on("pageerror", lambda e, t=tela: print(f"  [erro na página {t}] {e}"))
 
                 nome = f"{tela}-{cor}-{modo}{'-' + str(larga['width']) if larga else ''}.png"
@@ -918,6 +959,14 @@ def capturar(args) -> int:
                     if tela == "conversa":
                         abrir_conversa(page)
                         page.wait_for_timeout(300)
+                    elif tela == "chat-lista":
+                        abrir_conversa(page)
+                        page.locator(".lista-marcavel").first.wait_for(timeout=8000)
+                        page.evaluate("() => { const l = document.querySelector('.inicio-msgs'); if (l) l.scrollTop = l.scrollHeight; }")
+                        page.wait_for_timeout(300)
+                    elif tela == "aviso-lista":
+                        page.locator(".lista-marcavel").first.wait_for(timeout=8000)
+                        page.wait_for_timeout(500)
                     elif tela in ("emocao", "emocao-antes"):
                         page.get_by_role("button", name="Como estou").click()
                         page.wait_for_timeout(500)

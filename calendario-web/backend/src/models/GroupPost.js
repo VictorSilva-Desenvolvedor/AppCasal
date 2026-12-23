@@ -9,13 +9,17 @@ const mongoose = require('mongoose');
 // não reenvia), 'sent', 'skipped' (passou do teto do dia), 'expired' (venceu
 // sem poder sair), 'failed' (a Evolution recusou), 'empty' (nada a dizer).
 const STATES = ['sending', 'sent', 'skipped', 'expired', 'failed', 'empty'];
-const SUBJECTS = ['manha', 'tarefas', 'cobranca', 'semanal'];
+// 'consulta': a enquete que responde "quais minhas tarefas?" no grupo
+// (consultas-do-robo, 23/12/2026); uma por resposta do robô.
+const SUBJECTS = ['manha', 'tarefas', 'cobranca', 'semanal', 'consulta'];
 
 const optionSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     // null: a opção "Ainda nenhuma" (enquete de uma tarefa só).
     task: { type: mongoose.Schema.Types.ObjectId, ref: 'TaskItem', default: null },
+    // Enquete de consulta de hábitos: o hábito da opção (no lugar da tarefa).
+    habit: { type: mongoose.Schema.Types.ObjectId, ref: 'Habit', default: null },
   },
   { _id: false }
 );
@@ -32,7 +36,9 @@ const voteSchema = new mongoose.Schema(
 
 const markSchema = new mongoose.Schema(
   {
-    task: { type: mongoose.Schema.Types.ObjectId, ref: 'TaskItem', required: true },
+    // Um dos dois: a tarefa ou o hábito que a enquete marcou.
+    task: { type: mongoose.Schema.Types.ObjectId, ref: 'TaskItem', default: null },
+    habit: { type: mongoose.Schema.Types.ObjectId, ref: 'Habit', default: null },
     by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   },
   { _id: false }

@@ -19,9 +19,9 @@ async function queryHabits({ team, askerId, personId, from, audience }) {
     const targets = await resolveTargetUsersAndCompletion(habit, from, users);
     const mine = targets.find((t) => String(t.user._id) === who);
     if (!mine) continue;
-    items.push({ name: habit.name, done: Boolean(mine.done), streak: habit.currentStreak || 0 });
+    items.push({ id: String(habit._id), name: habit.name, done: Boolean(mine.done), streak: habit.currentStreak || 0, habit });
   }
-  return { items, day: from, personName: who === String(askerId) ? null : person && person.name };
+  return { items, day: from, personId: who, personName: who === String(askerId) ? null : person && person.name };
 }
 
 module.exports = { queryHabits };

@@ -38,6 +38,8 @@ O código do projeto usa nomes em inglês; os nomes abaixo seguem isso. Caminhos
 | `GET /api/today` | Os dados da faixa "hoje": compromissos, hábitos e tarefas do dia, e o contador "confira" | chat-inicio |
 | `POST /api/notifications/:id/action` | Ação vinda de um aviso: feito, adiar, responder | botoes-no-aviso |
 | `POST /api/bot/whatsapp` | Aviso da Evolution com uma mensagem do grupo | robo-no-grupo |
+| `POST /api/checklist/mark` | Marca ou desmarca um item de lista marcável (`{ kind: 'task' \| 'habit', id, done }`), sem alternar | consultas-do-robo (23/12/2026) |
+| `GET /api/checklist?lista=tarefas\|habitos&periodo=` | A folha marcável aberta pelo "Ver todas" do aviso | botoes-no-aviso (23/12/2026) |
 
 ## Sessão e servidor
 
@@ -479,3 +481,14 @@ Como ficou no código. Caminhos relativos a `calendario-web/backend/src/`.
 | `replies.answer`, `replies.help`, `replies.looksLikeRequest` | As frases de cada consulta (lista vazia incluída, até 8 linhas e "e mais N") e a ajuda do "não entendi" no app quando a mensagem parece pedido ou pergunta | `services/bot/replies.js` |
 | `computeMonthTotals`, `byCategory`, `monthBounds` | O total do mês do Financeiro, fora do controller. O mês vai da meia-noite UTC do dia 1 à do dia 1 seguinte (o lançamento é data pura), em qualquer fuso da máquina. Relatório, lista do mês, aviso do mês, resumo semanal e a consulta usam o mesmo | `services/finance/monthTotals.js` |
 | `canUndoMessage` (tela) | "Desfazer" só com ação aberta; resposta de consulta nunca tem | `frontend/src/features/inicio/inicioUtils.js` |
+
+### Respostas marcáveis (23/12/2026)
+
+| Nome | Para que serve | Onde |
+|---|---|---|
+| `answerQuery` agora devolve `{ text, checklist }` | Consulta de tarefas abertas ou hábitos do dia traz a lista marcável: `{ list: 'tasks' \| 'habits', title, text, day, personId, items: [{ kind, id, title, note, done, checkable }] }`. Lista vazia ou bloqueada: `checklist: null` | `services/bot/queries/index.js` (`checklistFor`) |
+| `result.checklists` | O resultado de `receive` (e `BotMessage.result`) leva as listas, cada uma com `answerIndex` (qual resposta de `answers` ela substitui). `listConversation` devolve `checklists` em cada mensagem, relidas com o estado de agora | `services/bot/receive.js`, `services/bot/conversation.js` |
+| `services/checklist.js` | `markItem(actor, { kind, id, done })` (tarefa: `completeTask` sem alternar; hábito de um toque: `checkinHabit` / `uncheckHabitDay`, só hoje), `refreshChecklist`, `noticeChecklist({ user, lista, periodo })`, `isOneTapHabit` | `services/checklist.js` |
+| `uncheckHabitDay`, `removeHabitCheckin` | Desmarcar hábito fora da rota (a rota `DELETE /api/habit-checkins/:id` usa a mesma regra) | `services/actions/uncheckHabit.js` |
+| Enquete de consulta (`GroupPost.subject = 'consulta'`) | No grupo, a consulta com item aberto sai como enquete (`sendQueryPoll`), até `POLL_MAX_OPTIONS` opções e "Mais N no app."; o voto marca pelo `handleVote` (tarefa: qualquer um; hábito: só o voto de quem perguntou). Opção com `task` ou `habit`; `marked` idem. Sem item aberto ou enquete recusada: texto | `services/whatsapp/groupPosts/queryPoll.js`, `compose.js` (`pollOptions`, `checklistPoll`), `votes.js`, `models/GroupPost.js` |
+| `ListaMarcavel`, `listaMarcavel.js` (tela) | O componente com caixinhas (chat do Início, conversa em tela cheia e a folha do aviso) e as regras puras (`replyWithoutLists`, `canMarkItem`, `doneCount`, `listFromSearch`) | `frontend/src/features/inicio/` |

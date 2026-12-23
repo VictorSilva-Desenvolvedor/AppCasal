@@ -54,6 +54,8 @@ function messageView(m, actions, openPendingIds) {
     editedAt: m.editedAt || null,
     fromAudio: Boolean(m.fromAudio),
     actions: actions.map(actionView),
+    // As listas marcáveis das consultas (já relidas em listConversation).
+    checklists: (m.result && m.result.checklists) || [],
   };
 }
 
@@ -90,10 +92,13 @@ async function listConversation({ team, before = null, limit = PAGE, now = new D
   const open = await BotPending.find({ team, expiresAt: { $gt: now } }).select('_id');
   const openIds = new Set(open.map((p) => String(p._id)));
 
-  return {
-    messages: messages.map((m) => messageView(m, byMessage.get(String(m._id)) || [], openIds)),
-    hasMore,
-  };
+  const views = messages.map((m) => messageView(m, byMessage.get(String(m._id)) || [], openIds));
+  // As caixinhas mostram o estado de agora (marcado na tela, no aviso ou no grupo).
+  const { refreshChecklist } = require('../checklist');
+  for (const view of views) {
+    if (view.checklists.length) view.checklists = await Promise.all(view.checklists.map((c) => refreshChecklist(team, c)));
+  }
+  return { messages: views, hasMore };
 }
 
 // Os itens "confira" de um casal: quantos são e os mais recentes.

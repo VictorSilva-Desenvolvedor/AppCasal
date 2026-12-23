@@ -44,6 +44,7 @@ function newState() {
     notes: new Set(),
     actions: [],
     answers: [],
+    checklists: [],
     question: null,
     done: 0,
     refused: 0,
@@ -82,6 +83,7 @@ function finish(state) {
     question: state.question,
     actions: state.actions,
     answers: state.answers,
+    checklists: state.checklists,
   };
 }
 
@@ -420,7 +422,9 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
   // Consultas por último: "marca X e me diz o que mais tem" já vê o X.
   const audience = group ? { where: 'group', askerId: String(authorId) } : { where: 'app' };
   for (const action of queryList) {
-    state.answers.push(await queries.answerQuery({ action, team, askerId: authorId, today, audience, now: ref }));
+    const { text, checklist } = await queries.answerQuery({ action, team, askerId: authorId, today, audience, now: ref });
+    state.answers.push(text);
+    if (checklist) state.checklists.push({ ...checklist, answerIndex: state.answers.length - 1 });
   }
 
   if (!state.question && !state.done && !state.refused && !state.answers.length) state.reason = 'nada passou na conferência';
@@ -496,6 +500,8 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
     actions: out.actions,
     // As respostas de consulta, à parte: o grupo manda numa mensagem só.
     answers: out.answers || [],
+    // As listas marcáveis das consultas (tarefas e hábitos), com os ids.
+    checklists: out.checklists || [],
   };
   msg.outcome = out.outcome;
   msg.reason = out.reason || null;

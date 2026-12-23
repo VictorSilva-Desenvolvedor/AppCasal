@@ -15,7 +15,7 @@ async function queryTasks({ team, askerId, personId, audience }) {
   if (!self && audience && audience.where === 'group') return { items: [], ownerName, blocked: true };
   const tasks = await TaskItem.find({ team, belongsTo: personId, completed: false, routine: null }).sort({ period: 1, order: 1, createdAt: 1 });
   const items = tasks
-    .map((t) => ({ title: t.title, kind: t.kind, period: t.period || 'dia-todo' }))
+    .map((t) => ({ id: String(t._id), title: t.title, kind: t.kind, period: t.period || 'dia-todo' }))
     .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
   return { items, ownerName, blocked: false };
 }
