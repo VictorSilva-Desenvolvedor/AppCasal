@@ -7,7 +7,7 @@ const Habit = require('../../../models/Habit');
 const HabitCheckin = require('../../../models/HabitCheckin');
 const Settings = require('../../../models/Settings');
 const User = require('../../../models/User');
-const { PRIORITY, BUTTONS, defineType } = require('../catalog');
+const { PRIORITY, BUTTONS, defineType, itemButtons } = require('../catalog');
 const { doneHabit } = require('../doneActions');
 const { addDaysToKey, dayOfWeekFromKey, zonedDateTime } = require('../../../utils/dayKey');
 const { habitStateFor, habitsForUserOnDay, isWeekly } = require('../habitDay');
@@ -179,7 +179,7 @@ defineType({
     return user ? { items: await habitsAtRisk(user, job.day) } : null;
   },
   isDone: (data) => data.items.length === 0,
-  build: (job, data) => ({ ...riskText(data.items, job.day), link: '/app/habitos' }),
+  build: (job, data) => ({ ...riskText(data.items, job.day), link: '/app?marcar=habitos' }),
   // Só com um hábito: com vários, a segunda linha é a lista (fica fixa).
   ai: {
     facts: (job, data) => {
@@ -188,10 +188,19 @@ defineType({
       return { habit: habit.name, streak: streak || 0, unit: isWeekly(habit) ? 'semanas' : 'dias', until: 'meia-noite' };
     },
   },
-  // Às 21h, adiar 1h cai no silêncio: sem "Adiar".
-  buttons: (job, data) => [data.items.length === 1 && isOneTap(data.items[0].habit) ? BUTTONS.done : BUTTONS.open],
+  // Um "✓" por hábito de um toque (23/12/2026), com o id no código; "Ver
+  // todas" abre a folha dos hábitos de hoje. Às 21h, adiar 1h cai no
+  // silêncio: sem "Adiar". Marcado um, o aviso volta só com o que falta.
+  buttons: (job, data) =>
+    itemButtons(
+      data.items.filter((i) => isOneTap(i.habit)).map((i) => ({ id: String(i.habit._id), title: i.habit.name })),
+      { total: data.items.length }
+    ),
+  followUp: true,
   onAction: {
-    done: ({ actor, item, job }) => {
+    // `arg`: o hábito do botão. Sem `arg`: o "Feito" dos avisos de antes.
+    done: ({ actor, item, job, arg }) => {
+      if (arg) return doneHabit(actor, arg, job.day);
       if (item.items.length !== 1) throw openApp();
       return doneHabit(actor, item.items[0].habit._id, job.day);
     },
@@ -204,7 +213,7 @@ defineType({
         sendAt: zonedDateTime(dayKey, TIMES.streakRisk),
         expiresAt: zonedDateTime(dayKey, TIMES.streakRiskUntil),
         tag: `B.sequencia-em-risco:${dayKey}`,
-        link: '/app/habitos',
+        link: '/app?marcar=habitos',
       },
     ];
   },

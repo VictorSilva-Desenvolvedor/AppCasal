@@ -66,35 +66,37 @@ describe('B.na-hora', () => {
 });
 
 describe('B.sequencia-em-risco', () => {
-  test('um hábito simples em risco: "Feito"', async () => {
-    await habit({ currentStreak: 4 });
+  // 23/12/2026: um "✓" por hábito de um toque e "Ver todas" (itemButtons.test.js).
+  test('um hábito simples em risco: "Feito" e "Abrir"', async () => {
+    const h = await habit({ currentStreak: 4 });
     await plan();
     await queue.runTick({ now: sp('21:00') });
-    expect(buttonsOf('B.sequencia-em-risco')).toEqual([['done']]);
+    expect(buttonsOf('B.sequencia-em-risco')).toEqual([[`done:${h._id}`, 'open']]);
   });
 
-  test('dois em risco: só "Abrir"', async () => {
-    await habit({ currentStreak: 4 });
-    await habit({ name: 'Leitura', currentStreak: 3 });
+  test('dois em risco: um "✓" para cada e "Ver todas"', async () => {
+    const a = await habit({ currentStreak: 4 });
+    const b = await habit({ name: 'Leitura', currentStreak: 3 });
     await plan();
     await queue.runTick({ now: sp('21:00') });
-    expect(buttonsOf('B.sequencia-em-risco')).toEqual([['open']]);
+    expect(buttonsOf('B.sequencia-em-risco')).toEqual([[`done:${a._id}`, `done:${b._id}`, 'open']]);
   });
 });
 
 describe('C.fecha-periodo', () => {
-  test('uma tarefa pendente: "Feito"', async () => {
-    await task('Tirar lixo');
+  test('uma tarefa pendente: "Feito" (o "Adiar" não cabe mais no período)', async () => {
+    const t = await task('Tirar lixo');
     await plan();
     await queue.runTick({ now: sp('11:30') });
-    expect(buttonsOf('C.fecha-periodo')).toEqual([['done']]);
+    expect(buttonsOf('C.fecha-periodo')).toEqual([[`done:${t._id}`, 'open']]);
   });
 
-  test('três pendentes: sem "Feito"', async () => {
-    for (const t of ['Lavar louça', 'Regar plantas', 'Tirar lixo']) await task(t);
+  test('três pendentes: as duas primeiras e "Ver todas"', async () => {
+    const ids = [];
+    for (const t of ['Lavar louça', 'Regar plantas', 'Tirar lixo']) ids.push(String((await task(t))._id));
     await plan();
     await queue.runTick({ now: sp('11:30') });
-    expect(buttonsOf('C.fecha-periodo')).toEqual([['open']]);
+    expect(buttonsOf('C.fecha-periodo')).toEqual([[`done:${ids[0]}`, `done:${ids[1]}`, 'open']]);
   });
 
   test('"Feito" conclui a única tarefa pendente', async () => {
@@ -104,7 +106,7 @@ describe('C.fecha-periodo', () => {
     const job = await NotificationJob.findOne({ type: 'C.fecha-periodo', status: 'sent' });
     const { answerNotice } = require('../../../../src/services/notify/answer');
 
-    const res = await answerNotice({ userId: me._id, jobId: job._id, action: 'done', now: sp('11:35') });
+    const res = await answerNotice({ userId: me._id, jobId: job._id, action: `done:${t._id}`, now: sp('11:35') });
 
     expect(res.status).toBe('answered');
     expect((await TaskItem.findById(t._id)).completed).toBe(true);

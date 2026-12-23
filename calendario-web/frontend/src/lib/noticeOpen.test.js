@@ -49,6 +49,7 @@ describe('endereço que abre a folha de emoções', () => {
   test('tira as marcas do endereço e mantém o resto', () => {
     expect(withoutOpenParams('?emocao=1&de=aviso')).toBe('');
     expect(withoutOpenParams('?de=aviso&x=2')).toBe('?x=2');
+    expect(withoutOpenParams('?marcar=tarefas-manha&de=aviso')).toBe('');
   });
 });
 

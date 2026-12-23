@@ -75,6 +75,10 @@ const notificationJobSchema = new mongoose.Schema(
     answerText: { type: String, default: '' },
     answerMessage: { type: String, default: '' },
     snoozeCount: { type: Number, default: 0 },
+    // A volta de um aviso de lista depois de marcar um item pelo botão
+    // (botoes-no-aviso, 23/12/2026): sai sem som e não espera a distância
+    // mínima entre avisos.
+    followUp: { type: Boolean, default: false },
 
     // Medição (medir-avisos, botoes-no-aviso) e sino. Cada marca é gravada
     // uma vez só (services/notify/marks.js). Vazio quer dizer "não sei",

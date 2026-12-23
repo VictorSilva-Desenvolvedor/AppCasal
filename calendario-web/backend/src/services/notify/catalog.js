@@ -35,7 +35,12 @@
 //   qualquer código que não seja 'open' para a rota.
 // - onAction: { done({ job, item, actor }), reply({ job, item, actor, text }) }
 //   -> { message } (frase curta que o aparelho mostra). O 'snooze' é da rota.
-//   A chave é o código do botão (ex.: 'humor-bem' do G.como-esta).
+//   A chave é o código do botão (ex.: 'humor-bem' do G.como-esta). Código
+//   com o id do item (23/12/2026): 'done:<id>' e 'plus1:<id>' chamam
+//   onAction.done / onAction.plus1 com `arg` = o id (parseAction). Use
+//   itemButtons para a lista "✓ <nome>" + "Ver todas".
+// - followUp (opcional): aviso de lista; marcado um item pelo botão, se
+//   sobrou item, o aviso volta em silêncio só com o que falta (answer.js).
 // - snoozeUntil(job): até quando faz sentido adiar (sem isso, não adia).
 //
 // Segunda linha escrita pela IA (texto-por-ia). Todo tipo tem `ai`: null (só
@@ -72,6 +77,9 @@ const BUTTONS = {
   open: { code: 'open', label: 'Abrir' },
 };
 const MAX_BUTTONS = 3;
+// "Ver todas": abre o link do aviso (a folha marcável), sem passar pelo servidor.
+const SEE_ALL = { code: 'open', label: 'Ver todas' };
+const LABEL_MAX = 16;
 const SNOOZE_MS = 60 * 60 * 1000;
 const MAX_SNOOZES = 3;
 
@@ -124,6 +132,36 @@ async function buttonsFor(def, job, item, now = new Date()) {
   return list.filter((b) => b && (b.code !== 'snooze' || canSnooze(def, job, now))).slice(0, MAX_BUTTONS);
 }
 
+// 'done:<id>' -> { name: 'done', arg: '<id>' }; 'snooze' -> { name: 'snooze', arg: null }.
+function parseAction(code) {
+  const text = String(code || '');
+  const at = text.indexOf(':');
+  return at < 0 ? { name: text, arg: null } : { name: text.slice(0, at), arg: text.slice(at + 1) };
+}
+
+// "✓ Lavar louça", cortado para caber no botão do Android.
+function tickLabel(title) {
+  const clean = String(title || '').replace(/\s+/g, ' ').trim();
+  const room = LABEL_MAX - 2;
+  return `✓ ${clean.length > room ? `${clean.slice(0, room - 1).trimEnd()}…` : clean}`;
+}
+
+// Botões de um aviso de lista (botoes-no-aviso, 23/12/2026). `items`: os que
+// marcam com um toque, [{ id, title }]; `total`: quantos a lista tem (com os
+// que não marcam por aqui); `snooze`: o "Adiar 1h" cabe.
+// - nenhum: "Abrir"
+// - um, e só ele na lista: "Feito" + "Adiar 1h" (ou "Abrir")
+// - dois, e só eles: "✓ A" + "✓ B" + "Adiar 1h" (ou "Ver todas")
+// - o resto: os dois primeiros (ou o único) e "Ver todas"
+function itemButtons(items, { total = items.length, snooze = false } = {}) {
+  if (!items.length) return [BUTTONS.open];
+  const done = (i, label) => ({ code: `done:${i.id}`, label: label || tickLabel(i.title) });
+  if (items.length === 1 && total === 1) return [done(items[0], 'Feito'), snooze ? BUTTONS.snooze : BUTTONS.open];
+  const ticks = items.slice(0, 2).map((i) => done(i));
+  if (items.length === 2 && total === 2) return [...ticks, snooze ? BUTTONS.snooze : SEE_ALL];
+  return [...ticks, SEE_ALL];
+}
+
 // Tipo de teste: o botão "aviso de teste em 1 minuto" de Configurações. Prova
 // o caminho inteiro (fila, relógio, entrega). Vale poucos minutos: se cair no
 // silêncio, vence em vez de sair de madrugada.
@@ -149,6 +187,10 @@ module.exports = {
   MAX_SNOOZES,
   canSnooze,
   buttonsFor,
+  parseAction,
+  itemButtons,
+  tickLabel,
+  SEE_ALL,
   defineType, getType, listTypes, removeType };
 
 // Os tipos de verdade, depois do module.exports: eles usam defineType.

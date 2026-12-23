@@ -92,6 +92,7 @@ async function schedule(params) {
     link: params.link || '',
     notification: params.notification || null,
     snoozeCount: params.snoozeCount || 0,
+    followUp: Boolean(params.followUp),
   };
   if (params.facts !== undefined) data.facts = params.facts;
 
@@ -178,7 +179,7 @@ async function sendOne(def, job, now, { silent = false, prefs = null } = {}) {
     }
     ({ text, aiReason } = await withAiLine(def, job, check.item, text));
     buttons = await catalog.buttonsFor(def, job, check.item, now);
-    sentGroup = silent ? 'sistema' : preferences.soundGroupFor(def.family, job.soundGroup, prefs);
+    sentGroup = silent || job.followUp ? 'sistema' : preferences.soundGroupFor(def.family, job.soundGroup, prefs);
     measure = await marks.sendMarks(job.user, now);
     result = await notify.deliver(job.user, {
       id: String(job._id),
@@ -276,7 +277,7 @@ async function tickOnce(now) {
         continue;
       }
       // Adiamento pedido pela pessoa fura a distância mínima (não o silêncio).
-      if (!gapOk && !def.timed && !(job.snoozeCount > 0)) continue;
+      if (!gapOk && !def.timed && !(job.snoozeCount > 0) && !job.followUp) continue;
 
       const claimed = await NotificationJob.findOneAndUpdate(
         { _id: job._id, status: 'pending', claimedAt: job.claimedAt },

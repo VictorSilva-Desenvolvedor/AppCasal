@@ -50,7 +50,9 @@ async function buildMorningSummary({ user, dayKey }) {
   if (habits.length) lines.push({ subject: 'habits', text: joinList(habits.map((h) => h.habit.name)) });
   if (tasks.length) lines.push({ subject: 'tasks', text: joinList(tasks.map((t) => t.title)) });
 
-  return { counts, lines, title: `Hoje: ${parts.join(', ')}`, body: `${lines[0].text}.` };
+  // As tarefas abertas, com o id: os botões "✓" do aviso (botoes-no-aviso).
+  const taskItems = tasks.filter((t) => !t.routine).map((t) => ({ id: String(t._id), title: t.title }));
+  return { counts, lines, taskItems, title: `Hoje: ${parts.join(', ')}`, body: `${lines[0].text}.` };
 }
 
 async function buildNightSummary({ user, dayKey }) {

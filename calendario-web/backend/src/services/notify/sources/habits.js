@@ -13,7 +13,7 @@
 // - B.parcial-semana: quarta e sexta, 12h, hábito "vezes por semana"
 const Habit = require('../../../models/Habit');
 const HabitCheckin = require('../../../models/HabitCheckin');
-const { PRIORITY, defineType } = require('../catalog');
+const { PRIORITY, BUTTONS, defineType } = require('../catalog');
 const { habitStateFor, habitsForUserOnDay, isWeekly } = require('../habitDay');
 const { addDaysToKey, dayOfWeekFromKey, zonedDateTime } = require('../../../utils/dayKey');
 const { TIMES, PARTNER_DELAY_MS } = require('../timetable');
@@ -281,6 +281,18 @@ defineType({
       link: LINK(habit),
       facts: { habit: habit.name, amount, target: habit.targetValue },
     };
+  },
+  // "+1" (23/12/2026): soma um à meta do dia, pela mesma ação da tela. Tocar
+  // de novo devolve a mesma resposta (regra da rota), sem somar outra vez.
+  buttons: (job, { habit }) => [{ code: `plus1:${habit._id}`, label: habit.unit ? `+1 ${habit.unit}` : '+1' }, BUTTONS.open],
+  onAction: {
+    plus1: async ({ actor, job, item, now }) => {
+      const { checkinHabit } = require('../../actions/checkinHabit');
+      const { habit } = item;
+      await checkinHabit(actor, { habit: String(habit._id), day: job.day, value: 1 }, { now });
+      const amount = await amountToday(habit, job.user, job.day);
+      return { message: `${habit.name}: ${amount} de ${habit.targetValue}${habit.unit ? ` ${habit.unit}` : ''}.` };
+    },
   },
   planDay: partialEntries(TIMES.partial),
   // Dia parado: mais três pontos (10h, 15h, 19h), cada um só se o número mudou.

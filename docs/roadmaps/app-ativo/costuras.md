@@ -468,6 +468,16 @@ Acrescentado por `contexto-no-drive` (19/12/2026). Caminhos relativos a `calenda
 | Drive de mentira | No mesmo `tests/helpers/fakeGoogle.js`: `addAccount({ scope: DRIVE_GRANT })`, `driveFiles()`, `driveFile(nome)`, `trashDriveFile(id)`, `failNext(503, { match: '/drive/' })` | `tests/helpers/fakeGoogle.js` |
 | Variáveis | `DRIVE_EXPORT_ENABLED=true` (sem ela, desligado) e as quatro do Google Agenda. `DRIVE_EXPORT_TEAM` (opcional, padrão `principal`; `teste` só na conferência, e a pasta ganha "(teste)") | `services/driveExport/config.js` |
 
+## Botões por item nos avisos (botoes-no-aviso, 23/12/2026)
+
+| Nome | Para que serve | Onde |
+|---|---|---|
+| Códigos `done:<id>` e `plus1:<id>` | Botão com o id do item. `parseAction(code)` -> `{ name, arg }`; a rota chama `onAction[name]({ ..., arg })`. Só código que o aviso mostrou | `services/notify/catalog.js`, `answer.js` |
+| `itemButtons(items, { total, snooze })` | Os botões de um aviso de lista: "Feito" + "Adiar 1h"/"Abrir" com um item; "✓ A" + "✓ B" + "Adiar 1h"/"Ver todas" com dois; os dois primeiros + "Ver todas" com mais. `SEE_ALL` é o `open` com o rótulo "Ver todas" | `services/notify/catalog.js` |
+| `followUp` (no tipo e em `NotificationJob`) | Tipo de lista: marcado um item pelo botão, se sobrou item, o aviso volta sem som, sem esperar a distância mínima, só com o que falta | `catalog.js`, `answer.js`, `queue.js`, `models/NotificationJob.js` |
+| Links `/app?marcar=tarefas-<período>`, `/app?marcar=tarefas`, `/app?marcar=habitos` | A tela inicial abre a folha marcável (`FolhaLista`); a marca sai do endereço junto com as outras (`withoutOpenParams`) | `frontend/src/features/inicio/FolhaLista.jsx`, `listaMarcavel.js` (`listFromSearch`), `frontend/src/lib/noticeOpen.js` |
+| `summary.taskItems` | O resumo da manhã devolve as tarefas abertas com o id (os botões do `H.manha`) | `services/notify/summaries.js` |
+
 ## Consultas do robô (consultas-do-robo, 21/12/2026)
 
 Como ficou no código. Caminhos relativos a `calendario-web/backend/src/`.

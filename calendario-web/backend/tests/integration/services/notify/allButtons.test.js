@@ -40,18 +40,20 @@ const task = (title) =>
   TaskItem.create({ title, kind: 'diaria', period: 'manha', belongsTo: me._id, createdBy: me._id, team: 'principal' });
 
 describe('C.abre-periodo', () => {
+  // 23/12/2026: um botão por tarefa, com o id no código (itemButtons.test.js).
   test('uma tarefa: "Feito" e "Adiar 1h"', async () => {
-    await task('Tirar lixo');
+    const t = await task('Tirar lixo');
     await queue.planDay({ user: me, dayKey: DAY, now: sp('00:10') });
     await queue.runTick({ now: sp('08:00') });
-    expect(buttonsOf('C.abre-periodo')).toEqual([['done', 'snooze']]);
+    expect(buttonsOf('C.abre-periodo')).toEqual([[`done:${t._id}`, 'snooze']]);
   });
 
-  test('várias: "Abrir" e "Adiar 1h"', async () => {
-    for (const t of ['Lavar louça', 'Regar plantas']) await task(t);
+  test('duas: um "✓" para cada e "Adiar 1h"', async () => {
+    const ids = [];
+    for (const t of ['Lavar louça', 'Regar plantas']) ids.push(String((await task(t))._id));
     await queue.planDay({ user: me, dayKey: DAY, now: sp('00:10') });
     await queue.runTick({ now: sp('08:00') });
-    expect(buttonsOf('C.abre-periodo')).toEqual([['open', 'snooze']]);
+    expect(buttonsOf('C.abre-periodo')).toEqual([[`done:${ids[0]}`, `done:${ids[1]}`, 'snooze']]);
   });
 
   test('"Feito" conclui a única tarefa', async () => {
@@ -60,7 +62,7 @@ describe('C.abre-periodo', () => {
     await queue.runTick({ now: sp('08:00') });
     const job = await NotificationJob.findOne({ type: 'C.abre-periodo', status: 'sent' });
 
-    await answerNotice({ userId: me._id, jobId: job._id, action: 'done', now: sp('08:05') });
+    await answerNotice({ userId: me._id, jobId: job._id, action: `done:${t._id}`, now: sp('08:05') });
 
     expect((await TaskItem.findById(t._id)).completed).toBe(true);
   });

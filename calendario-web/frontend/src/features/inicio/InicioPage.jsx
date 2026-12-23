@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Icon, IconButton, Modal } from '../../components/ui/index.js';
 import { NotificationBell } from '../../components/layout/NotificationBell.jsx';
 import { BottomNav } from '../../components/layout/BottomNav.jsx';
@@ -29,6 +29,8 @@ import { HojeStrip } from './HojeStrip.jsx';
 import { Conversa } from './Conversa.jsx';
 import { AtalhosRapidos } from './AtalhosRapidos.jsx';
 import { FolhaEmocao } from './FolhaEmocao.jsx';
+import { FolhaLista } from './FolhaLista.jsx';
+import { listFromSearch } from './listaMarcavel.js';
 import { useEmotionAsk } from './useEmotionAsk.js';
 import { whatsappBanner } from '../settings/whatsappUtils.js';
 
@@ -139,6 +141,15 @@ export function InicioPage() {
   }, []);
   const strip = useMemo(() => (today ? buildStrip(today, nowTime) : null), [today, nowTime]);
   const bands = useMemo(() => (strip ? dayBands(strip.mine, nowTime) : null), [strip, nowTime]);
+
+  // ---- folha marcável aberta pelo aviso (`?marcar=tarefas-manha`, 23/12/2026).
+  // A marca sai do endereço junto com as outras (noticeOpen.withoutOpenParams).
+  const location = useLocation();
+  const [noticeList, setNoticeList] = useState(null);
+  useEffect(() => {
+    const wanted = listFromSearch(location.search);
+    if (wanted) setNoticeList(wanted);
+  }, [location.key, location.search]);
 
   // ---- conversa
   const [serverMessages, setServerMessages] = useState([]);
@@ -434,6 +445,7 @@ export function InicioPage() {
           replyTo={replyTo}
           onAnswer={(pendingId) => setReplyTo(pendingId)}
           onCancelReply={() => setReplyTo(null)}
+          onListChanged={loadToday}
           docked={web}
         />
 
@@ -473,6 +485,8 @@ export function InicioPage() {
       <CouplePairing open={pairingOpen} onClose={() => setPairingOpen(false)} />
 
       <FolhaEmocao open={emotion.open} onClose={emotion.closeSheet} />
+
+      <FolhaLista request={noticeList} me={me} onClose={() => setNoticeList(null)} onChanged={loadToday} />
 
       <Modal open={Boolean(quantityHabit)} onClose={() => setQuantityHabit(null)} title={quantityHabit ? `${quantityHabit.emoji || ''} ${quantityHabit.name}` : ''}>
         {quantityHabit && (

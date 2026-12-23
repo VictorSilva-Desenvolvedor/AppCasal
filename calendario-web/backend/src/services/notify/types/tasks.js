@@ -5,7 +5,7 @@
 // - C.abre-periodo: quando o período abre, se há pendente
 // - C.fecha-periodo: perto do fim do período, se sobrou pendente
 const TaskItem = require('../../../models/TaskItem');
-const { PRIORITY, BUTTONS, defineType } = require('../catalog');
+const { PRIORITY, defineType, getType, canSnooze, itemButtons } = require('../catalog');
 const { doneTask } = require('../doneActions');
 const { ensureTaskItemsReset } = require('../../taskItemResetService');
 const { zonedDateTime } = require('../../../utils/dayKey');
@@ -34,13 +34,26 @@ function openApp() {
   return err;
 }
 
-// Botões na abertura e no fim do período: "Feito" quando há uma tarefa só
-// ("Abrir" quando são várias) e "Adiar 1h" enquanto a volta cabe no período.
+// A folha marcável das tarefas do período (o "Ver todas" e o toque no aviso).
+const sheetLink = (period) => `/app?marcar=tarefas-${period}`;
+
+// Botões na abertura e no fim do período (23/12/2026): um "✓" por tarefa,
+// com o id no código, até caber em três ("Feito" + "Adiar 1h" com uma só;
+// as duas primeiras + "Ver todas" com três ou mais). O "Adiar" sai enquanto
+// a volta cabe no período. Marcada uma, o aviso volta só com as que faltam.
 const periodButtons = {
-  buttons: (job, data) => [data.tasks.length === 1 ? BUTTONS.done : BUTTONS.open, BUTTONS.snooze],
+  buttons: (job, data, now) =>
+    itemButtons(
+      data.tasks.map((t) => ({ id: String(t._id), title: t.title })),
+      { snooze: canSnooze(getType(job.type), job, now) }
+    ),
   snoozeUntil: (job) => zonedDateTime(job.day, PERIODS[job.basis.period].end),
+  followUp: true,
   onAction: {
-    done: ({ actor, item }) => {
+    // `arg`: a tarefa do botão. Sem `arg`: o "Feito" dos avisos de antes
+    // (só com uma tarefa na lista).
+    done: ({ actor, item, arg }) => {
+      if (arg) return doneTask(actor, arg);
       if (item.tasks.length !== 1) throw openApp();
       return doneTask(actor, item.tasks[0]._id);
     },
@@ -59,7 +72,7 @@ function periodType({ code, soundGroup, at, until, text, validityMs, extra = {} 
     load: loadPending,
     ...extra,
     isDone: (data) => data.tasks.length === 0,
-    build: (job, data, now) => ({ ...text(PERIODS[job.basis.period], data.tasks, job, now), link: '/app/tarefas' }),
+    build: (job, data, now) => ({ ...text(PERIODS[job.basis.period], data.tasks, job, now), link: sheetLink(job.basis.period) }),
     planDay: async ({ user, dayKey }) => {
       const entries = [];
       for (const period of PERIOD_KEYS) {
@@ -71,7 +84,7 @@ function periodType({ code, soundGroup, at, until, text, validityMs, extra = {} 
           sendAt: zonedDateTime(dayKey, PERIODS[period][at]),
           expiresAt: until ? zonedDateTime(dayKey, PERIODS[period][until]) : undefined,
           tag: `C:${period}:${dayKey}`,
-          link: '/app/tarefas',
+          link: sheetLink(period),
         });
       }
       return entries;

@@ -29,6 +29,8 @@ export function withoutOpenParams(search = '') {
   const params = new URLSearchParams(search);
   params.delete(NOTICE_PARAM);
   params.delete(EMOTION_SHEET_PARAM);
+  // `?marcar=...`: a folha marcável do aviso com tarefas (botoes-no-aviso).
+  params.delete('marcar');
   const rest = params.toString();
   return rest ? `?${rest}` : '';
 }

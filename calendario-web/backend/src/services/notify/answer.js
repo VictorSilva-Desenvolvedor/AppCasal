@@ -66,10 +66,38 @@ async function snooze(def, job, now) {
 async function runAction(def, job, item, action, text, actor, now) {
   if (action === 'snooze') return snooze(def, job, now);
   if (action === 'done' && def.isDone && item && (await def.isDone(item, job))) return 'Já estava feito.';
-  const handler = def.onAction && def.onAction[action];
+  // 'done:<id>' e 'plus1:<id>' (23/12/2026): o nome escolhe a ação, o id vai junto.
+  const { name, arg } = catalog.parseAction(action);
+  const handler = def.onAction && def.onAction[name];
   if (!handler) throw badAction();
-  const result = await handler({ job, item, actor, text, now });
+  const result = await handler({ job, item, actor, text, now, arg });
   return (result && result.message) || 'Feito.';
+}
+
+// Marcado um item de um aviso de lista: se sobrou item, o aviso volta em
+// silêncio só com o que falta (na próxima rodada do relógio, depois de o
+// aparelho tirar o de agora). Mesma etiqueta: substitui na tela.
+async function followUp(def, job, now) {
+  if (!def.followUp || !def.load) return;
+  const item = await def.load(job);
+  if (!item || (def.isDone && (await def.isDone(item, job)))) return;
+  if (job.expiresAt.getTime() <= now.getTime() + 60 * 1000) return;
+  await queue().schedule({
+    team: job.team,
+    user: job.user,
+    type: job.type,
+    key: `${job.key}:resto`,
+    itemType: job.itemType,
+    itemId: job.itemId,
+    basis: job.basis,
+    day: job.day,
+    sendAt: now,
+    expiresAt: job.expiresAt,
+    tag: job.tag,
+    link: job.link,
+    snoozeCount: job.snoozeCount || 0,
+    followUp: true,
+  });
 }
 
 // Devolve { status: 'answered', action, message }. Lança erro com
@@ -111,6 +139,9 @@ async function answerNotice({ userId, jobId, action, text, at, now: serverNow = 
     { _id: job._id, status: 'sent' },
     { $set: { status: 'answered', answeredAt: now, answerAction: action, answerText: reply, answerMessage: message } }
   );
+  if (catalog.parseAction(action).arg) {
+    await followUp(def, job, now).catch((err) => console.error('[avisos] a volta do aviso de lista falhou:', err.message));
+  }
   return { status: 'answered', action, message };
 }
 

@@ -290,3 +290,24 @@ O dono viu que quase nenhum aviso chegava com botão (em 3 dias, 7 de ~40, todos
 - **Navegador.** Mostra só os dois primeiros botões: no "Como você está?" ficam "Bem" e "Mais ou menos"; o "Mal" fica só no Android. O toque no corpo abre a folha de emoções.
 - **Testes.** `backend/tests/integration/services/notify/allButtons.test.js`.
 
+
+## 23/12/2026: um botão por item nos avisos de lista
+
+O dono: "As notificações só têm uma opção em todas, 'Abrir'; não é isso que planejamos." O servidor mandava os botões da decisão A, mas quase todo aviso do dia a dia caía em "Abrir", e os de tarefas com várias tarefas só em "Abrir" + "Adiar".
+
+| Aviso | Botões agora |
+| --- | --- |
+| `C.abre-periodo` e `C.fecha-periodo` | 1 tarefa: "Feito" (`done:<tarefa>`) + "Adiar 1h" (ou "Abrir" quando o adiar não cabe); 2 tarefas: "✓ A" + "✓ B" + "Adiar 1h" (ou "Ver todas"); 3 ou mais: "✓ A" + "✓ B" + "Ver todas" |
+| `H.manha` com tarefas abertas | mesma regra, sem "Adiar": 1: "Feito" + "Abrir"; 2: "✓ A" + "✓ B" + "Ver todas"; 3+: "✓ A" + "✓ B" + "Ver todas". Sem tarefa: "Abrir" |
+| `B.sequencia-em-risco` | um "✓" por hábito de um toque (`done:<hábito>`), mesma regra; hábito de quantidade ou etapas não ganha "✓" e faz aparecer "Ver todas" |
+| `B.parcial` (meta de quantidade) | "+1 <unidade>" (`plus1:<hábito>`) + "Abrir" |
+| `G.como-esta` | sem mudança: "Bem", "Mais ou menos", "Mal" |
+| `H.previa` | sem mudança ("Abrir"): as tarefas de amanhã são as diárias, que viram à meia-noite; marcar à noite não serve para amanhã |
+
+- **Código com o id.** `done:<id>` e `plus1:<id>` (`catalog.parseAction`): a rota chama `onAction.done` / `onAction.plus1` com `arg` = o id. Só vale código que o aviso mostrou (`job.actions`); outro id é recusado (400). O `done` sem id dos avisos já enviados continua valendo.
+- **Idempotente.** Tocar de novo no mesmo botão devolve a mesma resposta, sem fazer nada (regra da rota). Tarefa já concluída pela tela: "Já estava feita."; hábito já marcado: "Já estava feito.". O "+1" soma uma vez só por aviso.
+- **Depois de marcar.** O aparelho tira o aviso (resposta 2xx, como antes). Nos avisos de lista (`followUp: true` no tipo: períodos e sequência em risco), se sobrou item, o aviso volta na rodada seguinte do relógio (até 1 minuto), sem som, com a mesma etiqueta e só com o que falta (`NotificationJob.followUp`; não espera a distância mínima entre avisos). Marcou o último: nada volta.
+- **"Ver todas".** É o `open` com outro rótulo: abre o link do aviso, que agora é a folha marcável (`/app?marcar=tarefas-manha`, `/app?marcar=tarefas`, `/app?marcar=habitos`). A tela inicial abre a folha (`FolhaLista`, o mesmo `ListaMarcavel` da resposta do robô) com `GET /api/checklist`. O toque no corpo do aviso leva ao mesmo lugar.
+- **APK.** Não precisa de APK novo. `Notices.java` monta qualquer código vindo no aviso (põe o código inteiro no `action` do Intent e no extra `action`) e o `NoticeActionReceiver` manda o código inteiro para a rota; "open" abre o link. O `sw.js` faz o mesmo (mostra só os dois primeiros botões).
+- **Captura.** `docs/tasks/redesenho/capturas/aviso-lista-green-light.png` (a folha aberta pelo aviso).
+- **Testes.** `backend/tests/integration/services/notify/itemButtons.test.js` (novo); `allButtons.test.js` e `essentialButtons.test.js` com os códigos novos.
