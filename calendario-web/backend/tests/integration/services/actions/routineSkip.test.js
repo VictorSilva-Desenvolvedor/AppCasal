@@ -63,13 +63,14 @@ test('grava a semana, a quarta sai da repetição e a sequência não muda', asy
 });
 
 test('o aviso pendente da semana pulada é cancelado', async () => {
+  // Criar a rotina já agenda o aviso do dia real quando hoje é quarta; o teste olha só o dia 16.
   const routine = await psi();
   await queue.planDay({ user: me, dayKey: '2026-12-16', now: zonedDateTime('2026-12-16', '00:10') });
-  expect(await NotificationJob.countDocuments({ type: 'A.rotina-1h', status: 'pending' })).toBe(1);
+  expect(await NotificationJob.countDocuments({ type: 'A.rotina-1h', status: 'pending', day: '2026-12-16' })).toBe(1);
 
   await skipRoutineWeek(app, { routineId: routine._id, day: '2026-12-16' }, { now: NOW });
 
-  expect(await NotificationJob.countDocuments({ type: 'A.rotina-1h', status: 'pending' })).toBe(0);
+  expect(await NotificationJob.countDocuments({ type: 'A.rotina-1h', status: 'pending', day: '2026-12-16' })).toBe(0);
 });
 
 test('uma semana já passada é recusada', async () => {
