@@ -273,6 +273,11 @@ As demais respostas da segunda rodada estão em
       seco passa a dizer o que o robô sabe fazer (pedido de 21/12/2026: "Quais eventos dessa
       semana?" deu "não entendi")
       depends-on: [acoes-restantes, robo-no-grupo]
+- [x] **acoes-completas** (26/12/2026; falta deploy e conferência) — o robô corrige e apaga
+      tarefa e hábito, arquiva hábito, pausa hábito ou tarefa por um tempo ("sem academia essa
+      semana"), corrige gasto, marca filme como visto, anota km e manutenção e muda avisos e
+      aparência; tudo com Desfazer
+      depends-on: [acoes-restantes, consultas-do-robo]
 
 ### Extra — no fim, depois de todas as entregas
 
@@ -320,6 +325,7 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | 3 | robo-no-grupo | 23 | [plano](../../tasks/robo-no-grupo/progress-tracker.md) |
 | 3 | whatsapp-na-vps | 19 | [plano](../../tasks/whatsapp-na-vps/progress-tracker.md) |
 | 4 | consultas-do-robo | 16 | [plano](../../tasks/consultas-do-robo/progress-tracker.md) |
+| 4 | acoes-completas | — | [plano](../../tasks/acoes-completas/progress-tracker.md) |
 
 Dependências descobertas ao planejar, além das listadas nas tarefas acima:
 
