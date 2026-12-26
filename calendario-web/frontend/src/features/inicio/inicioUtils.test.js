@@ -15,6 +15,7 @@ import {
   robotLabel,
   reviewRows,
   canUndoMessage,
+  changesAppearance,
   previewMessages,
   periodAt,
   dayBands,
@@ -569,5 +570,13 @@ describe('Meu dia por faixa (22/12/2026)', () => {
   test('rotina pela hora dela', () => {
     const bands = bandsAt({ routines: [{ id: 'r1', name: 'Academia', time: '07:30', owner: ME, habitId: 'h', streak: 0, done: false }] }, '13:00');
     expect(bands.now[0].carriedFrom).toBe('manha');
+  });
+});
+
+describe('changesAppearance (acoes-completas)', () => {
+  test('só a ação de aparência faz a tela reler as configurações', () => {
+    expect(changesAppearance([{ kind: 'updateAppearance' }])).toBe(true);
+    expect(changesAppearance([{ kind: 'createTask' }, { kind: 'updateNoticeSettings' }])).toBe(false);
+    expect(changesAppearance(undefined)).toBe(false);
   });
 });

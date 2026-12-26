@@ -24,6 +24,7 @@ import {
   robotAnimation,
   reviewRows,
   greeting,
+  changesAppearance,
 } from './inicioUtils.js';
 import { HojeStrip } from './HojeStrip.jsx';
 import { Conversa } from './Conversa.jsx';
@@ -72,7 +73,7 @@ function Avatar({ users, person }) {
 // (só os itens de quem está usando) e os atalhos.
 export function InicioPage() {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, reloadSettings } = useTheme();
   const { showToast } = useToast();
   const { users } = useCalendarData();
   const navigate = useNavigate();
@@ -222,6 +223,8 @@ export function InicioPage() {
         setUndoConfirm(null);
         if (out.status === 'undone') {
           setRobotEvent('undone');
+          // O desfeito pode ter sido a aparência: relê para voltar na hora.
+          reloadSettings();
           showToast('Desfeito', 'success');
         } else {
           showToast(out.refusals?.[0] || 'Não deu para desfazer', 'error');
@@ -232,7 +235,7 @@ export function InicioPage() {
       loadConversation();
       loadToday();
     },
-    [showToast, loadConversation, loadToday],
+    [showToast, loadConversation, loadToday, reloadSettings],
   );
 
   // ---- enviar
@@ -248,6 +251,7 @@ export function InicioPage() {
         setRobotEvent(['done', 'asked', 'not_understood', 'error', 'answered'].includes(result.outcome) ? result.outcome : null);
         if (result.actions?.length) {
           loadToday();
+          if (changesAppearance(result.actions)) reloadSettings();
           showToast(result.reply || 'Feito', 'success', {
             action: { label: 'Desfazer', onClick: () => undo(result.messageId) },
             duration: 8000,
@@ -260,7 +264,7 @@ export function InicioPage() {
         setSendingSince(null);
       }
     },
-    [loadConversation, loadToday, showToast, undo],
+    [loadConversation, loadToday, showToast, undo, reloadSettings],
   );
 
   function send(text) {

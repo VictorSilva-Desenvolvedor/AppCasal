@@ -77,8 +77,23 @@ export function isDayComplete(habit, dayKey, checkinsByDay, users) {
   });
 }
 
-// 'complete' | 'partial' (alguém fez, mas não todos) | 'frozen' | 'missed' |
-// 'none' (antes da criação do hábito, ou dia futuro/hoje-sem-checkin-ainda)
+// Pausa temporária (acoes-completas, "sem academia essa semana"): trechos
+// { from, to } em AAAA-MM-DD, os dois inclusive. Num dia pausado o hábito não
+// conta (mesma conta de backend/src/utils/pause.js).
+export function isPausedOn(habit, dayKey) {
+  return (habit?.pauses || []).some((p) => p.from <= dayKey && dayKey <= p.to);
+}
+
+// "pausado até 20/12" quando o hábito está pausado no dia; senão null.
+export function pausedLabel(habit, dayKey) {
+  const ends = (habit?.pauses || []).filter((p) => p.from <= dayKey && dayKey <= p.to).map((p) => p.to);
+  if (!ends.length) return null;
+  const last = ends.sort().pop();
+  return `pausado até ${last.slice(8, 10)}/${last.slice(5, 7)}`;
+}
+
+// 'complete' | 'partial' (alguém fez, mas não todos) | 'frozen' | 'paused' |
+// 'missed' | 'none' (antes da criação do hábito, ou dia futuro/hoje-sem-checkin-ainda)
 export function computeDayStatus(habit, dayKey, habitCheckins, users, today = new Date()) {
   const checkinsByDay = groupCheckinsByDay(habitCheckins);
   const todayKey = toDayKey(today);
@@ -86,6 +101,7 @@ export function computeDayStatus(habit, dayKey, habitCheckins, users, today = ne
 
   if (dayKey < createdKey || dayKey > todayKey) return 'none';
   if (habit.freezeDays?.some((f) => f.day === dayKey)) return 'frozen';
+  if (isPausedOn(habit, dayKey) && !isDayComplete(habit, dayKey, checkinsByDay, users)) return 'paused';
   if (isDayComplete(habit, dayKey, checkinsByDay, users)) return 'complete';
 
   const dayCheckins = checkinsByDay.get(dayKey) || [];

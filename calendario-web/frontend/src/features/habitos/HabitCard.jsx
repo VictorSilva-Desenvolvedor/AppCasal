@@ -6,6 +6,7 @@ import {
   getPartnerColor,
   toDayKey,
   todayQuantity,
+  pausedLabel,
   HABIT_TYPE_LABELS,
   HABIT_TYPE_DESCRIPTIONS,
 } from './habitUtils.js';
@@ -168,6 +169,9 @@ export function HabitCard({
             {habit.name}
             {isArchived && <span className="habit-archived-badge">Arquivado</span>}
             {habit.routine && !isArchived && <span className="habit-archived-badge">rotina</span>}
+            {!isArchived && pausedLabel(habit, toDayKey(new Date())) && (
+              <span className="habit-archived-badge">{pausedLabel(habit, toDayKey(new Date()))}</span>
+            )}
           </h3>
           <span className="habit-card-type">
             {HABIT_TYPE_LABELS[habit.type]}

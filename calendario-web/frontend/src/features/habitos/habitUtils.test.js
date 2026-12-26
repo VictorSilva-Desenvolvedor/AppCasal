@@ -4,7 +4,10 @@ import {
   groupCheckinsByDay,
   HABIT_TYPE_DESCRIPTIONS,
   HABIT_TYPE_LABELS,
+  computeDayStatus,
   isDayComplete,
+  isPausedOn,
+  pausedLabel,
   routineWeekDays,
   todayQuantity,
 } from './habitUtils.js';
@@ -117,5 +120,30 @@ describe('todayQuantity — barra de quantidade no cartão (22/12/2026)', () => 
 
   test('hábito de sim/não não tem barra', () => {
     expect(todayQuantity({ ...agua, goalType: 'binario' }, checkins, 'eu', '2026-12-22')).toBeNull();
+  });
+});
+
+describe('pausa (acoes-completas)', () => {
+  const habit = {
+    createdAt: '2026-12-01T12:00:00Z',
+    type: 'individual',
+    owner: 'u1',
+    frequency: { kind: 'diario' },
+    pauses: [{ from: '2026-12-17', to: '2026-12-20' }],
+  };
+  const users = [{ _id: 'u1' }];
+  const today = new Date(2026, 11, 21, 12);
+
+  test('dia pausado não é falha', () => {
+    expect(isPausedOn(habit, '2026-12-18')).toBe(true);
+    expect(isPausedOn(habit, '2026-12-21')).toBe(false);
+    expect(computeDayStatus(habit, '2026-12-18', [], users, today)).toBe('paused');
+    expect(computeDayStatus(habit, '2026-12-16', [], users, today)).toBe('missed');
+  });
+
+  test('o rótulo diz até quando', () => {
+    expect(pausedLabel(habit, '2026-12-18')).toBe('pausado até 20/12');
+    expect(pausedLabel(habit, '2026-12-21')).toBeNull();
+    expect(pausedLabel({}, '2026-12-18')).toBeNull();
   });
 });

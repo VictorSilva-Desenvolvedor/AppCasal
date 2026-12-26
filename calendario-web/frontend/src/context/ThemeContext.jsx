@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 import { useAuth } from '../hooks/useAuth.js';
 
@@ -15,6 +15,26 @@ export function ThemeProvider({ children }) {
   const [activityLogLimit, setActivityLogLimitState] = useState(200);
   const [hideFinanceValues, setHideFinanceValuesState] = useState(false);
 
+  // Lê as configurações do servidor. Também chamada depois que o robô muda a
+  // aparência (acoes-completas), para valer na hora.
+  const reloadSettings = useCallback(
+    () =>
+      api
+        .getSettings()
+        .then((settings) => {
+          setTheme(settings.theme || 'light');
+          setColorThemeState(settings.colorTheme || 'indigo');
+          setBackground(settings.background || '');
+          setSidebarCollapsedState(settings.sidebarCollapsed || false);
+          setHidePastEventsByDefaultState(settings.hidePastEventsByDefault || false);
+          setFinanceDefaultScopeState(settings.financeDefaultScope || 'self');
+          setActivityLogLimitState(settings.activityLogLimit || 200);
+          setHideFinanceValuesState(settings.hideFinanceValues || false);
+        })
+        .catch((err) => console.error('Não foi possível carregar as configurações:', err.message)),
+    [],
+  );
+
   // Fora da área autenticada (login/registro) o app legado nunca aplica tema
   // salvo — sempre indigo/claro. Só carregamos as configurações reais depois
   // do login, e voltamos ao padrão ao deslogar (sem isso, o tema "vazaria"
@@ -28,20 +48,8 @@ export function ThemeProvider({ children }) {
       return;
     }
 
-    api
-      .getSettings()
-      .then((settings) => {
-        setTheme(settings.theme || 'light');
-        setColorThemeState(settings.colorTheme || 'indigo');
-        setBackground(settings.background || '');
-        setSidebarCollapsedState(settings.sidebarCollapsed || false);
-        setHidePastEventsByDefaultState(settings.hidePastEventsByDefault || false);
-        setFinanceDefaultScopeState(settings.financeDefaultScope || 'self');
-        setActivityLogLimitState(settings.activityLogLimit || 200);
-        setHideFinanceValuesState(settings.hideFinanceValues || false);
-      })
-      .catch((err) => console.error('Não foi possível carregar as configurações:', err.message));
-  }, [isAuthenticated]);
+    reloadSettings();
+  }, [isAuthenticated, reloadSettings]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -106,6 +114,7 @@ export function ThemeProvider({ children }) {
     activityLogLimit,
     hideFinanceValues,
     updatePreferences,
+    reloadSettings,
   };
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

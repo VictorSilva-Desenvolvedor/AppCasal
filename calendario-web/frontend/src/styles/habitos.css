@@ -314,6 +314,13 @@
   color: color-mix(in oklch, var(--color-warning) 75%, var(--habit-text));
 }
 
+/* Pausado (acoes-completas): não conta, nem como falta. */
+.habit-history-cell--paused {
+  background: transparent;
+  color: var(--habit-text-muted);
+  border: 1px dashed var(--color-border);
+}
+
 .habit-history-cell--missed {
   background: color-mix(in oklch, var(--habit-text) 14%, transparent);
   color: var(--habit-text-muted);

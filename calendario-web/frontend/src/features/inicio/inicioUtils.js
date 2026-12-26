@@ -265,6 +265,12 @@ export function canUndoMessage(message, me) {
   return message.role === 'person' && message.author?.id === me && open.length > 0 && !message.undoneAt;
 }
 
+// O robô mudou a aparência (acoes-completas: "modo escuro", "cor verde"): a
+// tela relê as configurações para aplicar na hora.
+export function changesAppearance(actions) {
+  return (actions || []).some((a) => a.kind === 'updateAppearance');
+}
+
 // O rótulo de onde veio a fala (robo-no-grupo): "do grupo", "de áudio",
 // "editada", "apagada no grupo". Fala do app: vazio.
 export function sourceLabel(message) {

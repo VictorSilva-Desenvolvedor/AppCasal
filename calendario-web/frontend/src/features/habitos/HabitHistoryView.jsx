@@ -5,6 +5,7 @@ const STATUS_LABEL = {
   complete: 'Completo',
   partial: 'Parcial',
   frozen: 'Congelado',
+  paused: 'Pausado',
   missed: 'Falhou',
   none: 'Sem dado',
 };
@@ -47,6 +48,9 @@ export function HabitHistoryView({ habit, checkins, users }) {
         </span>
         <span className="habit-history-legend-item">
           <span aria-hidden="true" className="habit-history-cell habit-history-cell--frozen" /> Congelado
+        </span>
+        <span className="habit-history-legend-item">
+          <span aria-hidden="true" className="habit-history-cell habit-history-cell--paused" /> Pausado
         </span>
         <span className="habit-history-legend-item">
           <span aria-hidden="true" className="habit-history-cell habit-history-cell--missed" /> Falhou
