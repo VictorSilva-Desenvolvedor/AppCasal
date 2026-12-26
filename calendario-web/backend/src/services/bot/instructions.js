@@ -62,7 +62,7 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 - query (consultar os dados do app): subject, range, date, person.
 - updateTask (corrigir tarefa que já existe: nome, tipo, período ou de quem é a lista): itemId e só os campos que mudam (title, taskKind, period, owner).
 - deleteTask (apagar tarefa que já existe): itemId.
-- updateHabit (corrigir hábito que já existe): itemId e só o que muda: title (nome novo), daysOfWeek (os dias novos; vazio = todo dia), quantity (a meta nova, só em hábito por quantidade).
+- updateHabit (corrigir hábito que já existe): itemId e só o que muda: title (nome novo), daysOfWeek (os dias novos; vazio = todo dia), quantity (a meta nova, só em hábito por quantidade). Mudar a meta ("agora quero ler 20 páginas") é updateHabit com quantity, não recusa.
 - archiveHabit (arquivar ou parar um hábito, guardando o histórico): itemId.
 - deleteHabit (apagar um hábito de vez): itemId.
 - pauseItem (deixar um hábito, uma tarefa ou uma rotina de lado por um tempo e voltar sozinho depois): itemId (H…, T… ou R…), date (o primeiro dia; hoje, se não disser), until (o último dia; "essa semana" = o domingo desta semana; "até sexta" = a sexta; sem dizer, null).

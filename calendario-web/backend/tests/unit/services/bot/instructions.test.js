@@ -36,7 +36,7 @@ describe('buildPrompt', () => {
     expect(user).toContain('T7 "Academia" — diária, tarde, do casal');
     expect(user).toContain('C1 "Dentista" — segunda-feira 2026-12-21 às 14:00');
     expect(user).toContain('P1 "Parcela 7/24" de Moto — vence 2026-12-20, R$ 612,00, pendente');
-    expect(user).toContain('Lista de filmes e séries:\n- W1 "Duna" (filme)');
+    expect(user).toContain('Lista de filmes e séries:\n- W1 "Interestelar" (filme)');
     expect(user).toContain('Veículos:\n- V1 "Moto" — 31000 km');
     expect(user).toContain('Últimos gastos (G1 = o mais novo):\n- G1 "Mercado" — 2026-12-16, pago por Victor');
   });

@@ -449,7 +449,7 @@ const completas = [
     expect: { decision: 'do', actions: [{ type: 'deleteTask', itemId: 'T10' }] },
   },
   {
-    n: 72, text: 'muda a tarefa pegar marmita pra tarde', from: 'maria', group: 'P',
+    n: 72, text: 'muda a tarefa pegar marmita pra tarde', from: 'victor', group: 'P',
     expect: { decision: 'do', actions: [{ type: 'updateTask', itemId: 'T5', period: 'tarde' }] },
   },
   {
@@ -487,7 +487,7 @@ const completas = [
     expect: { decision: 'do', actions: [{ type: 'updateFinanceEntry', itemId: 'G1', amount: 45 }] },
   },
   {
-    n: 79, text: 'já assistimos duna', from: 'maria', group: 'A',
+    n: 79, text: 'já assistimos interestelar', from: 'maria', group: 'A',
     expect: { decision: 'do', actions: [{ type: 'markWatched', itemId: 'W1' }] },
   },
   {

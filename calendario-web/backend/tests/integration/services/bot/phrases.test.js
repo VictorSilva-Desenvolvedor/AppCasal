@@ -16,6 +16,8 @@ const BotAction = require('../../../../src/models/BotAction');
 const FinanceEntry = require('../../../../src/models/FinanceEntry');
 const WatchlistItem = require('../../../../src/models/WatchlistItem');
 const EmotionEntry = require('../../../../src/models/EmotionEntry');
+const VehicleMaintenance = require('../../../../src/models/VehicleMaintenance');
+const Settings = require('../../../../src/models/Settings');
 const posterSearch = require('../../../../src/services/posterSearch');
 const db = require('../../../helpers/db');
 const { useFakeAi, aiReturns, aiSpy } = require('../../../helpers/fakeAi');
@@ -77,7 +79,8 @@ beforeEach(async () => {
     byScenarioId[e.id] = await Event.create({ title: e.title, date: e.date, time: e.time, creator: users.victor._id, team: 'principal' });
   }
   for (const v of scenario.vehicles) {
-    const vehicle = await Vehicle.create({ name: v.name, creator: users.victor._id, team: 'principal' });
+    const vehicle = await Vehicle.create({ name: v.name, currentOdometer: v.odometer || 0, creator: users.victor._id, team: 'principal' });
+    byScenarioId[v.id] = vehicle;
     for (const p of v.payments) {
       byScenarioId[p.id] = await VehiclePayment.create({
         vehicle: vehicle._id,
@@ -88,6 +91,22 @@ beforeEach(async () => {
         team: 'principal',
       });
     }
+  }
+  // acoes-completas: W1 e G1 são os mais novos, então nascem por último.
+  for (const w of [...scenario.watchlist].reverse()) {
+    byScenarioId[w.id] = await WatchlistItem.create({ title: w.title, type: w.mediaType, creator: users.victor._id, team: 'principal' });
+  }
+  for (const g of [...scenario.expenses].reverse()) {
+    byScenarioId[g.id] = await FinanceEntry.create({
+      type: 'despesa',
+      description: g.label,
+      amount: 50,
+      paidAmount: 50,
+      date: new Date(`${g.date}T00:00:00Z`),
+      paidBy: users[g.paidBy]._id,
+      creator: users.victor._id,
+      team: 'principal',
+    });
   }
 });
 
@@ -105,7 +124,7 @@ function contextIdFor(context, scenarioId) {
   if (scenarioId === undefined) return undefined;
   if (/^Q/.test(scenarioId)) return context.pending && context.pending.id;
   const doc = byScenarioId[scenarioId];
-  const lists = [context.habits, context.tasks, context.events, ...context.vehicles.map((v) => v.payments)];
+  const lists = [context.habits, context.tasks, context.events, ...context.vehicles.map((v) => v.payments), context.vehicles, context.watchlist, context.expenses];
   const pick = (h) => {
     if (scenarioId.startsWith('H')) {
       const want = scenario.habits.find((x) => x.id === scenarioId);
@@ -113,6 +132,8 @@ function contextIdFor(context, scenarioId) {
     }
     if (scenarioId.startsWith('T')) return h.title === doc.title && h.period === doc.period;
     if (scenarioId.startsWith('C')) return h.title === doc.title;
+    if (scenarioId.startsWith('V')) return h.name === doc.name && Array.isArray(h.payments);
+    if (scenarioId.startsWith('W')) return h.title === doc.title && h.mediaType !== undefined;
     return h.label === doc.description;
   };
   for (const list of lists) {
@@ -129,6 +150,7 @@ function toAiAction(expected, confidence, context) {
     out[k] = v && typeof v === 'object' && !Array.isArray(v) && v.anyOf ? v.anyOf[0] : v;
   }
   if (out.itemId) out.itemId = contextIdFor(context, out.itemId);
+  delete out.optional;
   return out;
 }
 
@@ -227,6 +249,35 @@ async function expectDone(a, phrase) {
     expect(entries).toHaveLength(a.months);
     expect(entries.every((e) => e.amount === a.amount && e.paidAmount === 0)).toBe(true);
     expect(entries[0].date.toISOString().slice(0, 10)).toBe(plain(a.date));
+  } else if (a.type === 'deleteTask') {
+    expect(await TaskItem.findById(byScenarioId[a.itemId]._id)).toBeNull();
+  } else if (a.type === 'updateTask') {
+    const task = await TaskItem.findById(byScenarioId[a.itemId]._id);
+    if (a.period) expect(task.period).toBe(a.period);
+  } else if (a.type === 'pauseItem') {
+    const id = byScenarioId[plain(a.itemId)]._id;
+    const doc = (await Habit.findById(id)) || (await TaskItem.findById(id));
+    expect(doc.pauses).toEqual([expect.objectContaining({ from: '2026-12-17', to: a.until })]);
+  } else if (a.type === 'archiveHabit') {
+    expect((await Habit.findById(byScenarioId[a.itemId]._id)).active).toBe(false);
+  } else if (a.type === 'deleteHabit') {
+    expect(await Habit.findById(byScenarioId[a.itemId]._id)).toBeNull();
+  } else if (a.type === 'updateHabit') {
+    if (a.quantity) expect((await Habit.findById(byScenarioId[a.itemId]._id)).targetValue).toBe(a.quantity);
+  } else if (a.type === 'updateFinanceEntry') {
+    expect((await FinanceEntry.findById(byScenarioId[a.itemId]._id)).amount).toBe(a.amount);
+  } else if (a.type === 'markWatched') {
+    expect((await WatchlistItem.findById(byScenarioId[a.itemId]._id)).status).toBe('visto_ouvido');
+  } else if (a.type === 'updateOdometer') {
+    expect((await Vehicle.findById(byScenarioId[a.itemId]._id)).currentOdometer).toBe(a.odometer);
+  } else if (a.type === 'registerMaintenance') {
+    expect(await VehicleMaintenance.findOne({ vehicle: byScenarioId[a.itemId]._id, cost: a.amount, completedOdometer: a.odometer })).not.toBeNull();
+  } else if (a.type === 'updateNoticeSettings') {
+    const settings = await Settings.findOne({ user: users[phrase.from]._id });
+    expect(settings.notify.savedAt).toEqual(expect.any(Date));
+    if (a.noticeLevel) expect(settings.notify.level).toBe(a.noticeLevel);
+  } else if (a.type === 'updateAppearance') {
+    expect((await Settings.findOne({ user: users[phrase.from]._id })).theme).toBe(a.themeMode === 'escuro' ? 'dark' : 'light');
   }
 }
 
@@ -261,7 +312,8 @@ test.each(cases)('frase %i: %s', async (_n, _text, phrase) => {
     const newEvents = e1.filter((a) => a.type === 'createEvent' || a.type === 'answerPending').length + routines;
     const deleted = e1.filter((a) => a.type === 'deleteEvent').length;
     expect(await Event.countDocuments()).toBe(eventsBefore + newEvents - deleted);
-    expect(await TaskItem.countDocuments()).toBe(tasksBefore + e1.filter((a) => a.type === 'createTask').length + routines);
+    const tasksGone = e1.filter((a) => a.type === 'deleteTask').length;
+    expect(await TaskItem.countDocuments()).toBe(tasksBefore + e1.filter((a) => a.type === 'createTask').length + routines - tasksGone);
     if (e.actions.some((a) => isE2(a.type))) expect(out.reply).toMatch(/Ainda não faço isso por aqui/);
   } else if (e.decision === 'ask') {
     expect(await BotAction.countDocuments()).toBe(0);

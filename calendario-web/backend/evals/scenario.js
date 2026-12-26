@@ -43,7 +43,7 @@ module.exports = {
     },
   ],
   watchlist: [
-    { id: 'W1', title: 'Duna', mediaType: 'filme' },
+    { id: 'W1', title: 'Interestelar', mediaType: 'filme' },
     { id: 'W2', title: 'Round 6', mediaType: 'serie' },
   ],
   expenses: [
