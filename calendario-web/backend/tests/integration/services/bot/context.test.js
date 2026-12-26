@@ -140,7 +140,7 @@ test('parcelas de veículo pendentes do casal', async () => {
   const { context, refs } = await buildContext({ team: 'principal', senderId: victor._id, now: NOW });
 
   expect(context.vehicles).toEqual([
-    { id: 'V1', name: 'Moto', payments: [{ id: 'P1', label: 'Parcela 7/24', dueDate: '2026-12-20', amount: 612 }] },
+    { id: 'V1', name: 'Moto', odometer: 0, payments: [{ id: 'P1', label: 'Parcela 7/24', dueDate: '2026-12-20', amount: 612 }] },
   ]);
   expect(refs.items.P1).toMatchObject({ model: 'VehiclePayment', id: String(due._id) });
 });
