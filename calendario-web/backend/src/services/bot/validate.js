@@ -3,7 +3,7 @@
 // buildContext. Devolve { ok: true, action } com `action.ids` (os IDs do banco
 // e as pessoas) ou { ok: false, reason }. O que não passa é descartado.
 const { ACTION_TYPES, EMOTIONS, QUERY_SUBJECTS, QUERY_RANGES } = require('./actionTypes');
-const { addDaysToKey } = require('../../utils/dayKey');
+const { addDaysToKey, mondayStartKey } = require('../../utils/dayKey');
 
 // Que tipo de item cada ação cita em `itemId` (pagar parcela aceita a parcela
 // ou o veículo).
@@ -15,7 +15,21 @@ const ITEM_MODEL = {
   payVehiclePayment: ['VehiclePayment', 'Vehicle'],
   payFinanceEntry: ['FinanceEntry'],
   skipRoutineWeek: ['Routine'],
+  // acoes-completas.
+  updateTask: ['TaskItem'],
+  deleteTask: ['TaskItem'],
+  updateHabit: ['Habit'],
+  archiveHabit: ['Habit'],
+  deleteHabit: ['Habit'],
+  pauseItem: ['Habit', 'TaskItem', 'Routine'],
+  updateFinanceEntry: ['FinanceEntry'],
+  markWatched: ['WatchlistItem'],
+  updateOdometer: ['Vehicle'],
+  registerMaintenance: ['Vehicle'],
 };
+
+// Os tipos que citam o veículo como o item em si (não pela parcela).
+const VEHICLE_AS_ITEM = ['updateOdometer', 'registerMaintenance'];
 
 const MAX_MONTHS = 60;
 
@@ -46,7 +60,7 @@ function validateAction(input, { refs, today }) {
   const action = { ...input, ids: { ...(input.ids || {}) } };
   const { ids } = action;
 
-  for (const field of ['date', 'day']) {
+  for (const field of ['date', 'day', 'until']) {
     if (action[field] !== undefined && !isRealDay(action[field])) return fail(`${field} inválido: ${action[field]}`);
   }
 
@@ -72,8 +86,11 @@ function validateAction(input, { refs, today }) {
     const ref = refs.items[action.itemId];
     if (!ref || !models.includes(ref.model)) return fail(`item ${action.itemId} não existe para ${action.type}`);
     const model = ref.model;
-    if (model === 'Vehicle') ids.vehicleId = ref.id;
+    ids.model = model;
+    if (model === 'Vehicle' && !VEHICLE_AS_ITEM.includes(action.type)) ids.vehicleId = ref.id;
     else ids.itemId = ref.id;
+    if (model === 'Vehicle') ids.vehicleName = ref.name;
+    if (ref.routineId) ids.routineId = ref.routineId;
     if (ref.vehicleId) ids.vehicleId = ref.vehicleId;
     if (ref.title) ids.title = ref.title;
     if (ref.label) ids.label = ref.label;
@@ -138,6 +155,8 @@ function validateAction(input, { refs, today }) {
     if (!action.title || !Array.isArray(action.daysOfWeek) || !action.daysOfWeek.length) return fail('rotina sem nome ou sem dias');
     if (!ids.bothOwners) ids.ownerUserId = action.owner ? person(refs, action.owner) : ids.ownerUserId || refs.sender;
   }
+  const completas = validateCompletas(action, { refs, today });
+  if (completas) return fail(completas);
   if (action.type === 'query') {
     if (!QUERY_SUBJECTS.includes(action.subject)) return fail(`consulta sem assunto: ${action.subject}`);
     if (action.range !== undefined && !QUERY_RANGES.includes(action.range)) delete action.range;
@@ -149,6 +168,51 @@ function validateAction(input, { refs, today }) {
     if (action.person) ids.personUserId = person(refs, action.person);
   }
   return { ok: true, action };
+}
+
+// As conferências dos tipos de acoes-completas. Devolve o motivo da recusa ou
+// null; completa `action.ids`.
+function validateCompletas(action, { refs, today }) {
+  const { ids } = action;
+  if (action.type === 'updateTask') {
+    if (action.owner) ids.ownerUserId = person(refs, action.owner);
+    if (action.title === undefined && !action.taskKind && !action.period && !action.owner) return 'tarefa sem nada para mudar';
+  }
+  if (action.type === 'updateHabit') {
+    if (action.quantity !== undefined && !(Number(action.quantity) > 0)) return `meta inválida: ${action.quantity}`;
+    if (action.title === undefined && action.daysOfWeek === undefined && action.quantity === undefined) return 'hábito sem nada para mudar';
+  }
+  if (action.type === 'pauseItem') {
+    // Sem dizer até quando: até o domingo da semana do primeiro dia.
+    if (!action.date || action.date < today) action.date = today;
+    if (!action.until) action.until = addDaysToKey(mondayStartKey(action.date), 6);
+    if (action.until < action.date) return `pausa termina antes de começar: ${action.date} a ${action.until}`;
+  }
+  if (action.type === 'updateFinanceEntry') {
+    if (action.amount !== undefined && !(Number(action.amount) > 0)) return `valor inválido: ${action.amount}`;
+    if (action.paidBy) ids.paidByUserId = person(refs, action.paidBy);
+    if (action.financeCategory) {
+      const categories = refs.categories || {};
+      ids.categoryId = categories[normalizeName(action.financeCategory)] || null;
+      if (!ids.categoryId) delete action.financeCategory;
+    }
+    const fields = ['description', 'amount', 'date', 'financeCategory', 'paidBy'];
+    if (!fields.some((f) => action[f] !== undefined)) return 'gasto sem nada para mudar';
+  }
+  if (action.type === 'updateOdometer') {
+    if (!(Number(action.odometer) >= 0) || action.odometer === undefined) return `km inválido: ${action.odometer}`;
+  }
+  if (action.type === 'registerMaintenance') {
+    if (!action.title) return 'manutenção sem nome';
+    if (action.date && action.date > today) return `manutenção em dia futuro: ${action.date}`;
+  }
+  if (action.type === 'updateNoticeSettings') {
+    if (action.noticeFamily && typeof action.enabled !== 'boolean') return 'tipo de aviso sem dizer se liga ou desliga';
+    const fields = ['noticeFamily', 'noticeLevel', 'tone', 'quietEnabled', 'quietStart', 'quietEnd'];
+    if (!fields.some((f) => action[f] !== undefined)) return 'avisos sem nada para mudar';
+  }
+  if (action.type === 'updateAppearance' && !action.themeMode && !action.colorTheme) return 'aparência sem nada para mudar';
+  return null;
 }
 
 module.exports = { validateAction, isRealDay, normalizeName };

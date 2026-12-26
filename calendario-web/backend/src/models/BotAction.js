@@ -23,8 +23,34 @@ const KINDS = [
   'createHabit',
   // Registrar como a pessoa está (pedido do usuário, frase 41).
   'createEmotionEntry',
+  // Corrigir, apagar, pausar e configurar (acoes-completas).
+  'updateTask',
+  'deleteTask',
+  'updateHabit',
+  'archiveHabit',
+  'deleteHabit',
+  'pauseItem',
+  'updateFinanceEntry',
+  'markWatched',
+  'updateOdometer',
+  'registerMaintenance',
+  'updateNoticeSettings',
+  'updateAppearance',
 ];
-const ITEM_TYPES = ['Event', 'TaskItem', 'HabitCheckin', 'VehiclePayment', 'FinanceEntry', 'WatchlistItem', 'Routine', 'Habit', 'EmotionEntry'];
+const ITEM_TYPES = [
+  'Event',
+  'TaskItem',
+  'HabitCheckin',
+  'VehiclePayment',
+  'FinanceEntry',
+  'WatchlistItem',
+  'Routine',
+  'Habit',
+  'EmotionEntry',
+  'Vehicle',
+  'VehicleMaintenance',
+  'Settings',
+];
 
 const botActionSchema = new mongoose.Schema(
   {

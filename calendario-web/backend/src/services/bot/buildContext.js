@@ -1,8 +1,8 @@
 // Monta, a partir do banco, o contexto que acompanha a mensagem no
 // `interpret` (forma em context.js). Os IDs do banco viram IDs curtos (H1,
-// T1, C1, V1, P1, Q1) e a tradução fica em `refs`, para o código conferir e
-// executar o que a IA devolveu. Só entra o que é do espaço do casal; nada de
-// senha, dinheiro de lançamentos ou humor.
+// T1, C1, V1, P1, Q1, G1, W1) e a tradução fica em `refs`, para o código
+// conferir e executar o que a IA devolveu. Só entra o que é do espaço do
+// casal; nada de senha, dinheiro de lançamentos ou humor.
 const User = require('../../models/User');
 const Habit = require('../../models/Habit');
 const Routine = require('../../models/Routine');
@@ -13,6 +13,8 @@ const VehiclePayment = require('../../models/VehiclePayment');
 const BotPending = require('../../models/BotPending');
 const FinanceEntry = require('../../models/FinanceEntry');
 const FinanceCategory = require('../../models/FinanceCategory');
+const WatchlistItem = require('../../models/WatchlistItem');
+const { pausedUntil } = require('../../utils/pause');
 const { normalizeName } = require('./validate');
 const { dayKeyFromDate, addDaysToKey } = require('../../utils/dayKey');
 const { occurrencesBetween, eventDayKey } = require('../../utils/recurrence');
@@ -26,6 +28,11 @@ const PAYMENTS_PER_VEHICLE = 3;
 // de despesa que vão para a IA: só nomes e datas, sem valores.
 const MAX_BILLS = 15;
 const BILL_NATURES = ['com_prazo', 'fixa'];
+// Últimos lançamentos (acoes-completas: "corrige o último gasto"), do mais
+// novo para o mais velho, sem valores; e o que falta ver na watchlist.
+const MAX_EXPENSES = 10;
+const EXPENSE_DAYS = 45;
+const MAX_WATCHLIST = 30;
 
 function slug(name) {
   return String(name)
@@ -84,6 +91,7 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
       habitType: h.type,
       owner: h.owner ? String(h.owner) : null,
       quantity: h.goalType === 'quantitativo',
+      routineId: h.routine ? String(h.routine) : null,
     };
     const entry = {
       id,
@@ -93,14 +101,20 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
     };
     // Hábito de rotina: marca qualquer dia desta semana até hoje.
     if (routineIdOf[String(h._id)]) entry.routine = routineIdOf[String(h._id)];
+    // Pausado hoje (acoes-completas): a IA sabe até quando.
+    const until = pausedUntil(h, today);
+    if (until) entry.pausedUntil = until;
     return entry;
   });
 
   const tasks = (await TaskItem.find({ team, completed: false }).sort({ kind: 1, period: 1, order: 1, createdAt: 1 })).map(
     (t, i) => {
       const id = `T${i + 1}`;
-      items[id] = { model: 'TaskItem', id: String(t._id), title: t.title };
-      return { id, title: t.title, kind: t.kind, period: t.period || 'dia-todo', owner: byUser[String(t.belongsTo)] || null };
+      items[id] = { model: 'TaskItem', id: String(t._id), title: t.title, routineId: t.routine ? String(t.routine) : null };
+      const entry = { id, title: t.title, kind: t.kind, period: t.period || 'dia-todo', owner: byUser[String(t.belongsTo)] || null };
+      const until = pausedUntil(t, today);
+      if (until) entry.pausedUntil = until;
+      return entry;
     }
   );
 
@@ -128,19 +142,22 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
     return { id, title: event.title, date: day, time: event.time || '' };
   });
 
+  // Todos os veículos em uso (acoes-completas: km e manutenção), com as
+  // parcelas pendentes de cada um. `hasPending` decide a pergunta "de qual
+  // veículo é a parcela?".
   const vehicles = [];
   let paymentCount = 0;
-  const vehicleDocs = await Vehicle.find({ team }).sort({ createdAt: 1 }).select('name');
+  const vehicleDocs = await Vehicle.find({ team, archived: { $ne: true } }).sort({ createdAt: 1 }).select('name currentOdometer');
   for (const [i, v] of vehicleDocs.entries()) {
     const pendingPayments = await VehiclePayment.find({ team, vehicle: v._id, status: 'pendente' })
       .sort({ dueDate: 1 })
       .limit(PAYMENTS_PER_VEHICLE);
-    if (!pendingPayments.length) continue;
     const vehicleId = `V${i + 1}`;
-    items[vehicleId] = { model: 'Vehicle', id: String(v._id), name: v.name };
+    items[vehicleId] = { model: 'Vehicle', id: String(v._id), name: v.name, hasPending: pendingPayments.length > 0 };
     vehicles.push({
       id: vehicleId,
       name: v.name,
+      odometer: v.currentOdometer || 0,
       payments: pendingPayments.map((p) => {
         paymentCount += 1;
         const id = `P${paymentCount}`;
@@ -166,6 +183,35 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
     bills.push({ id, label: entry.description, dueDate: entry.date.toISOString().slice(0, 10) });
   }
 
+  // Últimos lançamentos: G1 é o mais novo ("o último gasto").
+  const since = new Date(now.getTime() - EXPENSE_DAYS * 24 * 60 * 60 * 1000);
+  const expenseDocs = await FinanceEntry.find({ team, type: 'despesa', createdAt: { $gte: since } })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(MAX_EXPENSES)
+    .select('description date paidBy category')
+    .populate('category', 'name');
+  const expenses = expenseDocs.map((e, i) => {
+    const id = `G${i + 1}`;
+    items[id] = { model: 'FinanceEntry', id: String(e._id), label: e.description };
+    return {
+      id,
+      label: e.description,
+      date: e.date.toISOString().slice(0, 10),
+      paidBy: byUser[String(e.paidBy)] || null,
+      category: e.category ? e.category.name : null,
+    };
+  });
+
+  const watchDocs = await WatchlistItem.find({ team, status: { $ne: 'visto_ouvido' } })
+    .sort({ createdAt: -1 })
+    .limit(MAX_WATCHLIST)
+    .select('title type');
+  const watchlist = watchDocs.map((w, i) => {
+    const id = `W${i + 1}`;
+    items[id] = { model: 'WatchlistItem', id: String(w._id), title: w.title };
+    return { id, title: w.title, mediaType: w.type };
+  });
+
   const categoryDocs = await FinanceCategory.find({ team, type: 'despesa' }).sort({ name: 1 }).select('name');
   const categories = {};
   for (const c of categoryDocs) categories[normalizeName(c.name)] = String(c._id);
@@ -187,8 +233,9 @@ async function buildContext({ team, senderId, now = new Date(), pending } = {}) 
     tasks,
     events,
     vehicles,
-    watchlist: [],
+    watchlist,
     bills,
+    expenses,
     financeCategories: categoryDocs.map((c) => c.name),
     pending: contextPending,
   };

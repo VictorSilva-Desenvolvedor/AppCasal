@@ -5,6 +5,8 @@
 //
 // "owner: null" quer dizer "do casal" (dos dois). `aliases`: outros nomes
 // pelos quais a pessoa é chamada nas mensagens (opcional).
+// acoes-completas (26/12/2026): km da moto, o que falta ver e os últimos
+// gastos (G1 = o mais novo), para as frases de corrigir, marcar visto e km.
 module.exports = {
   now: '2026-12-17T10:00', // quinta-feira, horário de São Paulo
   couple: [
@@ -36,8 +38,16 @@ module.exports = {
     {
       id: 'V1',
       name: 'Moto',
+      odometer: 31000,
       payments: [{ id: 'P1', label: 'Parcela 7/24', dueDate: '2026-12-20', amount: 612 }],
     },
   ],
-  watchlist: [],
+  watchlist: [
+    { id: 'W1', title: 'Duna', mediaType: 'filme' },
+    { id: 'W2', title: 'Round 6', mediaType: 'serie' },
+  ],
+  expenses: [
+    { id: 'G1', label: 'Mercado', date: '2026-12-16', paidBy: 'victor', category: null },
+    { id: 'G2', label: 'Farmácia', date: '2026-12-15', paidBy: 'victor', category: null },
+  ],
 };

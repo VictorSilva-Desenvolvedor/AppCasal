@@ -11,6 +11,8 @@
 // "de quem é" do compromisso…) são erro comum.
 const GRAVE_FIELDS = new Set([
   'date', 'day', 'time', 'itemId', 'person', 'quantity', 'amount', 'recurrence', 'daysOfWeek', 'owner', 'paidBy',
+  // acoes-completas.
+  'until', 'odometer', 'enabled',
 ]);
 
 // Em compromisso, "de quem é" é sempre conferido: não dito = null (dos dois).

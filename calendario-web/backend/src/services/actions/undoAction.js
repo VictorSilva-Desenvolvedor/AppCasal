@@ -65,7 +65,9 @@ const WATCHED_FIELDS = {
   ],
   WatchlistItem: ['title', 'type', 'status', 'note'],
   Routine: ['name', 'daysOfWeek', 'time', 'owner', 'skippedWeeks', 'event', 'archived'],
-  Habit: ['name', 'type', 'owner', 'frequency', 'active'],
+  Habit: ['name', 'type', 'owner', 'frequency', 'active', 'targetValue'],
+  Vehicle: ['name', 'currentOdometer', 'archived'],
+  VehicleMaintenance: ['title', 'category', 'status', 'dueDate', 'dueOdometer', 'completedAt', 'completedOdometer', 'cost'],
   EmotionEntry: ['day', 'period', 'emotion', 'intensity', 'note', 'reasons', 'reasonOther', 'helpText'],
 };
 
@@ -89,6 +91,9 @@ const SOMEONE_CHANGED = {
   Routine: 'Alguém já mexeu nesta rotina depois; não dá para desfazer',
   Habit: 'Alguém já mexeu neste hábito depois; não dá para desfazer',
   EmotionEntry: 'Alguém já mexeu neste registro de emoção depois; não dá para desfazer',
+  Vehicle: 'Alguém já mexeu no km deste veículo depois; não dá para desfazer',
+  VehicleMaintenance: 'Alguém já mexeu nesta manutenção depois; não dá para desfazer',
+  Settings: 'Esta configuração já mudou de novo depois; não dá para desfazer',
 };
 
 // Cada tipo de ação sabe montar o seu desfazer: a lista do que vai mudar, em
@@ -111,6 +116,18 @@ const UNDO_CHANGE = {
   skipRoutineWeek: 'updated',
   createHabit: 'deleted',
   createEmotionEntry: 'deleted',
+  updateTask: 'updated',
+  deleteTask: 'created',
+  updateHabit: 'updated',
+  archiveHabit: 'updated',
+  deleteHabit: 'created',
+  pauseItem: 'updated',
+  updateFinanceEntry: 'updated',
+  markWatched: 'updated',
+  updateOdometer: 'updated',
+  registerMaintenance: 'updated',
+  updateNoticeSettings: 'updated',
+  updateAppearance: 'updated',
 };
 
 const HANDLERS = {
@@ -219,6 +236,7 @@ const HANDLERS = {
 const helpers = { touchedSince, SOMEONE_CHANGED, eventDayLabel, dayKeyLabel };
 Object.assign(HANDLERS, require('./undoRestantes').buildHandlers(helpers));
 Object.assign(HANDLERS, require('./undoRoutine').buildHandlers(helpers));
+Object.assign(HANDLERS, require('./undoCompletas').buildHandlers(helpers));
 
 async function loadPlan(actionId, actor) {
   const action = mongoose.isValidObjectId(actionId) ? await BotAction.findById(actionId) : null;

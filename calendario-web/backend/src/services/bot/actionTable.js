@@ -230,5 +230,7 @@ ACTION_TABLE.createEmotionEntry = {
 // Entrega 2 (acoes-restantes): pagar parcela, lançar gasto, salvar filme,
 // corrigir e apagar compromisso, conta que se repete e pagar conta.
 Object.assign(ACTION_TABLE, require('./actionTableRestantes').RESTANTES);
+// acoes-completas: corrigir, apagar, pausar e configurar.
+Object.assign(ACTION_TABLE, require('./actionTableCompletas').COMPLETAS);
 
 module.exports = { ACTION_TABLE, findSameEvent, similarTitle };

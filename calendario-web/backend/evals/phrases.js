@@ -441,9 +441,89 @@ const consulta = [
   },
 ];
 
+// acoes-completas (26/12/2026): corrigir, apagar, pausar e configurar. Pedido
+// do dono: "faça tal coisa" e o robô faz.
+const completas = [
+  {
+    n: 71, text: 'apaga a tarefa ir dormir', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'deleteTask', itemId: 'T10' }] },
+  },
+  {
+    n: 72, text: 'muda a tarefa pegar marmita pra tarde', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'updateTask', itemId: 'T5', period: 'tarde' }] },
+  },
+  {
+    n: 73, text: 'sem academia essa semana', from: 'victor', group: 'A', source: 'usuario',
+    expect: {
+      decision: 'do',
+      actions: [{ type: 'pauseItem', itemId: { anyOf: ['H3', 'H1'] }, until: '2026-12-20' }],
+      optional: [
+        { type: 'pauseItem', itemId: 'H1', until: '2026-12-20' },
+        { type: 'pauseItem', itemId: 'H3', until: '2026-12-20' },
+        { type: 'pauseItem', itemId: 'T7', until: '2026-12-20' },
+      ],
+    },
+    note: 'frase do dono (26/12/2026): some na semana e volta sozinha; a tarefa Academia pode ir junto',
+  },
+  {
+    n: 74, text: 'tira o levar blusa de frio da lista até domingo', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'pauseItem', itemId: 'T6', until: '2026-12-20' }] },
+  },
+  {
+    n: 75, text: 'não quero mais o hábito da água, pode arquivar', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'archiveHabit', itemId: 'H2' }] },
+  },
+  {
+    n: 76, text: 'apaga meu hábito de academia', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'deleteHabit', itemId: 'H3' }] },
+    note: '"meu": o só do Victor (H3), não o do casal',
+  },
+  {
+    n: 77, text: 'a meta da água agora é 10 copos', from: 'victor', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'updateHabit', itemId: 'H2', quantity: 10 }] },
+  },
+  {
+    n: 78, text: 'corrige o último gasto pra 45 reais', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'updateFinanceEntry', itemId: 'G1', amount: 45 }] },
+  },
+  {
+    n: 79, text: 'já assistimos duna', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'markWatched', itemId: 'W1' }] },
+  },
+  {
+    n: 80, text: 'a moto tá com 32.400 km', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'updateOdometer', itemId: 'V1', odometer: 32400 }] },
+  },
+  {
+    n: 81, text: 'troquei o óleo da moto hoje, 180 reais, com 32 mil km', from: 'victor', group: 'P',
+    expect: {
+      decision: 'do',
+      actions: [{ type: 'registerMaintenance', itemId: 'V1', title: 'Troca de óleo', titleWord: 'oleo', amount: 180, odometer: 32000 }],
+    },
+  },
+  {
+    n: 82, text: 'para de me mandar aviso de tarefas', from: 'maria', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'updateNoticeSettings', noticeFamily: 'tarefas', enabled: false }] },
+  },
+  {
+    n: 83, text: 'quero menos avisos', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'updateNoticeSettings', noticeLevel: 'essencial' }] },
+  },
+  {
+    n: 84, text: 'deixa o app no modo escuro', from: 'maria', group: 'P',
+    expect: { decision: 'do', actions: [{ type: 'updateAppearance', themeMode: 'escuro' }] },
+  },
+  {
+    n: 85, text: 'desconecta o google agenda', from: 'victor', group: 'P',
+    expect: { decision: 'refuse' },
+    note: 'Google, Drive e WhatsApp ficam fora do robô (decisão do dono)',
+  },
+];
+
 module.exports = [
   ...plano.map((p) => ({ source: 'plano', ...p })),
   ...usuario.map((p) => ({ source: 'usuario', ...p })),
   ...grupo.map((p) => ({ source: 'grupo', ...p })),
   ...consulta.map((p) => ({ source: 'consulta', ...p })),
+  ...completas.map((p) => ({ source: 'completas', ...p })),
 ];

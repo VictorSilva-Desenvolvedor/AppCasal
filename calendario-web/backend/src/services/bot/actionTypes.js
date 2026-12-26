@@ -58,7 +58,44 @@ const ACTION_TYPES = {
   // busca no banco e responde com frase pronta. Não muda nada, não tem
   // "Desfazer". date: só com range "day". person: de quem (tarefas).
   query: { label: 'consultar', fields: ['subject', 'range', 'date', 'person'] },
+
+  // Corrigir, apagar, pausar e configurar (acoes-completas). Apagar é na hora,
+  // com "Desfazer" (decisão do usuário de 26/12/2026).
+  // updateTask: só os campos que mudam; owner = para a lista de quem vai.
+  updateTask: { label: 'corrigir tarefa', fields: ['itemId', 'title', 'taskKind', 'period', 'owner'] },
+  deleteTask: { label: 'apagar tarefa', fields: ['itemId'] },
+  // daysOfWeek: os dias novos (vazio = todo dia); quantity: a meta nova.
+  updateHabit: { label: 'corrigir hábito', fields: ['itemId', 'title', 'daysOfWeek', 'quantity'] },
+  archiveHabit: { label: 'arquivar hábito', fields: ['itemId'] },
+  deleteHabit: { label: 'apagar hábito', fields: ['itemId'] },
+  // "Sem academia essa semana": itemId (hábito, tarefa ou rotina), date (o
+  // primeiro dia; hoje, se não disser) e until (o último; o domingo desta
+  // semana, se não disser). Volta sozinho depois de until.
+  pauseItem: { label: 'pausar', fields: ['itemId', 'date', 'until'] },
+  // itemId: um dos últimos gastos (G1…) ou uma conta (B1…).
+  updateFinanceEntry: {
+    label: 'corrigir gasto',
+    fields: ['itemId', 'description', 'amount', 'date', 'financeCategory', 'paidBy'],
+  },
+  markWatched: { label: 'marcar como visto', fields: ['itemId'] },
+  updateOdometer: { label: 'atualizar o km', fields: ['itemId', 'odometer'] },
+  // amount: quanto custou; odometer: o km em que foi feita; date: o dia.
+  registerMaintenance: { label: 'anotar manutenção', fields: ['itemId', 'title', 'amount', 'odometer', 'date'] },
+  // Só avisos e aparência; Google, Drive e WhatsApp, nunca.
+  updateNoticeSettings: {
+    label: 'mudar os avisos',
+    fields: ['noticeFamily', 'enabled', 'noticeLevel', 'tone', 'quietEnabled', 'quietStart', 'quietEnd'],
+  },
+  updateAppearance: { label: 'mudar a aparência', fields: ['themeMode', 'colorTheme'] },
 };
+
+// Listas fechadas das configurações (acoes-completas).
+const NOTICE_FAMILIES = ['compromissos', 'habitos', 'tarefas', 'dinheiro', 'casal', 'lazer', 'robo', 'resumos'];
+const NOTICE_LEVELS = ['essencial', 'medio', 'completo'];
+const TONES = ['direto', 'carinhoso', 'brincalhao'];
+const THEME_MODES = ['claro', 'escuro'];
+// Mesma lista de models/Settings.js (colorTheme).
+const COLOR_THEMES = ['indigo', 'rose', 'blue', 'green', 'orange', 'red', 'teal', 'amber', 'miku', 'black-green'];
 
 // Assuntos e períodos das consultas, em listas fechadas.
 const QUERY_SUBJECTS = ['events', 'tasks', 'bills', 'spending', 'habits', 'watchlist', 'other'];
@@ -107,6 +144,17 @@ const ALL_FIELDS = [
   'financeCategory',
   'subject',
   'range',
+  'until',
+  'odometer',
+  'noticeFamily',
+  'enabled',
+  'noticeLevel',
+  'tone',
+  'quietEnabled',
+  'quietStart',
+  'quietEnd',
+  'themeMode',
+  'colorTheme',
 ];
 
 module.exports = {
@@ -123,4 +171,9 @@ module.exports = {
   ALL_FIELDS,
   QUERY_SUBJECTS,
   QUERY_RANGES,
+  NOTICE_FAMILIES,
+  NOTICE_LEVELS,
+  TONES,
+  THEME_MODES,
+  COLOR_THEMES,
 };

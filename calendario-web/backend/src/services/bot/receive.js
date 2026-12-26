@@ -113,14 +113,14 @@ function forcedQuestion(action, confidence) {
 
 // Ações que nunca são gravadas por palpite (pergunta vencida ou substituída):
 // apagar só com o "sim" ou a escolha de quem pediu.
-const NEVER_BY_GUESS = ['deleteEvent'];
+const NEVER_BY_GUESS = ['deleteEvent', 'deleteTask', 'deleteHabit'];
 
 // Perguntas das ações da Entrega 2, conferidas pelo código mesmo com
 // confiança alta. Devolve { missing, guess, question } ou null.
 function askFirst(action, confidence, { refs, target }) {
   const ids = action.ids || {};
   if (action.type === 'payVehiclePayment' && !ids.itemId && !ids.vehicleId) {
-    const vehicles = Object.values(refs.items).filter((i) => i.model === 'Vehicle');
+    const vehicles = Object.values(refs.items).filter((i) => i.model === 'Vehicle' && i.hasPending !== false);
     if (vehicles.length > 1) {
       return { missing: ['which'], guess: null, question: replies.ask.whichVehicle(vehicles.map((v) => v.name)) };
     }
@@ -129,6 +129,14 @@ function askFirst(action, confidence, { refs, target }) {
   // Rotina sem hora: pergunta a hora, sem palpite (habito-tarefa).
   if (action.type === 'createRoutine') {
     return action.time ? null : { missing: ['time'], guess: null, question: replies.ask.routineTime(action.title) };
+  }
+  // Apagar tarefa ou hábito com dúvida: pergunta antes; com certeza, apaga na
+  // hora e a resposta traz "Desfazer" (acoes-completas).
+  if (action.type === 'deleteTask' && confidence !== 'high') {
+    return { missing: [], guess: action, question: replies.ask.deleteTaskConfirm(ids.title) };
+  }
+  if (action.type === 'deleteHabit' && confidence !== 'high') {
+    return { missing: [], guess: action, question: replies.ask.deleteHabitConfirm(ids.habitName) };
   }
   if (action.type !== 'deleteEvent' && action.type !== 'updateEvent') return null;
 

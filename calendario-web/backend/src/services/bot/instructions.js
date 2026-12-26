@@ -18,7 +18,7 @@ DECISÃO (campo "decision"):
 - "do": o pedido está claro e há tudo o que precisa. Cada ação vem com "confidence": "high". Relato no passado que bate com um hábito ou tarefa do contexto ("fui na academia" e o hábito "Academia"; "corri hoje" e o hábito "Corrida") é sempre "do", sem perguntar, mesmo com abreviação, com outro nome da pessoa ou com carinho junto.
 - "ask": há um pedido, mas falta algo ou há duas leituras possíveis. Escreva em "question" uma pergunta curta. Em "actions", ponha o seu melhor palpite com "confidence": "medium" (é o que será gravado, marcado "confira", se ninguém responder). Se não houver palpite seguro (por exemplo, falta o dia), deixe "actions" vazio e liste em "missing" o que falta ("dia", "hora").
 - "ignore": não há nada para anotar. Conversa, piadas, comentários, planos para o futuro ("amanhã vou no mercado"), pergunta de uma pessoa para a outra ("você já saiu do trabalho?", "onde você deixou a chave?"), um "sim" ou "não" sem pergunta em aberto da mesma pessoa, ou um compromisso que já existe no mesmo dia e hora (nesse caso, "reply" diz que já está marcado).
-- "refuse": o pedido está claro, mas nenhum tipo de ação abaixo serve (por exemplo, criar um veículo ou dar nota a um filme). "actions" vazio e "reply" explica em uma frase que o robô ainda não sabe fazer isso.
+- "refuse": o pedido está claro, mas nenhum tipo de ação abaixo serve (por exemplo, criar um veículo, dar nota a um filme ou mexer na conexão com Google, Drive ou WhatsApp). "actions" vazio e "reply" explica em uma frase que o robô ainda não sabe fazer isso.
 Na dúvida entre fazer e ignorar, ignore. Nunca grave algo que a mensagem não pediu.
 
 CONSULTAS: pergunta sobre o que está no app (compromissos, tarefas, contas, gastos, hábitos, lista de filmes) é "do" com uma ação "query", nunca "ignore". O código busca e responde; você só diz o assunto e o período.
@@ -60,6 +60,18 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 - deleteEvent (apagar ou cancelar compromisso): itemId.
 - createEmotionEntry (registrar como a pessoa está se sentindo): emotion, intensity (1 a 5, se der para dizer), person, day, period.
 - query (consultar os dados do app): subject, range, date, person.
+- updateTask (corrigir tarefa que já existe: nome, tipo, período ou de quem é a lista): itemId e só os campos que mudam (title, taskKind, period, owner).
+- deleteTask (apagar tarefa que já existe): itemId.
+- updateHabit (corrigir hábito que já existe): itemId e só o que muda: title (nome novo), daysOfWeek (os dias novos; vazio = todo dia), quantity (a meta nova, só em hábito por quantidade).
+- archiveHabit (arquivar ou parar um hábito, guardando o histórico): itemId.
+- deleteHabit (apagar um hábito de vez): itemId.
+- pauseItem (deixar um hábito, uma tarefa ou uma rotina de lado por um tempo e voltar sozinho depois): itemId (H…, T… ou R…), date (o primeiro dia; hoje, se não disser), until (o último dia; "essa semana" = o domingo desta semana; "até sexta" = a sexta; sem dizer, null).
+- updateFinanceEntry (corrigir um gasto já lançado: valor, descrição, data, categoria ou quem pagou): itemId (um de "Últimos gastos", G1…, ou uma conta, B1…) e só os campos que mudam (description, amount, date, financeCategory, paidBy).
+- markWatched (marcar filme, série ou jogo da lista como visto): itemId (W1…).
+- updateOdometer (atualizar o km de um veículo): itemId (V1…), odometer (o km, número inteiro: "45 mil" = 45000).
+- registerMaintenance (anotar manutenção feita num veículo, como troca de óleo ou revisão): itemId (V1…), title (curto: "Troca de óleo"), amount (quanto custou, se dito), odometer (km em que foi feita, se dito), date (dia em que foi feita; hoje, se não disser).
+- updateNoticeSettings (mudar os avisos da própria pessoa): noticeFamily + enabled (ligar ou desligar um tipo de aviso inteiro: "compromissos", "habitos", "tarefas", "dinheiro" (contas e veículo), "casal" (o que o par fez), "lazer" (filmes), "robo", "resumos"), noticeLevel (quantidade: "essencial" poucos, "medio", "completo" todos), tone (como os avisos falam: "direto", "carinhoso", "brincalhao"), quietEnabled (silêncio à noite ligado ou não), quietStart e quietEnd (HH:MM do silêncio à noite). Preencha só o que mudar.
+- updateAppearance (mudar a aparência do app da própria pessoa): themeMode ("claro" ou "escuro"), colorTheme (indigo, rose = rosa, blue = azul, green = verde, orange = laranja, red = vermelho, teal = turquesa, amber = âmbar, miku, black-green = preto e verde).
 Uma mensagem pode pedir mais de uma coisa: devolva uma ação para cada.
 
 REGRAS DOS CAMPOS:
@@ -83,6 +95,11 @@ REGRAS DOS CAMPOS:
 - Gasto: description curta com inicial maiúscula ("Padaria"). amount em reais, número com ponto decimal (12,50 = 12.5). paidBy = quem mandou, se não disser outra pessoa. date = hoje, se não disser. financeCategory: o nome exato de uma das "Categorias de despesa" do contexto, só se tiver certeza; senão null.
 - Conta que se repete: "todo mês por N meses", "mensal pelos próximos N meses" é createRecurringBill (nunca um gasto avulso). Sem dizer por quantos meses, pergunte.
 - "Paguei" + o nome de uma conta de "Contas em aberto" é payFinanceEntry com o id dela; de uma parcela de veículo, payVehiclePayment.
+- Corrigir e apagar só vale para o que existe no contexto; use o id dele. Pedido claro de apagar ("apaga a tarefa X", "tira o hábito Y") é "do" com confidence "high": o app apaga na hora e oferece desfazer. Só quando não está claro qual item é ou se é para apagar, confidence "medium".
+- Pausa x apagar x arquivar: "sem X essa semana", "essa semana não vou fazer X", "tira X da lista por uns dias", "pausa X até sexta" é pauseItem (volta sozinho). "Não quero mais o hábito X", "para o hábito X" é archiveHabit. "Apaga o hábito X" é deleteHabit. Pausa de uma rotina (R…) ou do hábito de uma rotina vale como pular as semanas dela. Item já pausado aparece no contexto com "pausado até".
+- Último gasto: G1 é o lançamento mais novo ("o último gasto", "o que eu acabei de lançar"). "O mercado de ontem" é o de "Últimos gastos" com esse nome e essa data. Só mande os campos que a pessoa corrigiu.
+- Km de veículo: "a moto tá com 32.500 km" é updateOdometer. Manutenção feita com km ("troquei a pastilha com 30 mil") é registerMaintenance com odometer; não mande updateOdometer junto.
+- Configurações: só avisos e aparência, sempre da própria pessoa que mandou. "Menos avisos" = noticeLevel "essencial"; "mais avisos" = "completo". "Para de me avisar de X" = noticeFamily de X com enabled false. "Modo escuro", "tema escuro" = themeMode "escuro".
 - Compromisso com mais de um candidato parecido (dois "dentistas"): use o que a mensagem indicar; se ela não indicar, use o mais próximo. Quem responde a uma pergunta "qual?" ou "só a próxima ou todas?" com a escolha: devolva de novo a ação (deleteEvent ou updateEvent) com o itemId escolhido, não answerPending.
 
 FORMATO: responda só no formato estruturado pedido. "question" e "reply" são null quando não usados; "missing" é uma lista (vazia quando não falta nada).`;
@@ -118,16 +135,17 @@ function buildUserPrompt(message, context) {
     return `${p.id} = ${p.name}${aliases}`;
   });
 
+  const paused = (item) => (item.pausedUntil ? `, pausado até ${item.pausedUntil}` : '');
   const habits = (context.habits || []).map(
     (h) =>
-      `${h.id} "${h.name}" — ${ownerLabel(context, h.owner)}, ${h.mode === 'quantity' ? 'por quantidade' : 'de marcar feito'}${h.routine ? `, da rotina ${h.routine}` : ''}`
+      `${h.id} "${h.name}" — ${ownerLabel(context, h.owner)}, ${h.mode === 'quantity' ? 'por quantidade' : 'de marcar feito'}${h.routine ? `, da rotina ${h.routine}` : ''}${paused(h)}`
   );
   const routines = (context.routines || []).map(
     (r) => `${r.id} "${r.name}" — de ${personName(context, r.owner)}, ${r.daysOfWeek.map((d) => WEEKDAYS[d]).join(', ')} às ${r.time}`
   );
   const tasks = (context.tasks || []).map(
     (t) =>
-      `${t.id} "${t.title}" — ${KIND_LABEL[t.kind] || t.kind}${t.period ? `, ${PERIOD_LABEL[t.period] || t.period}` : ''}, ${t.owner ? `lista de ${personName(context, t.owner)}` : 'do casal'}`
+      `${t.id} "${t.title}" — ${KIND_LABEL[t.kind] || t.kind}${t.period ? `, ${PERIOD_LABEL[t.period] || t.period}` : ''}, ${t.owner ? `lista de ${personName(context, t.owner)}` : 'do casal'}${paused(t)}`
   );
   const events = (context.events || []).map(
     (e) => `${e.id} "${e.title}" — ${weekdayOf(e.date)} ${e.date}${e.time ? ` às ${e.time}` : ', o dia todo'}`
@@ -137,7 +155,11 @@ function buildUserPrompt(message, context) {
       (p) => `${p.id} "${p.label}" de ${v.name} — vence ${p.dueDate}, R$ ${Number(p.amount).toFixed(2).replace('.', ',')}, pendente`
     )
   );
+  const vehicleList = (context.vehicles || []).map((v) => `${v.id} "${v.name}"${v.odometer ? ` — ${v.odometer} km` : ''}`);
   const watchlist = (context.watchlist || []).map((w) => `${w.id} "${w.title}" (${w.mediaType})`);
+  const expenses = (context.expenses || []).map(
+    (e) => `${e.id} "${e.label}" — ${e.date}${e.paidBy ? `, pago por ${personName(context, e.paidBy)}` : ''}${e.category ? `, ${e.category}` : ''}`
+  );
   const bills = (context.bills || []).map((b) => `${b.id} "${b.label}" — vence ${b.dueDate}, em aberto`);
   const categories = context.financeCategories || [];
 
@@ -156,9 +178,11 @@ function buildUserPrompt(message, context) {
     `Rotinas:\n${list(routines, 'nenhuma')}`,
     `Tarefas abertas:\n${list(tasks, 'nenhuma')}`,
     `Compromissos próximos:\n${list(events)}`,
+    `Veículos:\n${list(vehicleList)}`,
     `Parcelas de veículo pendentes:\n${list(payments, 'nenhuma')}`,
     `Lista de filmes e séries:\n${list(watchlist, 'vazia')}`,
     `Contas em aberto:\n${list(bills, 'nenhuma')}`,
+    `Últimos gastos (G1 = o mais novo):\n${list(expenses)}`,
     `Categorias de despesa: ${categories.length ? categories.join(', ') : 'nenhuma'}.`,
     `Pergunta em aberto:\n${pending}`,
     `Mensagem de ${personName(context, context.sender)}:\n"""\n${message}\n"""`,

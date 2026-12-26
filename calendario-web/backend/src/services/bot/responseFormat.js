@@ -15,6 +15,11 @@ const {
   ALL_FIELDS,
   QUERY_SUBJECTS,
   QUERY_RANGES,
+  NOTICE_FAMILIES,
+  NOTICE_LEVELS,
+  TONES,
+  THEME_MODES,
+  COLOR_THEMES,
 } = require('./actionTypes');
 
 // Forma neutra: { kind, enum?, items?, nullable? }.
@@ -43,6 +48,17 @@ const FIELD_SPECS = {
   financeCategory: { kind: 'string' },
   subject: { kind: 'string', enum: QUERY_SUBJECTS },
   range: { kind: 'string', enum: QUERY_RANGES },
+  until: { kind: 'string' },
+  odometer: { kind: 'number' },
+  noticeFamily: { kind: 'string', enum: NOTICE_FAMILIES },
+  enabled: { kind: 'boolean' },
+  noticeLevel: { kind: 'string', enum: NOTICE_LEVELS },
+  tone: { kind: 'string', enum: TONES },
+  quietEnabled: { kind: 'boolean' },
+  quietStart: { kind: 'string' },
+  quietEnd: { kind: 'string' },
+  themeMode: { kind: 'string', enum: THEME_MODES },
+  colorTheme: { kind: 'string', enum: COLOR_THEMES },
 };
 
 const ACTION_SPEC = {
@@ -115,16 +131,20 @@ function badResponse(message) {
 
 function checkValue(field, spec, value, where) {
   if (spec.kind === 'string' && typeof value !== 'string') throw badResponse(`${where}.${field} não é texto`);
+  if (spec.kind === 'boolean' && typeof value !== 'boolean') throw badResponse(`${where}.${field} não é sim ou não`);
   if ((spec.kind === 'number' || spec.kind === 'integer') && typeof value !== 'number') {
     throw badResponse(`${where}.${field} não é número`);
   }
   if (spec.kind === 'integer' && !Number.isInteger(value)) throw badResponse(`${where}.${field} não é inteiro`);
   if (spec.kind === 'array' && !Array.isArray(value)) throw badResponse(`${where}.${field} não é lista`);
   if (spec.enum && !spec.enum.includes(value)) throw badResponse(`${where}.${field} desconhecido: ${value}`);
-  if ((field === 'date' || field === 'day') && !DAY.test(value)) {
+  if ((field === 'date' || field === 'day' || field === 'until') && !DAY.test(value)) {
     throw badResponse(`${where}.${field} fora do formato: ${value}`);
   }
   if (field === 'time' && !TIME.test(value)) throw badResponse(`${where}.time fora do formato: ${value}`);
+  if ((field === 'quietStart' || field === 'quietEnd') && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+    throw badResponse(`${where}.${field} fora do formato: ${value}`);
+  }
   if (field === 'daysOfWeek' && !value.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)) {
     throw badResponse(`${where}.daysOfWeek fora de 0 a 6`);
   }

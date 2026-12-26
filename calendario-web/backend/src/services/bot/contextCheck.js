@@ -16,6 +16,17 @@ function idsOf(context) {
     ),
     payFinanceEntry: new Set((context.bills || []).map((b) => b.id)),
     skipRoutineWeek: new Set((context.routines || []).map((r) => r.id)),
+    // acoes-completas.
+    updateTask: new Set((context.tasks || []).map((t) => t.id)),
+    deleteTask: new Set((context.tasks || []).map((t) => t.id)),
+    updateHabit: new Set((context.habits || []).map((h) => h.id)),
+    archiveHabit: new Set((context.habits || []).map((h) => h.id)),
+    deleteHabit: new Set((context.habits || []).map((h) => h.id)),
+    pauseItem: new Set([...(context.habits || []), ...(context.tasks || []), ...(context.routines || [])].map((i) => i.id)),
+    updateFinanceEntry: new Set([...(context.expenses || []), ...(context.bills || [])].map((e) => e.id)),
+    markWatched: new Set((context.watchlist || []).map((w) => w.id)),
+    updateOdometer: new Set((context.vehicles || []).map((v) => v.id)),
+    registerMaintenance: new Set((context.vehicles || []).map((v) => v.id)),
     answerPending: new Set(context.pending && context.pending.from === context.sender ? [context.pending.id] : []),
   };
 }
@@ -87,6 +98,7 @@ function checkAgainstContext(result, context, message) {
     for (const field of PERSON_FIELDS) {
       // "casal" desfaz o "é só de fulano" ao corrigir um compromisso.
       if (field === 'onlyFor' && action.type === 'updateEvent' && action[field] === 'casal') continue;
+
       // "casal" numa rotina: uma para cada (habito-tarefa).
       if (field === 'owner' && ['createRoutine', 'createHabit'].includes(action.type) && action[field] === 'casal') continue;
       if (action[field] !== undefined && !people.has(action[field])) {

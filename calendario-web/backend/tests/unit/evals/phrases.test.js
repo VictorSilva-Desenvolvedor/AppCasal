@@ -12,6 +12,11 @@ const {
   EMOTIONS,
   QUERY_SUBJECTS,
   QUERY_RANGES,
+  NOTICE_FAMILIES,
+  NOTICE_LEVELS,
+  TONES,
+  THEME_MODES,
+  COLOR_THEMES,
 } = require('../../../src/services/bot/actionTypes');
 const EmotionEntry = require('../../../src/models/EmotionEntry');
 
@@ -20,7 +25,9 @@ const itemIds = new Set([
   ...scenario.habits.map((h) => h.id),
   ...scenario.tasks.map((t) => t.id),
   ...scenario.events.map((e) => e.id),
-  ...scenario.vehicles.flatMap((v) => v.payments.map((p) => p.id)),
+  ...scenario.vehicles.flatMap((v) => [v.id, ...v.payments.map((p) => p.id)]),
+  ...scenario.watchlist.map((w) => w.id),
+  ...scenario.expenses.map((e) => e.id),
 ]);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -77,6 +84,26 @@ function fieldOk(field, value, phrase) {
     case 'title':
     case 'description':
       return typeof value === 'string' && value.trim().length > 0;
+    case 'until':
+      return DAY.test(value);
+    case 'odometer':
+      return typeof value === 'number' && value >= 0;
+    case 'enabled':
+    case 'quietEnabled':
+      return typeof value === 'boolean';
+    case 'noticeFamily':
+      return NOTICE_FAMILIES.includes(value);
+    case 'noticeLevel':
+      return NOTICE_LEVELS.includes(value);
+    case 'tone':
+      return TONES.includes(value);
+    case 'themeMode':
+      return THEME_MODES.includes(value);
+    case 'colorTheme':
+      return COLOR_THEMES.includes(value);
+    case 'quietStart':
+    case 'quietEnd':
+      return TIME.test(value) && value !== '';
     default:
       return false;
   }
@@ -122,7 +149,7 @@ test('consultas-do-robo (UC5): a 35 e a 54 esperam query; a 48 e a 65 continuam 
   expect(byN(54).expect.actions[0]).toMatchObject({ type: 'query', subject: 'events', range: 'this_week' });
   expect(byN(48).expect.decision).toBe('ignore');
   expect(byN(65).expect.decision).toBe('ignore');
-  expect(phrases.filter((p) => p.n >= 54).length).toBe(17);
+  expect(phrases.filter((p) => p.n >= 54 && p.n <= 70).length).toBe(17);
 });
 
 test('há frases nos dois grupos', () => {
@@ -143,7 +170,7 @@ describe.each(phrases.map((p) => [p.n, p]))('frase %i', (_n, phrase) => {
   test('autor, grupo, texto e decisão válidos', () => {
     expect(people).toContain(phrase.from);
     expect(['A', 'P']).toContain(phrase.group);
-    expect(['plano', 'usuario', 'grupo', 'consulta']).toContain(phrase.source);
+    expect(['plano', 'usuario', 'grupo', 'consulta', 'completas']).toContain(phrase.source);
     expect(typeof phrase.text).toBe('string');
     expect(phrase.text.trim()).not.toBe('');
     expect(DECISIONS).toContain(phrase.expect.decision);

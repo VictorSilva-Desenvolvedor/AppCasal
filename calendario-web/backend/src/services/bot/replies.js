@@ -163,6 +163,7 @@ const done = {
   payFinanceEntry({ description, date, amount }) {
     return `Marquei como paga: ${description} de ${shortDate(date)} (${money(amount)}).`;
   },
+  ...require('./repliesCompletas').done,
 };
 
 // Perguntas com texto próprio das ações da Entrega 2.
@@ -172,6 +173,7 @@ const ask = {
   which: ({ title, options }) => `Qual ${title}: ${orWords(options.map((o) => whenLabel(o.day, o.time)), '; ')}?`,
   whichVehicle: (names) => `De qual veículo é a parcela: ${orWords(names)}?`,
   routineTime: (title) => `A que horas é ${title}?`,
+  ...require('./repliesCompletas').ask,
 };
 
 // A pergunta, escolhida pelo que falta. Sem frase pronta, vale a pergunta que
@@ -218,7 +220,8 @@ const pending = {
 // A frase de ajuda do "não entendi" no app (consultas-do-robo): o que o robô
 // anota e o que ele consulta (`subjects`: os rótulos dos assuntos prontos).
 function help(subjects = []) {
-  const notes = 'Por aqui eu anoto compromissos, tarefas, hábitos, gastos, contas, filmes e como você está.';
+  const notes =
+    'Por aqui eu anoto compromissos, tarefas, hábitos, gastos, contas, filmes e como você está. Também corrijo, apago e pauso tarefas e hábitos, corrijo gastos, marco filme visto, anoto km e manutenção do veículo e mudo seus avisos e a aparência do app.';
   if (!subjects.length) return `${notes} Em breve, respondo perguntas como 'o que tem amanhã?'.`;
   return `${notes} E respondo perguntas sobre ${joinWords(subjects)}, como 'o que tem amanhã?'.`;
 }
