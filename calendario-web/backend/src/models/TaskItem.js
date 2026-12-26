@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { pauseSchema } = require('./pauseSchema');
 
 const taskItemSchema = new mongoose.Schema(
   {
@@ -44,6 +45,10 @@ const taskItemSchema = new mongoose.Schema(
     // A rotina a que a tarefa pertence (habito-tarefa). O "feita" dela não é
     // gravado aqui: é lido das marcações do hábito da rotina na semana.
     routine: { type: mongoose.Schema.Types.ObjectId, ref: 'Routine', default: null },
+
+    // Pausas temporárias ("sem academia essa semana", acoes-completas): nos
+    // dias de uma pausa a tarefa some das listas do dia e dos avisos.
+    pauses: { type: [pauseSchema], default: [] },
 
     team: { type: String, default: 'principal' },
   },

@@ -15,6 +15,7 @@ const { toReview, openPendingFor } = require('./bot/conversation');
 const Routine = require('../models/Routine');
 const { weekStates } = require('./routineState');
 const { dayOfWeekFromKey } = require('../utils/dayKey');
+const { notPausedOn } = require('../utils/pause');
 
 const idOf = (v) => (v ? String(v._id || v) : null);
 
@@ -80,8 +81,9 @@ async function habitsOn(team, day, users) {
 
 // As diárias (feitas ou não) e as avulsas abertas ou concluídas hoje; a
 // avulsa concluída hoje fica para a pessoa ver o ponto-cruz até amanhã.
+// A pausada no dia fica de fora (acoes-completas).
 async function tasksOn(team, day) {
-  const tasks = await TaskItem.find({ team, kind: { $in: ['diaria', 'unica'] } }).sort({ kind: 1, period: 1, order: 1, createdAt: 1 });
+  const tasks = await TaskItem.find({ team, kind: { $in: ['diaria', 'unica'] }, ...notPausedOn(day) }).sort({ kind: 1, period: 1, order: 1, createdAt: 1 });
   return tasks
     .filter((t) => t.kind === 'diaria' || !t.completed || (t.completedAt && dayKeyFromDate(t.completedAt) === day))
     .map((t) => ({

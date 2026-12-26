@@ -8,10 +8,12 @@ const { ensureTaskItemsReset } = require('../taskItemResetService');
 const { habitsForUserOnDay } = require('./habitDay');
 const { routinesForUserOnDay } = require('./routineDay');
 const { hourLabel, joinList, plural } = require('./wording');
+const { notPausedOn } = require('../../utils/pause');
 
-async function dailyTasks(user) {
+// A pausada no dia (acoes-completas) não entra no resumo.
+async function dailyTasks(user, dayKey) {
   await ensureTaskItemsReset().catch((err) => console.error('[avisos] virada das tarefas falhou:', err.message));
-  return TaskItem.find({ team: user.team, belongsTo: user._id, kind: 'diaria' }).sort({ order: 1, createdAt: 1 });
+  return TaskItem.find({ team: user.team, belongsTo: user._id, kind: 'diaria', ...notPausedOn(dayKey) }).sort({ order: 1, createdAt: 1 });
 }
 
 // Compromissos do dia da pessoa: com hora primeiro, em ordem; depois os do dia todo.
@@ -28,7 +30,7 @@ async function eventsOfDay(user, dayKey) {
 async function buildMorningSummary({ user, dayKey }) {
   const events = await eventsOfDay(user, dayKey);
   const habits = await habitsForUserOnDay(user, dayKey);
-  const tasks = (await dailyTasks(user)).filter((t) => !t.completed);
+  const tasks = (await dailyTasks(user, dayKey)).filter((t) => !t.completed);
   const routines = await routinesForUserOnDay(user, dayKey);
 
   const counts = { events: events.length, habits: habits.length, tasks: tasks.length, routines: routines.length };
@@ -57,7 +59,7 @@ async function buildMorningSummary({ user, dayKey }) {
 
 async function buildNightSummary({ user, dayKey }) {
   const habits = await habitsForUserOnDay(user, dayKey);
-  const tasks = await dailyTasks(user);
+  const tasks = await dailyTasks(user, dayKey);
   const routines = await routinesForUserOnDay(user, dayKey);
   if (habits.length === 0 && tasks.length === 0 && routines.length === 0) return null;
 

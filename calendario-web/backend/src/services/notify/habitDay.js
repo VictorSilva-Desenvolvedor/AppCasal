@@ -9,6 +9,7 @@ const {
   resolveTargetUsersAndCompletion,
 } = require('../habitStreakService');
 const { addDaysToKey, weekStartKey, dayOfWeekFromKey } = require('../../utils/dayKey');
+const { isPausedOn } = require('../../utils/pause');
 
 const isWeekly = (habit) => habit.frequency?.kind === 'vezes_por_semana';
 
@@ -36,6 +37,8 @@ function habitUsers(team) {
 // { habit, done, week? }. Hábito semanal vale enquanto a meta não foi batida.
 async function habitStateFor(habit, user, dayKey, users) {
   if (!habit || !habit.active) return null;
+  // Pausado no dia (acoes-completas): nem o hábito semanal vale.
+  if (isPausedOn(habit, dayKey)) return null;
   const people = users || (await habitUsers(habit.team));
   const targets = await resolveTargetUsersAndCompletion(habit, dayKey, people);
   const mine = targets.find((t) => String(t.user._id) === String(user._id || user));

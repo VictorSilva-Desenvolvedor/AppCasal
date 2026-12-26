@@ -14,7 +14,8 @@ async function scoreFor(user, dayKey) {
   // Exigidos aqui: notify/* exige taskItemResetService, que exige este arquivo.
   const { habitsForUserOnDay } = require('./notify/habitDay');
   const { routinesForUserOnDay } = require('./notify/routineDay');
-  const tasks = await TaskItem.find({ team: user.team, belongsTo: user._id, kind: 'diaria', routine: null }).sort({ order: 1, createdAt: 1 });
+  const { notPausedOn } = require('../utils/pause');
+  const tasks = await TaskItem.find({ team: user.team, belongsTo: user._id, kind: 'diaria', routine: null, ...notPausedOn(dayKey) }).sort({ order: 1, createdAt: 1 });
   const habits = await habitsForUserOnDay(user, dayKey);
   const routines = await routinesForUserOnDay(user, dayKey);
   const openTasks = tasks.filter((t) => !t.completed);

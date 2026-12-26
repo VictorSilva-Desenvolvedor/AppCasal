@@ -9,6 +9,7 @@ const {
   daysBetweenKeys,
   dayKeyFromDate,
 } = require('../utils/dayKey');
+const { isPausedOn, hasPauseBetween } = require('../utils/pause');
 
 // Versão backend (persistida) da regra de completude de dia, por tipo de
 // hábito. Congelamento (freeze) tem prioridade sobre qualquer outra regra.
@@ -67,7 +68,10 @@ async function resolveTargetUsersAndCompletion(habit, dayKey, users) {
   return users.map((u) => ({ user: u, done: isPeriodComplete(habit, dayKey, checkins, [u]) }));
 }
 
+// Dia pausado (acoes-completas) nunca é esperado: não aparece, não avisa e não
+// conta na sequência.
 function isDayExpected(habit, dayKey) {
+  if (isPausedOn(habit, dayKey)) return false;
   const { kind, daysOfWeek } = habit.frequency;
   if (kind === 'diario') return true;
   if (kind === 'dias_semana') return daysOfWeek.includes(dayOfWeekFromKey(dayKey));
@@ -193,7 +197,8 @@ async function evaluateWeekUnit(habit, saturdayKey, users, { persist = true } = 
 
   if (daysComplete >= habit.frequency.timesPerWeek) {
     applyStreakSuccess(habit, start);
-  } else {
+  } else if (!hasPauseBetween(habit, start, saturdayKey)) {
+    // Semana com dia pausado que não bateu a meta não quebra nem soma.
     applyStreakBreak(habit, start, 'semanas');
   }
 

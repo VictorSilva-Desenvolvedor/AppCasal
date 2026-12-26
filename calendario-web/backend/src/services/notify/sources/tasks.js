@@ -12,15 +12,18 @@ const { ensureTaskItemsReset } = require('../../taskItemResetService');
 const { addDaysToKey, dayOfWeekFromKey, daysBetweenKeys, dayKeyFromDate, zonedDateTime } = require('../../../utils/dayKey');
 const { TIMES } = require('../timetable');
 const { plural, joinList } = require('../wording');
+const { notPausedOn, isPausedOn } = require('../../../utils/pause');
 
 const HOUR = 60 * 60 * 1000;
 const LINK = '/app/tarefas';
 const THURSDAY = 4;
 const SUNDAY = 0;
 
-async function openTasks(team, userId, kind) {
+// A pausada no dia (acoes-completas) não conta como parada.
+async function openTasks(team, userId, kind, day) {
   await ensureTaskItemsReset().catch((err) => console.error('[avisos] virada das tarefas falhou:', err.message));
-  return TaskItem.find({ team, belongsTo: userId, kind, completed: false }).sort({ order: 1, createdAt: 1 });
+  const paused = day ? notPausedOn(day) : {};
+  return TaskItem.find({ team, belongsTo: userId, kind, completed: false, ...paused }).sort({ order: 1, createdAt: 1 });
 }
 
 const lastDayOfMonth = (dayKey) => {
@@ -36,13 +39,13 @@ function staleType({ code, kind, soundGroup = 'atencao', when, text }) {
     soundGroup,
     priority: PRIORITY.routine,
     validityMs: 3 * HOUR,
-    load: async (job) => ({ tasks: await openTasks(job.team, job.user, kind) }),
+    load: async (job) => ({ tasks: await openTasks(job.team, job.user, kind, job.day) }),
     isDone: (data) => data.tasks.length === 0,
     build: (job, { tasks }) => ({ ...text(tasks, job.day), link: LINK, facts: { kind, day: job.day, open: tasks.map((t) => t.title) } }),
     planDay: async ({ user, dayKey }) => {
       const at = when(dayKey);
       if (!at) return [];
-      if ((await openTasks(user.team, user._id, kind)).length === 0) return [];
+      if ((await openTasks(user.team, user._id, kind, dayKey)).length === 0) return [];
       return [{ key: [code, user._id, dayKey].join(':'), sendAt: zonedDateTime(dayKey, at), tag: `${code}:${dayKey}`, link: LINK }];
     },
   });
@@ -88,7 +91,7 @@ defineType({
   priority: PRIORITY.routine,
   validityMs: 3 * HOUR,
   load: (job) => TaskItem.findById(job.itemId),
-  isDone: (task) => task.completed,
+  isDone: (task, job) => task.completed || Boolean(job.day && isPausedOn(task, job.day)),
   build: (job, task) => ({
     title: `Há ${job.basis.days} dias na lista`,
     body: `${task.title}.`,
@@ -96,7 +99,7 @@ defineType({
     facts: { task: task.title, days: job.basis.days },
   }),
   planDay: async ({ user, dayKey }) => {
-    const tasks = await TaskItem.find({ team: user.team, belongsTo: user._id, kind: 'unica', completed: false });
+    const tasks = await TaskItem.find({ team: user.team, belongsTo: user._id, kind: 'unica', completed: false, ...notPausedOn(dayKey) });
     return tasks
       .map((t) => ({ t, days: daysBetweenKeys(dayKeyFromDate(t.createdAt), dayKey) }))
       .filter(({ days }) => STALE_DAYS.includes(days))

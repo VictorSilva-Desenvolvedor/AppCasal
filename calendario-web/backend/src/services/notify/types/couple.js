@@ -2,6 +2,7 @@
 // única do "parceiro fez", são de catalogo-completo (sources/couple.js e
 // partnerActivity.js).
 const { PRIORITY, defineType } = require('../catalog');
+const { notPausedOn } = require('../../../utils/pause');
 
 const MIN = 60 * 1000;
 
@@ -25,9 +26,10 @@ const resetFirst = () =>
   ensureTaskItemsReset().catch((err) => console.error('[avisos] virada das tarefas falhou:', err.message));
 
 // O bloco de uma pessoa: as diárias do período e, se todas feitas, a última.
-async function blockState({ team, ownerId, period }) {
+// A pausada no dia (acoes-completas) não conta no bloco.
+async function blockState({ team, ownerId, period, day = dayKeyFromDate(new Date()) }) {
   await resetFirst();
-  const tasks = await TaskItem.find({ team, belongsTo: ownerId, kind: 'diaria', period });
+  const tasks = await TaskItem.find({ team, belongsTo: ownerId, kind: 'diaria', period, ...notPausedOn(day) });
   const closed = tasks.length > 0 && tasks.every((t) => t.completed && t.completedAt);
   if (!closed) return { tasks, closed: false, last: null };
   const last = tasks.reduce((a, b) => (b.completedAt > a.completedAt ? b : a));
@@ -45,7 +47,7 @@ defineType({
   load: async (job) => {
     const owner = await User.findById(job.basis.owner, 'name');
     if (!owner) return null;
-    return { owner, ...(await blockState({ team: job.team, ownerId: owner._id, period: job.basis.period })) };
+    return { owner, ...(await blockState({ team: job.team, ownerId: owner._id, period: job.basis.period, day: job.day || undefined })) };
   },
   // Alguma tarefa voltou a ficar pendente, ou quem fechou foi quem receberia.
   isDone: (data, job) => !data.closed || sameUser(data.last.completedBy, job.user),
@@ -69,7 +71,7 @@ defineType({
     const entries = [];
     for (const owner of owners) {
       for (const period of PERIOD_KEYS) {
-        const { closed, last } = await blockState({ team: user.team, ownerId: owner._id, period });
+        const { closed, last } = await blockState({ team: user.team, ownerId: owner._id, period, day: dayKey });
         if (!closed || dayKeyFromDate(last.completedAt) !== dayKey || sameUser(last.completedBy, user)) continue;
         entries.push({
           key: ['E.bloco-fechado', user._id, owner._id, dayKey, period].join(':'),

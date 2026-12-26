@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { pauseSchema } = require('./pauseSchema');
 
 const subtaskSchema = new mongoose.Schema(
   {
@@ -132,6 +133,9 @@ const habitSchema = new mongoose.Schema(
     // A rotina a que o hábito pertence (habito-tarefa). Nome e dias só mudam
     // pela rotina; a sequência é a conta por semana (services/routineStreak.js).
     routine: { type: mongoose.Schema.Types.ObjectId, ref: 'Routine', default: null },
+    // Pausas temporárias (acoes-completas): nos dias de uma pausa o hábito não
+    // é esperado (utils/pause.js), então não aparece, não avisa e não conta.
+    pauses: { type: [pauseSchema], default: [] },
     team: { type: String, default: 'principal' },
   },
   { timestamps: true }

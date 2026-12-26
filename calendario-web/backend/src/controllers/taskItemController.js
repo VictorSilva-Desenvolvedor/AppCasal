@@ -11,6 +11,7 @@ const { announceItemChanged } = require('../services/actions/announce');
 const { withRoutineState } = require('../services/routineState');
 const { activeRoutineOf, lockedError } = require('../services/actions/routineLock');
 const { todayKeyInTimezone } = require('../utils/dayKey');
+const { notPausedOn } = require('../utils/pause');
 
 // O dono da lista manda sempre. Quem só adicionou (createdBy) mexe enquanto o
 // item não foi concluído — o suficiente pra desfazer um item colocado na lista
@@ -37,7 +38,9 @@ async function list(req, res) {
   );
 
   const { belongsTo, kind } = req.query;
-  const filter = { team: req.userTeam };
+  // A tarefa pausada hoje (acoes-completas, "sem academia essa semana") sai da
+  // lista e volta sozinha quando a pausa acaba.
+  const filter = { team: req.userTeam, ...notPausedOn(todayKeyInTimezone()) };
   if (belongsTo) filter.belongsTo = belongsTo;
   if (kind) filter.kind = kind;
 

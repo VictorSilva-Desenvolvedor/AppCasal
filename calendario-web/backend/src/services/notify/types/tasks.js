@@ -8,7 +8,8 @@ const TaskItem = require('../../../models/TaskItem');
 const { PRIORITY, defineType, getType, canSnooze, itemButtons } = require('../catalog');
 const { doneTask } = require('../doneActions');
 const { ensureTaskItemsReset } = require('../../taskItemResetService');
-const { zonedDateTime } = require('../../../utils/dayKey');
+const { zonedDateTime, todayKeyInTimezone } = require('../../../utils/dayKey');
+const { notPausedOn } = require('../../../utils/pause');
 const { PERIODS, PERIOD_KEYS } = require('../timetable');
 const { plural, joinList, inLabel } = require('../wording');
 
@@ -16,14 +17,15 @@ const MIN = 60 * 1000;
 
 // Pendentes da lista da pessoa num período, na ordem da tela. Antes de contar,
 // garante a virada do dia: um servidor que passou a meia-noite fora do ar
-// diria "0 tarefas" (ou contaria as de ontem).
-async function pendingTasks({ team, userId, period }) {
+// diria "0 tarefas" (ou contaria as de ontem). A pausada no dia não conta
+// (acoes-completas).
+async function pendingTasks({ team, userId, period, day = todayKeyInTimezone() }) {
   await ensureTaskItemsReset().catch((err) => console.error('[avisos] virada das tarefas falhou:', err.message));
-  return TaskItem.find({ team, belongsTo: userId, kind: 'diaria', period, completed: false }).sort({ order: 1, createdAt: 1 });
+  return TaskItem.find({ team, belongsTo: userId, kind: 'diaria', period, completed: false, ...notPausedOn(day) }).sort({ order: 1, createdAt: 1 });
 }
 
 const loadPending = async (job) => ({
-  tasks: await pendingTasks({ team: job.team, userId: job.user, period: job.basis.period }),
+  tasks: await pendingTasks({ team: job.team, userId: job.user, period: job.basis.period, day: job.day || undefined }),
 });
 
 // A lista mudou entre o envio e o toque: não dá para saber qual concluir.
@@ -76,7 +78,7 @@ function periodType({ code, soundGroup, at, until, text, validityMs, extra = {} 
     planDay: async ({ user, dayKey }) => {
       const entries = [];
       for (const period of PERIOD_KEYS) {
-        const tasks = await pendingTasks({ team: user.team, userId: user._id, period });
+        const tasks = await pendingTasks({ team: user.team, userId: user._id, period, day: dayKey });
         if (tasks.length === 0) continue;
         entries.push({
           key: [code, user._id, dayKey, period].join(':'),

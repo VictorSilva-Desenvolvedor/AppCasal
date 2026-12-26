@@ -51,7 +51,8 @@ async function openTasks(team, person, dayKey) {
   const { ensureTaskItemsReset } = require('../../taskItemResetService');
   const { withRoutineState } = require('../../routineState');
   await ensureTaskItemsReset().catch((err) => console.error('[whatsapp] virada das tarefas falhou:', err.message));
-  const items = await TaskItem.find({ team, belongsTo: person, kind: 'diaria' }).sort({ order: 1, _id: 1 });
+  const { notPausedOn } = require('../../../utils/pause');
+  const items = await TaskItem.find({ team, belongsTo: person, kind: 'diaria', ...notPausedOn(dayKey) }).sort({ order: 1, _id: 1 });
   return (await withRoutineState(items, dayKey)).filter((t) => !t.completed);
 }
 

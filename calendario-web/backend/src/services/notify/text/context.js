@@ -9,6 +9,7 @@
 // - people: os nomes das duas pessoas (sempre permitidos na linha).
 // - recent: as últimas 30 linhas da IA enviadas à pessoa (filtro de repetição).
 const User = require('../../../models/User');
+const { notPausedOn } = require('../../../utils/pause');
 const Habit = require('../../../models/Habit');
 const HabitCheckin = require('../../../models/HabitCheckin');
 const Event = require('../../../models/Event');
@@ -38,9 +39,9 @@ async function lastMood(userId, day) {
   return emotionName(entry);
 }
 
-async function dailyTasks(team, userId) {
+async function dailyTasks(team, userId, day) {
   if (!userId) return { done: 0, total: 0 };
-  const tasks = await TaskItem.find({ team, belongsTo: userId, kind: 'diaria' }).select('completed').lean();
+  const tasks = await TaskItem.find({ team, belongsTo: userId, kind: 'diaria', ...notPausedOn(day) }).select('completed').lean();
   return { done: tasks.filter((t) => t.completed).length, total: tasks.length };
 }
 
@@ -71,8 +72,8 @@ async function buildDayContext({ user, now = new Date() }) {
   const partner = await User.findOne({ team: person.team, _id: { $ne: person._id }, includeInHabits: true }).select('name').lean();
 
   const habits = await habitsForUserOnDay(person, day);
-  const mine = await dailyTasks(person.team, person._id);
-  const theirs = await dailyTasks(person.team, partner && partner._id);
+  const mine = await dailyTasks(person.team, person._id, day);
+  const theirs = await dailyTasks(person.team, partner && partner._id, day);
   const partnerHabits = partner ? await HabitCheckin.distinct('habit', { user: partner._id, day }) : [];
   const recent = await recentLines(person._id);
 

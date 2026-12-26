@@ -119,7 +119,8 @@ async function noticeChecklist({ user, lista, periodo = null, now = new Date() }
   if (lista !== 'tarefas') throw actionError(400, 'Lista inválida');
   const { ensureTaskItemsReset } = require('./taskItemResetService');
   await ensureTaskItemsReset().catch((err) => console.error('[lista] virada das tarefas falhou:', err.message));
-  const filter = { team: user.team, belongsTo: user._id, kind: 'diaria', routine: null };
+  const { notPausedOn } = require('../utils/pause');
+  const filter = { team: user.team, belongsTo: user._id, kind: 'diaria', routine: null, ...notPausedOn(today) };
   if (PERIOD_LABEL[periodo]) filter.period = periodo;
   const tasks = await TaskItem.find(filter).sort({ order: 1, createdAt: 1 });
   return {
