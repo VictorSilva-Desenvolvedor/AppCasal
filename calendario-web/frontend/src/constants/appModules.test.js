@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APP_MODULES } from './appModules.js';
 
-// enxugar-modulos (UC7): a lista de módulos tem só os que ficam.
+// enxugar-modulos (UC7): a lista de módulos tem só os que ficam. Emoções voltou em 26/12/2026.
 describe('APP_MODULES', () => {
   const addresses = APP_MODULES.map((m) => m.to);
 
@@ -12,6 +12,7 @@ describe('APP_MODULES', () => {
         '/app/tarefas',
         '/app/financeiro',
         '/app/habitos',
+        '/app/emocoes',
         '/app/veiculos',
         '/app/watchlist',
         '/app/configuracoes',
@@ -22,7 +23,6 @@ describe('APP_MODULES', () => {
   it('não cita nenhum módulo que saiu', () => {
     for (const gone of [
       '/app/resumo',
-      '/app/emocoes',
       '/app/doces',
       '/app/galeria',
       '/app/atividades',

@@ -8,6 +8,7 @@ const ITEMS = [
   { to: '/app', icon: 'home', label: 'Início', end: true },
   { to: '/app/calendario', icon: 'calendar', label: 'Agenda' },
   { to: '/app/habitos', icon: 'leaf', label: 'Hábitos' },
+  { to: '/app/emocoes', icon: 'smile', label: 'Emoções' },
   { to: '/app/financeiro', icon: 'wallet', label: 'Contas' },
 ];
 
