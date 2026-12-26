@@ -32,8 +32,8 @@ const isDone = async (routine, job) => {
   return state.done || state.skipped;
 };
 
-const markDone = async ({ actor, item, job }) => {
-  const { message } = await doneHabit(actor, item.habit, job.basis.day);
+const markDone = async ({ actor, item, job, now }) => {
+  const { message } = await doneHabit(actor, item.habit, job.basis.day, now);
   return { message: message === 'Hábito marcado.' ? 'Rotina marcada.' : message };
 };
 

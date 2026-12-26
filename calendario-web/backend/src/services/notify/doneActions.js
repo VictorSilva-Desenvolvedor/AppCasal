@@ -13,10 +13,10 @@ async function doneTask(actor, taskId) {
 
 // Hábito simples: marca o dia. A segunda marcação do mesmo dia é recusada
 // pela ação (409): responde "já estava feito" em vez de erro.
-async function doneHabit(actor, habitId, day) {
+async function doneHabit(actor, habitId, day, now) {
   const { checkinHabit } = require('../actions/checkinHabit');
   try {
-    await checkinHabit(actor, { habit: habitId, day });
+    await checkinHabit(actor, { habit: habitId, day }, now ? { now } : undefined);
     return { message: 'Hábito marcado.' };
   } catch (err) {
     if (err.status === 409) return { message: 'Já estava feito.' };

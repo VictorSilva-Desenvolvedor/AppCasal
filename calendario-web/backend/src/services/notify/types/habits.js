@@ -89,7 +89,7 @@ defineType({
   buttons: (job, habit) => [isOneTap(habit) ? BUTTONS.done : BUTTONS.open, BUTTONS.snooze],
   // Adiar vale até o fim do dia (o silêncio da noite a rota confere).
   snoozeUntil: (job) => zonedDateTime(job.day, '23:59'),
-  onAction: { done: ({ actor, item, job }) => doneHabit(actor, item._id, job.day) },
+  onAction: { done: ({ actor, item, job, now }) => doneHabit(actor, item._id, job.day, now) },
   planDay: async ({ user, dayKey }) => {
     const settings = await Settings.findOne({ user: user._id }).lean();
     const entries = [];
@@ -199,10 +199,10 @@ defineType({
   followUp: true,
   onAction: {
     // `arg`: o hábito do botão. Sem `arg`: o "Feito" dos avisos de antes.
-    done: ({ actor, item, job, arg }) => {
-      if (arg) return doneHabit(actor, arg, job.day);
+    done: ({ actor, item, job, arg, now }) => {
+      if (arg) return doneHabit(actor, arg, job.day, now);
       if (item.items.length !== 1) throw openApp();
-      return doneHabit(actor, item.items[0].habit._id, job.day);
+      return doneHabit(actor, item.items[0].habit._id, job.day, now);
     },
   },
   planDay: async ({ user, dayKey }) => {
