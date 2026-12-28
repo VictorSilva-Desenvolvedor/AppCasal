@@ -334,6 +334,38 @@ async function remember({ team, notes, msg, authorId }) {
   }
 }
 
+// "Era ganho, não gasto": updateFinanceEntry não troca o tipo. Quando a IA
+// manda assim mesmo um lançamento que o robô fez na conversa, vira desfazer
+// aquela mensagem e lançar de novo com o tipo certo.
+async function rewriteTypeChange(ai, { context, refs }) {
+  const out = [];
+  for (const a of ai.actions) {
+    if (a.type !== 'updateFinanceEntry' || !a.entryType || !refs.items[a.itemId]) {
+      out.push(a);
+      continue;
+    }
+    const FinanceEntry = require('../../models/FinanceEntry');
+    const entry = await FinanceEntry.findById(refs.items[a.itemId].id).lean();
+    const from = (context.conversation || []).find((m) => (m.actions || []).some((x) => x.item === a.itemId && !x.undone));
+    if (!entry || entry.type === a.entryType || !from) {
+      const { entryType, ...rest } = a;
+      out.push(rest);
+      continue;
+    }
+    if (!ai.actions.some((x) => x.type === 'undoMessage' && x.itemId === from.id)) out.push({ type: 'undoMessage', confidence: a.confidence, itemId: from.id });
+    out.push({
+      type: 'createFinanceEntry',
+      confidence: a.confidence,
+      description: a.description || entry.description,
+      amount: a.amount || entry.amount,
+      entryType: a.entryType,
+      paidBy: a.paidBy || refs.byUser[String(entry.paidBy)] || undefined,
+      date: a.date || entry.date.toISOString().slice(0, 10),
+    });
+  }
+  ai.actions = out;
+}
+
 // undoMessage (robo-autonomo): o robô desfaz o que uma mensagem da conversa
 // fez, pelo mesmo desfazer do botão. Com mais de 3 dias, não desfaz sozinho.
 async function undoByAi({ raw, refs, team, authorId, msg, now, state, ai }) {
@@ -463,6 +495,7 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
     return finish(state);
   }
 
+  await rewriteTypeChange(ai, { context, refs });
   // Desfazer primeiro (correção: desfaz o errado e refaz o certo).
   const ordered = [...ai.actions.filter((a) => a.type === 'undoMessage'), ...ai.actions.filter((a) => a.type !== 'undoMessage')];
   for (const raw of ordered.filter((a) => a.type === 'undoMessage')) {

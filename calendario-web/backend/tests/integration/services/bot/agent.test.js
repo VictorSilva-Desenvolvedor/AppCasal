@@ -383,3 +383,15 @@ describe('rotas da memória e da revisão', () => {
     expect((await request(app).get('/api/bot/learning').set(auth(stranger))).body.items).toEqual([]);
   });
 });
+
+describe('troca de tipo pela correção', () => {
+  test('updateFinanceEntry com "receita" num lançamento do robô vira desfazer e lançar de novo', async () => {
+    aiReturns({ actions: [action('createFinanceEntry', { description: 'Freela', amount: 300, paidBy: 'maria' })] });
+    await send('freela 300', { from: maria });
+    aiReturns(({ context }) => ({ actions: [action('updateFinanceEntry', { itemId: context.conversation[0].actions[0].item, entryType: 'receita' })] }));
+    const out = await send('não, era ganho', { from: maria });
+    expect(out.outcome).toBe('done');
+    expect(await FinanceEntry.countDocuments({ type: 'despesa' })).toBe(0);
+    expect(await FinanceEntry.findOne({ type: 'receita' })).toMatchObject({ amount: 300, description: 'Freela' });
+  });
+});

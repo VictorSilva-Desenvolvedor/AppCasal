@@ -95,6 +95,8 @@ function checkAgainstContext(result, context, message) {
     if (allowed && !optional && !allowed.has(action.itemId)) {
       throw badResponse(`${where}: item ${action.itemId} não existe no contexto para esse tipo`);
     }
+    // Tarefa é sempre da lista de alguém: "casal" vira quem mandou.
+    if (action.type === 'createTask' && action.owner === 'casal') delete action.owner;
     for (const field of PERSON_FIELDS) {
       // "casal" desfaz o "é só de fulano" ao corrigir um compromisso.
       if (field === 'onlyFor' && action.type === 'updateEvent' && action[field] === 'casal') continue;

@@ -18,6 +18,13 @@ function keyOf(lookup) {
   return JSON.stringify(Object.keys(lookup).sort().map((k) => [k, lookup[k]]));
 }
 
+// "do" sem ação nenhuma e com resposta escrita é conversa ("chat"): a IA às
+// vezes responde assim depois de consultar.
+function normalizeFinal(ai) {
+  if (ai.decision === 'do' && !(ai.actions || []).length && ai.reply) return { ...ai, decision: 'chat' };
+  return ai;
+}
+
 async function runAgent({ message, context, interpretFn, runLookup, maxCalls = MAX_CALLS, onCall = async () => {}, timeoutMs }) {
   const results = [];
   const seen = new Set();
@@ -28,7 +35,7 @@ async function runAgent({ message, context, interpretFn, runLookup, maxCalls = M
     const ai = await interpretFn({ message, context, ...(timeoutMs ? { timeoutMs } : {}) });
     calls += (ai.attempts && ai.attempts.length) || 1;
     await onCall(ai);
-    if (ai.decision !== 'lookup') return { ai, calls, lookups: results, steps: step };
+    if (ai.decision !== 'lookup') return { ai: normalizeFinal(ai), calls, lookups: results, steps: step };
 
     const fresh = (ai.lookups || []).filter((l) => !seen.has(keyOf(l))).slice(0, MAX_LOOKUPS_PER_STEP);
     if (calls >= maxCalls || !fresh.length) {
