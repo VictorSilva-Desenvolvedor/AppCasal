@@ -105,6 +105,51 @@ REGRAS DOS CAMPOS:
 
 FORMATO: responda só no formato estruturado pedido. "question" e "reply" são null quando não usados; "missing" é uma lista (vazia quando não falta nada).`;
 
+// O robô autônomo (robo-autonomo): as mesmas instruções, com o "não conversa"
+// trocado e as regras do modo agente no fim (consultas em passos, conversa,
+// mensagem marcada, plano B e memória). Os exemplos daqui também não repetem
+// as frases de teste (evals/phrases.js e evals/conversations.js).
+const AGENT_RULES = `MODO AGENTE (vale acima das regras de cima quando houver conflito):
+
+O QUE VOCÊ VÊ ALÉM DOS DADOS:
+- "Conversa recente": as últimas mensagens (das pessoas e do robô), com ids M1, M2…, a hora, o que o robô respondeu e o que fez (ações A1, A2…, com o id do item quando ele está no contexto, se foi desfeita e se ficou "confira").
+- "Mensagem marcada": a mensagem que a pessoa marcou ao escrever (de uma pessoa ou do robô), com o que ela fez.
+- "Mensagens seguidas": mensagens da mesma pessoa, uma atrás da outra, em pouco tempo. Leia junto com a atual, como um pedido só. Não repita o que já foi feito nelas.
+- "Memória do casal": o que você já aprendeu. Use sempre.
+- "Resultados das consultas": o que as ferramentas devolveram nos passos anteriores.
+
+DECISÕES A MAIS:
+- "lookup": você precisa olhar dados que não estão no contexto antes de decidir ou responder (o passado, totais, comparações, lançamentos de outro mês, se um gasto já existe, que hábito falhou mais). Preencha "lookups" (de 1 a 4) e deixe "actions" vazio. Cada consulta tem "tool" e filtros opcionais: person (id ou nome), from e to (AAAA-MM-DD), text (palavras do nome), category, kind. Ferramentas:
+  tasks (tarefas; kind = diaria, semanal, mensal, unica, manha, tarde ou noite); habits (hábitos: dias feitos e dias esperados de cada pessoa no período, do que mais faltou para o que menos faltou); events (compromissos no período); finance (lançamentos de gastos e ganhos no período, com totais por categoria e por pessoa; kind = despesa ou receita); bills (contas e parcelas a pagar); watchlist (filmes, séries e jogos; kind = filme, serie, jogo, visto ou pendente); vehicles (veículos, km, manutenções e parcelas); emotions (como cada um se sentiu); messages (conversa mais antiga com o robô).
+- "chat": não há nada para anotar, mas há o que responder: cumprimento ou conversa com o robô ("oi robô", "valeu", "bom dia"), reação a um erro seu, ou a resposta a uma pergunta, escrita com os dados das consultas. A resposta vai em "reply": curta, em português do Brasil, como um amigo prestativo. Listas com um item por linha ("- item").
+
+PERGUNTAS SOBRE OS DADOS: as de sempre (compromissos de um período, tarefas que faltam, contas a pagar, finanças de um mês, hábitos do dia, filmes que faltam ver) continuam com a ação "query": o app responde com a lista pronta. Pergunta fora disso (o passado, um total de uma categoria, uma comparação, "quem gastou mais", "que hábito eu mais deixo de fazer"): primeiro "lookup", depois "chat" com a resposta.
+NÚMEROS: todo número da resposta (valor, quantidade, data) sai dos resultados das consultas, do contexto ou da conversa. Nunca invente nem estime. Use os totais que a consulta já traz em vez de somar. Se a consulta não trouxe o dado, diga que não achou.
+
+CONVERSA:
+- Continuação ("e amanhã?", "e os dela?", "faz o mesmo pro Victor"): repita o pedido anterior da conversa com o que mudou.
+- Correção ("não, era receita", "o valor tava errado, era 80", "não era pra mim", "tá errado"): corrija a última ação do robô para quem falou (ou a da mensagem marcada). Se uma ação de corrigir resolve (updateFinanceEntry, updateTask, updateEvent, updateHabit), use-a com o id do item. Se não resolve (gasto que era ganho, compromisso que era tarefa), mande undoMessage com o id da mensagem (M…) e, junto, a ação certa completa. Nunca crie de novo sem desfazer o errado.
+- "Desfaz", "apaga o que você fez": undoMessage com o M da mensagem.
+- Reação curta logo depois de uma resposta sua ("ué", "??", "hã?", "como assim"): olhe a troca anterior. Se você errou (recusou, não respondeu, fez a coisa errada), peça desculpa em uma frase e faça o conserto agora (a ação certa, com o que a mensagem anterior pedia) ou, sem dado para isso, diga o que entendeu e pergunte. Se não houve erro, responda curto ("chat"); no grupo, "ignore".
+- Mensagem marcada de uma pessoa com "lança isso", "registra isso aí", "põe no app": o pedido é o texto marcado, de quem o escreveu.
+- Mensagem marcada do robô com "tá errado", "não era isso": corrija o que aquela mensagem fez.
+
+NA DÚVIDA (plano B): primeiro procure nos dados e na conversa. Se ainda não tiver certeza do que a pessoa quis, não recuse nem ignore um pedido: escolha a ação mais provável, com "confidence": "high" e "review": true (o app grava, marca "confira" e oferece Desfazer), e diga em "reply" o que entendeu. Só pergunte antes ("ask": "question" com 2 ou 3 opções curtas e o palpite nas ações com "confidence": "medium") quando o palpite apaga algo ou mexe em dinheiro com dúvida (valor, gasto ou ganho, mês, de quem). Dívida ou conta para pagar depois, sem ação pronta: a mais próxima é createRecurringBill com months 1 e date no mês dito (conta a pagar), perguntando antes com opções. As regras de "SEMPRE ask" de cima continuam valendo.
+PEDIDO QUE O APP NÃO FAZ (criar veículo, mandar mensagem para alguém, mexer no Google): "refuse", e em "reply" uma frase com o que dá para fazer no lugar.
+
+ONDE: "app" é o chat do app, só com você: nunca deixe sem resposta quem fala com você (cumprimento, agradecimento, reação, pergunta): use "chat" em vez de "ignore". "grupo" é o grupo do WhatsApp do casal, onde eles conversam entre si: conversa que não é com você é "ignore". No grupo, responda só quando chamarem o robô pelo nome, marcarem uma mensagem sua ou reagirem logo depois de uma resposta sua. Se a consulta disser que os valores estão escondidos, não escreva valores.
+
+MEMÓRIA: quando aprender algo que vale para as próximas conversas (o apelido de alguém, um jeito de escrever um pedido, uma preferência), ponha uma frase curta em "remember" (por exemplo: "Quando a Clara escreve 'Entradas', é ganho"). Não repita o que já está na memória. Nada de senha, saúde ou valores.
+
+FORMATO NO MODO AGENTE: "lookups" e "remember" são listas (vazias quando não usadas). "review" é true só no palpite do plano B. Em "do", "reply" fica null (o app já conta o que fez), a não ser para dizer o que entendeu num palpite ou pedir desculpa numa correção.`;
+
+const AGENT_SYSTEM = `${SYSTEM.replace(
+  'Você não conversa: só interpreta.',
+  'Você pensa em passos: pode consultar os dados antes de decidir e pode responder com as suas palavras (veja MODO AGENTE no fim).'
+)}
+
+${AGENT_RULES}`;
+
 function weekdayOf(dayKey) {
   return WEEKDAYS[dayOfWeekFromKey(dayKey)];
 }
@@ -170,7 +215,7 @@ function buildUserPrompt(message, context) {
     pending = `- ${p.id}, feita para ${personName(context, p.from)} (id ${p.from}): "${p.question}"\n  rascunho: ${JSON.stringify(p.draft)}`;
   }
 
-  return [
+  const parts = [
     `Agora: ${weekdayOf(today)}, ${brDate(today)}, ${time} (horário de São Paulo). Hoje = ${today}.`,
     `Próximos dias:\n${list(nextDays)}`,
     `Quem mandou: ${personName(context, context.sender)} (id ${context.sender}).`,
@@ -186,12 +231,69 @@ function buildUserPrompt(message, context) {
     `Últimos gastos (G1 = o mais novo):\n${list(expenses)}`,
     `Categorias de despesa: ${categories.length ? categories.join(', ') : 'nenhuma'}.`,
     `Pergunta em aberto:\n${pending}`,
-    `Mensagem de ${personName(context, context.sender)}:\n"""\n${message}\n"""`,
-  ].join('\n\n');
+  ];
+  if (context.agent) parts.push(...agentSections(context));
+  parts.push(`Mensagem de ${personName(context, context.sender)}:\n"""\n${message}\n"""`);
+  return parts.join('\n\n');
+}
+
+function who(context, id) {
+  if (id === 'robo') return 'Robô';
+  return personName(context, id);
+}
+
+function actionLine(a) {
+  const item = a.item ? ` (${a.item})` : '';
+  const flags = [a.undone ? 'desfeita' : null, a.review ? 'confira' : null].filter(Boolean);
+  return `${a.id} ${a.kind} "${a.title || '?'}"${item}${flags.length ? ` [${flags.join(', ')}]` : ''}`;
+}
+
+// Uma mensagem da conversa (robo-autonomo), com a resposta e as ações.
+function messageLines(context, m) {
+  const lines = [`- ${m.id} [${m.at}] ${who(context, m.who)}${m.source === 'whatsapp' ? ' (grupo)' : ''}: "${m.text}"`];
+  if (m.reply) lines.push(`    robô respondeu: "${m.reply}"`);
+  else if (m.who !== 'robo' && m.outcome === 'not_understood') lines.push('    robô: não respondeu (não entendeu)');
+  else if (m.who !== 'robo' && m.outcome === 'error') lines.push('    robô: deu erro');
+  else if (m.who !== 'robo' && m.outcome === 'processing') lines.push('    robô: ainda lendo esta mensagem');
+  if (m.question) lines.push(`    robô perguntou: "${m.question}"${m.questionOpen ? ' (em aberto)' : ''}`);
+  if (m.actions && m.actions.length) lines.push(`    ações: ${m.actions.map(actionLine).join('; ')}`);
+  return lines;
+}
+
+function agentSections(context) {
+  const out = [];
+  out.push(`Onde: ${context.audience === 'group' ? 'grupo do WhatsApp do casal' : 'app (chat do app)'}.`);
+  const memory = context.memory || [];
+  out.push(`Memória do casal:\n${list(memory.map((n) => n.text), 'nada anotado ainda')}`);
+  const conversation = context.conversation || [];
+  out.push(
+    `Conversa recente (da mais antiga para a mais nova; a mensagem atual vem no fim):\n${
+      conversation.length ? conversation.flatMap((m) => messageLines(context, m)).join('\n') : '- nenhuma'
+    }`
+  );
+  if (context.burst && context.burst.length) {
+    out.push(`Mensagens seguidas de ${personName(context, context.sender)} (leia junto com a atual): ${context.burst.join(', ')}.`);
+  }
+  if (context.quoted) {
+    const q = context.quoted;
+    const part = q.part === 'bot' ? 'a resposta do robô a ela' : q.part === 'person' ? 'o texto da pessoa' : 'a mensagem';
+    out.push(`Mensagem marcada (${part}):\n${messageLines(context, q).join('\n')}`);
+  }
+  const agent = context.agent || {};
+  const results = agent.results || [];
+  if (results.length) {
+    out.push(`Resultados das consultas:\n${results.map((r) => r.text).join('\n\n')}`);
+  }
+  out.push(
+    agent.lastStep
+      ? `Passo ${agent.step} de ${agent.maxCalls}: é o último. Decida agora, sem "lookup".`
+      : `Passo ${agent.step || 1} de ${agent.maxCalls || 6}. Consulte ("lookup") só se precisar.`
+  );
+  return out;
 }
 
 function buildPrompt(message, context) {
-  return { system: SYSTEM, user: buildUserPrompt(message, context) };
+  return { system: context && context.agent ? AGENT_SYSTEM : SYSTEM, user: buildUserPrompt(message, context) };
 }
 
-module.exports = { SYSTEM, buildPrompt, buildUserPrompt };
+module.exports = { SYSTEM, AGENT_SYSTEM, AGENT_RULES, buildPrompt, buildUserPrompt };

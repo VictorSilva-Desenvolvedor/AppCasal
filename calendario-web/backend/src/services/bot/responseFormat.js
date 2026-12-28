@@ -14,6 +14,9 @@ const {
   ENTRY_TYPES,
   EMOTIONS,
   ALL_FIELDS,
+  AGENT_DECISIONS,
+  AGENT_ACTION_NAMES,
+  TOOL_NAMES,
   QUERY_SUBJECTS,
   QUERY_RANGES,
   NOTICE_FAMILIES,
@@ -83,6 +86,48 @@ const RESULT_SPEC = {
   },
 };
 
+// O formato do robô autônomo (robo-autonomo): o mesmo, mais
+// - as decisões "lookup" (consultar antes de decidir) e "chat" (só responder);
+// - o tipo undoMessage (desfazer o que uma mensagem da conversa fez, M1…);
+// - o campo `review` da ação (palpite: grava, marca "confira" e oferece Desfazer);
+// - `lookups`: as consultas pedidas (ferramentas de leitura, com filtros);
+// - `remember`: o que a IA aprendeu e quer guardar na memória do casal.
+// O formato antigo continua igual (as frases de teste medem o antigo também).
+const AGENT_ACTION_SPEC = {
+  kind: 'object',
+  properties: {
+    ...ACTION_SPEC.properties,
+    type: { kind: 'string', enum: [...ACTION_TYPE_NAMES, ...AGENT_ACTION_NAMES] },
+    review: { kind: 'boolean', nullable: true },
+  },
+};
+
+const LOOKUP_SPEC = {
+  kind: 'object',
+  properties: {
+    tool: { kind: 'string', enum: TOOL_NAMES },
+    person: { kind: 'string', nullable: true },
+    from: { kind: 'string', nullable: true },
+    to: { kind: 'string', nullable: true },
+    text: { kind: 'string', nullable: true },
+    category: { kind: 'string', nullable: true },
+    kind: { kind: 'string', nullable: true },
+  },
+};
+
+const AGENT_RESULT_SPEC = {
+  kind: 'object',
+  properties: {
+    decision: { kind: 'string', enum: AGENT_DECISIONS },
+    lookups: { kind: 'array', items: LOOKUP_SPEC },
+    actions: { kind: 'array', items: AGENT_ACTION_SPEC },
+    question: { kind: 'string', nullable: true },
+    missing: { kind: 'array', items: { kind: 'string' } },
+    reply: { kind: 'string', nullable: true },
+    remember: { kind: 'array', items: { kind: 'string' } },
+  },
+};
+
 function toGemini(spec) {
   const out = { type: spec.kind.toUpperCase() };
   if (spec.enum) {
@@ -121,6 +166,8 @@ function toJsonSchema(spec) {
 
 const GEMINI_SCHEMA = toGemini(RESULT_SPEC);
 const JSON_SCHEMA = toJsonSchema(RESULT_SPEC);
+const AGENT_GEMINI_SCHEMA = toGemini(AGENT_RESULT_SPEC);
+const AGENT_JSON_SCHEMA = toJsonSchema(AGENT_RESULT_SPEC);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^(|([01]\d|2[0-3]):[0-5]\d)$/;
@@ -155,7 +202,9 @@ function checkValue(field, spec, value, where) {
 // Lê o texto (ou o objeto) devolvido pela IA e devolve a forma comum:
 // { decision, actions: [{ type, confidence, ...campos preenchidos }], question, missing, reply }.
 // Campos nulos somem da ação.
-function parseResult(raw) {
+// `agent` (robo-autonomo): aceita também lookup/chat, undoMessage, `review`,
+// `lookups` e `remember`.
+function parseResult(raw, { agent = false } = {}) {
   let data = raw;
   if (typeof raw === 'string') {
     try {
@@ -165,13 +214,19 @@ function parseResult(raw) {
     }
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw badResponse('não é um objeto');
-  if (!DECISIONS.includes(data.decision)) throw badResponse(`decisão desconhecida: ${data.decision}`);
-  if (!Array.isArray(data.actions)) throw badResponse('actions não é lista');
+  const decisions = agent ? AGENT_DECISIONS : DECISIONS;
+  const types = agent ? [...ACTION_TYPE_NAMES, ...AGENT_ACTION_NAMES] : ACTION_TYPE_NAMES;
+  if (!decisions.includes(data.decision)) throw badResponse(`decisão desconhecida: ${data.decision}`);
+  if (!Array.isArray(data.actions)) {
+    // Na consulta e na conversa a IA às vezes deixa as ações de fora.
+    if (agent && data.actions == null) data.actions = [];
+    else throw badResponse('actions não é lista');
+  }
 
   const actions = data.actions.map((a, i) => {
     const where = `actions[${i}]`;
     if (!a || typeof a !== 'object') throw badResponse(`${where} não é objeto`);
-    if (!ACTION_TYPE_NAMES.includes(a.type)) throw badResponse(`tipo de ação desconhecido: ${a.type}`);
+    if (!types.includes(a.type)) throw badResponse(`tipo de ação desconhecido: ${a.type}`);
     if (!CONFIDENCES.includes(a.confidence)) throw badResponse(`${where}.confidence desconhecida: ${a.confidence}`);
     const action = { type: a.type, confidence: a.confidence };
     for (const field of ALL_FIELDS) {
@@ -180,6 +235,7 @@ function parseResult(raw) {
       checkValue(field, FIELD_SPECS[field], value, where);
       action[field] = value;
     }
+    if (agent && a.review === true) action.review = true;
     return action;
   });
 
@@ -187,7 +243,36 @@ function parseResult(raw) {
   const reply = typeof data.reply === 'string' && data.reply.trim() ? data.reply : null;
   const missing = Array.isArray(data.missing) ? data.missing.filter((m) => typeof m === 'string') : [];
 
-  return { decision: data.decision, actions, question, missing, reply };
+  const result = { decision: data.decision, actions, question, missing, reply };
+  if (agent) {
+    result.lookups = parseLookups(data.lookups);
+    result.remember = Array.isArray(data.remember)
+      ? data.remember.filter((r) => typeof r === 'string' && r.trim()).map((r) => r.trim().slice(0, 200))
+      : [];
+    if (result.decision === 'lookup' && !result.lookups.length) throw badResponse('lookup sem consultas');
+  }
+  return result;
 }
 
-module.exports = { GEMINI_SCHEMA, JSON_SCHEMA, parseResult, badResponse };
+const LOOKUP_FILTERS = ['person', 'from', 'to', 'text', 'category', 'kind'];
+
+// As consultas pedidas: ferramenta conhecida e filtros de texto (datas
+// AAAA-MM-DD). Filtro fora do formato some, a consulta fica.
+function parseLookups(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const item of list) {
+    if (!item || typeof item !== 'object' || !TOOL_NAMES.includes(item.tool)) continue;
+    const lookup = { tool: item.tool };
+    for (const f of LOOKUP_FILTERS) {
+      const v = item[f];
+      if (typeof v !== 'string' || !v.trim()) continue;
+      if ((f === 'from' || f === 'to') && !DAY.test(v)) continue;
+      lookup[f] = v.trim();
+    }
+    out.push(lookup);
+  }
+  return out;
+}
+
+module.exports = { GEMINI_SCHEMA, JSON_SCHEMA, AGENT_GEMINI_SCHEMA, AGENT_JSON_SCHEMA, parseResult, badResponse };

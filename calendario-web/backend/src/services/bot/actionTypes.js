@@ -106,6 +106,16 @@ const QUERY_RANGES = ['today', 'tomorrow', 'day', 'this_week', 'next_week', 'thi
 // do: fazer; ask: perguntar; ignore: conversa, nada a anotar; refuse: entendeu
 // o pedido, mas não há tipo de ação para ele ("ainda não sei criar pagamento").
 const DECISIONS = ['do', 'ask', 'ignore', 'refuse'];
+// Robô autônomo (robo-autonomo): "lookup" pede consultas antes de decidir;
+// "chat" só responde (conversa, reação, resposta escrita com os dados).
+const AGENT_DECISIONS = [...DECISIONS, 'lookup', 'chat'];
+// Ações que só o robô autônomo usa: desfazer o que uma mensagem da conversa
+// fez (itemId = M1…), pelo mesmo desfazer do botão.
+const AGENT_ACTION_TYPES = {
+  undoMessage: { label: 'desfazer', fields: ['itemId'] },
+};
+// As ferramentas de leitura (services/bot/tools): só leem, nunca gravam.
+const TOOL_NAMES = ['tasks', 'habits', 'events', 'finance', 'bills', 'watchlist', 'vehicles', 'emotions', 'messages'];
 const CONFIDENCES = ['high', 'medium', 'low'];
 const RECURRENCES = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
 const TASK_KINDS = ['diaria', 'semanal', 'mensal', 'unica'];
@@ -165,6 +175,10 @@ module.exports = {
   ACTION_TYPES,
   ACTION_TYPE_NAMES: Object.keys(ACTION_TYPES),
   DECISIONS,
+  AGENT_DECISIONS,
+  AGENT_ACTION_TYPES,
+  AGENT_ACTION_NAMES: Object.keys(AGENT_ACTION_TYPES),
+  TOOL_NAMES,
   CONFIDENCES,
   RECURRENCES,
   TASK_KINDS,

@@ -4,7 +4,7 @@
 // Erros saem com `code` (AI_NOT_CONFIGURED, AI_BAD_RESPONSE, AI_UNKNOWN_PROVIDER
 // ou nenhum, se for da rede) e com provider, ms, e raw/usage quando houver.
 const { buildPrompt } = require('./instructions');
-const { parseResult } = require('./responseFormat');
+const { parseResult, AGENT_GEMINI_SCHEMA, AGENT_JSON_SCHEMA } = require('./responseFormat');
 const { checkAgainstContext } = require('./contextCheck');
 
 const PROVIDERS = {
@@ -21,10 +21,14 @@ function defaultProvider() {
 // Uma tentativa num modelo: devolve { ok: resultado } ou { error }.
 async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs, context, message) {
   const started = Date.now();
+  // Robô autônomo (robo-autonomo): o contexto marcado `agent` usa o formato
+  // com consultas, conversa e memória.
+  const agent = Boolean(context && context.agent);
   let reply;
   try {
     reply = await impl.complete({
       ...prompt,
+      ...(agent ? { geminiSchema: AGENT_GEMINI_SCHEMA, jsonSchema: AGENT_JSON_SCHEMA } : {}),
       signal: AbortSignal.timeout(timeoutMs),
       ...(model ? { model } : {}),
       ...(retryDelaysMs ? { retryDelaysMs } : {}),
@@ -38,7 +42,7 @@ async function attempt(impl, provider, prompt, timeoutMs, model, retryDelaysMs, 
   }
   const meta = { provider, model: reply.model, usage: reply.usage, ms: Date.now() - started, raw: reply.text };
   try {
-    return { ok: { ...checkAgainstContext(parseResult(reply.text), context, message), ...meta } };
+    return { ok: { ...checkAgainstContext(parseResult(reply.text, { agent }), context, message), ...meta } };
   } catch (err) {
     Object.assign(err, meta);
     return { error: err };
