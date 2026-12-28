@@ -44,6 +44,25 @@ const botMessageSchema = new mongoose.Schema(
     fromAudio: { type: Boolean, default: false },
     undoneAt: { type: Date, default: null },
     undoneBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    // Aprender com os erros (robo-autonomo): a mensagem que falhou, foi
+    // desfeita ou corrigida vira um item de revisão. `learn.kind`: 'failed'
+    // (não entendeu ou deu erro), 'undone' (alguém desfez) ou 'corrected' (uma
+    // mensagem seguinte corrigiu o que ela fez); `learn.by`: a mensagem que
+    // corrigiu. As frases de teste crescem a partir desses casos.
+    learn: {
+      type: new mongoose.Schema(
+        {
+          kind: { type: String, enum: ['failed', 'undone', 'corrected'], required: true },
+          at: { type: Date, default: null },
+          by: { type: mongoose.Schema.Types.ObjectId, ref: 'BotMessage', default: null },
+          reviewedAt: { type: Date, default: null },
+        },
+        { _id: false }
+      ),
+      default: null,
+    },
+    // Quantas chamadas à IA a mensagem gastou (o laço do robô autônomo).
+    aiCalls: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
@@ -53,6 +72,7 @@ botMessageSchema.index(
   { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } }
 );
 botMessageSchema.index({ team: 1, createdAt: -1 });
+botMessageSchema.index({ team: 1, 'learn.kind': 1 }, { partialFilterExpression: { 'learn.kind': { $type: 'string' } } });
 botMessageSchema.index({ team: 1, groupReplyIds: 1 }, { partialFilterExpression: { groupReplyIds: { $type: 'string' } } });
 
 botMessageSchema.statics.ROLES = ROLES;

@@ -4,11 +4,14 @@
 // a que a mensagem responde (`replyTo`). Devolve
 // { messageId, outcome, reply, question, actions }.
 //
-// Chamadas à IA por mensagem: no máximo UMA chamada a `interpret` (que faz uma
-// tentativa no modelo principal e, só quando a resposta vem inválida ou com
-// confiança baixa, uma na reserva). "Sim" e "não" curtos, mensagem repetida,
-// varredura e leitura da conversa não chamam a IA. Nada aqui repete a chamada
-// sozinho: tentar de novo depois de um erro é decisão de quem mandou.
+// Robô autônomo (robo-autonomo): a IA vê a conversa recente, a mensagem
+// marcada, as mensagens seguidas da mesma pessoa e a memória do casal, e pensa
+// em passos (agent.js): consulta os dados com as ferramentas de leitura
+// (tools/) e só então decide. Chamadas à IA por mensagem: até MAX_CALLS (6),
+// contando a reserva; a maioria das mensagens usa uma. "Sim" e "não" curtos,
+// mensagem repetida, varredura e leitura da conversa não chamam a IA. Nada
+// aqui repete a chamada sozinho depois de um erro: é decisão de quem mandou.
+// Toda escrita passa pelas ações (execute.js) ou pelo desfazer (undo.js).
 const mongoose = require('mongoose');
 const BotMessage = require('../../models/BotMessage');
 const BotAction = require('../../models/BotAction');
@@ -25,14 +28,19 @@ const pendingModule = require('./pending');
 const replies = require('./replies');
 const { actionError } = require('../actions/errors');
 const { dayKeyFromDate } = require('../../utils/dayKey');
+const BotMemory = require('../../models/BotMemory');
+const { runAgent } = require('./agent');
+const { buildConversation } = require('./conversationContext');
+const { dbToolRunner } = require('./tools');
+const { unbackedNumbers } = require('./numbers');
 
 const MAX_TEXT = 1000;
 // Limite de cada tentativa na IA. O plano dizia 12 s; a medição das frases
 // (18/12/2026) deu p90 de 13,4 s no 3.5 Flash-Lite, então 20 s.
 const AI_TIMEOUT_MS = 20000;
 // Mensagem "em andamento" há mais que isso: o processamento morreu no meio.
-// Maior que duas tentativas na IA somadas.
-const STALE_PROCESSING_MS = 2 * 60 * 1000;
+// Maior que as seis chamadas do laço somadas (6 × 20 s), e menor que 3 minutos.
+const STALE_PROCESSING_MS = 150 * 1000;
 
 // Faixas de confiança, num lugar só: o que a IA marca como "high" faz,
 // "medium" pergunta, "low" ignora.
@@ -252,6 +260,100 @@ async function answerByAi({ raw, target, refs, today, team, authorId, msg, now, 
   addResult(state, await executeAction(merged.action, { team, requesterId, confirmedBy, messageId: msg._id, now }));
 }
 
+// Plano B: o palpite destes tipos pergunta antes (dinheiro ou apagar).
+const ASK_WHEN_GUESSING = [
+  'createFinanceEntry',
+  'createRecurringBill',
+  'updateFinanceEntry',
+  'payFinanceEntry',
+  'payVehiclePayment',
+  'deleteEvent',
+  'deleteTask',
+  'deleteHabit',
+  'archiveHabit',
+];
+// Recusa com sugestão: só uma frase de verdade (não "ok" nem "x").
+const MIN_SUGGESTION = 12;
+// No grupo, a reação logo depois de uma resposta do robô é com ele.
+const REACTION_WINDOW_MS = 10 * 60 * 1000;
+const MEMORY_MAX = 80;
+const GROUP_CHATTER = ['a IA não viu nada para anotar', 'conversa no grupo que não é com o robô'];
+
+// A resposta escrita pela IA, conferida: sem número fora dos dados.
+function checkedReply(reply, sources) {
+  const text = String(reply || '').trim();
+  if (!text) return null;
+  const loose = unbackedNumbers(text, sources);
+  if (loose.length) {
+    console.warn(`[robô] resposta da IA com número sem fonte (${loose.length})`);
+    return replies.agent.unverified;
+  }
+  return text;
+}
+
+function normalizeWords(text) {
+  return pendingModule.normalizeText(text);
+}
+
+// Grupo: o robô fala na conversa só quando é com ele (marcaram a resposta
+// dele, chamaram pelo nome, ou reagiram logo depois da resposta dele a quem
+// escreveu).
+function aimedAtBot({ text, group, last, authorId, now }) {
+  if (group.quotedPart === 'bot') return true;
+  const words = ` ${normalizeWords(text)} `;
+  const names = ['robo', 'robozinho', 'bot', 'sapo', normalizeWords(group.robotName || '')].filter(Boolean);
+  if (names.some((n) => words.includes(` ${n} `))) return true;
+  if (last && last.authorId === String(authorId) && last.outcome !== 'processing' && now - last.createdAt <= REACTION_WINDOW_MS) return true;
+  return false;
+}
+
+function sameKindAsPending(target, action, askList) {
+  if (askList.length) return false;
+  const base = target.guess || target.draft || {};
+  if (target.missing.includes('which')) return target.draft && target.draft.type === action.type;
+  // Do mesmo tipo e sobre a mesma coisa ("lança a padaria" → "27").
+  const name = (a) => a.title || a.description || '';
+  return Boolean(base.type) && base.type === action.type && Boolean(name(base)) && similarTitle(name(base), name(action));
+}
+
+// A memória do casal: o que a IA aprendeu nesta mensagem (sem repetir).
+async function remember({ team, notes, msg, authorId }) {
+  if (!notes || !notes.length) return;
+  const existing = await BotMemory.find({ team }).select('text').lean();
+  const known = new Set(existing.map((n) => normalizeWords(n.text)));
+  for (const note of notes.slice(0, 3)) {
+    const key = normalizeWords(note);
+    if (!key || known.has(key)) continue;
+    known.add(key);
+    await BotMemory.create({ team, text: note, sourceMessage: msg._id, learnedFrom: authorId });
+  }
+  const count = await BotMemory.countDocuments({ team });
+  if (count > MEMORY_MAX) {
+    const old = await BotMemory.find({ team }).sort({ createdAt: 1 }).limit(count - MEMORY_MAX).select('_id');
+    await BotMemory.deleteMany({ _id: { $in: old.map((o) => o._id) } });
+  }
+}
+
+// undoMessage (robo-autonomo): o robô desfaz o que uma mensagem da conversa
+// fez, pelo mesmo desfazer do botão. Com mais de 3 dias, não desfaz sozinho.
+async function undoByAi({ raw, refs, team, authorId, msg, now, state, ai }) {
+  const target = refs.messages && refs.messages[raw.itemId];
+  if (!target) return;
+  const { undo } = require('./undo');
+  const others = ai.actions.some((a) => a.type !== 'undoMessage');
+  const out = await undo({ team, userId: authorId, messageId: target, quiet: true, correctedBy: others ? msg._id : null, now });
+  if (out.status === 'undone') {
+    state.handled = true;
+    state.lines.push(replies.agent.undid(out.changes));
+  } else if (out.status === 'needsConfirmation') {
+    state.refused += 1;
+    state.lines.push(replies.agent.undoRefused('faz mais de 3 dias; desfaça pelo botão'));
+  } else {
+    state.refused += 1;
+    state.lines.push(replies.agent.undoRefused(out.refusals[0]));
+  }
+}
+
 async function callAi({ text, context, team, now }) {
   const provider = interpretModule.defaultProvider();
   let ai;
@@ -285,8 +387,9 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
   const today = dayKeyFromDate(ref);
   let target = null;
   if (replyTo) {
+    // Robô autônomo: marcar uma mensagem que não é pergunta em aberto (da
+    // pessoa ou do robô) vale como contexto (conversationContext.js).
     target = await findLinkedPending(team, replyTo, now);
-    if (!target) return notUnderstood('a pergunta respondida venceu ou não existe');
   } else {
     target = await BotPending.findOne({ team, user: authorId, expiresAt: { $gt: now } });
   }
@@ -301,9 +404,48 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
   }
 
   const { context, refs } = await buildContext({ team, senderId: authorId, now: ref, pending: target });
-  const ai = await callAi({ text, context, team, now });
+  const convo = await buildConversation({
+    team,
+    msg,
+    authorId,
+    replyTo: target ? null : replyTo,
+    quotedPart: group ? group.quotedPart || null : null,
+    refs,
+    context,
+    now: ref,
+  });
+  Object.assign(context, {
+    audience: group ? 'group' : 'app',
+    conversation: convo.conversation,
+    quoted: convo.quoted,
+    burst: convo.burst,
+    memory: convo.memory,
+  });
+  const runLookup = dbToolRunner({ team, context, refs, audience: context.audience, hideValues: Boolean(group && group.hideValues) });
+  const loop = await runAgent({
+    message: text,
+    context,
+    runLookup,
+    interpretFn: ({ message, context: ctx }) => callAi({ text: message, context: ctx, team, now }),
+  });
+  const { ai } = loop;
+  msg.aiCalls = loop.calls;
+  // O que a IA consultou e viu: a fonte dos números da resposta escrita.
+  const sources = [text, JSON.stringify({ ...context, agent: null }), ...loop.lookups.map((l) => l.text)];
+  await remember({ team, notes: ai.remember, msg, authorId });
 
   const state = newState();
+  if (ai.decision === 'chat') {
+    const written = checkedReply(ai.reply, sources);
+    if (!written) return notUnderstood('a IA não escreveu a resposta', helpFor(text, group));
+    // No grupo, só fala quando é com o robô.
+    if (group && !aimedAtBot({ text, group, last: convo.last, authorId, now: ref })) {
+      return notUnderstood('conversa no grupo que não é com o robô');
+    }
+    state.answers.push(written);
+    return finish(state);
+  }
+  if (loop.exhausted) return notUnderstood('a IA consultou até o limite', group ? null : replies.agent.gaveUp);
   if (ai.decision === 'ignore') {
     // A IA só escreve "reply" ao ignorar quando o compromisso já existe.
     if (!ai.reply) return notUnderstood('a IA não viu nada para anotar', helpFor(text, group));
@@ -314,15 +456,26 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
   if (ai.decision === 'refuse') {
     state.refused += 1;
     state.lines.push(replies.refusal.unknown);
-    if (!group) state.lines.push(replies.help(queries.readySubjects()));
+    // A sugestão da IA ("o que dá para fazer no lugar"), quando é uma frase de verdade.
+    const suggestion = ai.reply && ai.reply.trim().length >= MIN_SUGGESTION ? checkedReply(ai.reply, sources) : null;
+    if (suggestion) state.lines.push(suggestion);
+    else if (!group) state.lines.push(replies.help(queries.readySubjects()));
     return finish(state);
+  }
+
+  // Desfazer primeiro (correção: desfaz o errado e refaz o certo).
+  const ordered = [...ai.actions.filter((a) => a.type === 'undoMessage'), ...ai.actions.filter((a) => a.type !== 'undoMessage')];
+  for (const raw of ordered.filter((a) => a.type === 'undoMessage')) {
+    await undoByAi({ raw, refs, team, authorId, msg, now: ref, state, ai });
   }
 
   const doList = [];
   const askList = [];
   const queryList = [];
   const anyMedium = ai.actions.some((a) => a.confidence === 'medium');
-  for (const raw of ai.actions) {
+  const guesses = [];
+  for (const raw of ordered) {
+    if (raw.type === 'undoMessage') continue;
     const band = CONFIDENCE_BANDS[raw.confidence];
     if (band === 'ignore') continue;
     const type = ACTION_TYPES[raw.type];
@@ -348,7 +501,14 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
       continue;
     }
     const forced = forcedQuestion(checked.action, raw.confidence) || askFirst(checked.action, raw.confidence, { refs, target });
-    const doubtful = forced || band === 'ask' || (ai.decision === 'ask' && !anyMedium);
+    // Plano B (robo-autonomo): palpite que não apaga nem mexe em dinheiro é
+    // gravado com "confira" e Desfazer; o que apaga ou mexe em dinheiro pergunta.
+    const guess = raw.review === true && band === 'do' && !forced;
+    if (guess && !ASK_WHEN_GUESSING.includes(checked.action.type)) {
+      guesses.push(checked.action);
+      continue;
+    }
+    const doubtful = forced || guess || band === 'ask' || (ai.decision === 'ask' && !anyMedium);
     if (doubtful) {
       askList.push({
         action: checked.action,
@@ -386,9 +546,20 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
     const out = await executeAction(action, { team, requesterId: authorId, messageId: msg._id, now: ref });
     addResult(state, out);
     // A mensagem respondeu a um "qual?" com a ação de novo: a pergunta fecha.
-    if (out.status === 'done' && target && target.missing.includes('which') && target.draft && target.draft.type === action.type) {
+    // Robô autônomo: a ação do mesmo tipo da pergunta, já completa, também fecha.
+    if (out.status === 'done' && target && sameKindAsPending(target, action, askList)) {
       await BotPending.deleteOne({ _id: target._id });
     }
+  }
+
+  if (guesses.length) {
+    let anyDone = false;
+    for (const action of guesses) {
+      const out = await executeAction(action, { team, requesterId: authorId, messageId: msg._id, needsReview: true, now: ref });
+      addResult(state, out);
+      if (out.status === 'done') anyDone = true;
+    }
+    if (anyDone && !ai.reply) state.notes.add(group ? replies.agent.guessedGroup : replies.agent.guessed);
   }
 
   for (const [i, item] of askList.entries()) {
@@ -425,6 +596,12 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
       now,
     });
     state.question = questionOf(pending);
+  }
+
+  // A explicação da IA (palpite, desculpa, o que corrigiu), antes das consultas.
+  if (ai.reply && (state.done || state.question || state.handled || guesses.length)) {
+    const written = checkedReply(ai.reply, sources);
+    if (written && !state.question) state.answers.push(written);
   }
 
   // Consultas por último: "marca X e me diz o que mais tem" já vê o X.
@@ -513,6 +690,10 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
   };
   msg.outcome = out.outcome;
   msg.reason = out.reason || null;
+  // Aprender com os erros (robo-autonomo): o que falhou vai para a revisão.
+  // No grupo, conversa que não era com o robô não é falha.
+  const chatter = group && out.outcome === 'not_understood' && GROUP_CHATTER.includes(out.reason);
+  if (['not_understood', 'error'].includes(out.outcome) && !chatter && !msg.learn) msg.learn = { kind: 'failed', at: now };
   msg.reply = out.reply;
   msg.question = out.question ? out.question.text : null;
   msg.pending = out.question ? out.question.id : null;
@@ -521,4 +702,4 @@ async function receive({ source = 'app', team, authorId, text, clientId, replyTo
   return result;
 }
 
-module.exports = { receive, MAX_TEXT, AI_TIMEOUT_MS, CONFIDENCE_BANDS, NEVER_BY_GUESS, parseScope };
+module.exports = { receive, MAX_TEXT, AI_TIMEOUT_MS, CONFIDENCE_BANDS, NEVER_BY_GUESS, ASK_WHEN_GUESSING, parseScope, aimedAtBot };

@@ -12,7 +12,10 @@ const replies = require('./replies');
 
 // Devolve { status, changes, refusals }: status 'undone', 'needsConfirmation',
 // 'refused' ou 'notFound' (mensagem que não existe ou de outro casal).
-async function undo({ team, userId, messageId, confirm = false, now = new Date() }) {
+// `quiet` (robo-autonomo): o robô desfaz para corrigir, e a resposta dele já
+// conta o que mudou; não fala de novo na conversa. `correctedBy`: a mensagem
+// que corrigiu (a desfeita vira item de revisão "corrigida", não "desfeita").
+async function undo({ team, userId, messageId, confirm = false, quiet = false, correctedBy = null, now = new Date() }) {
   const msg = mongoose.isValidObjectId(messageId) ? await BotMessage.findOne({ _id: messageId, team }) : null;
   if (!msg) return { status: 'notFound', changes: [], refusals: [] };
 
@@ -49,8 +52,10 @@ async function undo({ team, userId, messageId, confirm = false, now = new Date()
   if (undone) {
     msg.undoneAt = now;
     msg.undoneBy = userId;
+    // Aprender com os erros (robo-autonomo): a mensagem desfeita vai para a revisão.
+    msg.learn = correctedBy ? { kind: 'corrected', at: now, by: correctedBy } : { kind: 'undone', at: now };
     await msg.save();
-    await announce({ team, text: replies.undone(changes.length ? changes : ['nada mudou']) });
+    if (!quiet) await announce({ team, text: replies.undone(changes.length ? changes : ['nada mudou']) });
   }
   return { status: undone ? 'undone' : 'refused', changes, refusals };
 }

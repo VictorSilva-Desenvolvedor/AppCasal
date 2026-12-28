@@ -162,6 +162,14 @@ async function respond({ team, msg, result, botMessage, heard = null }) {
   }
 }
 
+// Valores de dinheiro escondidos no grupo: basta um dos dois ter ligado a
+// opção (mesma regra do resumo da manhã).
+async function hidesGroupValues(link) {
+  const { hidesValues } = require('../notify/sources/bills');
+  const users = (link.members || []).map((m) => m.user);
+  return (await Promise.all(users.map((u) => hidesValues(u)))).some(Boolean);
+}
+
 // A pergunta do robô citada na resposta: a mensagem a que ela pertence.
 async function repliedMessage(team, replyToId) {
   if (!replyToId) return null;
@@ -237,8 +245,13 @@ async function handleText({ team, link, msg, authorId, at, fromAudio = false }) 
   if (isUndo(msg.text)) return handleUndo({ team, msg, authorId, at });
   const { receive } = require('../bot/receive');
 
-  const quoted = await repliedMessage(team, msg.replyToId);
-  const replyTo = quoted && quoted.pending ? String(quoted._id) : null;
+  // A mensagem marcada (robo-autonomo): a linha do robô leva à mensagem a que
+  // ela respondeu; a mensagem de uma pessoa, a ela mesma. A pergunta em aberto
+  // continua sendo respondida pelo caminho de sempre.
+  const quotedBot = await repliedMessage(team, msg.replyToId);
+  const quotedPerson = !quotedBot && msg.replyToId ? await BotMessage.findOne({ team, source: 'whatsapp', clientId: msg.replyToId }).select('_id') : null;
+  const quoted = quotedBot || quotedPerson;
+  const replyTo = quoted ? String(quoted._id) : null;
 
   const result = await receive({
     source: 'whatsapp',
@@ -248,7 +261,12 @@ async function handleText({ team, link, msg, authorId, at, fromAudio = false }) 
     clientId: msg.id,
     replyTo,
     sentAt: msg.sentAt,
-    group: { questionsAllowed: await questionsAllowed(team, at) },
+    group: {
+      questionsAllowed: await questionsAllowed(team, at),
+      quotedPart: quotedBot ? 'bot' : quotedPerson ? 'person' : null,
+      robotName: link.robotName || '',
+      hideValues: await hidesGroupValues(link),
+    },
     now: at,
   });
   if (fromAudio) await BotMessage.updateOne({ _id: result.messageId }, { fromAudio: true });

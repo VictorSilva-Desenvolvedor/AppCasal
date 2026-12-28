@@ -380,6 +380,20 @@ function undone(changes) {
   return `Desfeito: ${changes.join('; ')}.`;
 }
 
+// Frases do robô autônomo (robo-autonomo).
+const agent = {
+  // Palpite do plano B: gravado com "confira" e com Desfazer.
+  guessed: 'Fiz pelo meu palpite e marquei para conferir; se não for isso, toque em Desfazer.',
+  guessedGroup: 'Fiz pelo meu palpite; se não for isso, responda "desfaz".',
+  // O robô desfez uma mensagem para corrigir.
+  undid: (changes) => `Desfiz: ${changes.length ? changes.join('; ') : 'nada mudou'}.`,
+  undoRefused: (reason) => `Não deu para desfazer: ${lower(reason || 'já tinha sido desfeito')}.`,
+  // A resposta da IA trouxe número que não saiu dos dados.
+  unverified: 'Não consegui conferir esses números agora. Dá uma olhada direto no app.',
+  // A IA consultou até o limite e não chegou a uma resposta.
+  gaveUp: 'Procurei, mas não consegui chegar a uma resposta. Pode me dizer de outro jeito?',
+};
+
 module.exports = {
   money,
   fullDate,
@@ -394,6 +408,7 @@ module.exports = {
   refusal,
   pending,
   undone,
+  agent,
   help,
   looksLikeRequest,
   answer,

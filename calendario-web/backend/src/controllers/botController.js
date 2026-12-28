@@ -4,9 +4,12 @@ const { receive } = require('../services/bot/receive');
 const { undo } = require('../services/bot/undo');
 const { listConversation, reviewAction } = require('../services/bot/conversation');
 const { readUsage } = require('../services/bot/usage');
+const { listMemory, deleteMemory, listLearning } = require('../services/bot/memory');
 const { todayKeyInTimezone } = require('../utils/dayKey');
 
 // POST /api/bot/message { text, clientId, replyTo? }
+// replyTo: a pergunta em aberto (BotPending) ou qualquer mensagem da conversa
+// (BotMessage), que entra no contexto como "mensagem marcada" (robo-autonomo).
 async function postMessage(req, res) {
   const { text, clientId, replyTo } = req.body || {};
   const result = await receive({
@@ -51,4 +54,22 @@ async function getUsage(req, res) {
   res.json(await readUsage({ team: req.userTeam, month }));
 }
 
-module.exports = { postMessage, getConversation, postUndo, postReview, getUsage };
+// GET /api/bot/memory — o que o robô aprendeu sobre o casal (robo-autonomo).
+async function getMemory(req, res) {
+  res.json(await listMemory({ team: req.userTeam }));
+}
+
+// DELETE /api/bot/memory/:id — apaga uma anotação.
+async function removeMemory(req, res) {
+  const removed = await deleteMemory({ team: req.userTeam, id: req.params.id });
+  if (!removed) return res.status(404).json({ message: 'Anotação não encontrada' });
+  return res.status(204).end();
+}
+
+// GET /api/bot/learning?limit=50 — mensagens que falharam, foram desfeitas ou
+// corrigidas, para revisar e virar frase de teste.
+async function getLearning(req, res) {
+  res.json(await listLearning({ team: req.userTeam, limit: req.query.limit }));
+}
+
+module.exports = { postMessage, getConversation, postUndo, postReview, getUsage, getMemory, removeMemory, getLearning };
