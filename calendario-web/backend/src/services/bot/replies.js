@@ -132,8 +132,12 @@ const done = {
     if (finance === 'fechado') return `${base} O mês está fechado no Financeiro, então lá não mudou nada.`;
     return base;
   },
-  createFinanceEntry({ description, amount, date, today, payerName }) {
+  createFinanceEntry({ description, amount, date, today, payerName, income = false }) {
     const when = date === today ? 'hoje' : `em ${shortDate(date)}`;
+    if (income) {
+      const state = date > today ? 'a receber' : 'recebido';
+      return `Anotei o ganho ${description}: ${money(amount)}, ${when}, ${state} por ${payerName || 'você'}.`;
+    }
     return `Anotei o gasto ${description}: ${money(amount)}, ${when}, pago por ${payerName || 'você'}.`;
   },
   saveWatchlistItem({ title, mediaType }) {

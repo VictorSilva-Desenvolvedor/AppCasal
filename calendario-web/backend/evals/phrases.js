@@ -518,6 +518,19 @@ const completas = [
     expect: { decision: 'refuse' },
     note: 'Google, Drive e WhatsApp ficam fora do robô (decisão do dono)',
   },
+  // Ganho (receita), pedido do usuário de 27/12/2026: o formato da mensagem que o robô recusou (valor fictício).
+  {
+    n: 86, text: 'Lançamentos \nMês: janeiro\nGanho\n\nNome: salario\n\n2,450,00', from: 'maria', group: 'A',
+    expect: {
+      decision: 'do',
+      actions: [{ type: 'createFinanceEntry', entryType: 'receita', description: 'Salário', titleWord: 'salario', amount: 2450, date: '2027-01-01', paidAmount: 0 }],
+    },
+    note: 'janeiro ainda vai chegar: fica a receber',
+  },
+  {
+    n: 87, text: 'recebi 200 de pix do freela', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'createFinanceEntry', entryType: 'receita', description: 'Freela', amount: 200, date: '2026-12-17' }] },
+  },
 ];
 
 module.exports = [

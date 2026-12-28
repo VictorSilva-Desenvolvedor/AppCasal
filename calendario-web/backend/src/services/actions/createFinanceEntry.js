@@ -99,17 +99,20 @@ async function createFinanceEntry(actor, input = {}, { now = new Date() } = {}) 
 
 module.exports = { createFinanceEntry, ENTRY_POPULATE };
 
-// A forma do gasto dito no chat: despesa de hoje (dia de São Paulo), já paga,
-// por quem escreveu (ou por quem a mensagem disse), sem divisão com o par.
-function expenseFromChat({ description, amount, category = null, paidBy = null, date = null }, { now = new Date() } = {}) {
+// A forma do lançamento dito no chat: despesa (ou receita, 27/12/2026) de hoje
+// (dia de São Paulo), por quem escreveu (ou por quem a mensagem disse), sem
+// divisão com o par. Já pago, a não ser a receita de um dia que ainda vem
+// ("salário de janeiro"): essa fica a receber.
+function expenseFromChat({ description, amount, category = null, paidBy = null, date = null, type = 'despesa' }, { now = new Date() } = {}) {
+  const day = date || dayKeyFromDate(now);
   return {
-    type: 'despesa',
+    type: type === 'receita' ? 'receita' : 'despesa',
     description,
     amount,
     category,
-    date: date || dayKeyFromDate(now),
+    date: day,
     paidBy,
-    paid: true,
+    paid: type === 'receita' ? day <= dayKeyFromDate(now) : true,
   };
 }
 

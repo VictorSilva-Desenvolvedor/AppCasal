@@ -76,12 +76,13 @@ const RESTANTES = {
           category: a.ids.categoryId || null,
           paidBy: a.ids.paidByUserId || requesterId,
           date,
+          type: a.entryType,
         })
       );
       const payer = a.ids.paidByUserId && a.ids.paidByUserId !== requesterId ? nameOf(a.ids.paidByUserId) : null;
       return {
         botAction,
-        line: replies.done.createFinanceEntry({ description: entry.description, amount: entry.amount, date, today, payerName: payer }),
+        line: replies.done.createFinanceEntry({ description: entry.description, amount: entry.amount, date, today, payerName: payer, income: entry.type === 'receita' }),
       };
     },
   },

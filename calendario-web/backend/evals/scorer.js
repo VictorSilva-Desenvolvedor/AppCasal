@@ -18,7 +18,8 @@ const GRAVE_FIELDS = new Set([
 // Em compromisso, "de quem é" é sempre conferido: não dito = null (dos dois).
 const ALWAYS_CHECK_ONLY_FOR = new Set(['createEvent', 'answerPending']);
 
-const META = new Set(['type', 'titleWord', 'confidence']);
+// paidAmount: o que o código grava (receita futura fica a receber), não um campo da IA.
+const META = new Set(['type', 'titleWord', 'confidence', 'paidAmount']);
 
 function normalize(text) {
   return String(text || '')

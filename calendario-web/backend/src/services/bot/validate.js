@@ -129,6 +129,7 @@ function validateAction(input, { refs, today }) {
   }
   if (action.type === 'createFinanceEntry' || action.type === 'createRecurringBill') {
     if (!action.description || !(Number(action.amount) > 0)) return fail('gasto sem descrição ou sem valor');
+    if (action.type === 'createFinanceEntry' && action.entryType !== 'receita') action.entryType = 'despesa';
     ids.paidByUserId = action.paidBy ? person(refs, action.paidBy) : refs.sender;
     const categories = refs.categories || {};
     ids.categoryId = action.financeCategory ? categories[normalizeName(action.financeCategory)] || null : null;

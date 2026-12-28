@@ -222,9 +222,9 @@ async function expectDone(a, phrase) {
   } else if (a.type === 'saveWatchlistItem') {
     expect(await WatchlistItem.findOne({ title: a.title, type: a.mediaType })).not.toBeNull();
   } else if (a.type === 'createFinanceEntry') {
-    const entry = await FinanceEntry.findOne({ description: a.description, amount: a.amount });
+    const entry = await FinanceEntry.findOne({ amount: a.amount, ...(a.entryType ? { type: a.entryType } : { description: a.description }) });
     expect(entry).not.toBeNull();
-    expect(entry.paidAmount).toBe(a.amount);
+    expect(entry.paidAmount).toBe(a.paidAmount ?? a.amount);
     if (a.date) expect(entry.date.toISOString().slice(0, 10)).toBe(a.date);
   } else if (a.type === 'updateEvent') {
     const event = await Event.findById(byScenarioId[a.itemId]._id);

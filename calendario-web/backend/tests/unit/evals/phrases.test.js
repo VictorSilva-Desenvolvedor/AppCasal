@@ -58,6 +58,8 @@ function fieldOk(field, value, phrase) {
       return RECURRENCES.includes(value);
     case 'daysOfWeek':
       return Array.isArray(value) && value.every((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+    case 'entryType':
+      return ['despesa', 'receita'].includes(value);
     case 'taskKind':
       return TASK_KINDS.includes(value);
     case 'period':
@@ -115,7 +117,8 @@ function checkAction(action, phrase) {
   expect({ where, known: Boolean(spec) }).toEqual({ where, known: true });
 
   for (const [field, raw] of Object.entries(action)) {
-    if (field === 'type' || field === 'titleWord') continue;
+    // paidAmount: o que o código grava (receita futura fica a receber), não um campo da IA.
+    if (field === 'type' || field === 'titleWord' || field === 'paidAmount') continue;
     expect({ where, field, allowed: spec.fields.includes(field) }).toEqual({ where, field, allowed: true });
     for (const value of values(raw)) {
       expect({ where, field, value, ok: fieldOk(field, value, phrase) }).toEqual({ where, field, value, ok: true });

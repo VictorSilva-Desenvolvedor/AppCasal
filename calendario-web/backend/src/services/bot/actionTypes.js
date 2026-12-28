@@ -26,7 +26,9 @@ const ACTION_TYPES = {
   saveWatchlistItem: { label: 'salvar filme', fields: ['title', 'mediaType'] },
   createFinanceEntry: {
     label: 'lançar gasto',
-    fields: ['description', 'amount', 'paidBy', 'date', 'financeCategory'],
+    // entryType: "despesa" (gasto, o padrão) ou "receita" (ganho: salário,
+    // pix recebido). Pedido do usuário de 27/12/2026.
+    fields: ['description', 'amount', 'paidBy', 'date', 'financeCategory', 'entryType'],
   },
   // onlyFor: a pessoa ("é só meu") ou "casal" ("é dos dois").
   updateEvent: { label: 'corrigir compromisso', fields: ['itemId', 'title', 'date', 'time', 'onlyFor'] },
@@ -110,6 +112,7 @@ const TASK_KINDS = ['diaria', 'semanal', 'mensal', 'unica'];
 const PERIODS = ['manha', 'tarde', 'noite', 'dia-todo'];
 const CATEGORIES = ['trabalho', 'pessoal', 'saude', 'aniversario', 'financeiro', 'outro'];
 const MEDIA_TYPES = ['filme', 'serie', 'jogo'];
+const ENTRY_TYPES = ['despesa', 'receita'];
 // Mesma lista de models/EmotionEntry.js (copiada para o formato da IA não
 // precisar carregar o mongoose; o teste de frases confere que batem).
 const EMOTIONS = [
@@ -142,6 +145,7 @@ const ALL_FIELDS = [
   'intensity',
   'months',
   'financeCategory',
+  'entryType',
   'subject',
   'range',
   'until',
@@ -167,6 +171,7 @@ module.exports = {
   PERIODS,
   CATEGORIES,
   MEDIA_TYPES,
+  ENTRY_TYPES,
   EMOTIONS,
   ALL_FIELDS,
   QUERY_SUBJECTS,

@@ -50,7 +50,7 @@ TIPOS DE AÇÃO (campo "type"). Preencha só os campos do tipo; os outros vão c
 - answerPending (responder a pergunta em aberto): itemId (o id da pergunta) e os campos do rascunho já completos com a resposta (title, date, time, recurrence, daysOfWeek, category, onlyFor).
 - payVehiclePayment (pagar parcela de veículo): itemId (a parcela, ou o veículo quando não diz qual parcela; sem dizer o veículo e havendo mais de um, itemId null).
 - saveWatchlistItem (salvar filme, série ou jogo para ver): title, mediaType.
-- createFinanceEntry (lançar um gasto avulso já feito): description, amount, paidBy, date, financeCategory.
+- createFinanceEntry (lançar um gasto avulso já feito, ou um ganho: salário, pix ou dinheiro recebido, venda): description, amount, paidBy (quem pagou o gasto ou quem recebeu o ganho), date, financeCategory, entryType ("receita" para ganho; "despesa" ou null para gasto). Ganho dito só com o mês ("salário de janeiro") é date no dia 1 desse mês; mês sem ano é o próximo com esse nome a partir de hoje (em dezembro, "janeiro" é o do ano que vem). Valor escrito "2,450,00" ou "2.450,00" é 2450.
 - createRecurringBill (criar uma conta a pagar que se repete todo mês por um tempo, como uma assinatura ou mensalidade): description, amount (valor de cada mês), date (primeiro vencimento; hoje, se não disser), months (quantos meses), financeCategory.
 - payFinanceEntry (pagar uma conta que já existe em "Contas em aberto"): itemId.
 - createHabit (hábito sem hora: algo que a pessoa quer fazer todo dia ou em dias da semana, sem horário marcado, como "tomar vitamina todo dia"): title, daysOfWeek (vazio = todo dia), owner ("casal" quando é dos dois).
