@@ -478,6 +478,10 @@ async function handle({ msg, team, authorId, text, replyTo, now, ref = now, grou
     return finish(state);
   }
   if (loop.exhausted) return notUnderstood('a IA consultou até o limite', group ? null : replies.agent.gaveUp);
+  // Consultou e não respondeu: no app, nunca fica sem resposta.
+  if (ai.decision === 'ignore' && loop.lookups.length && !group && !ai.reply) {
+    return notUnderstood('a IA consultou e não respondeu', replies.agent.gaveUp);
+  }
   if (ai.decision === 'ignore') {
     // A IA só escreve "reply" ao ignorar quando o compromisso já existe.
     if (!ai.reply) return notUnderstood('a IA não viu nada para anotar', helpFor(text, group));

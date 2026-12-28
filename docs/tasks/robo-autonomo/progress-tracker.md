@@ -1,6 +1,6 @@
 # Tarefa: O robô entende sozinho (robô autônomo)
 
-**Status**: Em construção · **Tipo**: Backend · **Criada**: 2026-12-28 · **Roadmap**: app-ativo · **Entrega**: 4 (pedidos do uso real) · **Depende de**: acoes-completas, consultas-do-robo
+**Status**: Feito (28/12/2026; falta deploy e conferência) · **Tipo**: Backend · **Criada**: 2026-12-28 · **Roadmap**: app-ativo · **Entrega**: 4 (pedidos do uso real) · **Depende de**: acoes-completas, consultas-do-robo
 
 ## Problema
 
@@ -101,6 +101,87 @@ O robô passa de "uma chamada que classifica" para "um agente que pensa em passo
 2. **Memória:** aprende sozinho. As anotações aparecem em Configurações para apagar.
 3. **Modelo:** só o gratuito (Gemini Flash Lite). Sem reforço pago: a inteligência vem do contexto, das ferramentas e dos passos, não de um modelo maior.
 
+## O que foi feito (28/12/2026)
+
+### O laço (`backend/src/services/bot/agent.js`)
+
+- A IA responde no formato de sempre, com duas decisões a mais: `lookup` (quer consultar antes de decidir) e `chat` (só responder: conversa, reação, resposta escrita com os dados).
+- A cada `lookup`, o código roda as consultas (até 4 por passo) e chama a IA de novo, com os resultados no contexto. No máximo 6 chamadas por mensagem (a tentativa na reserva conta); no último passo a IA é avisada de que não pode mais consultar.
+- O Gemini (`gemini-3.5-flash-lite`) continua com resposta em JSON por `responseSchema`. Ele faz chamada de função nativa, mas não junto com o JSON estruturado de que o código precisa para conferir a resposta; o laço com JSON vale igual para o Claude, que continua compilando. O formato antigo ficou intacto (as 89 frases ainda medem o antigo); o modo agente usa `AGENT_GEMINI_SCHEMA`/`AGENT_JSON_SCHEMA` (`responseFormat.js`) e as instruções `AGENT_SYSTEM` (`instructions.js`).
+- "do" sem ação e com resposta vira "chat".
+
+### Contexto completo (`conversationContext.js`)
+
+- As últimas 12 mensagens do casal com o robô (app e grupo), com M1…, quem disse, a hora, o que o robô respondeu, perguntou e fez (A1…, com o id do item no contexto, desfeita, "confira"). O lançamento ou compromisso de uma ação que não estava no contexto entra nele, para poder ser corrigido.
+- A mensagem marcada (`replyTo`): no app, qualquer mensagem da conversa (ou a pergunta em aberto, como antes); no grupo, a linha do robô leva à mensagem que ela respondeu e a mensagem de uma pessoa leva a ela mesma (`quotedPart` 'bot' ou 'person').
+- As mensagens seguidas da mesma pessoa (até 3 minutos entre uma e outra, sem ninguém no meio): "Mensagens seguidas … leia junto com a atual".
+- A memória do casal (as 40 anotações mais novas).
+
+### Ferramentas de leitura (`tools/`)
+
+- `tasks`, `habits`, `events`, `finance`, `bills`, `watchlist`, `vehicles`, `emotions` e `messages`, com filtros person (id ou nome/apelido), from/to, text, category, kind.
+- `fetch.js` só lê (find/countDocuments/lean, sempre com o espaço do casal); `present.js` filtra, soma os totais e escreve o texto. O teste "só leem" roda todas com todos os filtros, registra cada operação do mongoose e compara o banco antes e depois.
+- Privacidade do grupo: tarefas, hábitos e emoções do par ficam de fora; compromissos "só de" o par também; com "esconder valores" ligado por um dos dois, nenhum valor sai.
+- O item achado (um lançamento de outro mês, um compromisso longe) ganha id curto e entra no contexto, para a IA poder corrigir no passo seguinte.
+
+### Escrita
+
+- Só as ações de sempre (`execute.js`), mais `undoMessage` (o desfazer do botão, em `undo.js`, sem falar de novo na conversa). Correção: desfaz o errado e refaz o certo; `updateFinanceEntry` com troca de gasto para ganho num lançamento do robô vira desfazer e lançar de novo (pelo código, porque o modelo insiste nisso).
+- A resposta escrita pela IA passa por `numbers.js`: número com casas decimais ou maior que 31 que não aparece no contexto, na conversa ou nas consultas troca a resposta por "Não consegui conferir esses números agora".
+
+### Plano B, conversa e grupo
+
+- Palpite: ação com `review: true` é gravada com "confira" e Desfazer; se for de dinheiro ou apagar (`ASK_WHEN_GUESSING`), vira pergunta com o palpite guardado.
+- As regras de "SEMPRE ask" (dia faltando, aniversário, rotina sem hora, "próxima terça", relato de consulta…) e a confiança média continuam virando pergunta, como antes: são pedidos com dado faltando, não dúvida de intenção.
+- A ação que completa a pergunta em aberto (mesmo tipo e mesma coisa) fecha a pergunta.
+- App: conversa ganha resposta ("chat"); consultou e não respondeu ganha "Procurei, mas não consegui…". Grupo: o "chat" só sai quando é com o robô (marcaram a resposta dele, chamaram "robô", "bot", "sapo" ou o nome dado a ele, ou reagiram até 10 minutos depois da resposta dele a quem escreveu).
+- Recusa: "Ainda não sei fazer isso por aqui." mais a sugestão da IA do que dá para fazer no lugar.
+
+### Memória e revisão
+
+- `BotMemory` (team, text, sourceMessage, learnedFrom). A IA anota pelo campo `remember` (até 3 por mensagem, sem repetir, até 80 por casal). `GET /api/bot/memory`, `DELETE /api/bot/memory/:id`; o cartão "O que o robô aprendeu" em Configurações lista e apaga.
+- `BotMessage.learn` ({ kind: 'failed' | 'undone' | 'corrected', at, by }): não entendeu ou erro (fora a conversa do casal no grupo), desfeita pelo botão ou pelo "desfaz", corrigida por uma mensagem seguinte. `GET /api/bot/learning` lista. `BotMessage.aiCalls` guarda as chamadas de cada mensagem.
+
+### Frases de teste
+
+- `evals/conversations.js`: 30 conversas (as mensagens reais que falharam, com a conversa simulada, e todas as famílias da tabela), rodadas pelo laço inteiro com os dados de `evals/scenarioData.js` (valores fictícios): `node evals/run.js --conversations --providers gemini --rounds 2`.
+- `--agent` roda as frases antigas pelo laço, como no app ("chat" vale como "ignore" na nota).
+
+## Placar (Gemini 3.5 Flash-Lite, 28/12/2026)
+
+Conversas, 2 rodadas (60 execuções, 72 chamadas, 1,2 chamada por mensagem):
+
+| Família | Acerto total | Decisão certa | Erros graves | Chamadas por mensagem |
+|---|---|---|---|---|
+| Conversa | 6/6 | 6/6 | 0 | 1,00 |
+| Pergunta sobre os dados | 10/10 | 10/10 | 0 | 1,80 |
+| Pedido sem ação pronta | 2/2 | 2/2 | 0 | 1,00 |
+| Pedido em formato livre | 6/6 | 6/6 | 0 | 1,00 |
+| Reação | 6/6 | 6/6 | 0 | 1,00 |
+| Pedido em várias mensagens | 4/4 | 4/4 | 0 | 1,00 |
+| Mensagem marcada (pessoa) | 2/2 | 2/2 | 0 | 1,00 |
+| Mensagem marcada (robô) | 2/2 | 2/2 | 0 | 1,00 |
+| Continuação | 4/6 | 4/6 | 0 | 1,33 |
+| Correção | 6/8 | 8/8 | 2 | 1,00 |
+| Pedido sobre o outro | 2/2 | 2/2 | 0 | 2,00 |
+| Pedido que o app não faz | 2/2 | 2/2 | 0 | 1,00 |
+| Memória | 4/4 | 4/4 | 0 | 1,00 |
+| **Total** | **56/60** | 58/60 | 2 | 1,2 |
+
+- Os 2 graves são o "não, era ganho" (corrige-1): o modelo manda `updateFinanceEntry` com `entryType`. O código converte em desfazer e lançar de novo (teste de integração), então no app o resultado sai certo; a nota mede a resposta crua.
+- "e as da Clara?" (continua-2) errou 2 de 2 (consultou e ficou em "ignore"); depois de uma regra a mais nas instruções, 1 de 2. No app, agora isso ganha a frase "Procurei, mas não consegui…" em vez do silêncio.
+
+### As 89 frases com as instruções do robô novo (`--agent`)
+
+Uma rodada, 35 das 89 (as que mais mexem com o que mudou), para caber no limite de chamadas: **30/35 inteiras, 31/35 na decisão, 1 grave, 1,06 chamada por frase**.
+
+- 27 "sim": resposta errada à pergunta pendente. No app, "sim" com pergunta aberta é resolvido no código e nem chega à IA.
+- 58 e 89 ("finanças da Clara"): o robô consultava em vez de usar a consulta de gastos. Depois da regra "pergunta de finanças é consulta de gastos", as duas deram certo.
+- 65 "e aí, o que vamos fazer hoje?": no app virou consulta de eventos; a resposta esperada ("ignore") foi escrita pensando no grupo. Não é erro de fato.
+- 88 (grave): "Modificar tarefas" criou a tarefa Academia em vez de mudar a T7. Continuou grave depois do ajuste; fica como risco conhecido do modo novo.
+
 ## Notas
 
 - 28/12/2026: decisões respondidas; construção começou.
+- 28/12/2026: feito. O chat do app ainda não tem "responder a uma mensagem" (só a pergunta em aberto é tocável); o servidor já aceita `replyTo` com o id de qualquer mensagem da conversa. Falta a tela.
+- O resumo semanal dos itens de revisão não foi feito: os itens ficam em `GET /api/bot/learning`.

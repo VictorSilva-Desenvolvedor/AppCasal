@@ -278,6 +278,14 @@ As demais respostas da segunda rodada estão em
       semana"), corrige gasto, marca filme como visto, anota km e manutenção e muda avisos e
       aparência; tudo com Desfazer
       depends-on: [acoes-restantes, consultas-do-robo]
+- [x] **robo-autonomo** (28/12/2026; falta deploy e conferência) — o robô deixa de ser um
+      classificador de uma chamada e pensa em passos: vê a conversa recente, a mensagem marcada
+      (de quem for), as mensagens seguidas da mesma pessoa e a memória do casal; consulta os
+      dados com ferramentas só de leitura antes de decidir; corrige ("não, era ganho") com
+      desfazer e refazer; responde reação e conversa; na dúvida faz o palpite com "confira" e
+      Desfazer (pergunta antes só se apaga ou mexe em dinheiro); aprende sozinho (anotações em
+      Configurações) e guarda o que falhou para revisão
+      depends-on: [acoes-completas, consultas-do-robo]
 
 ### Extra — no fim, depois de todas as entregas
 
@@ -326,6 +334,7 @@ pode responder, com o valor provisório que cada plano assumiu, em
 | 3 | whatsapp-na-vps | 19 | [plano](../../tasks/whatsapp-na-vps/progress-tracker.md) |
 | 4 | consultas-do-robo | 16 | [plano](../../tasks/consultas-do-robo/progress-tracker.md) |
 | 4 | acoes-completas | — | [plano](../../tasks/acoes-completas/progress-tracker.md) |
+| 4 | robo-autonomo | — | [plano](../../tasks/robo-autonomo/progress-tracker.md) |
 
 Dependências descobertas ao planejar, além das listadas nas tarefas acima:
 
