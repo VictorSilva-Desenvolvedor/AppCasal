@@ -636,6 +636,15 @@ function getChecklist({ lista, periodo } = {}) {
   return request(`/checklist?${query}`);
 }
 
+// A memória do robô (robo-autonomo): o que ele aprendeu sobre o casal.
+function getBotMemory() {
+  return request('/bot/memory');
+}
+
+function deleteBotMemory(id) {
+  return request(`/bot/memory/${id}`, { method: 'DELETE' });
+}
+
 function getBotUsage(month) {
   return request(`/bot/usage${month ? `?month=${encodeURIComponent(month)}` : ''}`);
 }
@@ -834,6 +843,8 @@ export const api = {
   undoBotMessage,
   confirmBotReview,
   getBotUsage,
+  getBotMemory,
+  deleteBotMemory,
   markChecklistItem,
   getChecklist,
   getVehicles,

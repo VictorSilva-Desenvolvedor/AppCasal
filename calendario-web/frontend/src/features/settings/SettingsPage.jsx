@@ -8,6 +8,7 @@ import { api } from '../../services/api.js';
 import { settingsSummary } from './avisosUtils.js';
 import { PreferencesForm } from './PreferencesForm.jsx';
 import { AiUsageCard } from './AiUsageCard.jsx';
+import { BotMemoryCard } from './BotMemoryCard.jsx';
 import { GoogleCalendarCard } from './GoogleCalendarCard.jsx';
 import { DriveExportCard } from './DriveExportCard.jsx';
 import { WhatsappCard } from './WhatsappCard.jsx';
@@ -112,6 +113,7 @@ export function SettingsPage() {
       <GoogleCalendarCard />
       <DriveExportCard />
       <WhatsappCard />
+      <BotMemoryCard />
       <AiUsageCard />
       <div className="card settings-form">
         <Link to="/app/configuracoes/atividades" className="settings-link">
