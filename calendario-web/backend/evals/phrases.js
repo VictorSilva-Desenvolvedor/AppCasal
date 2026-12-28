@@ -531,6 +531,26 @@ const completas = [
     n: 87, text: 'recebi 200 de pix do freela', from: 'victor', group: 'A',
     expect: { decision: 'do', actions: [{ type: 'createFinanceEntry', entryType: 'receita', description: 'Freela', amount: 200, date: '2026-12-17' }] },
   },
+  // Lista de tarefas por período, pedido do usuário de 28/12/2026 (o formato da mensagem que o robô recusou).
+  {
+    n: 88,
+    text: 'Modificar tarefas \n\nPela manhã\n\nEscovar os dentes\nAcademia\n\nPela tarde\n\nBeber água\n\nA noite\n\nEscova os dentes\nDesejar uma boa noite para meu amor',
+    from: 'victor', group: 'A',
+    expect: {
+      decision: 'do',
+      actions: [
+        { type: 'updateTask', itemId: 'T7', period: 'manha' },
+        { type: 'createTask', title: 'Beber água', titleWord: 'agua', taskKind: 'diaria', period: 'tarde', owner: 'victor' },
+        { type: 'createTask', title: 'Desejar uma boa noite para meu amor', titleWord: 'boa noite', taskKind: 'diaria', period: 'noite', owner: 'victor' },
+      ],
+      // Escovar os dentes já está igual: a IA pode mandar corrigir, e o código responde "já estava assim".
+      optional: [
+        { type: 'updateTask', itemId: 'T1', period: 'manha' },
+        { type: 'updateTask', itemId: 'T9', period: 'noite' },
+      ],
+    },
+    note: 'escovar os dentes (manhã e noite) já está igual: a IA manda corrigir e o código responde "já estava assim"',
+  },
 ];
 
 module.exports = [

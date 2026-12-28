@@ -113,6 +113,10 @@ const done = {
     }
     return `Marquei ${title} para ${whenLabel(date, time)}.`;
   },
+  // Lista de tarefas por período: a que já existia só mudou de período.
+  taskMoved({ title, period }) {
+    return period === 'dia-todo' ? `Passei ${title} para o dia todo.` : `Passei ${title} para a ${PERIOD_WORDS[period] || period}.`;
+  },
   createTask({ title, ownerName }) {
     return `Anotei a tarefa ${title} na ${ownerName ? `lista de ${ownerName}` : 'sua lista'}.`;
   },
@@ -199,6 +203,8 @@ function question({ missing = [], draft = {}, aiQuestion = null }) {
 const refusal = {
   notYet: (label) => `Ainda não faço isso por aqui (${label}).`,
   unknown: 'Ainda não sei fazer isso por aqui.',
+  taskAlreadyThere: (title) => `${title} já está na lista, do mesmo jeito.`,
+  taskUnchanged: (title) => `${title} já estava assim.`,
   habitScreen: (name) => `O hábito ${name} eu ainda não marco por aqui; marque na tela de Hábitos.`,
   alreadyExists: ({ title, date, time }) => `${title} já está marcado para ${whenLabel(date, time)}.`,
   alreadyHandled: 'Isso já está anotado.',

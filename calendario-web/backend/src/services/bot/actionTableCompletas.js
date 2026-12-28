@@ -33,6 +33,19 @@ async function pauseRoutine(actor, a, { today }) {
 
 const COMPLETAS = {
   updateTask: {
+    // Nada muda de verdade (a lista de tarefas por período repete o que já
+    // está): responde que já estava assim, em vez de erro.
+    async precheck(a) {
+      const TaskItem = require('../../models/TaskItem');
+      const task = await TaskItem.findById(a.ids.itemId).select('title kind period belongsTo').lean();
+      if (!task) return null;
+      const same =
+        (!a.title || a.title.trim() === task.title) &&
+        (!a.taskKind || a.taskKind === task.kind) &&
+        (!a.period || a.period === (task.period || 'dia-todo')) &&
+        (!a.ids.ownerUserId || String(a.ids.ownerUserId) === String(task.belongsTo));
+      return same ? replies.refusal.taskUnchanged(task.title) : null;
+    },
     async run(actor, a, { requesterId, nameOf }) {
       const changes = {};
       if (a.title) changes.title = a.title;

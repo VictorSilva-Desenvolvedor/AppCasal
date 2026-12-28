@@ -86,6 +86,31 @@ const habit = (extra = {}) =>
   Habit.create({ name: 'Academia', type: 'individual', owner: victor._id, createdBy: victor._id, team: 'principal', ...extra });
 
 describe('tarefas', () => {
+  // Lista de tarefas por período (28/12/2026): nada repetido, nada de erro.
+  test('lista por período: a que já existe muda de período, a igual fica, a nova entra', async () => {
+    const louca = await task();
+    await task({ title: 'Escovar os dentes', period: 'manha' });
+    aiReturns(({ context }) => ({
+      actions: [
+        action('createTask', { title: 'lavar louça', taskKind: 'diaria', period: 'tarde', owner: 'victor' }),
+        action('createTask', { title: 'Escovar os dentes', taskKind: 'diaria', period: 'manha', owner: 'victor' }),
+        action('updateTask', { itemId: idIn(context.tasks, (x) => x.title === 'Escovar os dentes'), period: 'manha' }),
+        action('createTask', { title: 'Beber água', taskKind: 'diaria', period: 'tarde', owner: 'victor' }),
+      ],
+    }));
+
+    const out = await send('Modificar tarefas\n\nPela manhã\nEscovar os dentes\n\nPela tarde\nLavar louça\nBeber água');
+
+    expect(out.outcome).toBe('done');
+    expect(out.reply).toContain('Passei Lavar louça para a tarde.');
+    expect(out.reply).toContain('Escovar os dentes já está na lista, do mesmo jeito.');
+    expect(out.reply).toContain('Escovar os dentes já estava assim.');
+    expect((await TaskItem.findById(louca._id)).period).toBe('tarde');
+    expect(await TaskItem.countDocuments({ title: /escovar/i })).toBe(1);
+    expect(await TaskItem.countDocuments({ title: 'Beber água', period: 'tarde' })).toBe(1);
+    expect(await TaskItem.countDocuments({ title: /louça/i })).toBe(1);
+  });
+
   test('"muda a louça para de manhã": corrige, responde e o desfazer volta', async () => {
     const t = await task({ color: undefined });
     aiReturns(({ context }) => ({ actions: [action('updateTask', { itemId: idIn(context.tasks, (x) => x.title === 'Lavar louça'), period: 'manha' })] }));

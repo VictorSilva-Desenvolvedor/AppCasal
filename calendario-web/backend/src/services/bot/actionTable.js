@@ -14,6 +14,27 @@ const User = require('../../models/User');
 const { createRoutine } = require('../actions/routine');
 const replies = require('./replies');
 
+// "Escova os dentes" e "escovar os dentes!" não; "Beber água" e "beber agua" sim:
+// sem acento, caixa, pontuação e espaço sobrando.
+function titleKey(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// A tarefa com o mesmo nome na lista de quem vai ficar com a nova (fora as de rotina).
+async function sameTitleTask(team, a) {
+  if (!a.title || !a.ids || !a.ids.ownerUserId) return null;
+  const TaskItem = require('../../models/TaskItem');
+  const key = titleKey(a.title);
+  const tasks = await TaskItem.find({ team, belongsTo: a.ids.ownerUserId, routine: null }).select('title period').lean();
+  return tasks.find((t) => titleKey(t.title) === key) || null;
+}
+
 function normalizeTitle(text) {
   return String(text || '')
     .normalize('NFD')
@@ -82,8 +103,22 @@ const ACTION_TABLE = {
     },
   },
 
+  // Trava contra repetida (28/12/2026, lista de tarefas por período): se a
+  // pessoa já tem uma tarefa com o mesmo nome, não cria outra. No mesmo
+  // período, avisa que já está; noutro período, só muda o período.
   createTask: {
+    async precheck(a, { team }) {
+      const same = await sameTitleTask(team, a);
+      if (same && (!a.period || (same.period || 'dia-todo') === a.period)) return replies.refusal.taskAlreadyThere(same.title);
+      return null;
+    },
     async run(actor, a, { requesterId, nameOf }) {
+      const same = await sameTitleTask(actor.team, a);
+      if (same) {
+        const { updateTask } = require('../actions/taskEdit');
+        const { task, botAction } = await updateTask(actor, { taskId: same._id, changes: { period: a.period } });
+        return { botAction, line: replies.done.taskMoved({ title: task.title, period: task.period }) };
+      }
       const { botAction } = await createTask(actor, {
         title: a.title,
         kind: a.taskKind || 'unica',
