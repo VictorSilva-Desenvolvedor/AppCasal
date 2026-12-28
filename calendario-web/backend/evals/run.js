@@ -16,6 +16,11 @@
 //   --fallback                  liga a reserva do Gemini (segunda tentativa no
 //                               modelo de reserva); desligada por padrão, para
 //                               medir o modelo principal sozinho
+//   --agent                     roda as frases pelo laço do robô autônomo
+//                               (robo-autonomo), como no app: instruções do
+//                               modo agente, consultas liberadas, conversa vazia
+//   --conversations             roda as frases de conversa (evals/conversations.js)
+//                               em vez das frases; --only aceita os ids (real-1,…)
 // As respostas brutas de cada chamada ficam em evals/results/ (fora do git).
 const path = require('path');
 const fs = require('fs');
@@ -33,6 +38,9 @@ function parseArgs(argv) {
     write: false,
     notices: false,
     fallback: false,
+    agent: false,
+    conversations: false,
+    onlyIds: null,
     delayMs: { gemini: 4500, claude: 0 },
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -41,7 +49,12 @@ function parseArgs(argv) {
     if (arg === '--providers') opts.providers = next().split(',').map((s) => s.trim()).filter(Boolean);
     else if (arg === '--rounds') opts.rounds = Number(next());
     else if (arg === '--group') opts.group = next();
-    else if (arg === '--only') opts.only = next().split(',').map(Number);
+    else if (arg === '--only') {
+      const list = next().split(',').map((x) => x.trim()).filter(Boolean);
+      opts.only = list.map(Number).filter(Number.isFinite);
+      opts.onlyIds = list;
+    } else if (arg === '--agent') opts.agent = true;
+    else if (arg === '--conversations') opts.conversations = true;
     else if (arg === '--write') opts.write = true;
     else if (arg === '--notices') opts.notices = true;
     else if (arg === '--fallback') opts.fallback = true;
@@ -58,6 +71,31 @@ function selectPhrases(phrases, { group = 'all', only = null } = {}) {
 
 function contextFor(phrase, scenario) {
   return { ...scenario, sender: phrase.from, pending: phrase.pending || null };
+}
+
+// Robô autônomo (--agent): a frase passa pelo laço, como no chat do app, sem
+// conversa antes. No app, conversa solta ganha resposta ("chat") em vez do
+// silêncio: para a nota, "chat" vale como "ignore" (nada gravado).
+function agentInterpret(interpretFn) {
+  const { runAgent } = require('../src/services/bot/agent');
+  const { makeToolRunner } = require('../src/services/bot/tools');
+  const data = require('./scenarioData');
+  return async ({ message, context, provider, fallback }) => {
+    const ctx = { ...context, audience: 'app', conversation: [], burst: [], quoted: null, memory: [] };
+    const runLookup = makeToolRunner({
+      context: ctx,
+      audience: 'app',
+      loadRows: async (tool) => (tool === 'tasks' ? ctx.tasks.map((t) => ({ ...t, completed: false })) : data[tool] || []),
+    });
+    const loop = await runAgent({
+      message,
+      context: ctx,
+      runLookup,
+      interpretFn: (args) => interpretFn({ ...args, provider, fallback }),
+    });
+    const ai = loop.ai;
+    return { ...ai, decision: ai.decision === 'chat' ? 'ignore' : ai.decision, agentDecision: ai.decision, calls: loop.calls, lookups: loop.lookups.map((l) => l.lookup) };
+  };
 }
 
 // Mesma resposta = mesma decisão e mesmas ações (sem a confiança, em qualquer ordem).
@@ -154,6 +192,8 @@ function loadDeps() {
     interpret: interpretModule.interpret,
     ...require('./scoreboard'),
     ...require('./notices'),
+    conversationsAll: require('./conversations'),
+    ...require('./conversationRun'),
   };
 }
 
@@ -170,6 +210,10 @@ async function main(argv) {
     renderScoreboard,
     measureNotices,
     renderNotices,
+    conversationsAll,
+    runConversations,
+    summarizeConversations,
+    renderConversations,
   } = loadDeps();
 
   const notes = [];
@@ -186,6 +230,34 @@ async function main(argv) {
     return;
   }
 
+  if (opts.conversations) {
+    const conversations = conversationsAll.filter((c) => !opts.onlyIds || opts.onlyIds.includes(c.id) || opts.onlyIds.includes(c.family));
+    console.log(`${conversations.length} conversas × ${opts.rounds} rodadas × ${providers.join(', ')} (até 6 chamadas cada)`);
+    let count = 0;
+    let calls = 0;
+    const runs = await runConversations({
+      conversations,
+      providers,
+      rounds: opts.rounds,
+      interpretFn: interpret,
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+      delayMs: opts.delayMs,
+      onProgress: (r) => {
+        count += 1;
+        calls += r.calls;
+        const mark = r.error ? 'falhou' : r.score.fullOk ? 'certo' : r.score.grave ? 'GRAVE' : 'errado';
+        console.log(`[${count}] ${r.provider} r${r.round} ${r.id}: ${mark} (${r.result ? r.result.decision : 'erro'}, ${r.calls} chamada(s), total ${calls})`);
+      },
+    });
+    const resultsDir = path.join(__dirname, 'results');
+    fs.mkdirSync(resultsDir, { recursive: true });
+    const rawFile = path.join(resultsDir, `conversas-${Date.now()}.json`);
+    fs.writeFileSync(rawFile, JSON.stringify(runs, null, 2));
+    console.log(`Respostas brutas: ${rawFile}`);
+    console.log(`\n${renderConversations(summarizeConversations(runs), runs)}`);
+    return;
+  }
+
   const phrases = selectPhrases(phrasesAll, opts);
   const total = phrases.length * opts.rounds * providers.length;
   console.log(`${phrases.length} frases × ${opts.rounds} rodadas × ${providers.join(', ')} = ${total} chamadas`);
@@ -196,7 +268,7 @@ async function main(argv) {
     scenario,
     providers,
     rounds: opts.rounds,
-    interpretFn: interpret,
+    interpretFn: opts.agent ? agentInterpret(interpret) : interpret,
     delayMs: opts.delayMs,
     fallback: opts.fallback,
     onProgress: (r) => {
@@ -237,4 +309,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { runEval, parseArgs, selectPhrases, contextFor, signatureOf, loadDeps };
+module.exports = { runEval, parseArgs, selectPhrases, contextFor, signatureOf, loadDeps, agentInterpret };
