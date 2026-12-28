@@ -8,6 +8,9 @@ const userSchema = new mongoose.Schema(
     photo: { type: String, default: '' },
     whatsappNumber: { type: String, default: '', trim: true },
     includeInHabits: { type: Boolean, default: true },
+    // Fala no feminino ("Calma", "Amada") nas respostas do robô e nos avisos.
+    // Pedido do usuário de 27/12/2026; marcado à mão na conta da Maria.
+    feminine: { type: Boolean, default: false },
     // Isola dados entre o casal principal e a equipe de teste — não tem
     // relação com includeInHabits (que só controla pareamento de hábitos).
     team: { type: String, default: 'principal' },

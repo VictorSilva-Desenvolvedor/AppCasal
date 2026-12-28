@@ -22,7 +22,7 @@ const { KINDS } = require('../partnerActivity');
 const { PERIODS } = require('../timetable');
 const { plural, joinList, rotate } = require('../wording');
 const { dayKeyFromDate } = require('../../../utils/dayKey');
-const { EMOTION_LABELS, REASON_LABELS } = require('../../../constants/emotions');
+const { EMOTION_LABELS, REASON_LABELS, emotionLabelFor } = require('../../../constants/emotions');
 
 const HOUR = 60 * 60 * 1000;
 
@@ -205,13 +205,15 @@ defineType({
   load: async (job) => {
     const entry = await EmotionEntry.findById(job.itemId);
     if (!entry) return null;
-    return { entry, name: await nameOf(entry.user) };
+    const User = require('../../../models/User');
+    const author = await User.findById(entry.user).select('feminine').lean();
+    return { entry, name: await nameOf(entry.user), feminine: Boolean(author && author.feminine) };
   },
   isDone: ({ entry }, job) => entry.emotion !== job.basis.emotion,
-  build: (job, { entry, name }) => {
+  build: (job, { entry, name, feminine }) => {
     const emotion = emotionOf(entry);
     const reasons = reasonsText(entry);
-    const feeling = [`${emotion.emoji} ${emotion.label}`.trim(), ...(reasons.length ? [reasons.join(', ').toLowerCase()] : [])].join(' · ');
+    const feeling = [`${emotion.emoji} ${emotionLabelFor(entry.emotion, feminine)}`.trim(), ...(reasons.length ? [reasons.join(', ').toLowerCase()] : [])].join(' · ');
     return {
       title: `Humor da ${name} ${PERIOD_TEXT[entry.period] || 'hoje'}`,
       body: rotate(job.day || dayKeyFromDate(new Date()), [feeling, `Registrou: ${feeling}`, `Como está: ${feeling}`]),

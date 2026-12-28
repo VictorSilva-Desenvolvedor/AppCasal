@@ -44,4 +44,13 @@ const REASON_LABELS = {
   outro: 'Outro',
 };
 
-module.exports = { EMOTION_LABELS, REASON_LABELS };
+// O rótulo no feminino quando a pessoa fala assim: só os que terminam em "o"
+// mudam ("Calmo" → "Calma", "Solitário" → "Solitária"); "Feliz", "Saudade"
+// ficam como estão.
+function emotionLabelFor(emotion, feminine = false) {
+  const found = EMOTION_LABELS[emotion];
+  if (!found) return emotion;
+  return feminine && found.label.endsWith('o') ? `${found.label.slice(0, -1)}a` : found.label;
+}
+
+module.exports = { EMOTION_LABELS, REASON_LABELS, emotionLabelFor };

@@ -202,6 +202,13 @@ function emotionPeriod(a, { now, today }) {
   return PERIODS.indexOf(said) <= PERIODS.indexOf(current) ? said : current;
 }
 
+// Quem fala no feminino (User.feminine): a resposta diz "Calma", não "Calmo".
+async function speaksFeminine(userId) {
+  const User = require('../../models/User');
+  const user = await User.findById(userId).select('feminine').lean();
+  return Boolean(user && user.feminine);
+}
+
 ACTION_TABLE.createEmotionEntry = {
   async precheck(a, { requesterId, nameOf }) {
     const person = a.ids.personUserId;
@@ -222,7 +229,13 @@ ACTION_TABLE.createEmotionEntry = {
     );
     return {
       botAction,
-      line: replies.done.createEmotionEntry({ emotion: entry.emotion, day: entry.day, period: entry.period, today: ctx.today }),
+      line: replies.done.createEmotionEntry({
+        emotion: entry.emotion,
+        day: entry.day,
+        period: entry.period,
+        today: ctx.today,
+        feminine: await speaksFeminine(actor.userId),
+      }),
     };
   },
 };

@@ -253,6 +253,14 @@ describe('frases das ações da Entrega 2', () => {
 
 describe('registro de emoção', () => {
   const today = '2026-12-17';
+  test('quem fala no feminino: "Calma", "Amada"; "Feliz" não muda', () => {
+    expect(replies.done.createEmotionEntry({ emotion: 'calmo', day: today, period: 'manha', today, feminine: true })).toBe(
+      'Anotei como você está nesta manhã: 😌 Calma.'
+    );
+    expect(replies.done.createEmotionEntry({ emotion: 'solitario', day: today, period: 'manha', today, feminine: true })).toMatch(/Solitária\.$/);
+    expect(replies.done.createEmotionEntry({ emotion: 'feliz', day: today, period: 'manha', today, feminine: true })).toMatch(/Feliz\.$/);
+  });
+
   test('a faixa e o dia, com a emoção pelo rótulo das telas', () => {
     expect(replies.done.createEmotionEntry({ emotion: 'cansado', day: today, period: 'manha', today })).toBe(
       'Anotei como você está nesta manhã: 😴 Cansado.'

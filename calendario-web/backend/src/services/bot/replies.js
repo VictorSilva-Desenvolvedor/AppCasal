@@ -2,7 +2,7 @@
 // código preenche estas frases com os dados do banco. Datas e horas no
 // formato do Brasil ("terça, 22/12, às 9h").
 const { dayOfWeekFromKey, addDaysToKey } = require('../../utils/dayKey');
-const { EMOTION_LABELS } = require('../../constants/emotions');
+const { EMOTION_LABELS, emotionLabelFor } = require('../../constants/emotions');
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
@@ -69,10 +69,10 @@ function everyDays(daysOfWeek) {
 const PERIOD_WORDS = { madrugada: 'madrugada', manha: 'manhã', tarde: 'tarde', noite: 'noite' };
 const PERIOD_ARTICLE = { madrugada: 'na', manha: 'na', tarde: 'à', noite: 'à' };
 
-// "😴 Cansado" (a emoção pelo rótulo das telas).
-function emotionLabel(emotion) {
+// "😴 Cansado" (a emoção pelo rótulo das telas); "😴 Cansada" para quem fala no feminino.
+function emotionLabel(emotion, feminine = false) {
   const found = EMOTION_LABELS[emotion];
-  return found ? `${found.emoji} ${found.label}`.trim() : emotion;
+  return found ? `${found.emoji} ${emotionLabelFor(emotion, feminine)}`.trim() : emotion;
 }
 
 // "nesta manhã", "ontem à noite", "em 15/12, na madrugada".
@@ -85,8 +85,8 @@ function emotionWhen({ day, period, today }) {
 }
 
 const done = {
-  createEmotionEntry({ emotion, day, period, today }) {
-    return `Anotei como você está ${emotionWhen({ day, period, today })}: ${emotionLabel(emotion)}.`;
+  createEmotionEntry({ emotion, day, period, today, feminine = false }) {
+    return `Anotei como você está ${emotionWhen({ day, period, today })}: ${emotionLabel(emotion, feminine)}.`;
   },
   // Rotina conectada (habito-tarefa).
   createRoutine({ title, daysOfWeek, time, ownerName, both }) {

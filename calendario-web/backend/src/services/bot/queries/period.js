@@ -33,7 +33,8 @@ function fixed(range, today, date) {
     case 'day':
       return date ? { from: date, to: date } : null;
     case 'this_week':
-      return { from: today, to: sundayOf(today) };
+      // No domingo a semana só teria hoje: vale até o domingo seguinte (27/12/2026).
+      return { from: today, to: sundayOf(today) === today ? addDaysToKey(today, 7) : sundayOf(today) };
     case 'next_week': {
       const monday = addDaysToKey(sundayOf(today), 1);
       return { from: monday, to: addDaysToKey(monday, 6) };
