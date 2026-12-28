@@ -317,12 +317,26 @@ const answer = {
     );
     return `Contas e parcelas a pagar ${until}:\n${listLines(lines, 'no Financeiro')}`;
   },
-  spending({ month, year, paid, total, categories }) {
+  // Finanças do mês (28/12/2026): ganhos, gastos, saldo, maiores categorias e
+  // os lançamentos em lista.
+  spending({ month, year, paid, total, income = 0, categories, items = [], personName = null, today = null }) {
     const when = `${MONTHS[month - 1]} de ${year}`;
-    if (!total) return `Nenhuma despesa lançada em ${when}.`;
-    const head = `Gastos de ${when}: ${money(paid)} pagos de ${money(total)} lançados.`;
-    if (!categories.length) return head;
-    return `${head}\nMaiores categorias:\n${categories.map((c) => `- ${c.name}: ${money(c.total)}`).join('\n')}`;
+    const whose = personName ? ` de ${personName}` : '';
+    if (!items.length) return `Nada lançado${whose} em ${when}.`;
+    const lines = [
+      `Finanças${whose} em ${when}:`,
+      `- Ganhos: ${money(income)}`,
+      `- Gastos: ${money(total)} (${money(paid)} pagos)`,
+      `- Saldo: ${income - total < 0 ? '-' : ''}${money(Math.abs(income - total))}`,
+    ];
+    if (categories.length) lines.push('', 'Maiores gastos por categoria:', ...categories.map((c) => `- ${c.name}: ${money(c.total)}`));
+    const entries = items.map((e) => {
+      // Ganho: o app não marca recebido; o que tem data adiante fica "a receber".
+      const kind = e.income ? (today && e.day > today ? 'ganho a receber' : 'ganho') : e.paid ? 'pago' : 'a pagar';
+      return `${shortDay(e.day)} ${e.title}: ${money(e.amount)} (${kind})`;
+    });
+    lines.push('', 'Lançamentos:', listLines(entries, 'no Financeiro'));
+    return lines.join('\n');
   },
   habits({ items, day, today, personName }) {
     const when = day === today ? 'hoje' : `em ${shortDay(day)}`;

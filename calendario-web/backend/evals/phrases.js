@@ -551,6 +551,11 @@ const completas = [
     },
     note: 'escovar os dentes (manhã e noite) já está igual: a IA manda corrigir e o código responde "já estava assim"',
   },
+  // Finanças de uma pessoa, em lista: pedido do usuário de 28/12/2026.
+  {
+    n: 89, text: 'como esta as finanças da clara em janeiro ?\nfaça em lista', from: 'victor', group: 'A',
+    expect: { decision: 'do', actions: [{ type: 'query', subject: 'spending', range: 'next_month', person: 'maria' }] },
+  },
 ];
 
 module.exports = [

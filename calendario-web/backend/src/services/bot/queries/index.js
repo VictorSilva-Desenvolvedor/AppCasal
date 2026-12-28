@@ -65,7 +65,8 @@ async function answerQuery({ action, team, askerId, today, audience, now = new D
   if (!subject) return { text: replies.answer.other(readySubjects()), checklist: null };
   const { from, to } = rangeToDays({ range: action.range, date: action.date, today, subject: action.subject });
   const personId = (action.ids && action.ids.personUserId) || String(askerId);
-  const data = await subject.run({ team, askerId: String(askerId), personId, from, to, audience, today, now });
+  const personSaid = Boolean(action.ids && action.ids.personUserId);
+  const data = await subject.run({ team, askerId: String(askerId), personId, personSaid, from, to, audience, today, now });
   const text = replies.answer[action.subject]({ ...data, range: action.range, from, to, today, audience, personId, askerId: String(askerId) });
   return { text, checklist: checklistFor(action.subject, { personId, ...data }, { text, today }) };
 }

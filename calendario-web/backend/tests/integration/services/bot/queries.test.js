@@ -286,7 +286,49 @@ describe('gastos do mês (UC12)', () => {
     aiReturns({ actions: [action('query', { subject: 'spending', range: 'this_month' })] });
     const out = await send('quanto a gente gastou esse mês?');
     expect(out.reply).toBe(
-      'Gastos de dezembro de 2026: R$ 1.930,00 pagos de R$ 2.130,00 lançados.\nMaiores categorias:\n- Casa: R$ 1.700,00\n- Mercado: R$ 300,00\n- Lazer: R$ 80,00'
+      [
+        'Finanças em dezembro de 2026:',
+        '- Ganhos: R$ 5.000,00',
+        '- Gastos: R$ 2.130,00 (R$ 1.930,00 pagos)',
+        '- Saldo: R$ 2.870,00',
+        '',
+        'Maiores gastos por categoria:',
+        '- Casa: R$ 1.700,00',
+        '- Mercado: R$ 300,00',
+        '- Lazer: R$ 80,00',
+        '',
+        'Lançamentos:',
+        '- ter 01/12 Aluguel: R$ 1.500,00 (pago)',
+        '- sáb 05/12 Salário: R$ 5.000,00 (ganho)',
+        '- qui 10/12 Feira: R$ 300,00 (pago)',
+        '- ter 15/12 Remédio: R$ 50,00 (pago)',
+        '- dom 20/12 Luz: R$ 200,00 (a pagar)',
+        '- qui 31/12 Cinema: R$ 80,00 (pago)',
+      ].join('\n')
+    );
+  });
+
+  // 28/12/2026: "como estão as finanças da Clara em janeiro? faça em lista".
+  test('com pessoa dita: só os lançamentos dela; ganho com data adiante fica a receber', async () => {
+    await seed();
+    await FinanceEntry.create({ type: 'receita', description: 'Salário', amount: 2450, date: '2027-01-01', paidBy: maria._id, creator: maria._id, team: 'principal' });
+    await FinanceEntry.create({ type: 'despesa', description: 'Curso', amount: 300, date: '2027-01-10', paidBy: maria._id, creator: maria._id, team: 'principal' });
+    aiReturns({ actions: [action('query', { subject: 'spending', range: 'next_month', person: 'maria' })] });
+    const out = await send('como estão as finanças da maria em janeiro? faça em lista');
+    expect(out.reply).toBe(
+      [
+        'Finanças de Maria em janeiro de 2027:',
+        '- Ganhos: R$ 2.450,00',
+        '- Gastos: R$ 300,00 (R$ 0,00 pagos)',
+        '- Saldo: R$ 2.150,00',
+        '',
+        'Maiores gastos por categoria:',
+        '- Sem categoria: R$ 300,00',
+        '',
+        'Lançamentos:',
+        '- sex 01/01 Salário: R$ 2.450,00 (ganho a receber)',
+        '- dom 10/01 Curso: R$ 300,00 (a pagar)',
+      ].join('\n')
     );
   });
 
@@ -294,14 +336,15 @@ describe('gastos do mês (UC12)', () => {
     await seed();
     aiReturns({ actions: [action('query', { subject: 'spending' })] });
     const dec = await send('quanto gastamos?', { now: new Date('2027-01-01T02:00:00Z') });
-    expect(dec.reply).toMatch(/^Gastos de dezembro de 2026/);
+    expect(dec.reply).toMatch(/^Finanças em dezembro de 2026/);
     const jan = await send('quanto gastamos?', { now: new Date('2027-01-01T03:30:00Z') });
-    expect(jan.reply).toBe('Gastos de janeiro de 2027: R$ 999,00 pagos de R$ 999,00 lançados.\nMaiores categorias:\n- Sem categoria: R$ 999,00');
+    expect(jan.reply).toMatch(/^Finanças em janeiro de 2027:\n- Ganhos: R\$ 0,00\n- Gastos: R\$ 999,00 \(R\$ 999,00 pagos\)/);
+    expect(jan.reply).toContain('- sex 01/01 Janeiro: R$ 999,00 (pago)');
   });
 
   test('mês sem despesa responde também', async () => {
     aiReturns({ actions: [action('query', { subject: 'spending' })] });
-    expect((await send('quanto gastamos?')).reply).toBe('Nenhuma despesa lançada em dezembro de 2026.');
+    expect((await send('quanto gastamos?')).reply).toBe('Nada lançado em dezembro de 2026.');
   });
 });
 
