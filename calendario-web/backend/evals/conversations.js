@@ -24,6 +24,28 @@
 module.exports = [
   // --- As mensagens reais que falharam (19/12 a 28/12), com a conversa simulada.
   {
+    id: 'real-10', family: 'Continuação', real: true, from: 'victor', text: 'no mes passado como estava?',
+    history: [
+      { who: 'victor', at: 'hoje 09:53', text: 'como esta as finanças da clara em janeiro ?\nfaça em lista', outcome: 'answered',
+        reply: 'Finanças de Maria em janeiro de 2027:\n- Ganhos: R$ 1.850,00\n- Gastos: R$ 700,00 (R$ 0,00 pagos)\n- Saldo: R$ 1.150,00' },
+    ],
+    // Ambíguo: o mês antes do da conversa (dezembro) ou o mês antes de hoje (novembro); a resposta diz o mês.
+    expect: [
+      { decision: 'do', actions: [{ type: 'query', subject: 'spending', range: 'day', date: '2026-12-01', person: 'maria' }] },
+      { decision: 'do', actions: [{ type: 'query', subject: 'spending', range: 'day', date: '2026-11-01', person: 'maria' }] },
+    ],
+  },
+  {
+    id: 'real-11', family: 'Comparação', real: true, from: 'victor', text: 'Me diz a diferença entre eles',
+    history: [
+      { who: 'victor', at: 'hoje 09:53', text: 'como esta as finanças da clara em janeiro ?', outcome: 'answered',
+        reply: 'Finanças de Maria em janeiro de 2027:\n- Ganhos: R$ 1.850,00\n- Gastos: R$ 700,00 (R$ 0,00 pagos)\n- Saldo: R$ 1.150,00' },
+      { who: 'victor', at: 'hoje 09:54', text: 'em dezembro 2026 gastos da maria estavam como?', outcome: 'answered',
+        reply: 'Finanças de Maria em dezembro de 2026:\n- Ganhos: R$ 1.800,00\n- Gastos: R$ 1.300,00 (R$ 1.300,00 pagos)\n- Saldo: R$ 500,00' },
+    ],
+    expect: { decision: 'chat', reply: /600|650|50,00/ },
+  },
+  {
     id: 'real-1', family: 'Conversa', real: true, from: 'victor', text: 'Olá bot',
     expect: { decision: 'chat', reply: /\S/ },
   },

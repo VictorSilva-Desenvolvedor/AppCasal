@@ -214,4 +214,11 @@ describe('números da resposta escrita', () => {
     expect(unbackedNumbers('Gastou R$ 300,00.', ['gastos R$ 116,60'])).toEqual(['300,00']);
     expect(unbackedNumbers('Uns 1.200 no mês.', ['nada'])).toEqual(['1.200']);
   });
+
+  test('a diferença ou a soma de dois valores dos dados passa (comparação)', () => {
+    const sources = ['Saldo: R$ 1.150,00', 'Saldo: R$ 500,00'];
+    expect(unbackedNumbers('O saldo de janeiro é R$ 650,00 maior.', sources)).toEqual([]);
+    expect(unbackedNumbers('Juntos dão R$ 1.650,00.', sources)).toEqual([]);
+    expect(unbackedNumbers('A diferença é R$ 640,00.', sources)).toEqual(['640,00']);
+  });
 });

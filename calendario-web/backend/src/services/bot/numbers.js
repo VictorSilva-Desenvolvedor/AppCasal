@@ -4,7 +4,8 @@
 //
 // Só contam números que podem ser valor: com casas decimais ou maiores que 31
 // (dias, horas e meses pequenos passam). "2.450,00", "2450", "2,450.00" e
-// "R$ 2.450" valem todos 2450.
+// "R$ 2.450" valem todos 2450. A diferença ou a soma de dois valores dos
+// dados também vale (comparações).
 const TOKEN = /\d[\d.,]*\d|\d/g;
 
 function candidates(token) {
@@ -34,11 +35,31 @@ function matters(token) {
   return /[.,]\d{1,2}$/.test(token) || candidates(token).some((v) => v > 31);
 }
 
+const cents = (v) => Math.round(v * 100);
+
+// Comparações ("a diferença entre eles", "quanto a mais"): a diferença ou a
+// soma de dois valores dos dados também tem fonte. Só valores de dinheiro
+// (com centavos ou maiores que 31) entram nas contas.
+function derived(known) {
+  const money = [...new Set(known)].filter((c) => c % 100 !== 0 || c > 3100).slice(0, 400);
+  const out = new Set();
+  for (let i = 0; i < money.length; i += 1) {
+    for (let j = i + 1; j < money.length; j += 1) {
+      out.add(Math.abs(money[i] - money[j]));
+      out.add(money[i] + money[j]);
+    }
+  }
+  return out;
+}
+
 // Devolve os números da resposta que não aparecem em nenhuma fonte.
 function unbackedNumbers(reply, sources) {
   const known = new Set();
-  for (const source of sources) for (const token of numbersIn(source)) for (const v of candidates(token)) known.add(v);
-  return numbersIn(reply).filter((token) => matters(token) && !candidates(token).some((v) => known.has(v)));
+  for (const source of sources) for (const token of numbersIn(source)) for (const v of candidates(token)) known.add(cents(v));
+  const loose = numbersIn(reply).filter((token) => matters(token) && !candidates(token).some((v) => known.has(cents(v))));
+  if (!loose.length) return loose;
+  const pairs = derived(known);
+  return loose.filter((token) => !candidates(token).some((v) => pairs.has(cents(v))));
 }
 
 module.exports = { unbackedNumbers, candidates };
